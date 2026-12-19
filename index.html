@@ -91,6 +91,10 @@ html.homeapp #research .iv-head{height:66px;padding-top:6px}
 #research .iv-buy:disabled{background:#4a3257;color:#e4ccea;border-color:#76517e;box-shadow:inset 0 -4px #36213d;cursor:default}
 #research .iv-buy.owned{color:#66e8be;background:#173c38;border-color:#308979;box-shadow:none}
 @media(max-height:700px){#research .iv-card p{min-height:0;margin:6px 0}#research .iv-card{margin-top:12px;padding:12px 10px 8px}#research .iv-buy{margin:9px 12px 10px;min-height:44px}#research .iv-head{height:52px}}
+/* Sid's Corner Shop (Marley's Sids-Shop kit) */
+#sidshop{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center}
+#sidshop canvas{width:min(100vw,calc(100dvh*448/849));aspect-ratio:448/849;touch-action:manipulation;image-rendering:pixelated;cursor:pointer}
+#sidshop #sidkeys{position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0}
 /* Run debrief (Marley's Run-Debrief kit) */
 #debrief{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center}
 #debrief canvas{width:min(100vw,calc(100dvh*448/946));aspect-ratio:448/946;touch-action:manipulation;image-rendering:pixelated}
@@ -1487,28 +1491,85 @@ function eventScreen(nd){
    $('#pickA').innerHTML=`<h2 style="font-size:11px">Who gets the ${esc(it.n)}?</h2><div class="cards" id="pa"></div>`;
    list.forEach(a=>{const c=document.createElement('button');c.type='button';c.className='card on';c.appendChild(spriteCanvas(a));c.insertAdjacentHTML('beforeend',animalCard(a));c.onclick=()=>{useSupply(it,a);done(a.name+' gets the '+it.n+'.')};$('#pa').appendChild(c)})};
   $('#evopts').appendChild(b)})}
+/* Sid's Corner Shop. Marley's Sids-Shop kit: the van, Sid and the shelves are one converted picture (art/sid/van.png,
+   448 wide); the wares, text and small animations are drawn on top. Positions are the kit's (911 wide) scaled down.
+   Stock, prices and what a purchase does are unchanged: tap a ware to read it, CHOOSE ANIMAL, then tap who gets it. */
+const SIDART={van:new Image(),items:new Image()};SIDART.van.src='art/sid/van.png';SIDART.items.src='art/sid/items.png';
+const SID_ITEMS=['kebab','tonic','wrap','pop','salts','foil','collar','skate','wellies','squeaky','party'],SID_SHORT={kebab:'Kebab'};
 function shopScreen(nd){
  score.play('shop');
- const paint=(msg)=>{
-  scr(`<div class="pad"><h2>The corner shop</h2><div class="node" style="border-color:var(--ink);align-items:flex-start"><div id="ro" style="flex:none"></div><div><b class="px">${esc(CAT)}:</b> ${esc(msg||'A shop. Run by a human who believes the till is his. Buy what you need. I shall allow him to keep the money, for now.')}</div></div>
-  <p class="muted" style="margin:10px 0 4px">You have <b>£${RUN.pounds}</b> from this run. Supplies are used up.</p>
-  <div class="route" id="stock"></div><div id="pickA"></div>
-  <div class="row"><button class="btn" id="fight" type="button">Leave the shop</button></div></div>`);
-  $('#ro').appendChild(bigOnyx(1.3));
-  nd.stock.forEach(id=>{const it=SUPPLY.find(x=>x.id===id);const sold=(nd.sold||[]).includes(id),noUse=it.use==='revive'&&(RUN.revived||!RUN.team.some(a=>a.dead));const can=!sold&&!noUse&&RUN.pounds>=it.price;
-   const b=document.createElement('button');b.type='button';b.className='card'+(can?' on':'');b.disabled=!can;b.dataset.id=id;b.innerHTML=`<div class="nm">${esc(it.n)} · £${it.price}</div><div class="sp">${esc(it.d)}${sold?' Sold.':noUse?(RUN.revived?' Already used this run.':' Nobody has fallen.'):RUN.pounds<it.price?' You cannot afford it.':''}</div>`;b.onclick=()=>who(it);$('#stock').appendChild(b)});
-  if(nd.gear){const it=GEAR.find(x=>x.id===nd.gear);const takers=RUN.squad.filter(a=>gearFree(a)>0&&!(a.gear||[]).includes(it.id));const can=!nd.gearSold&&takers.length&&RUN.pounds>=it.price;
-   $('#stock').insertAdjacentHTML('beforeend','<p class="muted" style="margin:6px 0 0">Gear is worn for good: it stays on after the run. One slot per star.</p>');
-   const b=document.createElement('button');b.type='button';b.className='card'+(can?' on':'');b.disabled=!can;b.dataset.id=it.id;b.id='gearbuy';b.innerHTML=`<div class="nm">${esc(it.n)} · £${it.price} <span class="tag m">Gear</span></div><div class="sp">${esc(it.d)}${nd.gearSold?' Sold.':!takers.length?' Nobody has a free gear slot.':RUN.pounds<it.price?' You cannot afford it.':''}</div>`;b.onclick=()=>wear(it,takers);$('#stock').appendChild(b)}
-  $('#fight').onclick=()=>advance()};
- const wear=(it,list)=>{$('#pickA').innerHTML=`<h2 style="font-size:11px">Who wears the ${esc(it.n)}?</h2><div class="cards" id="pa"></div>`;
-  list.forEach(a=>{const b=document.createElement('button');b.type='button';b.className='card on';b.appendChild(spriteCanvas(a));b.insertAdjacentHTML('beforeend',animalCard(a,`<div class="muted">${gearFree(a)} of ${gearSlots(a)} gear ${gearSlots(a)===1?'slot':'slots'} free</div>`));b.onclick=()=>{RUN.pounds-=it.price;nd.gearSold=true;a.gear=(a.gear||[]).concat(it.id);header();paint(a.name+' is now wearing the '+it.n+'. It looks ridiculous. It is also an improvement.')};$('#pa').appendChild(b)});
-  $('#pickA').scrollIntoView({behavior:'smooth'})};
- const who=it=>{const list=it.use==='revive'?RUN.team.filter(a=>a.dead):RUN.squad;
-  $('#pickA').innerHTML=`<h2 style="font-size:11px">Who gets the ${esc(it.n)}?</h2><div class="cards" id="pa"></div>`;
-  list.forEach(a=>{const b=document.createElement('button');b.type='button';b.className='card on';b.appendChild(spriteCanvas(a));b.insertAdjacentHTML('beforeend',animalCard(a));b.onclick=()=>{RUN.pounds-=it.price;nd.sold=(nd.sold||[]).concat(it.id);useSupply(it,a);header();paint(it.use==='revive'?a.name+' is upright again. Do try to stay that way.':it.use==='heal'?a.name+' has eaten the kebab. We do not discuss what was in it.':a.name+' is ready. The '+it.n+' wears off after one fight.')};$('#pa').appendChild(b)});
-  $('#pickA').scrollIntoView({behavior:'smooth'})};
- paint()}
+ scr('<div id="sidshop"><canvas id="sidc" role="img" aria-label="Sid’s Corner Shop"></canvas><div id="sidkeys"></div></div>');
+ const cv=$('#sidc'),g=cv.getContext('2d'),F=448/911,PXF='"Press Start 2P",monospace',ink='#301832',cream='#fff3d8';
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches,SLOT=[[281,884],[611,884],[281,1159],[611,1159]];
+ const HIT={buy:[49,1476,810,129],leave:[49,1616,810,95],cancel:[160,1134,590,105]};SLOT.forEach(([x,y],i)=>HIT['item'+i]=[x-152,y-175,304,249]);for(let i=0;i<4;i++)HIT['animal'+i]=[142,726+i*101,627,94];
+ const S={sel:0,pick:false,targets:[],ids:[],say:'Everything’s ethically sourced. Someone else nicked it.',boughtAt:-9,stock:[]};
+ let raf=0,gone=false,busy=false;
+ /* the live stock: supplies first, then the gear item; reason says why a ware can't be bought right now */
+ function build(){S.stock=nd.stock.map(id=>{const it=SUPPLY.find(x=>x.id===id),sold=(nd.sold||[]).includes(id);
+   return{it,id,n:it.n,short:SID_SHORT[id],d:it.d,price:it.price,sold,reason:sold?'Sold. Last one on the van.':it.use==='revive'&&RUN.revived?'Already used this run.':it.use==='revive'&&!RUN.team.some(a=>a.dead)?'Nobody has fallen.':RUN.pounds<it.price?'Not enough run cash.':''}});
+  if(nd.gear){const it=GEAR.find(x=>x.id===nd.gear),takers=RUN.squad.filter(a=>gearFree(a)>0&&!(a.gear||[]).includes(it.id));
+   S.stock.push({it,id:it.id,n:it.n,short:SID_SHORT[it.id],d:'Gear, worn for good. '+it.d,price:it.price,gear:true,sold:!!nd.gearSold,reason:nd.gearSold?'Sold. Last one on the van.':!takers.length?'Nobody has a free gear slot.':RUN.pounds<it.price?'Not enough run cash.':''})}
+  S.stock=S.stock.slice(0,4);if(S.sel>=S.stock.length)S.sel=0}
+ const takersOf=w=>w.gear?RUN.squad.filter(a=>gearFree(a)>0&&!(a.gear||[]).includes(w.id)):w.it.use==='revive'?RUN.team.filter(a=>a.dead):RUN.squad.slice();
+ function act(k){if(!k||gone)return;const w=S.stock[S.sel];
+  if(S.pick){
+   if(k==='cancel'||k==='leave'){S.pick=false;S.say='Take your time. I charge by the minute.';keys();return}
+   if(!/^animal/.test(k)||busy)return;const a=S.ids[+k.slice(-1)];build();const v=S.stock[S.sel];   // recheck with the live numbers before paying
+   if(!a||!v||v.reason||v.sold||RUN.pounds<v.price||!takersOf(v).includes(a))return;busy=true;
+   RUN.pounds-=v.price;if(v.gear){nd.gearSold=true;a.gear=(a.gear||[]).concat(v.id)}else{nd.sold=(nd.sold||[]).concat(v.id);useSupply(v.it,a)}
+   header();build();S.pick=false;S.boughtAt=performance.now()/1000;S.say='Pleasure doing business. No refunds.';busy=false;keys();return}
+  if(/^item/.test(k)){if(S.stock[+k.slice(-1)])S.sel=+k.slice(-1);keys();return}
+  if(k==='leave'){gone=true;cancelAnimationFrame(raf);advance();return}
+  if(k==='buy'&&w&&!w.reason){const list=takersOf(w).slice(0,4);if(!list.length)return;S.ids=list;S.pick=true;S.say=w.gear?'Who’s wearing it?':'Who’s having it?';
+   S.targets=list.map(a=>({name:a.name,info:w.gear?gearFree(a)+' slot'+(gearFree(a)===1?'':'s')+' free':a.dead?'FALLEN':(a.hpNow!=null?a.hpNow:baseStats(a).hp)+'/'+baseStats(a).hp+' HP'}));keys()}}
+ /* the same controls as real buttons, for the keyboard and screen readers */
+ function keys(){const box=$('#sidkeys');if(!box)return;const w=S.stock[S.sel],list=S.pick?[...S.targets.map((t,i)=>['animal'+i,t.name+', '+t.info]),['cancel','Cancel']]
+   :[...S.stock.map((x,i)=>['item'+i,x.n+', £'+x.price+(x.reason?', '+x.reason:'')]),...(w&&!w.reason?[['buy','Choose an animal for the '+w.n]]:[]),['leave','Leave the shop']];
+  box.innerHTML=list.map(([k,t])=>`<button type="button" data-k="${k}"${k==='leave'?' id="fight"':''}>${esc(t)}</button>`).join('');box.querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.k))}
+ const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x*F),Math.round(y*F),Math.round(w*F),Math.round(h*F))};
+ const poly=(pts,c)=>{g.beginPath();pts.forEach(([x,y])=>g.lineTo(x*F,y*F));g.closePath();g.fillStyle=c;g.fill()};
+ const label=(str,x,y,w,size,col=ink,align='center')=>{g.textBaseline='middle';g.textAlign=align;for(;size>6;size--){g.font=size+'px '+PXF;if(g.measureText(str).width<=w*F)break}g.fillStyle=col;g.fillText(str,Math.round(x*F),Math.round(y*F))};
+ const wrap=(str,x,y,w,size,rows,col=ink)=>{let lines;for(;size>=6;size--){g.font=size+'px '+PXF;lines=[''];for(const wd of str.split(' ')){const l=lines[lines.length-1];if(l&&g.measureText(l+' '+wd).width>w*F)lines.push(wd);else lines[lines.length-1]=l?l+' '+wd:wd}if(lines.length<=rows)break}
+  g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;lines.forEach((l,i)=>g.fillText(l,Math.round(x*F),Math.round(y*F+(i-(lines.length-1)/2)*size*1.5)))};
+ function draw(ms){if(gone||!cv.isConnected)return;
+  const dpr=Math.min(3,window.devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(W*849/448);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const k=W/448,time=ms/1000,t=still?0:time,age=time-S.boughtAt,bg=SIDART.van;g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;
+  if(!bg.complete||!bg.naturalWidth){g.fillStyle='#301832';g.fillRect(0,0,448,849);raf=requestAnimationFrame(draw);return}
+  g.drawImage(bg,0,0);
+  // Sid's striped tail swings behind the jacket
+  g.save();g.beginPath();[[631,501],[667,467],[742,451],[751,578],[661,578],[659,544]].forEach(q=>g.lineTo(q[0]*F,q[1]*F));g.closePath();g.clip();
+  R(624,451,129,130,'#6e203e');for(let x=640;x<755;x+=32)R(x,452,6,129,'#3d2433');
+  g.translate(682*F,579*F);g.rotate(.073*Math.sin(t*Math.PI)+.031*Math.sin(t*2*Math.PI));g.translate(-682*F,-579*F);
+  {const x=Math.round(627*F),y=Math.round(454*F),w=Math.round(120*F),h=Math.round(132*F);g.drawImage(bg,x,y,w,h,x,y,w,h)}g.restore();
+  const bl=t%3;
+  if(bl>1.32&&bl<1.49){poly([[369,450],[418,449],[415,466],[388,472],[369,461]],'#3d2433');poly([[456,432],[498,418],[496,441],[468,449]],'#3d2433');
+   poly([[367,454],[394,459],[418,451],[414,458],[391,465],[371,460]],'#120e21');poly([[455,435],[475,434],[498,419],[493,429],[474,440],[459,440]],'#120e21')}
+  if((bl>.26&&bl<.34)||(bl>.4&&bl<.54))poly([[137,343],[286,324],[290,392],[141,410]],'rgba(18,14,33,.6)');
+  if(age>=0&&age<1&&!still){const d=Math.round(29*Math.min(1,age*6,(1-age)*5));   // the till drawer shoots out after a sale
+   R(99,552,128,30+d,'#301832');R(106,557,114,d,'#6e203e');for(let j=0;j<4;j++){R(110+j*27,557,22,d,'#120e21');if(d>12)R(113+j*27,559,15,9,j%2?'#8fc95a':'#ffb632')}
+   {const x=Math.round(99*F),y=Math.round(552*F),w=Math.round(128*F),h=Math.round(29*F);g.drawImage(bg,x,y,w,h,x,Math.round((552+d)*F),w,h)}}
+  const it=S.stock[S.sel];
+  wrap(S.say,723,361,262,8,6);
+  label('RUN CASH',221,647,340,14,cream,'left');label('£'+RUN.pounds,753,647,177,18,cream,'right');
+  if(!S.pick)SLOT.forEach(([x,y],i)=>{const w=S.stock[i];if(!w)return;const top=y-171;
+   if(w.sold){g.save();g.translate(x*F,(y-88)*F);g.rotate(-.13);g.fillStyle=ink;g.fillRect(-60,-19,120,38);g.fillStyle='#a62a4f';g.fillRect(-57,-16,114,32);g.font='11px '+PXF;g.textAlign='center';g.textBaseline='middle';g.fillStyle=cream;g.fillText('SOLD OUT',0,1);g.restore()}
+   else{const n=SID_ITEMS.indexOf(w.id);if(n>=0&&SIDART.items.complete)g.drawImage(SIDART.items,n*84,0,84,84,Math.round(x*F)-42,Math.round((y-174)*F),84,84);
+    if(w.id==='tonic'&&!still)for(let j=0;j<9;j++){const f=(t*.76+j*.63)%1;g.globalAlpha=Math.sin(f*Math.PI)>.5?1:.5;R(x+(j%2?-1:1)*(69+j*3),y-15-143*f,6,6,'#b6e36a');g.globalAlpha=1}
+    if(w.gear){R(x+58,top+6,79,34,'#6fe0c0');label('GEAR',x+97,top+24,72,8)}}
+   if(i===S.sel)for(const u of [-1,1])for(const v of [-1,1]){const l=x+138*u,q=top+80+80*v;R(Math.min(l,l-29*u),Math.min(q,q-8*v),29,8,'#ffd23a');R(Math.min(l,l-8*u),Math.min(q,q-27*v),8,27,'#ffd23a')}
+   label(w.short||w.n,x,y+21,215,9);label('£'+w.price,x,y+52,199,9)});
+  else{R(109,703,691,551,'#301832');S.targets.forEach((a,i)=>{const y=728+101*i;R(142,y,627,91,'#784344');R(145,y+4,621,82,'#493055');label(a.name,164,y+46,400,9,cream,'left');label(a.info,746,y+46,190,8,'#ffb632','right')});
+   R(160,1136,590,97,'#a62a4f');label('CANCEL',455,1186,380,14,cream)}
+  if(it){label(it.n,455,1331,720,14);wrap(it.reason||it.d,455,1411,720,8,3)}
+  const off=!it||!!it.reason||S.pick;if(off)R(100,1492,712,90,'rgba(255,243,216,.55)');
+  label(S.pick?'TAP AN ANIMAL':!it||it.reason?'UNAVAILABLE':'CHOOSE ANIMAL',455,1541,700,18,off?'#784344':ink);
+  label(S.pick?'CANCEL':'LEAVE SHOP',455,1666,700,14,cream);
+  raf=requestAnimationFrame(draw)}
+ cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*911/r.width,y=(e.clientY-r.top)*1726/r.height;
+  act(Object.keys(HIT).find(k=>{const [a,b,w,h]=HIT[k];return(S.pick?(k==='leave'||k==='cancel'||/^animal/.test(k)&&+k.slice(-1)<S.targets.length):k!=='cancel'&&!/^animal/.test(k))&&x>=a&&y>=b&&x<a+w&&y<b+h}))};
+ build();{const i=S.stock.findIndex(w=>!w.reason);if(i>=0)S.sel=i}keys();
+ (document.fonts&&document.fonts.load?document.fonts.load('10px "Press Start 2P"'):Promise.resolve()).finally(()=>{raf=requestAnimationFrame(draw)});
+}
 const RT_IMG=new Image();RT_IMG.src='art/menus/route-terminal.png';
 const RT_COL={fight:'#493055',tough:'#a62a4f',rest:'#2b6b45',shop:'#2c4f7a',event:'#6a3a9a',boss:'#ee9b30'};
 const RT_GLYPH={fight:['X.......X','.X.....X.','..X...X..','...X.X...','....X....','...X.X...','.XX...XX.','.X.....X.','X.......X'],
