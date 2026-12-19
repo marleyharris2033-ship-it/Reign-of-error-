@@ -226,7 +226,7 @@ function gateUI(){
  const a=offers[S.gate],st=baseStats(a)
  ptxt(a.name,112,nameY,cream,fitz(a.name,138))
  {const n=a.star||1;stars(n,112+(n-1)*4.5,round(starY))}
- {const line=(a.hybrid?'Rare hybrid':TR(a).n)+' / '+CL[a.cls].n;ptxt(line,112,lineY,a.hybrid?orchid:gold,fitz(line,176))}
+ {const line=(a.hybrid?'Rare hybrid':TR(a).n)+' / '+CL[a.cls].n+' / AGE '+G.ageOf(a)+' OF '+G.lifeOf(a);ptxt(line,112,lineY,a.hybrid?orchid:gold,fitz(line,176))}
  ;[['HP',st.hp,395,teal],['ATK',st.atk,887,rose],['DEF',st.def,1379,blue]].forEach(([k,v,x,c])=>{const lab=k+' '+v,cx=x*PC,w=lab.length*8
   ptxt(k,cx-w/2+k.length*4,stripY+1,c,1);ptxt(String(v),cx+w/2-String(v).length*4,stripY+1,cream,1)})
  const full=G.BANK.den.length>=ROE_LIMITS.den,can=G.BANK.gm>=a.cost&&!full
@@ -470,7 +470,7 @@ function medPages(a,tab){
  let pid=0;const add=(s,c=ink,fn=null,p=0)=>L.push({s,c,fn,p}),para=(s,c=ink,ind=1,fn=null)=>{pid++;wrap(s,23-ind).forEach(l=>add(' '.repeat(ind)+l,c,fn,pid))},gap=()=>{if(L.length&&L[L.length-1].s!=='')add('')}
  if(tab===0){const st=baseStats(a),c=CL[a.cls],runs=a.runs||0
   const two=(k1,v1,k2,v2)=>[[k1,head],[String(v1).padStart(9-k1.length),ink],['    '+k2,head],[String(v2).padStart(9-k2.length),ink]]
-  add(c.n);para(c.role,soft,0);gap()
+  add(c.n);para(c.role,soft,0);{const ag=G.ageOf(a),lf=G.lifeOf(a);add('Age '+ag+' of '+lf+' days',lf-ag<=2?danger:ink)}gap()
   add(two('HP',st.hp,'ATK',st.atk));add(two('DEF',st.def,'SPD',st.spd));add(two('MOV',st.mov,'LCK',st.luck));gap()
   if(old)para('Retired. '+(a.why||''),ink,0)
   else{add('Runs '+runs+' of 3 used');add(a.feral?'Already feral':'Feral risk '+(FERAL[runs]||0)+'%',a.feral?danger:ink)}

@@ -1041,8 +1041,25 @@ function rollOffers(){const pool=['dog','cat','rat','pigeon',...NEWCOMERS.filter
   if(Math.random()<HYBRID_CHANCE){const k2=pick(pool.filter(x=>x!==k));const h=spliceGenes(g,pickLook(k2));if(h){g=h;hybrid=true;k=traits(g).sp}}
   const a=recruit(k,g);const r=Math.random();starify(a,r<.05?3:r<.3?2:1);a.cost=(RCOST[k]+(hybrid?9:0))*a.star;a.hybrid=hybrid;out.push(a)}
  return out}
+/* Ages (Marley 2026-12-19). Real lifespans in years, at three game days a year: Onyx's mind control overclocks the
+   nervous system. a.bd is the day it was born (strays arrive part-way through life). Animals die overnight at home,
+   never on a run or in the kennel, and leave nothing but their gear. A hybrid lives as long as its body's species. */
+const LIFE_YEARS={rat:2,raccoon:3,fox:4,pigeon:6,newt:10,dog:12,cat:14,goose:20},DAYS_PER_YEAR=3;
+const lifeOf=a=>(LIFE_YEARS[TR(a).sp]||6)*DAYS_PER_YEAR,ageOf=a=>Math.max(0,(BANK.day||1)-(a.bd==null?(BANK.day||1):a.bd));
+const giveAge=(a,newborn)=>{if(a.bd==null)a.bd=(BANK.day||1)-(newborn?0:Math.floor(lifeOf(a)*(.1+.3*Math.random())))};
+function oldAgeDeaths(){const busy=BANK.kennel?BANK.kennel.ids:[],out=[];
+ for(const k of ['den','retired'])BANK[k]=(BANK[k]||[]).filter(a=>{giveAge(a);if(ageOf(a)<lifeOf(a)||busy.includes(a.name))return true;
+  if(a.gear&&a.gear.length){BANK.gearBox=(BANK.gearBox||[]).concat(a.gear);a.gear=[]}out.push({a,age:ageOf(a),was:k});return false});
+ if(out.length)saveBank(BANK);return out}
+function oldAgeSheet(list){const dlg=$('#oldage');if(!dlg||!list.length)return;
+ dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm" style="font-size:11px">Died of old age</div>
+ <p style="margin:4px 0 8px"><b class="px">${esc(CAT)}:</b> ${esc(list.length===1?list[0].a.name+' died in the night. Old age.':'There were deaths in the night. Old age.')} My mind control overclocks the nervous system a touch. A fair price. For them.</p>
+ ${list.map(d=>`<p class="muted" style="margin:4px 0"><b>${esc(d.a.name)}</b>, ${esc(TR(d.a).n.toLowerCase())}, ${d.age} days old.</p>`).join('')}
+ <p class="muted" style="margin:8px 0 0">Any gear they wore is back in the gear box.</p></div><button type="button" class="btn" id="oax" style="margin-top:12px">Back to the garden</button>`;
+ $('#oax').onclick=()=>dlg.close();openSheet(dlg)}
 function ensureOffers(){if(!BANK.offers||BANK.offers.day!==BANK.day||(BANK.offers.list||[]).some(a=>!CL[a.cls]||!a.star)){syncNames();BANK.offers={day:BANK.day,list:rollOffers(),v:2};saveBank(BANK)}
- if(BANK.offers.v!==2){(BANK.offers.list||[]).forEach(a=>{if(a.cost)a.cost*=3});BANK.offers.v=2;saveBank(BANK)}}
+ if(BANK.offers.v!==2){(BANK.offers.list||[]).forEach(a=>{if(a.cost)a.cost*=3});BANK.offers.v=2;saveBank(BANK)}
+ (BANK.offers.list||[]).forEach(a=>giveAge(a))}
 function clsPickerHTML(a){return `<div class="clsgrid">${Object.keys(CL).map(k=>`<button type="button" class="clsb ${a.cls===k?'sel':''}" data-k="${k}" style="--c:${CL[k].col}">${clsIcon(k,22)}<span><b>${CL[k].n}${TR(a).aff===k?' ★':''}</b><small>${CL[k].role}</small><small>${boosts(k)}</small><small>${CL[k].abs.map(x=>AB[x].n).join(' + ')}</small></span></button>`).join('')}</div>`}
 function backBtn(){return `<button type="button" class="back" id="back">Back to the garden</button>`}
 
@@ -1060,7 +1077,7 @@ function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure;
   r_odds=o.odds;if(sure||Math.random()*100<o.odds){const A=pa[0].g,B_=pa[1].g;let g=null;
    if(o.same){const base=Math.random()<.5?A:B_;g=base.map((v,i)=>i<6?v:(Math.random()<.5?A[i]:B_[i]));if(!validGenes(g))g=base.slice()}
    else g=spliceGenes(A,B_)||(Math.random()<.5?A:B_).slice();
-   syncNames();kid=recruit(traits(g).sp,g);starify(kid,Math.random()<.5?(pa[0].star||1):(pa[1].star||1));kid.born=BANK.day;kid.parents=[pa[0].name,pa[1].name];
+   syncNames();kid=recruit(traits(g).sp,g);starify(kid,Math.random()<.5?(pa[0].star||1):(pa[1].star||1));kid.born=BANK.day;kid.bd=BANK.day;kid.parents=[pa[0].name,pa[1].name];
    if(Math.random()*100<o.bad)kid.muts.push(pick(MUT.filter(m=>m.bad)).id);
    BANK.den.push(kid);addXP('breed');kid.muts.forEach(sawMutation)}}
  saveBank(BANK);return{pa,kid,odds:sure?100:r_odds}}
@@ -1283,7 +1300,7 @@ function restHomeFull(next){
  const paint=()=>{const n=over();
   scr(`<div id="resthome"><h1>THE REST HOME IS FULL</h1><p>It holds ${ROE_LIMITS.retired} retired animals and ${BANK.retired.length} have retired. Choose <b>${n===1?'one':n}</b> to destroy for Genetic Material.</p><div class="rh-list" id="rhl"></div><button class="rh-go" id="rhgo" type="button" disabled>CHOOSE AN ANIMAL</button></div>`);
   BANK.retired.slice().reverse().forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='rh-row';b.appendChild(spriteCanvas(a));
-   b.insertAdjacentHTML('beforeend',`<span><b>${esc(a.name)}</b><em>${esc(TR(a).n)} ${a.sex==='M'?'M':'F'} · ${'★'.repeat(a.star||1)}${i<n&&!a.rhSeen?' · <i>NEW ARRIVAL</i>':''}</em><em>${esc(a.why||'Retired')}</em></span><strong>+${pay(a)} GM</strong>`);
+   b.insertAdjacentHTML('beforeend',`<span><b>${esc(a.name)}</b><em>${esc(TR(a).n)} ${a.sex==='M'?'M':'F'} · ${'★'.repeat(a.star||1)} · age ${ageOf(a)}/${lifeOf(a)}${i<n&&!a.rhSeen?' · <i>NEW ARRIVAL</i>':''}</em><em>${esc(a.why||'Retired')}</em></span><strong>+${pay(a)} GM</strong>`);
    b.onclick=()=>{sel=a;document.querySelectorAll('#resthome .rh-row').forEach(x=>x.classList.toggle('on',x===b));const g=$('#rhgo');g.disabled=false;g.textContent='DESTROY +'+pay(a)+' GM'};$('#rhl').appendChild(b)});
   $('#rhgo').onclick=()=>{if(!sel||!BANK.retired.includes(sel))return;const a=sel;sel=null;BANK.retired=BANK.retired.filter(x=>x!==a);if(a.gear&&a.gear.length){BANK.gearBox=(BANK.gearBox||[]).concat(a.gear);a.gear=[]}
    BANK.gm+=pay(a);saveBank(BANK);header();const pool=(window.ROE_EULOGY||[]).filter(t=>t!==last);last=pool.length?pick(pool):'';
@@ -1295,6 +1312,7 @@ function homeScreen(){
  score.play('garden');
  song.pause()
  RUN=null;ensureDen();ensureOffers();
+ const died=oldAgeDeaths();if(died.length)ensureDen();
  if(BANK.wins>0&&!hasAlly('landlord')){recruitLandlord();landlordScene(researchScreen);return}   // saves that beat him before this existed
 
  scr(`<div id="gardenHome">
@@ -1314,7 +1332,7 @@ function homeScreen(){
  <button class="ab">Stay awake</button><button class="ab tog" type="button" id="confirmSleep">Sleep</button></form></dialog>
 
 
- <dialog id="petsheet" class="sheet"></dialog></div>`);
+ <dialog id="petsheet" class="sheet"></dialog><dialog id="oldage" class="sheet"></dialog></div>`);
  $('#where').textContent='The back garden';
  document.body.classList.add('inGarden');
  const rooms={war:0,recruit:1,records:2,lab:3};
@@ -1334,6 +1352,7 @@ function homeScreen(){
  const stop=gardenScene($('#garden'),(what,a,after,start)=>{if(what==='animal')animalSheet(a);else if(what==='pair')pairSheet(a,after,start);else if(what==='perv')onyxSays(pick(PERV.filter(x=>x!==lastPerv)),true);else if(what==='done'){const r=breedFinish();homeScreen();bornSheet(r)}else if(what==='run')menuScreen(0);else if(what==='rec')menuScreen(1);else if(what==='den')menuScreen(2);else if(what==='research')researchScreen()});
  titleCleanup=()=>{stop();gardenHUD.destroy();gardenHUD=null;document.body.classList.remove('inGarden')};
  if((BANK.tut||{}).garden)tutor('kennel');else tutor('garden');
+ oldAgeSheet(died);
 }
 
 /* ---------------- tutorial ---------------- */
@@ -2264,7 +2283,7 @@ function finishBattle(){
  if(B.F.boss){say('landlordDown',{},true);setTimeout(()=>endScreen(true),2400);return}
  say('win',{},true);
  RUN.squad.forEach(a=>{const mx=baseStats(a).hp;a.hpNow=Math.min(mx,a.hpNow+Math.ceil(mx*(a.flags.worms?.25:.5)))});
- const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);BANK.den.push(k);saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
+ const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);k.bd=BANK.day;BANK.den.push(k);saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
  setTimeout(()=>{const p=$('#panel');if(!p)return;p.className='won';p.innerHTML=`<h2 style="font-size:12px">Victory</h2><p>Loot: £${lp} and ${lg} Genetic Material. Every animal you lost went back to the lab to breed.</p>${drop?`<p>They dropped gear: <b>${esc(drop.n)}</b>. It is in the gear box at home.</p>`:''}${born.map(b=>`<p>${b}</p>`).join('')}<div class="row"><button class="btn" id="nx" type="button">Carry on</button></div>`;$('#nx').onclick=()=>{rewardScreen()}},1400)}
 
 function playerTurn(u,preMoved){return new Promise(res=>{B.turn={u,moved:preMoved,acted:false,mode:'idle',ab:null,targets:[],prev:null,busy:false,res};B.turn.reach=u.st.rooted?new Map():reach(u,u.s.mov);renderPanel()})}
@@ -2402,7 +2421,7 @@ function btn(id){const T=B.turn;if(!T||T.busy)return;
 /* The lab menus (menus.js): War room, Gate, Records and Gene lab, drawn with Marley's menu kit. */
 const menuScreen=window.reignMenus({roomMusic:r=>score.play(['war','trap','records','lab'][r]),get BANK(){return BANK},get CAT(){return CAT},set GARDEN(v){GARDEN=v},set titleCleanup(v){titleCleanup=v},
  CL,TR,baseStats,lookOf,inKennel,breedOdds,ensureDen,ensureOffers,saveBank,header,scr,homeScreen,animalSheet,beginRun,onyxSays,$,
- MUT,QK,PERK,GEAR,gearSlots,gearFree,GROUP,STATN,toGarden,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
+ MUT,QK,PERK,GEAR,gearSlots,gearFree,GROUP,STATN,toGarden,ageOf,lifeOf,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
 
 loadSheets().then(titleScreen);
 }
