@@ -1410,7 +1410,7 @@ const GEAR=[{id:'foil',n:'Tin Foil Hat',price:35,d:'The wearer cannot be startle
  {id:'party',n:'Party Hat',price:45,tw:{luck:3},d:'+3 Luck.'}];
 const gearSlots=a=>a.star||1,gearFree=a=>gearSlots(a)-(a.gear||[]).length;
 function gearHTML(a,retired){const g=a.gear||[];if(retired)return'';
- return `<div class="gen"><h3>Gear (${g.length} of ${gearSlots(a)} ${gearSlots(a)===1?'slot':'slots'})</h3>${g.length?g.map(id=>{const G=GEAR.find(x=>x.id===id);return `<div><b>${esc(G.n)}:</b> ${esc(G.d)}</div>`}).join(''):'<div>Nothing worn. Gear is sold in the corner shop on a run.</div>'}<div class="muted">One slot per star. Gear stays on until this animal retires, then goes into the gear box.</div><div id="gearbox"></div></div>`}
+ return `<div class="gen"><h3>Gear (${g.length} of ${gearSlots(a)} ${gearSlots(a)===1?'slot':'slots'})</h3>${g.length?g.map(id=>{const G=GEAR.find(x=>x.id===id);return `<div><b>${esc(G.n)}:</b> ${esc(G.d)}</div>`}).join(''):'<div>Nothing worn. Gear is sold in the corner shop on a run.</div>'}<div class="muted">One slot per star. Gear can be swapped at home in the animal's file.</div><div id="gearbox"></div></div>`}
 const SUPPLY=[{id:'kebab',n:'Kebab of Uncertain Origin',price:10,use:'heal',hp:6,d:'Heals one animal by 6 HP.'},
  {id:'tonic',n:'Bin Juice Tonic',price:15,use:'boost',b:{atk:2},d:'One animal gets +2 Attack for its next fight.'},
  {id:'wrap',n:'Bubble Wrap',price:15,use:'boost',b:{def:2},d:'One animal gets +2 Defence for its next fight.'},
@@ -1508,7 +1508,7 @@ function shopScreen(nd){
  function build(){S.stock=nd.stock.map(id=>{const it=SUPPLY.find(x=>x.id===id),sold=(nd.sold||[]).includes(id);
    return{it,id,n:it.n,short:SID_SHORT[id],d:it.d,price:it.price,sold,reason:sold?'Sold. Last one on the van.':it.use==='revive'&&RUN.revived?'Already used this run.':it.use==='revive'&&!RUN.team.some(a=>a.dead)?'Nobody has fallen.':RUN.pounds<it.price?'Not enough run cash.':''}});
   if(nd.gear){const it=GEAR.find(x=>x.id===nd.gear),takers=RUN.squad.filter(a=>gearFree(a)>0&&!(a.gear||[]).includes(it.id));
-   S.stock.push({it,id:it.id,n:it.n,short:SID_SHORT[it.id],d:'Gear, worn for good. '+it.d,price:it.price,gear:true,sold:!!nd.gearSold,reason:nd.gearSold?'Sold. Last one on the van.':!takers.length?'Nobody has a free gear slot.':RUN.pounds<it.price?'Not enough run cash.':''})}
+   S.stock.push({it,id:it.id,n:it.n,short:SID_SHORT[it.id],d:'Gear, kept after the run. '+it.d,price:it.price,gear:true,sold:!!nd.gearSold,reason:nd.gearSold?'Sold. Last one on the van.':!takers.length?'Nobody has a free gear slot.':RUN.pounds<it.price?'Not enough run cash.':''})}
   S.stock=S.stock.slice(0,4);if(S.sel>=S.stock.length)S.sel=0}
  const takersOf=w=>w.gear?RUN.squad.filter(a=>gearFree(a)>0&&!(a.gear||[]).includes(w.id)):w.it.use==='revive'?RUN.team.filter(a=>a.dead):RUN.squad.slice();
  function act(k){if(!k||gone)return;const w=S.stock[S.sel];

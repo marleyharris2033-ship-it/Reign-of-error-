@@ -486,13 +486,15 @@ function medPages(a,tab){
  if(tab===2){const worn=a.gear||[],slots=G.gearSlots(a),bx=G.BANK.gearBox||[]
   if(old)para('Retired. Its gear went back in the gear box.',soft,0)
   else{add('GEAR '+worn.length+' OF '+slots+(slots===1?' SLOT':' SLOTS'),head)
-   worn.forEach(id=>{const it=G.GEAR.find(x=>x.id===id);if(it){para(it.n,ink,0);para(it.d,soft)}})
+   worn.forEach(id=>{const it=G.GEAR.find(x=>x.id===id);if(!it)return
+    const off=()=>{a.gear=worn.filter(x=>x!==id);G.BANK.gearBox=(G.BANK.gearBox||[]).concat(id);saveBank(G.BANK);S.med.page=0}   // gear swaps freely at home (Marley 2026-12-19)
+    para('TAKE OFF: '+it.n,danger,0,off);para(it.d,soft,1,off)})
    if(!worn.length)para('Nothing worn. Gear is sold in the corner shop on a run.',soft,0)
    if(bx.length){gap();add('IN THE GEAR BOX',head)
     ;[...new Set(bx)].forEach(id=>{const it=G.GEAR.find(x=>x.id===id);if(!it)return;const n=bx.filter(x=>x===id).length,ok=G.gearFree(a)>0&&!worn.includes(id)
      const fn=ok?()=>{bx.splice(bx.indexOf(id),1);a.gear=worn.concat(id);saveBank(G.BANK);S.med.page=0}:null
      para((ok?'PUT ON: ':'')+it.n+(n>1?' x'+n:''),ok?leaf:grey,0,fn);para(ok?it.d:worn.includes(id)?'Already wearing one.':'No free slot.',soft,1,fn)})}
-   gap();para('One slot per star. Gear stays on until it retires.',soft,0)}}
+   gap();para('One slot per star. Tap a line to put gear on or take it off.',soft,0)}}
  if(tab===3){add('QUIRKS',head)
   if((a.quirks||[]).length)a.quirks.forEach(q=>{add(q);if(G.QK[q])para(G.QK[q].d,soft)});else para('None.',soft,0)
   gap();add('PERKS',head)
