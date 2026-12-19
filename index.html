@@ -91,6 +91,13 @@ html.homeapp #research .iv-head{height:66px;padding-top:6px}
 #research .iv-buy:disabled{background:#4a3257;color:#e4ccea;border-color:#76517e;box-shadow:inset 0 -4px #36213d;cursor:default}
 #research .iv-buy.owned{color:#66e8be;background:#173c38;border-color:#308979;box-shadow:none}
 @media(max-height:700px){#research .iv-card p{min-height:0;margin:6px 0}#research .iv-card{margin-top:12px;padding:12px 10px 8px}#research .iv-buy{margin:9px 12px 10px;min-height:44px}#research .iv-head{height:52px}}
+/* Run debrief (Marley's Run-Debrief kit) */
+#debrief{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center}
+#debrief canvas{width:min(100vw,calc(100dvh*448/946));aspect-ratio:448/946;touch-action:manipulation;image-rendering:pixelated}
+#debrief #again{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+body:has(#debrief) #coach{position:fixed;inset:0;z-index:70;color-scheme:dark}body:has(#debrief) #coachring{display:none}
+body:has(#debrief) #coachbox{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:min(96%,520px);display:flex;gap:7px;background:var(--card);color:var(--ink);border:3px solid #eeba62;padding:14px;box-shadow:0 5px #120e21}
+body:has(#debrief) #coachcat{flex:none}body:has(#debrief) #coachbox .ab{border-radius:0;border:2px solid #120e21;background:#493055;color:#fff3d8;box-shadow:inset 0 2px 0 #736985,inset 0 -3px 0 #372943;font:9px/1.4 'Press Start 2P',monospace;min-height:44px;padding:6px 10px}
 #edgebar{position:fixed;top:0;left:0;right:0;height:6px;z-index:2147483000;background-color:#120e21;pointer-events:none;display:none}
 html.homeapp #edgebar{display:block}
 #top{display:none;align-items:center;gap:8px;padding:8px 10px;background:var(--ink);color:var(--bg)}
@@ -1683,26 +1690,74 @@ function endScreen(won){
  BANK.runs++;BANK.day=(BANK.day||1)+1;if(won)BANK.wins++;BANK.pounds+=RUN.pounds;BANK.gm+=RUN.gm;const newSeen=[...RUN.seen].filter(s=>!BANK.seen.includes(s));BANK.seen=[...new Set([...BANK.seen,...RUN.seen])];
  const xpWas=(BANK.xp||0)-Object.values(RUN.xpLog||{}).reduce((a,b)=>a+b,0);addXP('species',newSeen.filter(s=>SP[s]).length);
  const joined=won&&recruitLandlord(),xpLog=RUN.xpLog||{},xpGot=(BANK.xp||0)-xpWas,lvUp=levelOf(BANK.xp).l-levelOf(xpWas).l;
- const notes=[],gearNotes=[];
- RUN.team.forEach(a=>{a.runs=(a.runs||0)+1;const gone=why=>{BANK.den=BANK.den.filter(x=>x.id!==a.id);a.why=why;BANK.retired.push(a);if(a.gear&&a.gear.length){BANK.gearBox=(BANK.gearBox||[]).concat(a.gear);gearNotes.push(`<b>${esc(a.name)}</b>'s gear (${a.gear.map(id=>esc(GEAR.find(x=>x.id===id).n)).join(', ')}) is back in the gear box.`);delete a.gear}};
+ const notes=[],gearNotes=[],rows=[];let gearN=0;
+ RUN.team.forEach(a=>{a.runs=(a.runs||0)+1;const gone=why=>{BANK.den=BANK.den.filter(x=>x.id!==a.id);a.why=why;BANK.retired.push(a);if(a.gear&&a.gear.length){BANK.gearBox=(BANK.gearBox||[]).concat(a.gear);gearN+=a.gear.length;gearNotes.push(`<b>${esc(a.name)}</b>'s gear (${a.gear.map(id=>esc(GEAR.find(x=>x.id===id).n)).join(', ')}) is back in the gear box.`);delete a.gear}};
   if(a.dead){gone('Fell in the Suburbs on day '+(BANK.day-1));notes.push(`<b>${esc(a.name)}</b> fell and was carried home. Retired to breed.`)}
   else if(a.runs>=3){gone('Retired after three runs');notes.push(`<b>${esc(a.name)}</b> finished a third run and retires to breed.`)}
   else{const risk=FERAL_RISK[a.runs-1]||0;if(!a.feral&&Math.random()*100<risk){a.feral=true;notes.push(`<b>${esc(a.name)}</b> came back <span class="warn">feral</span>. It will sometimes ignore orders.`)}else notes.push(`<b>${esc(a.name)}</b> survived and is now a veteran (${a.runs} of 3 runs used).`)}
+  rows.push({name:a.name,pic:spriteCanvas(a),out:a.dead?'FELL':a.runs>=3?'RETIRED':a.feral&&/feral/.test(notes[notes.length-1])?'FERAL':'READY',col:a.dead?'#c8322b':a.runs>=3?'#a62a4f':a.feral&&/feral/.test(notes[notes.length-1])?'#c8322b':'#2b6b45'});
   delete a.hpNow;delete a.on;delete a.dead;delete a.boost;delete a.boostN;delete a.queasy});
  notes.push(...gearNotes);if(gearNotes.length)notes.push('Tap an animal in the garden to put gear from the box on it.');
  saveBank(BANK);
  const line=won?LINES.landlordDown[0].replace('{c}',CAT):pick(LINES.lose).replace(/\{c\}/g,CAT).replace(/\{s\}/g,(RUN.lastFallen||'rat').toLowerCase());
- const pRUN=RUN;RUN=null;
- scr(`<div class="hero" style="${won?'':'background:#2a1838'}"><div id="eo"></div><h1>${won?'Suburbs conquered':'Run over'}</h1><p style="max-width:36ch"><b class="px">${esc(CAT)}:</b> ${esc(line)}</p></div>
- <div class="pad"><p>Banked this run: <b>£${pRUN.pounds}</b> and <b>${pRUN.gm} Genetic Material</b>. Enemies eaten: ${pRUN.eaten}.</p>
- ${newSeen.length?`<p>New species met: <b>${newSeen.filter(s=>SP[s]).map(s=>SP[s].n).join(', ')}</b>. They can now turn up among your daily recruits.</p>`:''}
- ${notes.map(n=>`<p style="margin:4px 0">${n}</p>`).join('')}
- <div class="xpgain"><p><b>Domination XP +${xpGot}</b></p>${Object.keys(xpLog).map(k=>`<p class="xprow"><span>${XP_WHY[k]||k}</span><span>+${xpLog[k]}</span></p>`).join('')}${xpBar(BANK.xp)}${lvUp?`<p>${esc(CAT)} gained ${lvUp} level${lvUp>1?'s':''}: ${lvUp+Math.floor(levelOf(BANK.xp).l/10)-Math.floor(levelOf(xpWas).l/10)} Tech Point${lvUp>1?'s':''} ${hasAlly('landlord')?'to spend at the Research Institute':'banked'}.</p>`:''}</div>
- <div class="row"><button class="btn" id="again" type="button">${joined?'Carry on':'Back to the garden'}</button></div></div>`);
- $('#eo').appendChild(bigOnyx(3,won?2:5));$('#again').onclick=joined?()=>landlordScene(researchScreen):homeScreen;tutor('end');
+ const pRUN=RUN;RUN=null;const L0=levelOf(xpWas),L1=levelOf(BANK.xp),tpGot=lvUp+Math.floor(L1.l/10)-Math.floor(L0.l/10);
+ /* highlights for the picture box: every new species, then whatever else happened; they take turns */
+ const hl=newSeen.filter(k=>SP[k]).map(k=>{let pic=null;try{pic=spriteCanvas(recruit(k))}catch(_){}return['NEW SPECIES',SP[k].n,pic]});
+ if(joined){const c=document.createElement('canvas');c.width=c.height=64;if(SHEETS.Landlord)c.getContext('2d').drawImage(SHEETS.Landlord,0,0,64,64,0,0,64,64);hl.push(['NEW ALLY','The Landlord',c])}
+ if(lvUp)hl.push(['LEVEL '+L1.l,'+'+tpGot+' Tech Point'+(tpGot===1?'':'s'),null]);
+ if(gearN)hl.push(['GEAR BOX','+'+gearN+' item'+(gearN===1?'':'s'),null]);
+ if(!hl.length)hl.push(['ENEMIES EATEN',String(pRUN.eaten||0),null]);
+ debriefScreen({won,line,rows,cash:pRUN.pounds,gm:pRUN.gm,xp:xpGot,start:L0.l>=100?1:L0.into/L0.need,fill:L1.l>=100?1:L1.into/L1.need,levels:lvUp,hl,
+  stamp:won?'SUBURBS|CONQUERED':'ACCEPTABLE|LOSSES',button:joined?'CARRY ON':'BACK TO GARDEN'},joined?()=>landlordScene(researchScreen):homeScreen);tutor('end');
+}
+/* Run debrief. Marley's Run-Debrief kit: the panel never moves; the stamp lands, the totals count up, the XP bar fills and
+   the highlight fades in. It only shows the settled result: nothing is awarded here. Positions are the kit's layout.json
+   (863 wide) scaled to the converted 448-wide art. The button works on release, at once, and from the keyboard. */
+const DBART={};['panel','top-win','win','loss'].forEach(k=>{(DBART[k]=new Image()).src='art/debrief/'+k+'.png'});
+function debriefScreen(S,done){
+ scr('<div id="debrief"><canvas id="dbc" role="img" aria-label="'+(S.won?'Victory':'Defeat')+'. Run debrief."></canvas><button id="again" type="button">'+esc(S.button)+'</button></div>');
+ const cv=$('#dbc'),g=cv.getContext('2d'),F=448/863,PXF='"Press Start 2P",monospace',ink='#301832',cream='#fff3d8',t0=performance.now();
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,clamp=x=>Math.max(0,Math.min(1,x));
+ const RC={title:[205,38,453,89],portrait:[42,180,298,282],speech:[385,215,407,195],heading:[85,569,350,122],stamp:[464,576,320,106],cash:[234,1206,170,70],gm:[552,1206,212,70],discovery:[85,1306,244,151],category:[351,1310,427,56],species:[351,1383,427,68],xp:[102,1475,658,40],button:[148,1642,567,85]};
+ [708,797,886,977].forEach((y,i)=>RC['row'+i]=[70,y,725,[85,84,86,78][i]]);for(const k in RC)RC[k]=RC[k].map(v=>v*F);
+ let down=false,raf=0,gone=false;
+ const label=(str,size,col,r,align='center')=>{const lines=String(str).split('|'),[x,y,w,h]=r;g.textBaseline='middle';g.textAlign=align;
+  for(;size>6;size--){g.font=size+'px '+PXF;if(lines.every(l=>g.measureText(l).width<=w-6))break}
+  g.fillStyle=col;lines.forEach((l,j)=>g.fillText(l,align==='left'?x+3:align==='right'?x+w-3:x+w/2,Math.round(y+h/2+(j-(lines.length-1)/2)*size*1.45)))};
+ const wrap=(str,size,w)=>{g.font=size+'px '+PXF;const out=[];let cur='';str.split(' ').forEach(wd=>{const t=cur?cur+' '+wd:wd;if(g.measureText(t).width>w&&cur){out.push(cur);cur=wd}else cur=t});if(cur)out.push(cur);return out};
+ function draw(now){if(gone||!cv.isConnected)return;
+  const dpr=Math.min(3,window.devicePixelRatio||1),W=Math.round(cv.clientWidth*dpr),H=Math.round(W*946/448);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+  const k=W/448,t=reduced?5:(now-t0)/1000,prog=1-(1-clamp((t-.64)/1.45))**3;g.setTransform(k,0,0,k,0,0);g.imageSmoothingEnabled=false;
+  if(DBART.panel.complete&&DBART.panel.naturalWidth)g.drawImage(DBART.panel,0,0);else{g.fillStyle='#301832';g.fillRect(0,0,448,946)}
+  if(S.won&&DBART['top-win'].complete)g.drawImage(DBART['top-win'],0,0);
+  if(!reduced&&Math.floor(t*2)%2){g.fillStyle='rgba(18,14,33,.4)';for(const x of [96,767])g.fillRect(Math.round((x-30)*F),Math.round(22*F),Math.round(60*F),Math.round(72*F))}
+  {const im=DBART[S.won?'win':'loss'],r=RC.portrait;if(im.complete&&im.naturalWidth)g.drawImage(im,Math.round(r[0]),Math.round(r[1]))}
+  label(S.won?'VICTORY':'DEFEAT',32,cream,RC.title);
+  {const [x,y,w,h]=RC.speech;let size=12,lines;for(;size>7;size--){lines=wrap(S.line,size,w-10);if(lines.length*size*1.5<=h-6)break}
+   g.font=size+'px '+PXF;g.textAlign='left';g.textBaseline='middle';g.fillStyle=cream;lines.forEach((l,j)=>g.fillText(l,x+5,Math.round(y+h/2+(j-(lines.length-1)/2)*size*1.5)))}
+  label('SQUAD|REPORT',22,ink,RC.heading,'left');
+  S.rows.forEach((r,i)=>{if(i>3)return;const [x,y,w,h]=RC['row'+i];if(r.pic)g.drawImage(r.pic,Math.round(x+6),Math.round(y+h/2-18),36,36);
+   g.font='10px '+PXF;const ow=g.measureText(r.out).width;label(r.name,10,ink,[x+46,y,w-46-ow-12,h],'left');label(r.out,10,r.col,[x,y,w-4,h],'right')});
+  if(t>.17){const f=clamp((t-.17)/.24),sc=1+.23*(1-f)**2-.055*Math.sin(Math.PI*clamp((t-.39)/.12)),[x,y,w,h]=RC.stamp,cx=x+w/2,cy=y+h/2,col=S.won?'#2b6b45':'#c8322b';
+   g.save();g.globalAlpha=f;g.translate(cx,cy);g.rotate(-.18);g.scale(sc,sc);g.translate(-cx,-cy);g.strokeStyle=col;g.lineWidth=4;g.strokeRect(x+2,y+2,w-4,h-4);label(S.stamp,15,col,[x+4,y,w-8,h]);g.restore()}
+  if(!reduced)for(let i=0;i<2;i++){g.fillStyle='#fff3d8';g.fillRect(Math.round((i?550+132*(1-t%1):181+132*(t%1))*F)-3,Math.round(1123*F)-2,6,4)}
+  label('£'+Math.round(S.cash*prog),22,cream,RC.cash);label(Math.round(S.gm*prog)+' GM',20,cream,RC.gm);
+  label('DOMINATION XP   +'+Math.round(S.xp*prog)+' XP',13,cream,RC.xp);
+  {const f=S.start+(S.levels+S.fill-S.start)*clamp((t-1.4)/1.5),n=18*(t>=2.9?S.fill:(S.levels&&f>=S.levels+S.fill?S.fill:f%1));
+   for(let i=0;i<18;i++){const x=Math.round((110+i*36)*F),y=Math.round(1526*F),w=Math.round(32*F),on=Math.ceil(w*clamp(n-i));g.fillStyle='#120e21';g.fillRect(x,y,w,11);if(on>0){g.fillStyle='#4fa04a';g.fillRect(x,y,on,11);g.fillStyle='#b6e36a';g.fillRect(x,y,on,3)}}}
+  {const h=S.hl[reduced?0:Math.floor(Math.max(0,t-.95)/2.6)%S.hl.length],a=reduced?1:clamp(Math.min((t-.95)*3,S.hl.length>1?((t-.95)%2.6)*3:9));g.save();g.globalAlpha=a;
+   if(h[2]){const [x,y,w,hh]=RC.discovery;g.drawImage(h[2],Math.round(x+w/2-32),Math.round(y+hh/2-32),64,64)}
+   label(h[0],16,'#ffb632',RC.category);label(h[1],22,cream,RC.species);g.restore()}
+  {const [x,y,w,h]=RC.button;if(down){g.fillStyle='rgba(48,24,50,.3)';g.fillRect(Math.round(111*F),Math.round(1619*F),Math.round(640*F),Math.round(142*F))}label(S.button,20,ink,[x,y+(down?3:0),w,h])}
+  raf=requestAnimationFrame(draw)}
+ const hit=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*863/r.width,y=(e.clientY-r.top)*1822/r.height;return x>=110&&x<=753&&y>=1616&&y<=1764};
+ const go=()=>{if(gone)return;gone=true;cancelAnimationFrame(raf);done()};
+ cv.onpointerdown=e=>{if(hit(e)){down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}}};cv.onpointercancel=()=>{down=false};
+ cv.onpointerup=e=>{const ok=down&&hit(e);down=false;if(ok)go()};
+ $('#again').onclick=go;$('#again').focus({preventScroll:true});
+ (document.fonts&&document.fonts.load?document.fonts.load('10px "Press Start 2P"'):Promise.resolve()).finally(()=>{raf=requestAnimationFrame(draw)});
 }
 
-/* ---------------- battle setup ---------------- */
 function mkUnit(sp,side,x,y,a){const g=a?a.g:pickLook(sp);const t=sp==='landlord'?SP.landlord:traits(g);
  const s=a?baseStats(a):{hp:t.boss?t.hp:Math.max(3,Math.round(t.hp*.8)),atk:t.atk,def:t.def,spd:t.spd,mov:t.mov,luck:t.luck};
  const u={sp,g,t,side,x,y,dx:x,dy:y,z:0,lx:0,ly:0,flash:0,s,hp:a?Math.min(a.hpNow,s.hp):s.hp,cd:{},st:{},scav:0,face:side==='p'?1:-1,clip:0,clipT:0,a,name:a?a.name:t.wild,flags:a?Object.assign({},a.flags):{},quirks:a?a.quirks:[],cls:a?a.cls:null,id:Math.random()};
