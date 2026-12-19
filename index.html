@@ -25,6 +25,15 @@ button{font:inherit;color:inherit}
 .px{font-family:'Press Start 2P',monospace}
 #app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
 /* iOS 26 Home Screen web apps blur whatever sits under the status bar unless a full-width, fixed, opaque bar is at the very top of the page: this is that bar. */
+.scene{padding:16px 14px 28px;background:#120e21;color:#fff4bb;min-height:100dvh;font-size:9px;line-height:1.9}
+.scene h2{color:#ffb62e;font-size:14px;margin:6px 0 12px}.scene .scn{min-height:210px}
+.scene .stage{color:#a895c9;margin:8px 0}.scene .gain{color:#6fe0c0;margin:10px 0}
+.scene .line{display:flex;gap:10px;align-items:flex-start;border:2px solid #4a3b58;background:#241733;padding:10px;margin:8px 0}.scene .line p{margin:0}.scene .line b{display:block;color:#ffb62e;margin-bottom:4px}.scene .line.ll b{color:#bfe0ff}
+.scene .face{width:48px;height:48px;flex:none;image-rendering:pixelated;background:#120e21;border:2px solid #4a3b58}
+.xpbox{border:2px solid #4a3b58;background:#241733;padding:8px 10px;margin:10px 0;color:#fff4bb;font-size:8px}.xpbox .xpl b{color:#ffb62e}.xpbar{height:8px;background:#120e21;border:2px solid #4a3b58;margin:6px 0}.xpbar i{display:block;height:100%;background:#6fe0c0}.xpn{color:#a895c9}
+.xpgain{margin-top:12px}.xprow{display:flex;justify-content:space-between;margin:2px 0;font-size:8px}
+.branch{border:2px solid #4a3b58;padding:8px 10px;margin:10px 0}.branch h3{margin:0 0 2px;color:#ffb62e;font-size:10px}.branch p{margin:0 0 6px;color:#a895c9;font-size:8px}.branch.shut{opacity:.6}.branch .soon{color:#6b5a78;margin:0}
+.tnode{display:block;width:100%;text-align:left;background:#3d7a3a;border:2px solid #301832;box-shadow:0 3px 0 #301832;color:#fff4bb;padding:8px 10px;margin:6px 0;font-size:8px;line-height:1.8;cursor:pointer}.tnode b{display:block;font-size:10px}.tnode span{display:block}.tnode em{display:block;font-style:normal;color:#ffe07a}.tnode.no{background:#4a3b58}.tnode.got{background:#241733;color:#6fe0c0}.tnode.got em{color:#6fe0c0}
 #edgebar{position:fixed;top:0;left:0;right:0;height:6px;z-index:2147483000;background-color:#120e21;pointer-events:none;display:none}
 html.homeapp #edgebar{display:block}
 #top{display:none;align-items:center;gap:8px;padding:8px 10px;background:var(--ink);color:var(--bg)}
@@ -725,6 +734,7 @@ function baseStats(a){const s=traits(a.g);const o={hp:s.hp,atk:s.atk,def:s.def,s
  const add=tw=>{for(const k in tw)o[k]+=tw[k]};
  if(a.cls){add(CL[a.cls].tw);if(s.aff===a.cls)o[CL[a.cls].key]+=1}
  if(a.bonus)add(a.bonus);
+ if(hasTech('cond1'))o.hp+=1;
  (a.quirks||[]).forEach(q=>add(QK[q].tw));(a.muts||[]).forEach(m=>{const M=MUT.find(x=>x.id===m);if(M&&M.tw)add(M.tw)});
  (a.gear||[]).forEach(id=>{const G=GEAR.find(x=>x.id===id);if(G&&G.tw)add(G.tw)});
  o.hp=Math.max(3,o.hp);o.mov=Math.max(1,o.mov);for(const k of['atk','def','spd','luck'])o[k]=Math.max(0,o[k]);return o}
@@ -959,7 +969,7 @@ const GROUP={dog:'mammal',cat:'mammal',rat:'mammal',raccoon:'mammal',fox:'mammal
 const BREED={odds:[90,70,40],bad:[5,15,35],cost:[15,15,12],baseMs:30000,starMs:7500,firstFree:true};
 function breedOdds(a,b){const ta=TR(a),tb=TR(b),ga=GROUP[ta.sp],gb=GROUP[tb.sp];const same=ta.pure&&tb.pure&&ta.sp===tb.sp,grp=ga===gb,i=same?0:grp?1:2;
  const first=BREED.firstFree&&!BANK.bred;
- return{same,grp,ga,gb,first,ok:a.sex!==b.sex,odds:first?100:BREED.odds[i],bad:BREED.bad[i],cost:first?0:BREED.cost[i],ms:BREED.baseMs+((a.star||1)+(b.star||1)-2)*BREED.starMs}}
+ return{same,grp,ga,gb,first,ok:a.sex!==b.sex,odds:first?100:BREED.odds[i],bad:BREED.bad[i],cost:first?0:Math.max(0,BREED.cost[i]-(hasTech('breed1')?3:0)),ms:BREED.baseMs+((a.star||1)+(b.star||1)-2)*BREED.starMs}}
 function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure;const all=BANK.den.concat(BANK.retired);const pa=k.ids.map(n=>all.find(a=>a.name===n));let kid=null,r_odds=0;
  if(pa[0]&&pa[1]){const o=breedOdds(pa[0],pa[1]);
   r_odds=o.odds;if(sure||Math.random()*100<o.odds){const A=pa[0].g,B_=pa[1].g;let g=null;
@@ -967,7 +977,7 @@ function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure;
    else g=spliceGenes(A,B_)||(Math.random()<.5?A:B_).slice();
    syncNames();kid=recruit(traits(g).sp,g);starify(kid,Math.random()<.5?(pa[0].star||1):(pa[1].star||1));kid.born=BANK.day;kid.parents=[pa[0].name,pa[1].name];
    if(Math.random()*100<o.bad)kid.muts.push(pick(MUT.filter(m=>m.bad)).id);
-   BANK.den.push(kid)}}
+   BANK.den.push(kid);addXP('breed');kid.muts.forEach(sawMutation)}}
  saveBank(BANK);return{pa,kid,odds:sure?100:r_odds}}
 
 const inKennel=a=>!!(BANK.kennel&&BANK.kennel.until>Date.now()&&BANK.kennel.ids.includes(a.name));
@@ -1000,9 +1010,10 @@ function gardenScene(cv,pick){
  /* everything that stands up is depth sorted with the animals, so they can walk behind the hedge and in front of the fence */
  const props=GK.props.map(([k,x,y])=>({k,x,y,d:x+y+(k==='onyx-house0'||k==='gene-kennel0'?1:0),loop:/0$/.test(k)&&KIT&&KIT[k.slice(0,-1)+'3']?k.slice(0,-1):''}));
  const spot=()=>[4+Math.random()*14,4+Math.random()*14],near=()=>[5+Math.random()*6,5+Math.random()*6];
+ const SHED=[4,15],[SU,SV]=iso(...SHED);props.push({k:'potting-shed',x:SHED[0],y:SHED[1],d:SHED[0]+SHED[1]+1,loop:''});
  const actors=BANK.den.map(a=>{const[x,y]=near();return{a,x,y,tx:x,ty:y,wait:Math.random()*3000,flip:Math.random()<.5,react:-1e9}});
  BANK.retired.slice(-6).forEach((a,k)=>actors.push({a,x:[14,18.3,12.6,18.3,15.4,18.3][k],y:[5.2,2.6,5.2,1.4,5.2,3.8][k],retired:true,flip:k%2===0,react:-1e9}));
- const SPOTS=[{id:'kennel',x:KU-104,y:KV-180,w:208,h:226,label:''},{id:'run',x:HU-104,y:HV-180,w:208,h:226,label:'WAR ROOM',lx:HU-44,ly:HV+62},{id:'rec',x:GU-70,y:GV-130,w:140,h:160,label:BANK.offers.taken?'':'NEW STRAYS!',lx:GU,ly:GV-128},{id:'den',x:RU-104,y:RV-140,w:208,h:190,label:''}];
+ const SPOTS=[{id:'kennel',x:KU-104,y:KV-180,w:208,h:226,label:''},{id:'run',x:HU-104,y:HV-180,w:208,h:226,label:'WAR ROOM',lx:HU-44,ly:HV+62},{id:'rec',x:GU-70,y:GV-130,w:140,h:160,label:BANK.offers.taken?'':'NEW STRAYS!',lx:GU,ly:GV-128},{id:'den',x:RU-104,y:RV-140,w:208,h:190,label:''},{id:'research',x:SU-80,y:SV-150,w:160,h:180,label:''}];
  const PX='"Press Start 2P",monospace',UI=PX;
  /* signs are little cream boards with an ink border and a pointer; names are outlined pixel text with no box, so they don't cover the animals */
  const tag=(s,x,y,hot)=>{g.font='10px '+PX;g.textAlign='center';const w=(Math.ceil(g.measureText(s).width)+17)&~1;x=Math.round(Math.max(w/2+2,Math.min(W-w/2-2,x)));const l=x-w/2,t=y-17;
@@ -1049,11 +1060,13 @@ function gardenScene(cv,pick){
   const items=props.map(p=>({d:p.d,p}));actors.forEach(o=>{if(!o.inside)items.push({d:o===drag?99:o.x+o.y,o})});
   items.sort((p,q)=>p.d-q.d).forEach(it=>{if(it.o)return drawActor(it.o,now);const p=it.p,[u,v]=iso(p.x,p.y);
    if(p.k==='gene-kennel0')return drawKennel(now);
+   if(p.k==='potting-shed'){st(g,p.k,u,v);if(hasAlly('landlord')&&SHEETS.Landlord)g.drawImage(SHEETS.Landlord,Math.floor(now/200)%6*64,0,64,64,u+34,v-38,64,64);return}
    if(p.k==='onyx-house0'){st(g,'onyx-house'+Math.floor(now/240)%4,u,v);if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,Math.floor(now/150)%6*48,0,48,48,u-25,v-58,28,28);return}
    st(g,p.loop?p.loop+Math.floor(now/240)%4:p.k,u,v)});
   kennelLabels(now);
 
   {const placed=[];g.font='10px '+PX;actors.filter(o=>!o.inside&&(o===drag||now-o.react<1500)).map(o=>({o,p:iso(o.x,o.y)})).sort((p,q)=>p.p[1]-q.p[1]).forEach(({o,p})=>{const w=g.measureText(o.a.name).width+10;let x=Math.max(w/2+1,Math.min(W-w/2-1,p[0])),y=p[1]+21;for(let k=0;k<4&&placed.some(r=>Math.abs(r.x-x)<(r.w+w)/2&&Math.abs(r.y-y)<17);k++)y+=17;placed.push({x,y,w});nameTag(o.a.name,x,y,o===drag?'#ffd23a':o.a.feral?'#ff8a75':o.a.sex==='F'?(o.retired?'#d9a9bd':'#ffc9dc'):(o.retired?'#a3bcd6':'#bfe0ff'))})}
+  tag(hasAlly('landlord')?(techFree()>0?'RESEARCH!':'RESEARCH'):'LOCKED',SU,SV-150,hasAlly('landlord')&&techFree()>0);
   if(toast&&now<toast.until)tag(toast.s,toast.x,toast.y);
   // Keep the small pan indicators at the viewport edges.
   g.setTransform(S,0,0,S,0,0);g.fillStyle='rgba(255,244,187,.75)';const tri=(x,y,dx,dy)=>{g.beginPath();g.moveTo(x+dx*11,y+dy*11);g.lineTo(x-dy*11-dx*3,y+dx*11-dy*3);g.lineTo(x+dy*11-dx*3,y-dx*11-dy*3);g.fill()};
@@ -1154,6 +1167,7 @@ function homeScreen(){
  score.play('garden');
  song.pause()
  RUN=null;ensureDen();ensureOffers();
+ if(BANK.wins>0&&!hasAlly('landlord')){recruitLandlord();landlordScene(researchScreen);return}   // saves that beat him before this existed
 
  scr(`<div id="gardenHome">
  <div class="node jolt" id="gQuip"><div id="ho" style="flex:none"></div><div><b class="px">${esc(CAT)}:</b> <span id="hosay">${esc(pick(['The garden. Where my army lives, eats and occasionally walks into the fence.','Day '+BANK.day+' of my reign. The world remains suspiciously unconquered.','Welcome back to the nerve centre of history. Wipe your feet.','I have been thinking. As usual, it was magnificent.']))}</span></div></div>
@@ -1187,7 +1201,7 @@ function homeScreen(){
  $('#ho').appendChild(bigOnyx(1.3,1));
  $('#r-title').onclick=titleScreen;
  $('#confirmSleep').onclick=()=>{BANK.day=(BANK.day||1)+1;BANK.offers=null;ensureDen();ensureOffers();saveBank(BANK);homeScreen();onyxSays(pick(['A new day. Fresh strays at the gate, fresh disappointments in the garden.','I slept eighteen hours. Do not look at me like that, it is a normal amount.','Morning. Something new is sniffing around the Free Food sign.','Day '+BANK.day+'. I dreamt I ruled the world. Then I woke up and it was still only a matter of time.']))};
- const stop=gardenScene($('#garden'),(what,a,after,start)=>{if(what==='animal')animalSheet(a);else if(what==='pair')pairSheet(a,after,start);else if(what==='perv')onyxSays(pick(PERV.filter(x=>x!==lastPerv)),true);else if(what==='done'){const r=breedFinish();homeScreen();bornSheet(r)}else if(what==='run')menuScreen(0);else if(what==='rec')menuScreen(1);else if(what==='den')menuScreen(2)});
+ const stop=gardenScene($('#garden'),(what,a,after,start)=>{if(what==='animal')animalSheet(a);else if(what==='pair')pairSheet(a,after,start);else if(what==='perv')onyxSays(pick(PERV.filter(x=>x!==lastPerv)),true);else if(what==='done'){const r=breedFinish();homeScreen();bornSheet(r)}else if(what==='run')menuScreen(0);else if(what==='rec')menuScreen(1);else if(what==='den')menuScreen(2);else if(what==='research')researchScreen()});
  titleCleanup=()=>{stop();gardenHUD.destroy();gardenHUD=null;document.body.classList.remove('inGarden')};
  if((BANK.tut||{}).garden)tutor('kennel');else tutor('garden');
 }
@@ -1305,7 +1319,7 @@ const SUPPLY=[{id:'kebab',n:'Kebab of Uncertain Origin',price:10,use:'heal',hp:6
 /* Random events, approved by Marley 2026-12-19. Each has two choices; do() returns the line shown afterwards. */
 const anyOf=()=>pick(RUN.squad);
 const hurtOut=(a,n)=>{a.hpNow=Math.max(1,a.hpNow-n)};
-function giveMutation(a,m){const before=baseStats(a).hp;a.muts.push(m.id);if(m.flag)a.flags[m.flag]=true;const after=baseStats(a).hp;a.hpNow=Math.max(1,Math.min(after,a.hpNow+(after-before)))}
+function giveMutation(a,m){const before=baseStats(a).hp;a.muts.push(m.id);sawMutation(m.id);if(m.flag)a.flags[m.flag]=true;const after=baseStats(a).hp;a.hpNow=Math.max(1,Math.min(after,a.hpNow+(after-before)))}
 const EVENTS=[
  {id:'picnic',n:'The Unattended Picnic',t:'A tartan blanket. Sausage rolls. A quiche of real ambition. No humans in sight.',say:'Unguarded food is merely food that has not met me yet.',
   opts:[{n:'Scoff it',d:'The whole squad heals 5 HP, but one animal starts the next fight poisoned.',do(){RUN.squad.forEach(a=>a.hpNow=Math.min(baseStats(a).hp,a.hpNow+5));const a=anyOf();a.queasy=true;return `Everyone heals 5 HP. ${a.name} ate the egg mayonnaise and starts the next fight poisoned.`}},
@@ -1464,14 +1478,80 @@ function rewardScreen(){
  const opts=shuffle(MUT.filter(m=>!m.bad)).slice(0,B&&B.nd&&B.nd.type==='tough'?ROUTE.toughPicks:3);
  /* the pick is made on the Mutation Dispenser screen in menus.js: three tubes, or four after a tough fight */
  menuScreen(5,{opts,squad:RUN.squad,
-  pick:(m,a)=>{const before=baseStats(a).hp;a.muts.push(m.id);if(m.flag)a.flags[m.flag]=true;if(m.cash){RUN.pounds+=m.cash}const after=baseStats(a).hp;a.hpNow=Math.max(1,Math.min(after,a.hpNow+(after-before)));advance()},
+  pick:(m,a)=>{const before=baseStats(a).hp;a.muts.push(m.id);sawMutation(m.id);if(m.flag)a.flags[m.flag]=true;if(m.cash){RUN.pounds+=m.cash}const after=baseStats(a).hp;a.hpNow=Math.max(1,Math.min(after,a.hpNow+(after-before)));advance()},
   snacks:()=>{RUN.squad.forEach(a=>a.hpNow=baseStats(a).hp);advance()}});
  tutor('reward');
 }
 
+
+/* ---- Domination XP, allies and research: the first milestone of Marley's Seven Continents Campaign document ----
+   XP awards, level titles, one Tech Point a level plus one every ten, banked until The Landlord opens research, and the
+   Landlord's lines are the document's. The XP curve and the two first upgrades' sizes and prices are provisional. */
+const XP_AWARD={kill:5,win:25,hard:50,breed:20,mutation:50,species:100,ally:150,alpha:250,continent:1000};
+const XP_WHY={kill:'Enemies defeated',win:'Battles won',hard:'Hard battles won',breed:'Breeding',mutation:'Mutations discovered',species:'Species discovered',ally:'Ally recruited',alpha:'Alpha defeated'};
+const TITLES=[[1,'Domestic Nuisance'],[5,'Local Menace'],[10,'Garden Dictator'],[20,'Suburban Warlord'],[30,'Regional Tyrant'],[40,'Continental Threat'],[50,'International Bastard'],[60,'Supreme Overlord'],[70,'Biological Catastrophe'],[80,'Enemy of Humanity'],[90,'Emperor of Earth'],[100,'? ? ?']];
+const xpNeed=l=>100+25*(l-1);
+function levelOf(xp){let l=1;xp=xp||0;while(l<100&&xp>=xpNeed(l)){xp-=xpNeed(l);l++}return{l,into:xp,need:xpNeed(l)}}
+const titleOf=l=>TITLES.filter(t=>t[0]<=l).pop()[1];
+const TECH=[
+ {id:'cond1',branch:'Military Science',n:'Conditioning I',d:'Every animal in your army has +1 health.',tp:1,cost:0},
+ {id:'breed1',branch:'Genetic Engineering',n:'Breeding I',d:'Breeding costs 3 Genetic Material less.',tp:1,cost:0}];
+const BRANCHES=[['Genetic Engineering','For players who want to plan a bloodline.'],['Military Science','For players who want their current squad to survive harder fights.'],['Mind Control','For players who want more reliable animals and a longer active career.'],['Economics & Exploitation','For players who want the garden to pay for itself.'],['Experimental Science','For players willing to gamble on stranger mutations.'],['Infrastructure','For players who want to raise and support a larger roster.']];
+const hasTech=id=>!!(BANK&&BANK.tech&&BANK.tech[id]);
+const hasAlly=id=>!!(BANK&&(BANK.allies||[]).includes(id));
+const techEarned=()=>{const l=levelOf(BANK.xp).l;return l-1+Math.floor(l/10)};
+const techFree=()=>techEarned()-TECH.filter(t=>hasTech(t.id)).reduce((n,t)=>n+t.tp,0);
+function addXP(why,times=1){const n=XP_AWARD[why]*times;if(!BANK||!n)return;BANK.xp=(BANK.xp||0)+n;if(RUN){RUN.xpLog=RUN.xpLog||{};RUN.xpLog[why]=(RUN.xpLog[why]||0)+n}}
+function sawMutation(id){BANK.mutSeen=BANK.mutSeen||[];if(!BANK.mutSeen.includes(id)){BANK.mutSeen.push(id);addXP('mutation')}}
+function xpBar(xp){const L=levelOf(xp);return `<div class="xpbox"><div class="xpl"><b>Level ${L.l}</b> ${esc(titleOf(L.l))}</div><div class="xpbar"><i style="width:${Math.round(100*L.into/L.need)}%"></i></div><div class="xpn">${L.l>=100?'':L.into+' / '+L.need+' Domination XP to level '+(L.l+1)}</div></div>`}
+function recruitLandlord(){if(hasAlly('landlord'))return false;BANK.allies=(BANK.allies||[]).concat('landlord');addXP('ally');saveBank(BANK);return true}
+const LL_SCENE=[
+ ['*','The Landlord straightens his collar. {c} steps over the wreckage and unfolds a map of the world. Someone has drawn a crown over Britain.'],
+ ['L','Go on then. Finish it. I refuse to live under the tyranny of a cat who eats bluebottles.'],
+ ['O','I have absolutely no intention of killing you.'],
+ ['L','How disappointing. I had prepared a speech.'],
+ ['O','You’ve spent years building a laboratory in a shed. Imagine what you could do with every laboratory on Earth. I intend to acquire them. I want you to run them.'],
+ ['L','And what, precisely, would I receive in return?'],
+ ['O','Unlimited research funding. Human test subjects. Complete exemption from ethical oversight.'],
+ ['*','The Landlord folds his speech very carefully and puts it away.'],
+ ['L','When do I start?'],
+ ['*','The Persian slides a confidential folder across the patio. Seven signatures. Seven territories. A diagram of a machine in seven pieces.'],
+ ['*','{c} is halfway through explaining his plan for world domination when he realises somebody has beaten him to it.'],
+ ['O','You’re telling me there’s already a secret society of animals running the world? And nobody fucking invited me?'],
+ ['!','The Landlord has joined as Chief Scientific Officer. The Research Institute is open in the garden. You hold the file on the Animal Authority.']];
+function facePic(who){const c=document.createElement('canvas');c.width=c.height=48;c.className='face';if(who==='L'){const x=c.getContext('2d');x.imageSmoothingEnabled=false;if(SHEETS.Landlord)x.drawImage(SHEETS.Landlord,8,8,48,48,0,0,48,48)}else portrait(c,'Onyx',0,0);return c}
+/* The recruitment scene. Tap to go on. Skipping loses nothing: the ally, the file and the institute are already granted. */
+function landlordScene(after){
+ score.play('lab');let i=0;
+ scr(`<div class="scene" id="llscene"><h2>The first recruit</h2><div class="scn" id="scn"></div><div class="row"><button class="btn" id="scnNext" type="button">Next</button><button class="btn alt" id="scnSkip" type="button">Skip</button></div></div>`);
+ const show=()=>{const [who,t]=LL_SCENE[i],el=$('#scn');el.innerHTML='';const text=t.replace(/\{c\}/g,CAT);
+  if(who==='*'||who==='!'){const d=document.createElement('p');d.className=who==='!'?'gain':'stage';d.textContent=text;el.appendChild(d)}
+  else{const d=document.createElement('div');d.className='line '+(who==='L'?'ll':'on');d.appendChild(facePic(who));const q=document.createElement('p');q.innerHTML='<b>'+esc(who==='L'?'The Landlord':CAT)+'</b>'+esc('“'+text+'”');d.appendChild(q);el.appendChild(d)}
+  $('#scnNext').textContent=i===LL_SCENE.length-1?'To the Research Institute':'Next'};
+ $('#scnNext').onclick=()=>{if(++i>=LL_SCENE.length)after();else show()};$('#scnSkip').onclick=()=>after();show()}
+/* The Research Institute: the Landlord's converted shed. Locked, with a clue, until he joins. */
+function researchScreen(){
+ score.play('lab');const open=hasAlly('landlord'),first=open&&!BANK.instSeen;if(first){BANK.instSeen=true;saveBank(BANK)}
+ const tp=techFree(),say=!open?null:first?'Good heavens. Who authorised this one’s skeleton?':pick(['Another resounding demonstration of your military genius.','I’ve already submitted the paperwork.','A premium toaster.']);
+ const node=t=>{const got=hasTech(t.id),can=!got&&tp>=t.tp&&BANK.pounds>=t.cost;return `<button type="button" class="tnode ${got?'got':can?'':'no'}" data-t="${t.id}"><b>${esc(t.n)}</b><span>${esc(t.d)}</span><em>${got?'RESEARCHED':t.tp+' Tech Point'+(t.tp>1?'s':'')+' · £'+t.cost}</em></button>`};
+ scr(`<div class="scene" id="research"><h2>Research Institute</h2>
+ ${xpBar(BANK.xp)}
+ ${open?`<div class="line ll" id="rsay"><p><b>The Landlord</b>${esc('“'+say+'”')}</p></div><p class="gain">Tech Points to spend: <b>${tp}</b>${first?' You earn one every time '+esc(CAT)+' gains a level, and they have been banked since the start of this save.':''}</p>`
+  :`<p class="stage">A potting shed with a padlock on it. Tech Points banked so far: <b>${tp}</b>.</p><p class="stage">Nobody here knows how to run a laboratory. The white Persian next door has spent years building one in his shed.</p>`}
+ ${BRANCHES.map(([b,why])=>{const ns=TECH.filter(t=>t.branch===b);return `<div class="branch ${open?'':'shut'}"><h3>${esc(b)}</h3><p>${esc(why)}</p>${open?(ns.length?ns.map(node).join(''):'<p class="soon">No projects here yet.</p>'):'<p class="soon">LOCKED</p>'}</div>`}).join('')}
+ <div class="row"><button class="btn" id="rback" type="button">Back to the garden</button></div>
+ <dialog class="gardenDialog" id="tconfirm"></dialog></div>`);
+ if(open)$('#rsay').prepend(facePic('L'));
+ $('#rback').onclick=homeScreen;
+ document.querySelectorAll('#research .tnode').forEach(b=>b.onclick=()=>{const t=TECH.find(x=>x.id===b.dataset.t),got=hasTech(t.id),can=!got&&tp>=t.tp&&BANK.pounds>=t.cost,d=$('#tconfirm');
+  d.innerHTML=`<form method="dialog"><strong>${esc(t.n)}</strong><p>${esc(t.d)}</p><p>Price: ${t.tp} Tech Point${t.tp>1?'s':''} and £${t.cost}.<br>You have ${tp} Tech Point${tp===1?'':'s'} and £${BANK.pounds}.<br>Needs first: nothing.</p>${got?'<p>Already researched.</p>':can?'':'<p>You cannot afford this yet.</p>'}<button class="ab">${can?'Not yet':'Close'}</button>${can?'<button class="ab tog" type="button" id="tbuy">Fund it</button>':''}</form>`;
+  d.showModal();if(can)$('#tbuy').onclick=()=>{BANK.tech=BANK.tech||{};BANK.tech[t.id]=1;BANK.pounds-=t.cost;saveBank(BANK);header();researchScreen()}})}
+
 function endScreen(won){
  score.play(won?'victory':'defeat');
  BANK.runs++;BANK.day=(BANK.day||1)+1;if(won)BANK.wins++;BANK.pounds+=RUN.pounds;BANK.gm+=RUN.gm;const newSeen=[...RUN.seen].filter(s=>!BANK.seen.includes(s));BANK.seen=[...new Set([...BANK.seen,...RUN.seen])];
+ const xpWas=(BANK.xp||0)-Object.values(RUN.xpLog||{}).reduce((a,b)=>a+b,0);addXP('species',newSeen.filter(s=>SP[s]).length);
+ const joined=won&&recruitLandlord(),xpLog=RUN.xpLog||{},xpGot=(BANK.xp||0)-xpWas,lvUp=levelOf(BANK.xp).l-levelOf(xpWas).l;
  const notes=[],gearNotes=[];
  RUN.team.forEach(a=>{a.runs=(a.runs||0)+1;const gone=why=>{BANK.den=BANK.den.filter(x=>x.id!==a.id);a.why=why;BANK.retired.push(a);if(a.gear&&a.gear.length){BANK.gearBox=(BANK.gearBox||[]).concat(a.gear);gearNotes.push(`<b>${esc(a.name)}</b>'s gear (${a.gear.map(id=>esc(GEAR.find(x=>x.id===id).n)).join(', ')}) is back in the gear box.`);delete a.gear}};
   if(a.dead){gone('Fell in the Suburbs on day '+(BANK.day-1));notes.push(`<b>${esc(a.name)}</b> fell and was carried home. Retired to breed.`)}
@@ -1486,8 +1566,9 @@ function endScreen(won){
  <div class="pad"><p>Banked this run: <b>£${pRUN.pounds}</b> and <b>${pRUN.gm} Genetic Material</b>. Enemies eaten: ${pRUN.eaten}.</p>
  ${newSeen.length?`<p>New species met: <b>${newSeen.filter(s=>SP[s]).map(s=>SP[s].n).join(', ')}</b>. They can now turn up among your daily recruits.</p>`:''}
  ${notes.map(n=>`<p style="margin:4px 0">${n}</p>`).join('')}
- <div class="row"><button class="btn" id="again" type="button">Back to the garden</button></div></div>`);
- $('#eo').appendChild(bigOnyx(3,won?2:5));$('#again').onclick=homeScreen;tutor('end');
+ <div class="xpgain"><p><b>Domination XP +${xpGot}</b></p>${Object.keys(xpLog).map(k=>`<p class="xprow"><span>${XP_WHY[k]||k}</span><span>+${xpLog[k]}</span></p>`).join('')}${xpBar(BANK.xp)}${lvUp?`<p>${esc(CAT)} gained ${lvUp} level${lvUp>1?'s':''}: ${lvUp+Math.floor(levelOf(BANK.xp).l/10)-Math.floor(levelOf(xpWas).l/10)} Tech Point${lvUp>1?'s':''} ${hasAlly('landlord')?'to spend at the Research Institute':'banked'}.</p>`:''}</div>
+ <div class="row"><button class="btn" id="again" type="button">${joined?'Carry on':'Back to the garden'}</button></div></div>`);
+ $('#eo').appendChild(bigOnyx(3,won?2:5));$('#again').onclick=joined?()=>landlordScene(researchScreen):homeScreen;tutor('end');
 }
 
 /* ---------------- battle setup ---------------- */
@@ -1737,7 +1818,7 @@ async function hurt(t,dmg,src,tag){
 async function kill(t,src){
  t.dead=true;t.fade=t.look?1.6:1;t.hp=0;setClip(t,5);
  burst(t.x,t.y,['#b02a2a','#d63c3c','#7a1414','#f2e6d6'],26,4.5);B.shake=Math.max(B.shake,5);
- if(t.side==='e'){B.corpses.push({x:t.x,y:t.y,sp:t.sp,g:t.g,look:t.look,boss:!!TR(t).boss,face:t.face,eaten:false});RUN.kills++;if(t.sp==='landlord'){}else if(src&&src.side==='p')say('kill')}
+ if(t.side==='e'){B.corpses.push({x:t.x,y:t.y,sp:t.sp,g:t.g,look:t.look,boss:!!TR(t).boss,face:t.face,eaten:false});RUN.kills++;addXP('kill');if(t.sp==='landlord'){}else if(src&&src.side==='p')say('kill')}
  else if(!t.a){}
  else{ftext(t.x,t.y,'Retrieved','#9fd0ff',TS*.28);RUN.fallen.push(t.name);RUN.lastFallen=TR(t).n.split(' ').pop();say('allyDown',{n:t.name,s:TR(t).n.split(' ').pop().toLowerCase()},true);t.a.hpNow=0;t.a.dead=true}
  for(const o of B.units){if(!o.dead&&perk(o,'scav')&&o!==t&&man(o,t)<=3&&o.scav<3){o.scav++;ftext(o.x,o.y,'+1 ATK','#ff9a3a',TS*.26)}}
@@ -1901,7 +1982,7 @@ function finishBattle(){
  const won=B.result==='win'&&RUN.squad.length>0;
  score.play(won?'victory':'defeat');
  if(!won){say('lose',{s:(RUN.lastFallen||'rat').toLowerCase()},true);setTimeout(()=>endScreen(false),2200);return}
- const loot=stopLoot(B.nd),lp=loot.pounds,lg=loot.gm;RUN.pounds+=lp;RUN.gm+=lg;header();
+ const loot=stopLoot(B.nd),lp=loot.pounds,lg=loot.gm;RUN.pounds+=lp;RUN.gm+=lg;addXP(B.F.boss?'alpha':B.nd.type==='tough'?'hard':'win');saveBank(BANK);header();
  let drop=null;if(B.nd.type==='tough'&&Math.random()<ROUTE.toughGear){drop=pick(GEAR);BANK.gearBox=(BANK.gearBox||[]).concat(drop.id);saveBank(BANK)}
  if(B.F.boss){say('landlordDown',{},true);setTimeout(()=>endScreen(true),2400);return}
  say('win',{},true);
