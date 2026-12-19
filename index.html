@@ -817,7 +817,7 @@ function baseStats(a){const s=traits(a.g);const o={hp:s.hp,atk:s.atk,def:s.def,s
  const add=tw=>{for(const k in tw)o[k]+=tw[k]};
  if(a.cls){add(CL[a.cls].tw);if(s.aff===a.cls)o[CL[a.cls].key]+=1}
  if(a.bonus)add(a.bonus);
- if(hasTech('cond1'))o.hp+=1;
+ if(hasTech('cond1'))o.hp+=1;if(hasTech('hide'))o.def+=1;if(hasTech('paws'))o.spd+=1;if(hasTech('brute'))o.atk+=1;
  (a.quirks||[]).forEach(q=>add(QK[q].tw));(a.muts||[]).forEach(m=>{const M=MUT.find(x=>x.id===m);if(M&&M.tw)add(M.tw)});
  (a.gear||[]).forEach(id=>{const G=GEAR.find(x=>x.id===id);if(G&&G.tw)add(G.tw)});
  o.hp=Math.max(3,o.hp);o.mov=Math.max(1,o.mov);for(const k of['atk','def','spd','luck'])o[k]=Math.max(0,o[k]);return o}
@@ -1071,16 +1071,26 @@ const BREED={odds:[90,70,40],bad:[5,15,35],cost:[15,15,12],baseMs:30000,starMs:7
 window.ROE_LIMITS={den:12,retired:6};const denFull=()=>BANK.den.length>=ROE_LIMITS.den;
 function breedOdds(a,b){const ta=TR(a),tb=TR(b),ga=GROUP[ta.sp],gb=GROUP[tb.sp];const same=ta.pure&&tb.pure&&ta.sp===tb.sp,grp=ga===gb,i=same?0:grp?1:2;
  const first=BREED.firstFree&&!BANK.bred;
- return{same,grp,ga,gb,first,full:denFull(),ok:a.sex!==b.sex,odds:first?100:BREED.odds[i],bad:BREED.bad[i],cost:first?0:Math.max(0,BREED.cost[i]-(hasTech('breed1')?3:0)),ms:BREED.baseMs+((a.star||1)+(b.star||1)-2)*BREED.starMs}}
-function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure;const all=BANK.den.concat(BANK.retired);const pa=k.ids.map(n=>all.find(a=>a.name===n));let kid=null,r_odds=0;
- if(pa[0]&&pa[1]){const o=breedOdds(pa[0],pa[1]);
-  r_odds=o.odds;if(sure||Math.random()*100<o.odds){const A=pa[0].g,B_=pa[1].g;let g=null;
+ return{same,grp,ga,gb,first,full:denFull(),ok:a.sex!==b.sex,odds:first?100:Math.min(100,BREED.odds[i]+(hasTech('fertility')?10:0)),bad:Math.round(BREED.bad[i]*(hasTech('dna')?.5:1)),cost:first?0:Math.max(0,BREED.cost[i]-(hasTech('breed1')?3:0)),ms:BREED.baseMs+((a.star||1)+(b.star||1)-2)*BREED.starMs}}
+/* how many species a set of genes mixes: each part belongs to the species whose stock looks carry it */
+const PART_SP=[0,1,2,3,4,5].map(i=>{const m={};for(const sp in GENES)if(sp!=='landlord')GENES[sp].forEach(g=>{if(!(g[i] in m))m[g[i]]=sp});return m});
+const speciesIn=g=>new Set(g.slice(0,6).map((v,i)=>PART_SP[i][v]||'?')).size;
+const GOD_GM=10,PART_SLOT=[['HEAD',5],['BODY',2],['FRONT LEGS',3],['HIND LEGS',1],['TAIL',0],['EARS',4]];
+function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure||!!k.god;const all=BANK.den.concat(BANK.retired);const pa=k.ids.map(n=>all.find(a=>a.name===n));let kid=null,twin=null,r_odds=0;
+ if(pa[0]&&pa[1]){const o=breedOdds(pa[0],pa[1]);const A=pa[0].g,B_=pa[1].g;
+  const genes=()=>{let g=null;const cap=hasTech('hybrids')?3:Math.max(2,speciesIn(A),speciesIn(B_));
    if(o.same){const base=Math.random()<.5?A:B_;g=base.map((v,i)=>i<6?v:(Math.random()<.5?A[i]:B_[i]));if(!validGenes(g))g=base.slice()}
-   else g=spliceGenes(A,B_)||(Math.random()<.5?A:B_).slice();
-   syncNames();kid=recruit(traits(g).sp,g);starify(kid,Math.random()<.5?(pa[0].star||1):(pa[1].star||1));kid.born=BANK.day;kid.bd=BANK.day;kid.parents=[pa[0].name,pa[1].name];
-   if(Math.random()*100<o.bad)kid.muts.push(pick(MUT.filter(m=>m.bad)).id);
-   BANK.den.push(kid);addXP('breed');kid.muts.forEach(sawMutation)}}
- saveBank(BANK);return{pa,kid,odds:sure?100:r_odds}}
+   else{for(let t=0;t<8;t++){g=spliceGenes(A,B_);if(g&&speciesIn(g)<=cap)break;g=null}g=g||(Math.random()<.5?A:B_).slice()}
+   /* Inheritance: one chosen part from the chosen parent, if the result can still be drawn */
+   if(k.keep&&hasTech('inherit')){const g2=g.slice();g2[k.keep[0]]=pa[k.keep[1]].g[k.keep[0]];if(validGenes(g2))g=g2}
+   return g};
+  const make=()=>{const g=genes();syncNames();const c=recruit(traits(g).sp,g);const hi=Math.max(pa[0].star||1,pa[1].star||1),lo=Math.min(pa[0].star||1,pa[1].star||1);
+   starify(c,Math.random()<(hasTech('genes')?.8:.5)?hi:lo);c.born=BANK.day;c.bd=BANK.day;c.parents=[pa[0].name,pa[1].name];
+   if(!k.god&&Math.random()*100<o.bad)c.muts.push(pick(MUT.filter(m=>m.bad)).id);
+   BANK.den.push(c);c.muts.forEach(sawMutation);return c};
+  r_odds=o.odds;if(sure||Math.random()*100<o.odds){kid=make();addXP('breed');
+   if(hasTech('twins')&&!denFull()&&Math.random()<.15)twin=make()}}
+ saveBank(BANK);return{pa,kid,twin,odds:sure?100:r_odds}}
 
 const inKennel=a=>!!(BANK.kennel&&BANK.kennel.until>Date.now()&&BANK.kennel.ids.includes(a.name));
 const PERV=['They are busy. So, apparently, are you. Pervert.','Stop tapping the kennel, you absolute creep.','I am conducting science in there. You are conducting yourself like a weirdo.','No, you may not watch. What is wrong with you?','Every tap is logged. The file is labelled "Deviant".','It is two animals in a shed, not a matinee. Move along, pervert.','Knock again and I shall have you neutered.','I have seen things through that door I cannot unsee. You want to see them on purpose. Creep.','Privacy is a basic right. Not theirs, obviously. But you are still a weirdo.','Do you press your face against other people\'s windows as well? Do not answer that.','Hands where I can see them, you grubby little voyeur.','I would say get a hobby, but I fear this is the hobby.'];
@@ -1283,7 +1293,7 @@ function pairSheet(pair,after,start){
 }
 function bornSheet(r){const dlg=$('#petsheet'),k=r.kid;const names=r.pa.filter(Boolean).map(a=>esc(a.name)).join(' and ');
  if(k){const badm=k.muts.map(id=>MUT.find(m=>m.id===id)).filter(m=>m&&m.bad);
-  dlg.innerHTML=`<div class="card on" style="cursor:default" id="psc"><div class="nm" style="font-size:11px">A new arrival</div><p style="margin:4px 0 8px"><b class="px">${esc(CAT)}:</b> ${esc(badm.length?'It lives. It is also wrong, in at least one measurable way. Welcome, '+k.name+'.':pick(['Behold, '+k.name+'. Mine. I did this. They helped a little.','It has the correct number of most things. Welcome, '+k.name+'.','Another soldier for the cause. Do stop licking that, '+k.name+'.']))}</p><p class="muted" style="margin:0 0 8px">Offspring of ${names}. It has joined the garden.</p></div><button type="button" class="btn" id="psx" style="margin-top:12px">Back to the garden</button>`;
+  dlg.innerHTML=`<div class="card on" style="cursor:default" id="psc"><div class="nm" style="font-size:11px">A new arrival</div><p style="margin:4px 0 8px"><b class="px">${esc(CAT)}:</b> ${esc(badm.length?'It lives. It is also wrong, in at least one measurable way. Welcome, '+k.name+'.':pick(['Behold, '+k.name+'. Mine. I did this. They helped a little.','It has the correct number of most things. Welcome, '+k.name+'.','Another soldier for the cause. Do stop licking that, '+k.name+'.']))}</p><p class="muted" style="margin:0 0 8px">Offspring of ${names}. It has joined the garden.${r.twin?' <b>Twins!</b> '+esc(r.twin.name)+' came out as well and is waiting in the garden.':''}</p></div><button type="button" class="btn" id="psx" style="margin-top:12px">Back to the garden</button>`;
   const d=$('#psc');d.appendChild(spriteCanvas(k));d.insertAdjacentHTML('beforeend',animalCard(k,`${dossierHTML(k,false)}${geneticsHTML(k)}${partsHTML(k.g)}`))}
  else dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm" style="font-size:11px">No offspring this time</div><p style="margin:4px 0 0"><b class="px">${esc(CAT)}:</b> ${esc(pick(['All that rocking, and nothing to show for it. I want my Genetic Material back.','No offspring. They assure me they tried. I have my doubts.','A complete waste of a kennel. Try again, and this time mean it.']))}</p><p class="muted" style="margin:8px 0 0">No offspring this time. ${names} had a ${r.odds}% chance and it did not come off. The Genetic Material is spent. You can try the same pair again.</p></div><button type="button" class="btn" id="psx" style="margin-top:12px">Back to the garden</button>`;
  $('#psx').onclick=()=>dlg.close();openSheet(dlg)}
@@ -1449,7 +1459,8 @@ function squadScreen(){
 
 /* ---------------- the route: six stops, forward only, with forks ----------------
    ROUTE holds every tunable number. Rows 1 and 6 are fixed (first fight, boss); rows 2 to 5 fork. */
-const ROUTE={rows:6,budget:[4,5,6,7,8],toughBudget:3,toughGM:3,toughPicks:4,toughGear:.25,maxRests:2,width:[1,2,3,3,2,1]};
+/* Marley 2026-12-19 22:23: runs slightly longer (8 stops, was 6) and Genetic Material rewards down a quarter */
+const ROUTE={rows:8,budget:[4,4,4,5,5,5,6],toughBudget:3,toughGM:2,toughPicks:4,toughGear:.25,maxRests:3,width:[1,2,3,3,3,3,2,1],gmCut:.6,eatGM:1};
 /* Shop supplies, approved by Marley 2026-12-19. use: 'heal' works at once, 'boost' lasts one fight, 'revive' gets a fallen animal up. */
 const GEAR=[{id:'foil',n:'Tin Foil Hat',price:35,d:'The wearer cannot be startled, stunned or hissed at.'},
  {id:'collar',n:'Spiked Collar',price:35,d:'Anything that hits the wearer up close takes 1 damage.'},
@@ -1629,7 +1640,7 @@ const RT_GLYPH={fight:['X.......X','.X.....X.','..X...X..','...X.X...','....X...
  boss:['.........','X...X...X','XX.XXX.XX','XXXXXXXXX','XXXXXXXXX','.XXXXXXX.','.........','.XXXXXXX.','.........'],
  tick:['.........','.......XX','......XX.','.....XX..','XX..XX...','.XXXX....','..XX.....','.........','.........']};
 /* What a stop pays, as shown on the map. Keep in step with finishBattle. */
-function stopLoot(nd){return{pounds:15+5*nd.r,gm:4+nd.foes.length*2+(nd.type==='tough'?ROUTE.toughGM:0)}}
+function stopLoot(nd){return{pounds:15+5*nd.r,gm:Math.max(1,Math.round((4+nd.foes.length*2)*ROUTE.gmCut))+(nd.type==='tough'?ROUTE.toughGM:0)}}
 function stopReward(nd){if(nd.type==='rest')return'full health';if(nd.type==='shop')return'things to buy';if(nd.type==='event')return'unknown';
  const l=stopLoot(nd);return nd.type==='boss'?`£${l.pounds}, ${l.gm} GM`:nd.type==='tough'?`£${l.pounds}, ${l.gm} GM (+${ROUTE.toughGM}), bonus from ${ROUTE.toughPicks}, ${Math.round(ROUTE.toughGear*100)}% gear`:`£${l.pounds}, ${l.gm} GM, bonus from 3`}
 function routeScreen(){
@@ -1644,7 +1655,7 @@ function routeScreen(){
  <div class="legend" id="rtLegend"></div>
  <h2 style="margin:14px 12px 0;font-size:11px;color:#fff3d8">Squad</h2><div class="cards" id="sq" style="padding:0 12px 16px"></div></div>`);
  const cv=$('#rtc'),g=cv.getContext('2d'),box=$('#routemap');let S=1;
- const X=nd=>Math.round(112+(nd.k-(rows[nd.r].length-1)/2)*52),Y=nd=>Math.round(250-nd.r*34);
+ const X=nd=>Math.round(112+(nd.k-(rows[nd.r].length-1)/2)*52),Y=nd=>Math.round(250-nd.r*170/(rows.length-1));
  const P=(x,y,w,h,c)=>{g.fillStyle=c;const x0=Math.round(x*S),y0=Math.round(y*S);g.fillRect(x0,y0,Math.round((x+w)*S)-x0,Math.round((y+h)*S)-y0)};
  const disc=(cx,cy,r,c)=>{for(let dy=-r;dy<=r;dy++){const w=Math.floor(Math.sqrt(r*r+r-dy*dy));P(cx-w,cy+dy,w*2+1,1,c)}};
  const glyph=(k,cx,cy,c)=>RT_GLYPH[k].forEach((row,j)=>{for(let i=0;i<9;i++)if(row[i]==='X')P(cx-4+i,cy-4+j,1,1,c)});
@@ -1695,38 +1706,39 @@ function rewardScreen(){
    Landlord's lines are the document's. The XP curve and the two first upgrades' sizes and prices are provisional. */
 const XP_AWARD={kill:5,win:25,hard:50,breed:20,mutation:50,species:100,ally:150,alpha:250,continent:1000};
 const XP_WHY={kill:'Enemies defeated',win:'Battles won',hard:'Hard battles won',breed:'Breeding',mutation:'Mutations discovered',species:'Species discovered',ally:'Ally recruited',alpha:'Alpha defeated'};
-const TITLES=[[1,'Domestic Nuisance'],[5,'Local Menace'],[10,'Garden Dictator'],[20,'Suburban Warlord'],[30,'Regional Tyrant'],[40,'Continental Threat'],[50,'International Bastard'],[60,'Supreme Overlord'],[70,'Biological Catastrophe'],[80,'Enemy of Humanity'],[90,'Emperor of Earth'],[100,'? ? ?']];
-const xpNeed=l=>100+25*(l-1);
-function levelOf(xp){let l=1;xp=xp||0;while(l<100&&xp>=xpNeed(l)){xp-=xpNeed(l);l++}return{l,into:xp,need:xpNeed(l)}}
+/* Marley 2026-12-19 22:23: level cap 50 (was 100) and slower levelling; the document's titles are spread over 50 levels */
+const LEVEL_CAP=50,TITLES=[[1,'Domestic Nuisance'],[3,'Local Menace'],[5,'Garden Dictator'],[10,'Suburban Warlord'],[15,'Regional Tyrant'],[20,'Continental Threat'],[25,'International Bastard'],[30,'Supreme Overlord'],[35,'Biological Catastrophe'],[40,'Enemy of Humanity'],[45,'Emperor of Earth'],[50,'? ? ?']];
+const xpNeed=l=>500+150*(l-1);
+function levelOf(xp){let l=1;xp=xp||0;while(l<LEVEL_CAP&&xp>=xpNeed(l)){xp-=xpNeed(l);l++}return{l,into:xp,need:xpNeed(l)}}
 const titleOf=l=>TITLES.filter(t=>t[0]<=l).pop()[1];
 const TECH=[
  /* id is the save key and must never change. icon = cell in art/research/icons.png; req = ids needed first.
-    soon:1 = Marley's example project, shown in the tree but not fundable until its mechanic is built. */
+    soon:1 = shown in the tree but not fundable until its mechanic is built (none at the moment: all 16 are built, 2026-12-19). */
  {id:'breed1',branch:'Genetic Engineering',n:'Breeding I',d:'Breeding costs 3 Genetic Material less.',tp:1,cost:0,icon:0,req:[]},
- {id:'twins',branch:'Genetic Engineering',n:'Twins',d:'Gain a small chance of twins.',tp:2,cost:0,icon:8,req:['breed1'],soon:1},
- {id:'genes',branch:'Genetic Engineering',n:'Strong Genes',d:'Improve the odds of higher-star offspring.',tp:2,cost:0,icon:11,req:['breed1'],soon:1},
- {id:'dna',branch:'Genetic Engineering',n:'Steady DNA',d:'Reduce the risk of harmful mutations.',tp:1,cost:0,icon:4,req:['breed1'],soon:1},
- {id:'fertility',branch:'Genetic Engineering',n:'Fertility',d:'Increase breeding success.',tp:2,cost:0,icon:7,req:['twins'],soon:1},
- {id:'inherit',branch:'Genetic Engineering',n:'Inheritance',d:'Choose one inherited body part.',tp:3,cost:0,icon:0,req:['genes'],soon:1},
- {id:'hybrids',branch:'Genetic Engineering',n:'Hybrids',d:'Unlock three-species hybrids.',tp:3,cost:0,icon:2,req:['dna'],soon:1},
- {id:'god',branch:'Genetic Engineering',n:'Playing God',d:'Guarantee selected traits for an extra breeding fee.',tp:5,cost:0,icon:7,req:['fertility','inherit','hybrids'],soon:1,ult:1},
+ {id:'twins',branch:'Genetic Engineering',n:'Twins',d:'15% chance of twins when a litter arrives, if the garden has room.',tp:2,cost:0,icon:8,req:['breed1']},
+ {id:'genes',branch:'Genetic Engineering',n:'Strong Genes',d:'Offspring take the better parent’s stars 4 times in 5, up from half the time.',tp:2,cost:0,icon:11,req:['breed1']},
+ {id:'dna',branch:'Genetic Engineering',n:'Steady DNA',d:'Halves the risk of a harmful mutation in offspring.',tp:1,cost:0,icon:4,req:['breed1']},
+ {id:'fertility',branch:'Genetic Engineering',n:'Fertility',d:'+10% chance of offspring from every pairing.',tp:2,cost:0,icon:7,req:['twins']},
+ {id:'inherit',branch:'Genetic Engineering',n:'Inheritance',d:'In the Gene Lab, GENE SPLICER lets you pick one body part and which parent it comes from.',tp:3,cost:0,icon:0,req:['genes']},
+ {id:'hybrids',branch:'Genetic Engineering',n:'Hybrids',d:'Offspring may mix body parts from three species. Without this, two at most.',tp:3,cost:0,icon:2,req:['dna']},
+ {id:'god',branch:'Genetic Engineering',n:'Playing God',d:'In the Gene Splicer, PLAY GOD costs 10 GM more: offspring is certain, with no harmful mutation.',tp:5,cost:0,icon:7,req:['fertility','inherit','hybrids'],ult:1},
  {id:'cond1',branch:'Military Science',n:'Conditioning I',d:'Every animal in your army has +1 health.',tp:1,cost:0,icon:8,req:[]},
- {id:'hide',branch:'Military Science',n:'Thick Hide',d:'Every animal in your army gains 1 Defence.',tp:2,cost:0,icon:9,req:['cond1'],soon:1},
- {id:'paws',branch:'Military Science',n:'Quick Paws',d:'Every animal in your army gains 1 Speed.',tp:1,cost:0,icon:10,req:['cond1'],soon:1},
- {id:'brute',branch:'Military Science',n:'Brute Force',d:'Every animal in your army gains 1 Attack.',tp:2,cost:0,icon:11,req:['cond1'],soon:1},
- {id:'last',branch:'Military Science',n:'Last Stand',d:'Gain a chance to survive a lethal hit with 1 HP.',tp:3,cost:0,icon:12,req:['hide'],soon:1},
- {id:'first',branch:'Military Science',n:'First Strike',d:'Move one extra tile on the opening turn.',tp:2,cost:0,icon:14,req:['paws'],soon:1},
- {id:'heavy',branch:'Military Science',n:'Heavy Hit',d:'Increase the chance of a critical hit.',tp:3,cost:0,icon:13,req:['brute'],soon:1},
- {id:'frenzy',branch:'Military Science',n:'War Frenzy',d:'Your entire squad gains extra attack on the first turn.',tp:5,cost:0,icon:15,req:['last','first','heavy'],soon:1,ult:1}];
+ {id:'hide',branch:'Military Science',n:'Thick Hide',d:'Every animal in your army gains 1 Defence.',tp:2,cost:0,icon:9,req:['cond1']},
+ {id:'paws',branch:'Military Science',n:'Quick Paws',d:'Every animal in your army gains 1 Speed.',tp:1,cost:0,icon:10,req:['cond1']},
+ {id:'brute',branch:'Military Science',n:'Brute Force',d:'Every animal in your army gains 1 Attack.',tp:2,cost:0,icon:11,req:['cond1']},
+ {id:'last',branch:'Military Science',n:'Last Stand',d:'Once a fight, each animal has a 1 in 4 chance to survive a lethal hit on 1 HP.',tp:3,cost:0,icon:12,req:['hide']},
+ {id:'first',branch:'Military Science',n:'First Strike',d:'Every animal moves one extra tile on its first turn of a fight.',tp:2,cost:0,icon:14,req:['paws']},
+ {id:'heavy',branch:'Military Science',n:'Heavy Hit',d:'+10% chance of a critical hit for every animal.',tp:3,cost:0,icon:13,req:['brute']},
+ {id:'frenzy',branch:'Military Science',n:'War Frenzy',d:'The whole squad has +2 Attack on its first turn of a fight.',tp:5,cost:0,icon:15,req:['last','first','heavy'],ult:1}];
 const BRANCH_UI=[['Genetic Engineering','#4adeb0'],['Military Science','#fb6c7b'],['Mind Control','#bc81db'],['Economics','#f9c659'],['Experimental Science','#99d848'],['Infrastructure','#70c7f3']];
 const BRANCHES=[['Genetic Engineering','For players who want to plan a bloodline.'],['Military Science','For players who want their current squad to survive harder fights.'],['Mind Control','For players who want more reliable animals and a longer active career.'],['Economics & Exploitation','For players who want the garden to pay for itself.'],['Experimental Science','For players willing to gamble on stranger mutations.'],['Infrastructure','For players who want to raise and support a larger roster.']];
 const hasTech=id=>!!(BANK&&BANK.tech&&BANK.tech[id]);
 const hasAlly=id=>!!(BANK&&(BANK.allies||[]).includes(id));
 const techEarned=()=>{const l=levelOf(BANK.xp).l;return l-1+Math.floor(l/10)};
-const techFree=()=>techEarned()-TECH.filter(t=>hasTech(t.id)).reduce((n,t)=>n+t.tp,0);
+const techFree=()=>Math.max(0,techEarned()-TECH.filter(t=>hasTech(t.id)).reduce((n,t)=>n+t.tp,0));
 function addXP(why,times=1){const n=XP_AWARD[why]*times;if(!BANK||!n)return;BANK.xp=(BANK.xp||0)+n;if(RUN){RUN.xpLog=RUN.xpLog||{};RUN.xpLog[why]=(RUN.xpLog[why]||0)+n}}
 function sawMutation(id){BANK.mutSeen=BANK.mutSeen||[];if(!BANK.mutSeen.includes(id)){BANK.mutSeen.push(id);addXP('mutation')}}
-function xpBar(xp){const L=levelOf(xp);return `<div class="xpbox"><div class="xpl"><b>Level ${L.l}</b> ${esc(titleOf(L.l))}</div><div class="xpbar"><i style="width:${Math.round(100*L.into/L.need)}%"></i></div><div class="xpn">${L.l>=100?'':L.into+' / '+L.need+' Domination XP to level '+(L.l+1)}</div></div>`}
+function xpBar(xp){const L=levelOf(xp);return `<div class="xpbox"><div class="xpl"><b>Level ${L.l}</b> ${esc(titleOf(L.l))}</div><div class="xpbar"><i style="width:${Math.round(100*L.into/L.need)}%"></i></div><div class="xpn">${L.l>=LEVEL_CAP?'':L.into+' / '+L.need+' Domination XP to level '+(L.l+1)}</div></div>`}
 function recruitLandlord(){if(hasAlly('landlord'))return false;BANK.allies=(BANK.allies||[]).concat('landlord');addXP('ally');saveBank(BANK);return true}
 const LL_SCENE=[
  ['*','The Landlord straightens his collar. {c} steps over the wreckage and unfolds a map of the world. Someone has drawn a crown over Britain.'],
@@ -1772,7 +1784,7 @@ function researchScreen(){
   if(home){
    scrSet(head+`<div class="iv-pad">${open?`<div class="iv-quote"><i class="iv-ll"></i><div class="iv-bubble"><b>THE LANDLORD</b>${esc('“'+say+'”')}</div></div>${first?`<p class="iv-note">You earn a Tech Point every time ${esc(CAT)} gains a level, and they have been banked since the start of this save.</p>`:''}`
     :`<p class="iv-note">A potting shed with a padlock on it. Tech Points banked so far: <b>${tp}</b>.</p><p class="iv-note">Nobody here knows how to run a laboratory. The white Persian next door has spent years building one in his shed.</p>`}
-   <div class="iv-level"><div><b>Lv ${L.l} · ${esc(titleOf(L.l))}</b><small>${L.l>=100?'':L.into+'/'+L.need+' XP'}</small></div><div class="iv-track"><i style="width:${L.l>=100?100:Math.round(100*L.into/L.need)}%"></i></div></div>
+   <div class="iv-level"><div><b>Lv ${L.l} · ${esc(titleOf(L.l))}</b><small>${L.l>=LEVEL_CAP?'':L.into+'/'+L.need+' XP'}</small></div><div class="iv-track"><i style="width:${L.l>=LEVEL_CAP?100:Math.round(100*L.into/L.need)}%"></i></div></div>
    <p class="iv-h">RESEARCH BRANCHES</p>${BRANCH_UI.map(([n,c],i)=>{const all=of(i),shut=!open||!all.length;return `<button class="iv-row" type="button" style="--c:${c}" data-b="${i}" ${shut?'disabled':''}>${ic(i)}<span class="t"><b>${esc(n)}</b><em>${shut?'Locked':all.filter(t=>hasTech(t.id)).length+' / '+all.length+' researched'}</em></span>${shut?lock:'<strong>&gt;</strong>'}</button>`}).join('')}</div>`);
    $('#rback').onclick=homeScreen;document.querySelectorAll('#research .iv-row').forEach(b=>b.onclick=()=>{branch=+b.dataset.b;sel=null;keep=0;render()});return}
   const rows=techRows(ns),wide=Math.max(...rows.map(r=>r.length)),RH=112,H=rows.length*RH+8,pos={};
@@ -1817,7 +1829,7 @@ function endScreen(won){
  if(lvUp)hl.push(['LEVEL '+L1.l,'+'+tpGot+' Tech Point'+(tpGot===1?'':'s'),null]);
  if(gearN)hl.push(['GEAR BOX','+'+gearN+' item'+(gearN===1?'':'s'),null]);
  if(!hl.length)hl.push(['ENEMIES EATEN',String(pRUN.eaten||0),null]);
- debriefScreen({won,line,rows,cash:pRUN.pounds,gm:pRUN.gm,xp:xpGot,start:L0.l>=100?1:L0.into/L0.need,fill:L1.l>=100?1:L1.into/L1.need,levels:lvUp,hl,
+ debriefScreen({won,line,rows,cash:pRUN.pounds,gm:pRUN.gm,xp:xpGot,start:L0.l>=LEVEL_CAP?1:L0.into/L0.need,fill:L1.l>=LEVEL_CAP?1:L1.into/L1.need,levels:lvUp,hl,
   stamp:won?'SUBURBS|CONQUERED':'ACCEPTABLE|LOSSES',button:joined?'CARRY ON':'BACK TO GARDEN'},joined?()=>landlordScene(researchScreen):homeScreen);tutor('end');
 }
 /* Run debrief. Marley's Run-Debrief kit: the panel never moves; the stamp lands, the totals count up, the XP bar fills and
@@ -2061,7 +2073,8 @@ async function moveToward(u,cells,extra=0,maxDist=null){
  await moveAlong(u,pathTo(r,best.x,best.y));return true}
 
 /* ---------------- stats & combat ---------------- */
-const atkOf=u=>Math.max(0,u.s.atk-(u.side==='p'&&B.sulk?B.sulk:0)+(u.st.pep?1:0)+u.scav-(u.st.hiss?1:0)-(u.st.stink?2:0)+(perk(u,'furious')&&u.hp<u.s.hp/2?1:0)+(perk(u,'loyal')&&friends(u).some(o=>o!==u&&man(o,u)===1)?1:0)+(perk(u,'pack')?friends(u).filter(o=>o!==u&&perk(o,'pack')).length:0));
+const fresh=u=>u.side==='p'&&!!u.a&&!u.went,movOf=u=>u.s.mov+(fresh(u)&&hasTech('first')?1:0);
+const atkOf=u=>Math.max(0,u.s.atk+(fresh(u)&&hasTech('frenzy')?2:0)-(u.side==='p'&&B.sulk?B.sulk:0)+(u.st.pep?1:0)+u.scav-(u.st.hiss?1:0)-(u.st.stink?2:0)+(perk(u,'furious')&&u.hp<u.s.hp/2?1:0)+(perk(u,'loyal')&&friends(u).some(o=>o!==u&&man(o,u)===1)?1:0)+(perk(u,'pack')?friends(u).filter(o=>o!==u&&perk(o,'pack')).length:0));
 function addSt(t,k,v){if(t.flags.foil&&(k==='hiss'||k==='rooted')){ftext(t.x,t.y,'foil hat','#cfd3dc',TS*.24);return}if(perk(t,'unbothered')&&(k==='hiss'||k==='rooted'||k==='stink')){ftext(t.x,t.y,'unbothered','#fff',TS*.24);return}t.st[k]=v}
 const defOf=u=>u.s.def;
 function dodgeOf(t,a){let d=t.s.luck*.02;const tt=tile(t.x,t.y);if(tt&&tt.t==='T')d+=.2;if(perk(t,'flock'))d+=.2;if(perk(t,'slippery'))d+=.15;if(a&&TR(a).pred&&!TR(t).pred&&TR(t).size<TR(a).size)d+=.1;return d}
@@ -2077,7 +2090,7 @@ async function strike(a,t,o={}){
  if(Math.random()>hit){ftext(t.x,t.y,'MISS','#e0e0e0');a.st.splat=0;if(a.side==='p')say('miss',{n:a.name});await wait(250);return false}
  let dmg=o.flat!=null?o.flat:Math.max(1,atkOf(a)-(o.ignoreDef?0:Math.floor(defOf(t)/2))+R(0,1));
  if(o.flat==null&&TR(a).pred&&TR(a).size>TR(t).size)dmg+=1;
- let crit=false;if(Math.random()<a.s.luck*.03+(perk(a,'cunning')?.1:0)+(a.flags.paw?.25:0)){crit=true;dmg=Math.ceil(dmg*1.5)}
+ let crit=false;if(Math.random()<a.s.luck*.03+(perk(a,'cunning')?.1:0)+(a.flags.paw?.25:0)+(a.side==='p'&&hasTech('heavy')?.1:0)){crit=true;dmg=Math.ceil(dmg*1.5)}
  if(crit&&a.flags.paw&&Math.random()<.15){a.st.splat=0;ftext(a.x,a.y-.3,'OOPS','#ffd23a',TS*.34);B.log=`${a.name} crits itself with the lucky paw.`;await hurt(a,Math.ceil(dmg*(o.mult||1)),null,'CRIT');return true}
  dmg=Math.ceil(dmg*(o.mult||1));
  a.st.splat=0;
@@ -2100,7 +2113,9 @@ async function hurt(t,dmg,src,tag){
  if(tag==='BURN'&&t.flags.wellies){ftext(t.x,t.y-.3,'wellies','#8cc6ea',TS*.24);return}
  if(src&&t.flags.lid&&!t.lidUsed){t.lidUsed=true;ftext(t.x,t.y-.4,'CLANG','#cfd3dc',TS*.4);B.log=`${t.name} blocks it with the bin lid, then drops the lid on its own foot.`;dmg=1;src=null;tag=null}
  if(src&&t.flags.prolapse)dmg+=1;
- t.hp-=dmg;t.flash=4;setClip(t,4);ftext(t.x,t.y,(tag==='CRIT'?'CRIT ':tag==='BURN'?'BURN ':'')+'-'+dmg,tag==='CRIT'?'#ffd23a':tag==='BURN'?'#ff8a3a':'#ff5a5a',tag==='CRIT'?TS*.46:null);
+ let stand=false;if(t.side==='p'&&t.a&&dmg>=t.hp&&!t.stood&&hasTech('last')&&Math.random()<.25){t.stood=stand=true;dmg=t.hp-1}
+ t.hp-=dmg;if(stand){ftext(t.x,t.y-.5,'LAST STAND','#ffd23a',TS*.34);B.log=`${t.name} should be dead. It has not noticed.`}
+ if(dmg<=0)return;t.flash=4;setClip(t,4);ftext(t.x,t.y,(tag==='CRIT'?'CRIT ':tag==='BURN'?'BURN ':'')+'-'+dmg,tag==='CRIT'?'#ffd23a':tag==='BURN'?'#ff8a3a':'#ff5a5a',tag==='CRIT'?TS*.46:null);
  burst(t.x,t.y,t.sp==='pigeon'?['#8d93a3','#cfd3dc','#b02a2a']:['#b02a2a','#d63c3c','#7a1414'],Math.min(24,6+dmg*2));
  if(src&&src.side==='e'&&perk(src,'pick')&&t.side==='p'&&RUN.pounds>0){const st=Math.min(5,RUN.pounds);RUN.pounds-=st;header();ftext(src.x,src.y,'-£'+st,'#ffd23a');say('stolen')}
  if(t.quirks&&t.quirks.includes('Flatulent')&&!t._gas){const near=foes(t).filter(o=>man(o,t)===1);if(near.length){t._gas=true;ftext(t.x,t.y-0.3,'PFFFT','#a8d05a',TS*.3);burst(t.x,t.y,['#a8d05a','#7a9a3a','#c8e07a'],10,1.5,-.05);say('fart',{n:t.name});for(const o of near)await hurt(o,1,t);t._gas=false}}
@@ -2210,7 +2225,7 @@ async function doAbility(u,ab,tg){
   case'mug':{const t=tg.u;setClip(u,3);const hit=await strike(u,t,{mult:.6});if(hit){if(u.side==='p'){RUN.pounds+=6;header();ftext(u.x,u.y-.3,'+£6','#ffd23a')}else if(RUN.pounds>0){const st=Math.min(6,RUN.pounds);RUN.pounds-=st;header();ftext(u.x,u.y-.3,'-£'+st,'#ffd23a');say('stolen')}if(!t.dead)addSt(t,'hiss',2)}B.log=`${n} mugs ${t.name}.`;break}
   case'honk':{setClip(u,3);ftext(u.x,u.y,'HONK','#ffd23a',TS*.5);B.shake=8;await wait(200);for(const o of foes(u).filter(o=>man(o,u)<=2)){addSt(o,'hiss',2);if(man(o,u)===1&&!o.dead)await push(o,o.x-u.x,o.y-u.y,u)}B.log=`${n} honks. Everything nearby regrets being nearby.`;break}
   case'spit':{const t=tg.u;faceTo(u,t);setClip(u,3);await projectile(u,t,'#5ac04a');ftext(t.x,t.y,'SPLAT','#5ac04a',TS*.34);burst(t.x,t.y,['#5ac04a','#a8d05a','#2f7a3a'],12,2);t.st.poison=3;await hurt(t,1,u);B.log=`${n} spits toxins at ${t.name}. Poisoned for 3 turns.`;break}
-  case'eat':{const c=tg.c;faceTo(u,c);await lunge(u,c);c.eaten=true;RUN.eaten++;RUN.gm+=2;header();ftext(c.x,c.y,'CHOMP','#ff5a5a',TS*.42);burst(c.x,c.y,['#b02a2a','#d63c3c','#7a1414','#f2e6d6'],30,4);B.shake=4;await heal(u,u.flags.stomach?u.s.hp:Math.ceil(u.s.hp/2));say('eat',{n},true);B.log=`${n} eats the ${TR(c).n.toLowerCase()}. +2 GM.`;break}
+  case'eat':{const c=tg.c;faceTo(u,c);await lunge(u,c);c.eaten=true;RUN.eaten++;RUN.gm+=ROUTE.eatGM;header();ftext(c.x,c.y,'CHOMP','#ff5a5a',TS*.42);burst(c.x,c.y,['#b02a2a','#d63c3c','#7a1414','#f2e6d6'],30,4);B.shake=4;await heal(u,u.flags.stomach?u.s.hp:Math.ceil(u.s.hp/2));say('eat',{n},true);B.log=`${n} eats the ${TR(c).n.toLowerCase()}. +2 GM.`;break}
  }
  if(AB[ab].cd)u.cd[ab]=AB[ab].cd;
 }
@@ -2233,7 +2248,7 @@ async function runInstinct(u){const k=u.instinct;u.instinct=null;if(!instinctPos
  else if(k==='knock'){const en=foes(u).sort((a,b)=>man(a,u)-man(b,u));const t=en[0];moved=await moveToward(u,[t]);if(!u.dead&&!t.dead&&man(u,t)===1){await lunge(u,t);ftext(t.x,t.y,'shove','#fff',TS*.26);await push(t,t.x-u.x,t.y-u.y,u);B.log=`${u.name} knocked ${t.name} over on instinct.`}else B.log=`${u.name} stalked toward ${t.name} on instinct.`}
  else if(k==='food'){const cs=B.corpses.filter(c=>!c.eaten);const bins=[];B.map.forEach((r,y)=>r.forEach((t,x)=>{if(t.t==='b'&&!t.used)bins.push({x,y,bin:true})}));const all=[...cs,...bins].sort((a,b)=>man(a,u)-man(b,u));const t=all[0];
   const cells=t.bin?adj(t).filter(p=>standable(p.x,p.y)):[t,...adj(t).filter(p=>standable(p.x,p.y))];moved=await moveToward(u,cells,1);
-  if(!u.dead&&man(u,t)<=1){if(t.bin){tile(t.x,t.y).used=true;ftext(t.x,t.y,'rummage','#c8e07a',TS*.28);await heal(u,3);B.log=`${u.name} dived into a bin on instinct. Heals 3.`}else{t.eaten=true;RUN.eaten++;RUN.gm+=2;header();ftext(t.x,t.y,'CHOMP','#ff5a5a',TS*.4);burst(t.x,t.y,['#b02a2a','#d63c3c'],20,3);await heal(u,u.flags.stomach?u.s.hp:Math.ceil(u.s.hp/2));B.log=`${u.name} ate a corpse on instinct.`}}else B.log=`${u.name} ran for food on instinct.`}
+  if(!u.dead&&man(u,t)<=1){if(t.bin){tile(t.x,t.y).used=true;ftext(t.x,t.y,'rummage','#c8e07a',TS*.28);await heal(u,3);B.log=`${u.name} dived into a bin on instinct. Heals 3.`}else{t.eaten=true;RUN.eaten++;RUN.gm+=ROUTE.eatGM;header();ftext(t.x,t.y,'CHOMP','#ff5a5a',TS*.4);burst(t.x,t.y,['#b02a2a','#d63c3c'],20,3);await heal(u,u.flags.stomach?u.s.hp:Math.ceil(u.s.hp/2));B.log=`${u.name} ate a corpse on instinct.`}}else B.log=`${u.name} ran for food on instinct.`}
  else if(k==='shiny'){const sh=[];B.map.forEach((r,y)=>r.forEach((t,x)=>{if(t.shiny&&!unitAt(x,y))sh.push({x,y})}));if(sh.length){moved=await moveToward(u,sh,2);B.log=`${u.name} flew at something shiny on instinct.`}}
  return moved}
 
@@ -2286,9 +2301,9 @@ function finishBattle(){
  const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);k.bd=BANK.day;BANK.den.push(k);saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
  setTimeout(()=>{const p=$('#panel');if(!p)return;p.className='won';p.innerHTML=`<h2 style="font-size:12px">Victory</h2><p>Loot: £${lp} and ${lg} Genetic Material. Every animal you lost went back to the lab to breed.</p>${drop?`<p>They dropped gear: <b>${esc(drop.n)}</b>. It is in the gear box at home.</p>`:''}${born.map(b=>`<p>${b}</p>`).join('')}<div class="row"><button class="btn" id="nx" type="button">Carry on</button></div>`;$('#nx').onclick=()=>{rewardScreen()}},1400)}
 
-function playerTurn(u,preMoved){return new Promise(res=>{B.turn={u,moved:preMoved,acted:false,mode:'idle',ab:null,targets:[],prev:null,busy:false,res};B.turn.reach=u.st.rooted?new Map():reach(u,u.s.mov);renderPanel()})}
-function endPlayerTurn(){const T=B.turn;if(!T)return;B.turn=null;renderPanel();T.res()}
-function afterStep(){const T=B.turn;if(!T)return;checkEnd();if(B.over||T.u.dead||(T.moved&&T.acted)){endPlayerTurn();return}T.mode='idle';T.ab=null;T.targets=[];T.reach=(!T.moved&&!T.u.st.rooted)?reach(T.u,T.u.s.mov):null;renderPanel()}
+function playerTurn(u,preMoved){return new Promise(res=>{B.turn={u,moved:preMoved,acted:false,mode:'idle',ab:null,targets:[],prev:null,busy:false,res};B.turn.reach=u.st.rooted?new Map():reach(u,movOf(u));renderPanel()})}
+function endPlayerTurn(){const T=B.turn;if(!T)return;T.u.went=true;B.turn=null;renderPanel();T.res()}
+function afterStep(){const T=B.turn;if(!T)return;checkEnd();if(B.over||T.u.dead||(T.moved&&T.acted)){endPlayerTurn();return}T.mode='idle';T.ab=null;T.targets=[];T.reach=(!T.moved&&!T.u.st.rooted)?reach(T.u,movOf(T.u)):null;renderPanel()}
 /* board input: drag to look around, pinch or the +/- buttons to zoom, tap to act */
 const PTR=new Map();let ptrMoved=false,pinch0=0;
 function boardXY(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*VW/r.width,(e.clientY-r.top)*VH/r.height]}
@@ -2409,7 +2424,7 @@ function btn(id){const T=B.turn;if(!T||T.busy)return;
  if(id==='more'){B.hudPage=(B.hudPage||0)+1;renderPanel();return}
  if(id==='cancel'){T.mode='idle';T.ab=null;T.targets=[];B.log='';renderPanel();return}
  if(id==='end'){endPlayerTurn();return}
- if(id==='undo'){if(T.prev&&T.moved&&!T.acted){T.u.x=T.prev.x;T.u.y=T.prev.y;T.moved=false;T.prev=null;T.reach=reach(T.u,T.u.s.mov);B.log='Move undone.';renderPanel()}return}
+ if(id==='undo'){if(T.prev&&T.moved&&!T.acted){T.u.x=T.prev.x;T.u.y=T.prev.y;T.moved=false;T.prev=null;T.reach=reach(T.u,movOf(T.u));B.log='Move undone.';renderPanel()}return}
  const tg=targetsFor(T.u,id);
  if(T.acted||T.u.cd[id]>0||!tg.length){T.mode='idle';T.ab=null;T.targets=[];B.log=AB[id].d+' '+(T.acted?'This animal has already acted this turn.':T.u.cd[id]>0?'Ready again in '+T.u.cd[id]+(T.u.cd[id]===1?' turn.':' turns.'):'Nothing in reach for it right now.');renderPanel();return}
  if(T.ab===id){if(NOTARGET(id)&&T.mode==='confirm'){T.busy=true;T.mode='idle';T.ab=null;B.log='';renderPanel();doAbility(T.u,id,tg[0]).then(()=>{T.busy=false;T.acted=true;afterStep()});return}
@@ -2421,7 +2436,7 @@ function btn(id){const T=B.turn;if(!T||T.busy)return;
 /* The lab menus (menus.js): War room, Gate, Records and Gene lab, drawn with Marley's menu kit. */
 const menuScreen=window.reignMenus({roomMusic:r=>score.play(['war','trap','records','lab'][r]),get BANK(){return BANK},get CAT(){return CAT},set GARDEN(v){GARDEN=v},set titleCleanup(v){titleCleanup=v},
  CL,TR,baseStats,lookOf,inKennel,breedOdds,ensureDen,ensureOffers,saveBank,header,scr,homeScreen,animalSheet,beginRun,onyxSays,$,
- MUT,QK,PERK,GEAR,gearSlots,gearFree,GROUP,STATN,toGarden,ageOf,lifeOf,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
+ MUT,QK,PERK,GEAR,gearSlots,gearFree,GROUP,STATN,toGarden,ageOf,lifeOf,hasTech,GOD_GM,PART_SLOT,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
 
 loadSheets().then(titleScreen);
 }

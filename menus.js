@@ -43,7 +43,7 @@ const CLS_COL={brawler:ruby,slinger:ocean,stalker:purple,quack:leaf}
 const CLS_KEYS=['brawler','slinger','stalker','quack']
 
 let room=0,tick=0,buttons=[],still=false
-const S={page:0,on:null,gate:0,joined:null,file:0,par:[0,1],report:false,msg:null}
+const S={page:0,on:null,gate:0,joined:null,file:0,par:[0,1],report:false,splice:false,keep:-1,from:0,god:false,msg:null}
 
 function sheetFrame(a,t){return floor(t/2)%6}
 /* Short species label: the species for pure animals, Hybrid for the rest. */
@@ -447,13 +447,22 @@ function geneUI(){
   hit(x0,217,35,45,()=>swap(-1));hit(x0+74,217,35,45,()=>swap(1))}
  if(!o.ok){mon([['NO MATCH',rose],['',cream],['Choose one male',cream],['and one female',cream]])
   const i=pool.findIndex((q,n)=>n!==S.par[0]&&q.sex!==a.sex);rkey('SWAP PARENT B',i<0?null:()=>{S.par[1]=i});bkey('BREED',null);return}
- if(S.report){const sa=baseStats(a),sb=baseStats(b)
+ /* Research: Inheritance and Playing God add a third monitor page, the GENE SPLICER */
+ const inh=G.hasTech('inherit'),godT=G.hasTech('god'),lab=inh||godT,god=godT&&S.god&&!o.first,cost=o.cost+(god?G.GOD_GM:0)
+ if(!inh)S.keep=-1
+ if(S.splice&&lab){const row=(j,s_,c,fn)=>{txt(s_,112,287+j*12,c,1,1);if(fn)hit(20,283+j*12,184,12,fn)}
+  row(0,'GENE SPLICER',lemon)
+  row(1,inh?'KEEP: '+(S.keep<0?'NOTHING':G.PART_SLOT[S.keep][0]):'KEEP: NOT RESEARCHED',inh?cream:mauve,inh?()=>{S.keep=S.keep>=5?-1:S.keep+1}:null)
+  row(2,S.keep<0?'':'FROM: PARENT '+(S.from?'B':'A'),S.from?lavender:cyan,S.keep<0?null:()=>{S.from=1-S.from})
+  row(3,godT?'PLAY GOD: '+(o.first?'NO NEED':S.god?'ON':'OFF'):'PLAY GOD: NOT RESEARCHED',godT?(god?lemon:cream):mauve,godT&&!o.first?()=>{S.god=!S.god}:null)
+  row(4,'Cost         '+(cost?String(cost).padStart(4)+' GM':'   FREE'),cream)}
+ else if(S.report){const sa=baseStats(a),sb=baseStats(b)
   ;[['HP','hp'],['ATK','atk'],['DEF','def'],['SPD','spd'],['MOV','mov'],['LCK','luck']].forEach(([n,key],j)=>{const y=285+j*10;txt(n,112,y,lemon,1,1);txt(sa[key],66,y,cyan,1,1);txt(sb[key],158,y,lavender,1,1)
    if(!j){stars(a.star||1,36+((a.star||1)-1)*9,y+33);stars(b.star||1,188,y+33)}})}
- else mon([[o.first?'FIRST LITTER: SURE':o.same?'SAME SPECIES':o.grp?'SAME GROUP':'CROSS-GROUP',lemon],['Offspring       '+String(o.odds).padStart(3)+'%',cream],['Mutation risk   '+String(o.bad).padStart(3)+'%',cream],['Time         '+String(round(o.ms/1000)).padStart(3)+' sec',cream],['Cost         '+(o.cost?String(o.cost).padStart(4)+' GM':'   FREE'),cream]])
- rkey(S.report?'BACK TO THE ODDS':'KENNEL REPORT',()=>{S.report=!S.report})
- const can=G.BANK.gm>=o.cost&&!o.full
- bkey(can?(o.cost?'BREED '+o.cost+' GM':'BREED FREE'):o.full?'GARDEN FULL '+G.BANK.den.length+'/'+ROE_LIMITS.den:'NEED '+o.cost+' GM',can?()=>{G.BANK.gm-=o.cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null)
+ else mon([[o.first?'FIRST LITTER: SURE':o.same?'SAME SPECIES':o.grp?'SAME GROUP':'CROSS-GROUP',lemon],['Offspring       '+String(god?100:o.odds).padStart(3)+'%',cream],['Mutation risk   '+String(god?0:o.bad).padStart(3)+'%',cream],['Time         '+String(round(o.ms/1000)).padStart(3)+' sec',cream],['Cost         '+(cost?String(cost).padStart(4)+' GM':'   FREE'),cream]])
+ rkey(S.splice&&lab?'BACK TO THE ODDS':S.report?(lab?'GENE SPLICER':'BACK TO THE ODDS'):'KENNEL REPORT',()=>{if(S.splice&&lab)S.splice=false;else if(S.report){S.report=false;S.splice=lab}else S.report=true})
+ const can=G.BANK.gm>=cost&&!o.full
+ bkey(can?(cost?'BREED '+cost+' GM':'BREED FREE'):o.full?'GARDEN FULL '+G.BANK.den.length+'/'+ROE_LIMITS.den:'NEED '+cost+' GM',can?()=>{G.BANK.gm-=cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first,god:god||undefined,keep:S.keep>=0?[G.PART_SLOT[S.keep][1],S.from]:undefined};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=S.splice=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null)
 }
 
 /* ---- Medical chamber: the animal dossier (Marley's Medical-Chamber kit, 2026-12-19) ----
