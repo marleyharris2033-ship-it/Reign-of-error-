@@ -119,6 +119,53 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 .node{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
 .node.done{opacity:.5}
 .node.cur{border-color:var(--red);box-shadow:0 3px 0 var(--red)}
+#bhud{width:100%;max-width:520px;margin:0 auto;background:#120e21;--u:1.7px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between}
+#bhud i{font-style:normal}
+#hudTop{position:relative;height:calc(var(--u)*62);background:url(art/hud/rail.png) 0 0/100% 100%;image-rendering:pixelated;flex:none}
+#bhud #queue{position:absolute;inset:0;display:block;padding:0;background:none;border:0;overflow:hidden;clip-path:inset(0 calc(var(--u)*19) 0 calc(var(--u)*19))}
+#bhud #queue.slide .q{animation:qslide .35s ease-out}
+@keyframes qslide{from{transform:translateX(calc(var(--u)*30.9))}to{transform:none}}
+#bhud #queue .q{position:absolute;top:calc(var(--u)*29.5);width:calc(var(--u)*29);height:calc(var(--u)*29);border:0;border-radius:0;background:url(art/hud/slot.png) 0 0/100% 100%;image-rendering:pixelated;box-sizing:border-box;padding:calc(var(--u)*3)}
+#bhud #queue .q.e{box-shadow:inset 0 0 0 calc(var(--u)*1.5) #ea5058;background-color:transparent}
+#bhud #queue .q.now{box-shadow:inset 0 0 0 calc(var(--u)*1.5) #ffb632,0 0 calc(var(--u)*3) #ffb632;width:calc(var(--u)*29);height:calc(var(--u)*29)}
+#qarrow{position:absolute;left:calc(var(--u)*31);top:calc(var(--u)*22);width:0;height:0;border-left:calc(var(--u)*4.5) solid transparent;border-right:calc(var(--u)*4.5) solid transparent;border-top:calc(var(--u)*6) solid #ffb632;animation:qbob .6s steps(2) infinite alternate;z-index:2}
+@keyframes qbob{to{transform:translateY(calc(var(--u)*1.5))}}
+#bhud .tube{position:absolute;left:calc(var(--u)*94);width:calc(var(--u)*1.8);height:calc(var(--u)*1);background:#fff3d8;opacity:.7;animation:tube 1.8s linear infinite}
+#hudTop .tube{top:calc(var(--u)*9.9)}#panel .tube{top:calc(var(--u)*144.3)}
+@keyframes tube{to{transform:translateX(calc(var(--u)*35))}}
+#bhud .lamp{position:absolute;top:calc(var(--u)*139.7);width:calc(var(--u)*3.4);height:calc(var(--u)*3.6);background:#601938;animation:lamp 1s steps(2) infinite}
+@keyframes lamp{0%{opacity:0}50%{opacity:.85}100%{opacity:0}}
+#bhud #boardwrap{flex:1;overflow:hidden;align-items:center}
+#bhud #onyx{position:absolute;left:0;right:0;bottom:0;min-height:calc(var(--u)*26);box-sizing:border-box;padding:calc(var(--u)*3.5) calc(var(--u)*14) calc(var(--u)*3.5) calc(var(--u)*38);display:block;background:url(art/hud/radio.png) 0 0/100% 100%;image-rendering:pixelated;transform:translateY(101%);transition:transform .3s ease-out;gap:0}
+#bhud #onyx.on{transform:none}
+#bhud #onyx canvas{position:absolute;left:calc(var(--u)*13);top:50%;margin-top:calc(var(--u)*-9.5);width:calc(var(--u)*19);height:calc(var(--u)*19)}
+#bhud #onyx .say,#bhud #log{display:none;opacity:1;background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0;min-height:0;color:#fff3d8;font-size:calc(var(--u)*4.5);line-height:1.45}
+#bhud #onyx .say b{color:#ffb632}#bhud #log{color:#9bd34e}
+#bhud #onyx.show .say{display:block}#bhud #onyx:not(.show) #log{display:block}
+#udetail{position:absolute;left:6px;right:6px;top:6px;background:#120e21;border:2px solid #ffb632;padding:8px;display:flex;gap:8px;align-items:flex-start;z-index:3;color:#fff3d8}
+#udetail[hidden]{display:none}#udetail canvas{width:46px;height:46px;image-rendering:pixelated;flex:none}#udetail .nm{font-family:'Press Start 2P',monospace;font-size:9px;line-height:1.4}#udetail .sub{font-size:8px;line-height:1.5;color:#c2bbe2}
+#bhud #panel{position:relative;height:calc(var(--u)*158);padding:0;background:url(art/hud/console.png) 0 0/100% 100%;image-rendering:pixelated;flex:none}
+#bhud #panel.won{height:auto;background:#120e21;padding:12px;color:#fff3d8}#bhud #panel.won h2{color:#ffb632}
+#bhud #ucard{position:absolute;inset:0 0 auto 0;height:calc(var(--u)*52);display:block;min-height:0;cursor:pointer;font-family:'Press Start 2P',monospace;color:#fff3d8}
+#bhud #ucard>*{position:absolute;margin:0}
+#bhud #ucard canvas{left:calc(var(--u)*21.5);top:calc(var(--u)*18.5);width:calc(var(--u)*26);height:calc(var(--u)*23);object-fit:contain;border:0;border-radius:0;background:none}
+#bhud #ucard .nm{left:calc(var(--u)*62);top:calc(var(--u)*19);width:calc(var(--u)*72);font-size:calc(var(--u)*5);line-height:1.25;max-height:calc(var(--u)*12.5);overflow:hidden}
+#bhud #ucard .cl{left:calc(var(--u)*62);top:calc(var(--u)*33);width:calc(var(--u)*72);font-size:calc(var(--u)*3.9);line-height:1.2;color:#9bd34e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bhud #ucard .cl .warn{color:#ffb632}
+#bhud #ucard .pips{left:calc(var(--u)*136.5);top:calc(var(--u)*21.5);display:flex;gap:calc(var(--u)*.75)}
+#bhud #ucard .pips i{display:block;width:calc(var(--u)*6);height:calc(var(--u)*6);background:#120e21}#bhud #ucard .pips b{display:block;height:100%;box-shadow:inset 0 calc(var(--u)*1) 0 rgba(255,243,216,.6)}
+#bhud #ucard .hpt{left:calc(var(--u)*136.5);top:calc(var(--u)*32.5);width:calc(var(--u)*68);font-size:calc(var(--u)*3.9);white-space:nowrap;overflow:hidden;color:#fff3d8}
+#bhud #btns{position:absolute;left:0;top:0;display:block}
+#bhud .key{position:absolute;width:calc(var(--u)*66.4);height:calc(var(--u)*30.9);min-height:0;border:0;border-radius:0;padding:calc(var(--u)*2) calc(var(--u)*5);background:#120e21 0 0/100% 100% no-repeat;image-rendering:pixelated;font-size:calc(var(--u)*4.6);line-height:1.3;color:#fff3d8;overflow:hidden;opacity:1}
+#bhud .key small{font-size:calc(var(--u)*3.7);color:#f2d0f5;margin-top:calc(var(--u)*1.5)}
+#bhud .key:nth-child(3n+1){left:calc(var(--u)*11.2)}#bhud .key:nth-child(3n+2){left:calc(var(--u)*79.2)}#bhud .key:nth-child(3n){left:calc(var(--u)*148)}
+#bhud .key:nth-child(-n+3){top:calc(var(--u)*57.6)}#bhud .key:nth-child(n+4){top:calc(var(--u)*92.7)}
+#bhud .key.normal{background-image:url(art/hud/normal.png)}#bhud .key.selected{background-image:url(art/hud/selected.png);color:#ffe593}#bhud .key.disabled{background-image:url(art/hud/disabled.png);color:#987289}#bhud .key.disabled small{color:#736985}
+#bhud .key.undo{background-image:url(art/hud/undo.png);color:#120e21}#bhud .key.undo small{color:#173d33}#bhud .key.end{background-image:url(art/hud/end.png);color:#fff3d8}
+#bhud .key.undo.off{background-image:url(art/hud/disabled.png);color:#736985}
+#bhud .key:active:not(.off){background-position:0 calc(var(--u)*2);padding-top:calc(var(--u)*4)}
+#bhud .key[style*="--cc"]:not(.disabled):not(.selected){box-shadow:inset 0 calc(var(--u)*-1.5) 0 var(--cc)}
+@media (prefers-reduced-motion:reduce){#bhud .tube,#bhud .lamp,#qarrow,#bhud #queue.slide .q{animation:none}#bhud #onyx{transition:none}}
 #rterm{background:#120e21;min-height:100vh;min-height:100dvh}#routemap{position:relative;margin:0 auto;--u:1.6px}
 #rtc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
 #routemap .rt{position:absolute;font-family:'Press Start 2P',monospace;color:#9bd34e;font-size:calc(var(--u)*5.2);line-height:1.5;overflow:hidden;margin:0}
@@ -1161,7 +1208,7 @@ const TUT={
  battle:[['#queue','The turn queue. Everyone acts in order of Speed, yours and theirs mixed together. The animal on the left goes now.'],
   ['#board','On your animal\'s turn, blue squares show where it can walk. Tap one to move. You can also tap any animal on the board to inspect it.'],
   ['#board','The battlefield is bigger than the screen. Drag to look around, pinch or use the + and - buttons to zoom, and tap the round button to jump back to whoever\'s turn it is.'],
-  ['#btns','Then choose an action and tap a highlighted target. Each animal has a basic attack, moves from its body parts and a move from its class. Some moves need a few turns to recharge.'],
+  ['#btns','Tap a move to read what it does in the strip above. Then tap a highlighted target to use it, or tap the move again if it has no target. Each animal has a basic attack, moves from its body parts and a move from its class. Some moves need a few turns to recharge.'],
   ['#btns','Eat lets an animal standing next to a downed enemy eat it to heal. Undo move takes back a step. End turn passes to the next in the queue.'],
   ['#board','Use the ground. Fences and crates block the way, barbecues can be tipped to set dry grass on fire, and things flung into the pond regret it.'],
   ['#board','Some scenery can be used. Attack a parked car, a hydrant, a shopping trolley or a lawn mower and see what happens. Stand under a washing line to be safe from ranged attacks, and end a turn by a fountain to heal. Tap any object to read what it does.'],
@@ -1463,8 +1510,15 @@ function startBattle(nd){
   if(f.ticks){u.s.spd=Math.max(1,u.s.spd-(a.tickN||0));a.tickN=(a.tickN||0)+1}
   if(f.twin&&!a.twin)a.twin=newName();u.twin=a.twin;
   if(f.botfly){a.flyN=(a.flyN||0)+1;if(a.flyN>=3){if(a.flyN===3){u.hp=Math.max(1,u.hp-2);B.log+=` A botfly bursts out of ${u.name}. It seems loyal.`}const q=nearestFree(u.x,u.y);const w=mkUnit('pigeon','p',q.x,q.y);w.name=u.name+"'s botfly";w.auto=true;w.worm=true;w.pet='fly';w.look=lookOf(w);w.t=Object.assign({},w.t,{n:'Botfly'});w.s={hp:3,atk:2,def:0,spd:8,mov:4,luck:0};w.hp=3;w.instinct=null;B.units.push(w)}}});
- scr(`<div id="queue"></div><div id="boardwrap"><canvas id="board"></canvas><div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zmid" aria-label="Back to the animal whose turn it is">&#9678;</button></div></div><div id="onyx"><canvas width="48" height="48" id="oc"></canvas><div class="say">…</div></div>
- <div id="panel"><div id="ucard"></div><div id="log"></div><div id="btns"></div></div>`);
+ /* Battle HUD (Marley's Battle-HUD kit, 2026-12-19): art/hud/*.png is the kit at 224 game pixels wide on the palette.
+    The rail holds the turn queue, the radio strip slides up over the board with Onyx's lines and the log, the console holds the card and six keys. 1u = one art pixel. */
+ scr(`<div id="bhud"><div id="hudTop"><i class="tube"></i><i id="qarrow"></i><div id="queue"></div></div>
+ <div id="boardwrap"><canvas id="board"></canvas><div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zmid" aria-label="Back to the animal whose turn it is">&#9678;</button></div>
+  <div id="udetail" hidden></div>
+  <div id="onyx"><canvas width="48" height="48" id="oc"></canvas><div class="say">…</div><div id="log"></div></div></div>
+ <div id="panel"><div id="ucard"></div><div id="btns"></div>${[0,1,2,3,4,5].map(i=>`<i class="lamp" style="left:calc(var(--u)*${((i<3?73:713)+(i%3)*32)*.2596});animation-delay:${-(i%3)*.33}s"></i>`).join('')}<i class="tube"></i></div></div>`);
+ {const o=$('#onyx'),upd=()=>{const l=o.querySelector('#log');o.classList.toggle('on',o.classList.contains('show')||!!(l&&l.textContent.trim()))};new MutationObserver(upd).observe(o,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});upd()}
+ $('#udetail').onclick=()=>{$('#udetail').hidden=true};
  B.onyxRow=0;B.onyxT=0;
  setupCanvas();startLoop();
  setTimeout(()=>{if($('#board'))tutor('battle')},700);
@@ -1482,7 +1536,7 @@ const isoMid=(x,y)=>iso(x+.5,y+.5);
 function setupCanvas(){cv=$('#board');ctx=cv.getContext('2d');resize();window.onresize=resize;
  const z0=Math.max(.6,Math.min(1.1,VW/(2*KX*TS*8)));const s=B.units.find(u=>u.side==='p')||B.units[0];const [cx,cy]=isoMid(s.x,s.y-2);
  B.cam={x:cx,y:cy,z:z0,free:false,last:null}}
-function resize(){if(!cv)return;VW=Math.min($('#boardwrap').clientWidth||360,900);VH=Math.round(Math.max(250,Math.min(620,window.innerHeight-410)));DPR=Math.min(2,window.devicePixelRatio||1);cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px'}
+function resize(){if(!cv)return;VW=Math.min($('#boardwrap').clientWidth||360,900);{const u=VW/224,h=$('#bhud');if(h)h.style.setProperty('--u',u+'px');VH=Math.round(Math.max(200,Math.min(700,window.innerHeight-Math.ceil(220*u))))}DPR=Math.min(2,window.devicePixelRatio||1);cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px'}
 function zoomBy(k,sx=VW/2,sy=VH/2){const c=B.cam,z=Math.max(.3,Math.min(1.8,c.z*k));const ix=(sx-VW/2)/c.z+c.x,iy=(sy-VH/2)/c.z+c.y;c.z=z;c.x=ix-(sx-VW/2)/z;c.y=iy-(sy-VH/2)/z;clampCam()}
 function clampCam(){const c=B.cam,w=KX*COLS*TS,h=KY*(COLS+ROWS)*TS;c.x=Math.max(-w,Math.min(w,c.x));c.y=Math.max(-140,Math.min(h,c.y))}
 /* the flat ground is painted square-on into a hidden canvas a few times a second, then laid down warped */
@@ -1573,7 +1627,7 @@ function draw(now){
   if(f.text){f.y-=.6;ctx.font=`${Math.round((f.size||TS*.36)*.62)}px 'Press Start 2P',monospace`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle=INK;ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.text,f.x,f.y)}
   else{f.x+=f.vx;f.y+=f.vy;f.vy+=f.g??.25;ctx.fillStyle=f.col;ctx.fillRect(f.x,f.y,f.s,f.s)}}
  ctx.setTransform(1,0,0,1,0,0);
- const oc=document.getElementById('oc');if(oc){let fr=clipFrame(B.onyxRow===0?0:1,now-B.onyxT);if(B.onyxRow!==0&&now-B.onyxT>3600){B.onyxRow=0}const key2=B.onyxRow+'_'+(B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6);if(oc._k!==key2){oc._k=key2;portrait(oc,'Onyx','onyx',B.onyxRow,B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6)}}
+ const oc=document.getElementById('oc');if(oc){let fr=clipFrame(B.onyxRow===0?0:1,now-B.onyxT);if(B.onyxRow!==0&&now-B.onyxT>3600){B.onyxRow=0}const key2=B.onyxRow+'_'+(B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6);if(oc._k!==key2){oc._k=key2;portrait(oc,'Onyx',B.onyxRow,B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6)}}
 }
 function unitFoot(u){const [px,py]=isoMid(u.dx,u.dy);return[px+KX*(u.lx-u.ly),py+TS*.14+KY*(u.lx+u.ly)]}
 function drawUnit(u,now){
@@ -1846,7 +1900,7 @@ function finishBattle(){
  say('win',{},true);
  RUN.squad.forEach(a=>{const mx=baseStats(a).hp;a.hpNow=Math.min(mx,a.hpNow+Math.ceil(mx*(a.flags.worms?.25:.5)))});
  const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);BANK.den.push(k);saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
- setTimeout(()=>{const p=$('#panel');if(!p)return;p.innerHTML=`<h2 style="font-size:12px">Victory</h2><p>Loot: £${lp} and ${lg} Genetic Material. Every animal you lost went back to the lab to breed.</p>${drop?`<p>They dropped gear: <b>${esc(drop.n)}</b>. It is in the gear box at home.</p>`:''}${born.map(b=>`<p>${b}</p>`).join('')}<div class="row"><button class="btn" id="nx" type="button">Back to the garden</button></div>`;$('#nx').onclick=()=>{rewardScreen()}},1400)}
+ setTimeout(()=>{const p=$('#panel');if(!p)return;p.className='won';p.innerHTML=`<h2 style="font-size:12px">Victory</h2><p>Loot: £${lp} and ${lg} Genetic Material. Every animal you lost went back to the lab to breed.</p>${drop?`<p>They dropped gear: <b>${esc(drop.n)}</b>. It is in the gear box at home.</p>`:''}${born.map(b=>`<p>${b}</p>`).join('')}<div class="row"><button class="btn" id="nx" type="button">Carry on</button></div>`;$('#nx').onclick=()=>{rewardScreen()}},1400)}
 
 function playerTurn(u,preMoved){return new Promise(res=>{B.turn={u,moved:preMoved,acted:false,mode:'idle',ab:null,targets:[],prev:null,busy:false,res};B.turn.reach=u.st.rooted?new Map():reach(u,u.s.mov);renderPanel()})}
 function endPlayerTurn(){const T=B.turn;if(!T)return;B.turn=null;renderPanel();T.res()}
@@ -1878,6 +1932,7 @@ function onPointer(sx,sy){const [ix,iy,gx,gy]=boardToGrid(sx,sy);
 async function tap(x,y){
  const T=B.turn;
  if(!T||T.busy){inspectAt(x,y);return}
+ if(T.mode==='confirm'){T.mode='idle';T.ab=null;T.targets=[];B.log='';renderPanel()}
  if(T.mode==='target'){const tg=T.targets.find(t=>t.x===x&&t.y===y);if(!tg){T.mode='idle';T.ab=null;T.targets=[];renderPanel();inspectAt(x,y);return}
   if(T.ab==='fetch'){T.fetchT=tg.u;T.mode='fetch2';T.targets=fetchDests(T.u);B.log='Now tap where to fling it. Ponds and BBQs are encouraged.';renderPanel();return}
   T.busy=true;renderPanel();await doAbility(T.u,T.ab,tg);T.busy=false;T.acted=true;afterStep();return}
@@ -1925,36 +1980,59 @@ async function aiTurn(e){
 
 /* ---------------- UI ---------------- */
 function renderQueue(){const q=$('#queue');if(!q||!B)return;const rest=B.queue.slice(B.qi-1).filter(u=>!u.dead);const next=aliveSorted();
- q.innerHTML=rest.map((u,i)=>`<div class="q ${u.side==='e'?'e':''} ${i===0&&B.cur===u?'now':''}" title="${esc(u.name)}"><img alt="${esc(u.name)}" src="${spriteURL(u)}"></div>`).join('')+`<div class="sep">next</div>`+next.map(u=>`<div class="q ${u.side==='e'?'e':''}" style="opacity:.55"><img alt="" src="${spriteURL(u)}"></div>`).join('')}
+ const list=rest.concat(next).slice(0,6),now=B.cur&&rest[0]===B.cur;
+ q.innerHTML=list.map((u,i)=>`<div class="q ${u.side==='e'?'e':''} ${i===0&&now?'now':''}" style="left:calc(var(--u)*${21+i*30.9})${i>=rest.length?';opacity:.6':''}" title="${esc(u.name)}"><img alt="${esc(u.name)}" src="${spriteURL(u)}"></div>`).join('');
+ const id=B.cur?B.cur.id:0;if(q._cur!==id){q._cur=id;q.classList.remove('slide');void q.offsetWidth;q.classList.add('slide')}
+ $('#qarrow').style.display=now?'':'none'}
 function abBtn(id,label,sub,on,sel,cls=''){return`<button type="button" class="ab ${sel?'sel':''} ${cls}" ${cls==='cls'&&B&&B.turn?'style="border-color:'+CL[B.turn.u.cls].col+'"':''} data-ab="${id}" ${on?'':'disabled'}>${esc(label)}<small>${esc(sub)}</small></button>`}
 function renderPanel(){
  if(!B||!$('#ucard'))return;
  const T=B.turn;const u=B.inspect||B.cur;
  const uc=$('#ucard');
  if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.pep)st.push('pepped up +1 ATK');if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
-  uc.innerHTML=`<canvas width="48" height="48"></canvas><div style="flex:1"><div class="nm">${esc(u.name)}${sx} <span class="sub">${u.side==='e'?'enemy':''}${B.inspect?' (inspecting)':''}</span></div><div class="sub">${TR(u).n}${u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':''}${u.quirks.length?' · '+u.quirks.join(', '):''}${u.a&&u.a.muts.length?' · '+u.a.muts.map(m=>MUT.find(x=>x.id===m).n).join(', '):''}</div>
+  const full=`<canvas width="48" height="48"></canvas><div style="flex:1"><div class="nm">${esc(u.name)}${sx} <span class="sub">${u.side==='e'?'enemy':''}${B.inspect?' (inspecting)':''}</span></div><div class="sub">${TR(u).n}${u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':''}${u.quirks.length?' · '+u.quirks.join(', '):''}${u.a&&u.a.muts.length?' · '+u.a.muts.map(m=>MUT.find(x=>x.id===m).n).join(', '):''}</div>
   <div class="sub">HP ${Math.max(0,u.hp)}/${u.s.hp} · ATK ${atkOf(u)} DEF ${u.s.def} SPD ${u.s.spd} MOV ${u.s.mov} LCK ${u.s.luck}${st.length?' · <span class="warn">'+st.join(', ')+'</span>':''}</div>
   <div class="sub">${[...TR(u).perks].map(p=>PERK[p].split(':')[0]).join(', ')}</div>
   ${u.instinct?`<div class="sub warn">Instinct next turn: ${INST[u.instinct]}</div>`:''}<div class="hp"><i style="width:${Math.max(0,u.hp)/u.s.hp*100}%;background:${u.side==='p'?'#4caf50':'#e0533f'}"></i></div></div>`;
-  portrait(uc.querySelector('canvas'),u)}
+  const pips=Math.max(0,u.hp)/u.s.hp*10,low=u.hp/u.s.hp<.3;
+  uc.innerHTML=`<canvas width="48" height="48" class="port"></canvas><div class="nm">${esc(u.name)}</div><div class="cl">${st.length?'<span class="warn">'+esc(st.join(', '))+'</span>':(u.side==='e'?'Enemy ':'')+esc(TR(u).n)+(u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':'')}</div>
+  <div class="pips">${Array.from({length:10},(_,j)=>`<i><b style="width:${Math.round(Math.max(0,Math.min(1,pips-j))*100)}%;background:${u.side==='e'?'#ea5058':low?'#ef843e':'#9bd34e'}"></b></i>`).join('')}</div><div class="hpt">HP ${Math.max(0,u.hp)}/${u.s.hp} <span style="color:#9bd34e">INFO</span></div>`;
+  portrait(uc.querySelector('canvas'),u);
+  uc.onclick=()=>{const d=$('#udetail');d.hidden=!d.hidden;if(!d.hidden){d.innerHTML=full+'<div class="sub" style="text-align:center;margin-top:4px">Tap to close</div>';portrait(d.querySelector('canvas'),u)}};
+  {const d=$('#udetail');if(d&&!d.hidden){d.innerHTML=full+'<div class="sub" style="text-align:center;margin-top:4px">Tap to close</div>';portrait(d.querySelector('canvas'),u)}}}
  else uc.innerHTML='';
  $('#log').textContent=B.log||'';
  const bt=$('#btns');
- if(!T||T.u.side!=='p'){bt.innerHTML=B.over?'':`<div class="muted" style="grid-column:1/-1;text-align:center;padding:12px">${B.cur&&B.cur.side==='e'?esc(B.cur.name)+' is thinking about violence…':'…'}</div>`;return}
+ const keyBtn=(k,face)=>`<button type="button" class="ab key ${face} ${k.on?'':'off'}" data-ab="${k.id}" aria-disabled="${k.on?'false':'true'}"${k.col?' style="--cc:'+k.col+'"':''}>${esc(k.label||'')}${k.sub?`<small>${esc(k.sub)}</small>`:''}</button>`;
+ if(!T||T.u.side!=='p'){bt.innerHTML=B.over?'':Array.from({length:6},()=>keyBtn({id:'',on:false},'disabled')).join('');if(!B.over&&B.cur&&B.cur.side==='e'&&!B.log)$('#log').textContent=B.cur.name+' is thinking about violence…';return}
  const me=T.u;const can=ab=>!T.acted&&!T.busy&&!(me.cd[ab]>0)&&targetsFor(me,ab).length>0;
  const cabs=CL[me.cls].abs;const cdt=ab=>me.cd[ab]>0?`ready in ${me.cd[ab]}`:'';
- bt.innerHTML=abBtn('attack',TR(me).bite,'adjacent',can('attack'),T.ab==='attack')+TR(me).moves.map(m=>abBtn(m,AB[m].n,cdt(m)||'part move',can(m),T.ab===m)).join('')+cabs.map(c=>abBtn(c,AB[c].n,cdt(c)||CL[me.cls].n,can(c),T.ab===c,'cls')).join('')
-  +(me.flags.hairball?abBtn('hairball','Hairball Cannon',me.hairUsed?'used':'once a fight',can('hairball'),T.ab==='hairball'):'')+abBtn('eat','Eat','downed enemy',can('eat'),T.ab==='eat')+abBtn('undo','Undo move','',!!(T.moved&&!T.acted&&T.prev&&!T.busy),false)+abBtn('end','End turn',T.moved?(T.acted?'':'skip action'):(T.acted?'skip move':'wait'),!T.busy,false,'end');
- bt.querySelectorAll('button').forEach(b=>b.onclick=()=>btn(b.dataset.ab));
- if(!B.log&&!T.moved&&!T.acted)$('#log').textContent=me.st.rooted?`${me.name} is stunned and can't move this turn.`:`${me.name}'s turn. Tap a blue tile to move, or pick an action.`;
+ const acts=[{id:'attack',label:TR(me).bite,sub:'adjacent'}].concat(TR(me).moves.map(m=>({id:m,label:AB[m].n,sub:cdt(m)||'part move'})),cabs.map(c=>({id:c,label:AB[c].n,sub:cdt(c)||CL[me.cls].n,col:CL[me.cls].col})),
+  me.flags.hairball?[{id:'hairball',label:'Hairball Cannon',sub:me.hairUsed?'used':'once a fight'}]:[],[{id:'eat',label:'Eat',sub:'downed enemy'}]);
+ acts.forEach(k=>{k.on=can(k.id);if(T.ab===k.id&&T.mode==='confirm')k.sub='tap again to use'});
+ if(B.hudFor!==me){B.hudFor=me;B.hudPage=0}
+ let show=acts;if(acts.length>4){const pages=Math.ceil(acts.length/3);B.hudPage=(B.hudPage||0)%pages;show=acts.slice(B.hudPage*3,B.hudPage*3+3);while(show.length<3)show.push({id:'',on:false});show.push({id:'more',label:'More moves',sub:(B.hudPage+1)+' of '+pages,on:true})}
+ while(show.length<4)show.push({id:'',on:false});
+ bt.innerHTML=show.map(k=>keyBtn(k,!k.id?'disabled':T.ab===k.id?'selected':k.on?'normal':'disabled')).join('')
+  +(T.ab?keyBtn({id:'cancel',label:'Cancel',sub:'put it away',on:true},'undo'):keyBtn({id:'undo',label:'Undo move',on:!!(T.moved&&!T.acted&&T.prev&&!T.busy)},'undo'))
+  +keyBtn({id:'end',label:'End turn',sub:T.moved?(T.acted?'':'skip action'):(T.acted?'skip move':'wait'),on:!T.busy},'end');
+ bt.querySelectorAll('button').forEach(b=>{if(b.dataset.ab)b.onclick=()=>btn(b.dataset.ab)});
+ if(!B.log&&!T.moved&&!T.acted)$('#log').textContent=me.st.rooted?`${me.name} is stunned and can't move this turn.`:`${me.name}'s turn. Tap a blue tile to move, or tap a move to read what it does.`;
 }
+/* Every move is tap to read, then confirm: a move with a target is confirmed by tapping the target, a move without one by tapping its key again. */
+const NOTARGET=id=>id==='hiss'||id==='shriek'||id==='honk';
 function btn(id){const T=B.turn;if(!T||T.busy)return;
+ if(id==='more'){B.hudPage=(B.hudPage||0)+1;renderPanel();return}
+ if(id==='cancel'){T.mode='idle';T.ab=null;T.targets=[];B.log='';renderPanel();return}
  if(id==='end'){endPlayerTurn();return}
- if(id==='undo'){if(T.prev){T.u.x=T.prev.x;T.u.y=T.prev.y;T.moved=false;T.prev=null;T.reach=reach(T.u,T.u.s.mov);B.log='Move undone.';renderPanel()}return}
- if(T.ab===id){T.mode='idle';T.ab=null;T.targets=[];renderPanel();return}
+ if(id==='undo'){if(T.prev&&T.moved&&!T.acted){T.u.x=T.prev.x;T.u.y=T.prev.y;T.moved=false;T.prev=null;T.reach=reach(T.u,T.u.s.mov);B.log='Move undone.';renderPanel()}return}
  const tg=targetsFor(T.u,id);
- if(id==='hiss'||id==='shriek'||id==='honk'){T.busy=true;renderPanel();doAbility(T.u,id,tg[0]).then(()=>{T.busy=false;T.acted=true;afterStep()});return}
+ if(T.acted||T.u.cd[id]>0||!tg.length){T.mode='idle';T.ab=null;T.targets=[];B.log=AB[id].d+' '+(T.acted?'This animal has already acted this turn.':T.u.cd[id]>0?'Ready again in '+T.u.cd[id]+(T.u.cd[id]===1?' turn.':' turns.'):'Nothing in reach for it right now.');renderPanel();return}
+ if(T.ab===id){if(NOTARGET(id)&&T.mode==='confirm'){T.busy=true;T.mode='idle';T.ab=null;B.log='';renderPanel();doAbility(T.u,id,tg[0]).then(()=>{T.busy=false;T.acted=true;afterStep()});return}
+  T.mode='idle';T.ab=null;T.targets=[];B.log='';renderPanel();return}
+ if(NOTARGET(id)){T.mode='confirm';T.ab=id;T.targets=[];B.log=AB[id].d+' Tap it again to use it.';renderPanel();return}
  T.mode='target';T.ab=id;T.targets=tg;B.log=AB[id].d+' Tap a highlighted tile.';renderPanel()}
+
 
 /* The lab menus (menus.js): War room, Gate, Records and Gene lab, drawn with Marley's menu kit. */
 const menuScreen=window.reignMenus({roomMusic:r=>score.play(['war','trap','records','lab'][r]),get BANK(){return BANK},get CAT(){return CAT},set GARDEN(v){GARDEN=v},set titleCleanup(v){titleCleanup=v},
