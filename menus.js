@@ -229,8 +229,8 @@ function gateUI(){
  {const line=(a.hybrid?'Rare hybrid':TR(a).n)+' / '+CL[a.cls].n;ptxt(line,112,lineY,a.hybrid?orchid:gold,fitz(line,176))}
  ;[['HP',st.hp,395,teal],['ATK',st.atk,887,rose],['DEF',st.def,1379,blue]].forEach(([k,v,x,c])=>{const lab=k+' '+v,cx=x*PC,w=lab.length*8
   ptxt(k,cx-w/2+k.length*4,stripY+1,c,1);ptxt(String(v),cx+w/2-String(v).length*4,stripY+1,cream,1)})
- const can=G.BANK.gm>=a.cost
- btn(can?'RECRUIT  '+a.cost+' GM':'NEED '+a.cost+' GM',can?()=>{const i=S.gate
+ const full=G.BANK.den.length>=ROE_LIMITS.den,can=G.BANK.gm>=a.cost&&!full
+ btn(can?'RECRUIT  '+a.cost+' GM':full?'ARMY FULL '+G.BANK.den.length+'/'+ROE_LIMITS.den:'NEED '+a.cost+' GM',can?()=>{const i=S.gate
    G.BANK.gm-=a.cost;G.BANK.offers.taken=true;G.BANK.offers.list=[];delete a.cost;G.BANK.den.push(a);saveBank(G.BANK);header();S.joined=a
    T.goal=[0,0,0];T.wait=[700,700,700];T.wait[i]=0;T.last=performance.now()}:null,can)
 }
@@ -384,8 +384,8 @@ function labUI(){
  rows.forEach((s,j)=>txt(s,112,246+j*19,j?cream:o.ok?gold:danger,1,1))
  if(!o.ok){const i=pool.findIndex((q,n)=>n!==S.par[0]&&q.sex!==a.sex);button(9,315+E,206,30,'SWAP PARENT B',i<0?null:()=>{S.par[1]=i;S.report=false},i>=0);return}
  if(!S.report){button(9,315+E,206,30,'KENNEL REPORT',()=>S.report=true);return}
- const can=G.BANK.gm>=o.cost
- button(9,315+E,206,30,can?(o.cost?'BREED  '+o.cost+' GM':'BREED  FREE'):'NEED '+o.cost+' GM',can?()=>{G.BANK.gm-=o.cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null,can)
+ const can=G.BANK.gm>=o.cost&&!o.full
+ button(9,315+E,206,30,can?(o.cost?'BREED  '+o.cost+' GM':'BREED  FREE'):o.full?'GARDEN FULL':'NEED '+o.cost+' GM',can?()=>{G.BANK.gm-=o.cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null,can)
 }
 function labScene(t){
  const k=G.BANK.kennel;let pa
@@ -451,8 +451,8 @@ function geneUI(){
    if(!j){stars(a.star||1,36+((a.star||1)-1)*9,y+33);stars(b.star||1,188,y+33)}})}
  else mon([[o.first?'FIRST LITTER: SURE':o.same?'SAME SPECIES':o.grp?'SAME GROUP':'CROSS-GROUP',lemon],['Offspring       '+String(o.odds).padStart(3)+'%',cream],['Mutation risk   '+String(o.bad).padStart(3)+'%',cream],['Time         '+String(round(o.ms/1000)).padStart(3)+' sec',cream],['Cost         '+(o.cost?String(o.cost).padStart(4)+' GM':'   FREE'),cream]])
  rkey(S.report?'BACK TO THE ODDS':'KENNEL REPORT',()=>{S.report=!S.report})
- const can=G.BANK.gm>=o.cost
- bkey(can?(o.cost?'BREED '+o.cost+' GM':'BREED FREE'):'NEED '+o.cost+' GM',can?()=>{G.BANK.gm-=o.cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null)
+ const can=G.BANK.gm>=o.cost&&!o.full
+ bkey(can?(o.cost?'BREED '+o.cost+' GM':'BREED FREE'):o.full?'GARDEN FULL '+G.BANK.den.length+'/'+ROE_LIMITS.den:'NEED '+o.cost+' GM',can?()=>{G.BANK.gm-=o.cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null)
 }
 
 /* ---- Medical chamber: the animal dossier (Marley's Medical-Chamber kit, 2026-12-19) ----

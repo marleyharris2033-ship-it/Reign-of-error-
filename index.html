@@ -1037,9 +1037,11 @@ function backBtn(){return `<button type="button" class="back" id="back">Back to 
 const GROUP={dog:'mammal',cat:'mammal',rat:'mammal',raccoon:'mammal',fox:'mammal',pigeon:'bird',goose:'bird',newt:'amphibian'};
 /* Breeding numbers, all provisional and easy to tune. Index 0 = same species, 1 = same group, 2 = cross-group. */
 const BREED={odds:[90,70,40],bad:[5,15,35],cost:[15,15,12],baseMs:30000,starMs:7500,firstFree:true};
+/* Marley 2026-12-19: the garden holds 12 active animals. When it is full nothing new can be recruited or bred. */
+window.ROE_LIMITS={den:12};const denFull=()=>BANK.den.length>=ROE_LIMITS.den;
 function breedOdds(a,b){const ta=TR(a),tb=TR(b),ga=GROUP[ta.sp],gb=GROUP[tb.sp];const same=ta.pure&&tb.pure&&ta.sp===tb.sp,grp=ga===gb,i=same?0:grp?1:2;
  const first=BREED.firstFree&&!BANK.bred;
- return{same,grp,ga,gb,first,ok:a.sex!==b.sex,odds:first?100:BREED.odds[i],bad:BREED.bad[i],cost:first?0:Math.max(0,BREED.cost[i]-(hasTech('breed1')?3:0)),ms:BREED.baseMs+((a.star||1)+(b.star||1)-2)*BREED.starMs}}
+ return{same,grp,ga,gb,first,full:denFull(),ok:a.sex!==b.sex,odds:first?100:BREED.odds[i],bad:BREED.bad[i],cost:first?0:Math.max(0,BREED.cost[i]-(hasTech('breed1')?3:0)),ms:BREED.baseMs+((a.star||1)+(b.star||1)-2)*BREED.starMs}}
 function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure;const all=BANK.den.concat(BANK.retired);const pa=k.ids.map(n=>all.find(a=>a.name===n));let kid=null,r_odds=0;
  if(pa[0]&&pa[1]){const o=breedOdds(pa[0],pa[1]);
   r_odds=o.odds;if(sure||Math.random()*100<o.odds){const A=pa[0].g,B_=pa[1].g;let g=null;
@@ -1228,7 +1230,7 @@ function dossierHTML(a,retired){const t=TR(a);const left=3-(a.runs||0);
  ${retired?row('Status','Retired. '+esc(a.why||'')):row('Runs',`${a.runs||0} of 3 used, ${left} left`)+row('Feral risk on the next run',a.feral?'Already feral':(FERAL_RISK[a.runs||0]||0)+'%')}</div>`}
 function openSheet(dlg){if(!dlg.open)dlg.showModal();dlg.scrollTop=0;if(document.activeElement&&dlg.contains(document.activeElement))document.activeElement.blur();setTimeout(()=>{dlg.scrollTop=0},0)}
 function pairSheet(pair,after,start){
- const[a,b]=pair,dlg=$('#petsheet'),ta=TR(a),tb=TR(b);const{same,grp,ga,gb,ok,odds,bad,cost,ms,first}=breedOdds(a,b);const can=BANK.gm>=cost;
+ const[a,b]=pair,dlg=$('#petsheet'),ta=TR(a),tb=TR(b);const{same,grp,ga,gb,ok,odds,bad,cost,ms,first,full}=breedOdds(a,b);const can=BANK.gm>=cost&&!full;
  const slots=ta.parts.map((p,i)=>{const q=tb.parts[i];return `<div><b>${p[0]}:</b> ${p[1]===q[1]?esc(p[1]):esc(p[1])+' <i>or</i> '+esc(q[1])}</div>`}).join('');
  const sx=x=>x.sex==='M'?'♂':'♀';
  dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm" style="font-size:11px;text-align:center">Kennel report</div>
@@ -1236,7 +1238,7 @@ function pairSheet(pair,after,start){
  <div class="pairnames"><span>${esc(a.name)} ${sx(a)}</span><span>${esc(b.name)} ${sx(b)}</span></div>
  ${ok?`<div class="oddsrow"><div><b>${odds}%</b><small>chance of offspring</small></div><div><b>${bad}%</b><small>bad mutation risk</small></div><div><b>${Math.round(ms/1000)}s</b><small>time in the kennel</small></div></div>
  <div class="gen" style="margin-top:4px"><h3>What the young could look like</h3><div class="kids" id="kids"></div><div class="muted">${same?'A pure '+esc(ta.n)+'.':'Examples only. Each body part comes from one parent or the other.'}</div></div>
- <button type="button" class="btn" id="psgo" style="width:100%;margin-top:10px" ${can?'':'disabled'}>${first?'Breed them (first litter is free)':can?'Breed them for '+cost+' Genetic Material':'Needs '+cost+' Genetic Material, you have '+BANK.gm}</button>
+ <button type="button" class="btn" id="psgo" style="width:100%;margin-top:10px" ${can?'':'disabled'}>${full?'The garden is full ('+ROE_LIMITS.den+' animals)':first?'Breed them (first litter is free)':can?'Breed them for '+cost+' Genetic Material':'Needs '+cost+' Genetic Material, you have '+BANK.gm}</button>
  ${first?'<p class="muted" style="margin:6px 0 0">Your first litter is free and certain to succeed. After that the odds above apply and each attempt costs Genetic Material.</p>':can?'<p class="muted" style="margin:6px 0 0">You have '+BANK.gm+' Genetic Material. It is spent whether or not there are offspring.</p>':'<p class="muted" style="margin:6px 0 0">You earn Genetic Material by winning fights on runs.</p>'}
  <div class="gen"><h3>The match</h3><div>${same?'Same species: '+esc(ta.n)+'. The safest pairing.':grp?'Same group: both '+ga+'s. Decent odds.':'Cross-group: '+ga+' with '+gb+'. Risky, cheaper, and occasionally magnificent.'}</div>
  <h3>Body parts the young could get</h3>${slots}</div>
