@@ -133,13 +133,13 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 .node.cur{border-color:var(--red);box-shadow:0 3px 0 var(--red)}
 #bhud{width:100%;max-width:520px;margin:0 auto;background:#120e21;--u:1.7px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between}
 #bhud i{font-style:normal}
-/* the HUD art is Marley's kit at full quality, drawn smooth; sprites inside it stay pixel-sharp */
+/* the HUD art is Marley's kit converted to the palette at two art pixels per game pixel (art-bible/clean3.py) */
 #bhud canvas,#bhud img{image-rendering:pixelated}
-#hudTop{position:relative;height:calc(var(--u)*62);background:url(art/hud/rail.png) 0 0/100% 100%;image-rendering:auto;flex:none}
+#hudTop{position:relative;height:calc(var(--u)*62);background:url(art/hud/rail.png) 0 0/100% 100%;image-rendering:pixelated;flex:none}
 #bhud #queue{position:absolute;inset:0;display:block;padding:0;background:none;border:0;overflow:hidden;clip-path:inset(0 calc(var(--u)*19) 0 calc(var(--u)*19))}
 #bhud #queue.slide .q{animation:qslide .35s ease-out}
 @keyframes qslide{from{transform:translateX(calc(var(--u)*30.9))}to{transform:none}}
-#bhud #queue .q{position:absolute;top:calc(var(--u)*29.5);width:calc(var(--u)*29);height:calc(var(--u)*29);border:0;border-radius:0;background:url(art/hud/slot.png) 0 0/100% 100%;image-rendering:auto;box-sizing:border-box;padding:calc(var(--u)*3)}
+#bhud #queue .q{position:absolute;top:calc(var(--u)*29.5);width:calc(var(--u)*29);height:calc(var(--u)*29);border:0;border-radius:0;background:url(art/hud/slot.png) 0 0/100% 100%;image-rendering:pixelated;box-sizing:border-box;padding:calc(var(--u)*3)}
 #bhud #queue .q.e{box-shadow:inset 0 0 0 calc(var(--u)*1.5) #ea5058;background-color:transparent}
 #bhud #queue .q.now{box-shadow:inset 0 0 0 calc(var(--u)*1.5) #ffb632,0 0 calc(var(--u)*3) #ffb632;width:calc(var(--u)*29);height:calc(var(--u)*29)}
 #qarrow{position:absolute;left:calc(var(--u)*31);top:calc(var(--u)*22);width:0;height:0;border-left:calc(var(--u)*4.5) solid transparent;border-right:calc(var(--u)*4.5) solid transparent;border-top:calc(var(--u)*6) solid #ffb632;animation:qbob .6s steps(2) infinite alternate;z-index:2}
@@ -150,7 +150,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 #bhud .lamp{position:absolute;top:calc(var(--u)*139.7);width:calc(var(--u)*3.4);height:calc(var(--u)*3.6);background:#601938;animation:lamp 1s steps(2) infinite}
 @keyframes lamp{0%{opacity:0}50%{opacity:.85}100%{opacity:0}}
 #bhud #boardwrap{flex:1;overflow:hidden;align-items:center}
-#bhud #onyx{position:absolute;left:0;right:0;bottom:0;min-height:calc(var(--u)*26);box-sizing:border-box;padding:calc(var(--u)*3.5) calc(var(--u)*14) calc(var(--u)*3.5) calc(var(--u)*38);display:block;background:url(art/hud/radio.png) 0 0/100% 100%;image-rendering:auto;transform:translateY(101%);transition:transform .3s ease-out;gap:0}
+#bhud #onyx{position:absolute;left:0;right:0;bottom:0;min-height:calc(var(--u)*26);box-sizing:border-box;padding:calc(var(--u)*3.5) calc(var(--u)*14) calc(var(--u)*3.5) calc(var(--u)*38);display:block;background:url(art/hud/radio.png) 0 0/100% 100%;image-rendering:pixelated;transform:translateY(101%);transition:transform .3s ease-out;gap:0}
 #bhud #onyx.on{transform:none}
 #bhud #onyx canvas{position:absolute;left:calc(var(--u)*13);top:50%;margin-top:calc(var(--u)*-9.5);width:calc(var(--u)*19);height:calc(var(--u)*19)}
 #bhud #onyx .say,#bhud #log{display:none;opacity:1;background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0;min-height:0;color:#fff3d8;font-size:calc(var(--u)*4.5);line-height:1.45}
@@ -158,7 +158,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 #bhud #onyx.show .say{display:block}#bhud #onyx:not(.show) #log{display:block}
 #udetail{position:absolute;left:6px;right:6px;top:6px;background:#120e21;border:2px solid #ffb632;padding:8px;display:flex;gap:8px;align-items:flex-start;z-index:3;color:#fff3d8}
 #udetail[hidden]{display:none}#udetail canvas{width:46px;height:46px;image-rendering:pixelated;flex:none}#udetail .nm{font-family:'Press Start 2P',monospace;font-size:9px;line-height:1.4}#udetail .sub{font-size:8px;line-height:1.5;color:#c2bbe2}
-#bhud #panel{position:relative;height:calc(var(--u)*158);padding:0;background:url(art/hud/console.png) 0 0/100% 100%;image-rendering:auto;flex:none}
+#bhud #panel{position:relative;height:calc(var(--u)*158);padding:0;background:url(art/hud/console.png) 0 0/100% 100%;image-rendering:pixelated;flex:none}
 #bhud #panel.won{height:auto;background:#120e21;padding:12px;color:#fff3d8}#bhud #panel.won h2{color:#ffb632}
 #bhud #ucard{position:absolute;inset:0 0 auto 0;height:calc(var(--u)*52);display:block;min-height:0;cursor:pointer;font-family:'Press Start 2P',monospace;color:#fff3d8}
 #bhud #ucard>*{position:absolute;margin:0}
@@ -170,7 +170,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 #bhud #ucard .pips i{display:block;width:calc(var(--u)*6);height:calc(var(--u)*6);background:#120e21}#bhud #ucard .pips b{display:block;height:100%;box-shadow:inset 0 calc(var(--u)*1) 0 rgba(255,243,216,.6)}
 #bhud #ucard .hpt{left:calc(var(--u)*136.5);top:calc(var(--u)*32.5);width:calc(var(--u)*68);font-size:calc(var(--u)*3.9);white-space:nowrap;overflow:hidden;color:#fff3d8}
 #bhud #btns{position:absolute;left:0;top:0;display:block}
-#bhud .key{position:absolute;width:calc(var(--u)*66.4);height:calc(var(--u)*30.9);min-height:0;border:0;border-radius:0;padding:calc(var(--u)*2) calc(var(--u)*5);background:#120e21 0 0/100% 100% no-repeat;image-rendering:auto;font-size:calc(var(--u)*4.6);line-height:1.3;color:#fff3d8;overflow:hidden;opacity:1}
+#bhud .key{position:absolute;width:calc(var(--u)*66.4);height:calc(var(--u)*30.9);min-height:0;border:0;border-radius:0;padding:calc(var(--u)*2) calc(var(--u)*5);background:#120e21 0 0/100% 100% no-repeat;image-rendering:pixelated;font-size:calc(var(--u)*4.6);line-height:1.3;color:#fff3d8;overflow:hidden;opacity:1}
 #bhud .key small{font-size:calc(var(--u)*3.7);color:#f2d0f5;margin-top:calc(var(--u)*1.5)}
 #bhud .key:nth-child(3n+1){left:calc(var(--u)*11.2)}#bhud .key:nth-child(3n+2){left:calc(var(--u)*79.2)}#bhud .key:nth-child(3n){left:calc(var(--u)*148)}
 #bhud .key:nth-child(-n+3){top:calc(var(--u)*57.6)}#bhud .key:nth-child(n+4){top:calc(var(--u)*92.7)}

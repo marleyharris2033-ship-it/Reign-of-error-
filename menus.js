@@ -401,7 +401,7 @@ function labScene(t){
 const LAB=new Image();LAB.src='art/menus/gene-lab.png'
 function geneUI(){
  const now=performance.now(),t=still?0:now/1000,TAU=Math.PI*2,phase=t*TAU/8,HH=HR()
- rect(0,0,W,HH,night);if(LAB.complete&&LAB.naturalWidth){g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(LAB,0,0,224,473);g.imageSmoothingEnabled=false}
+ rect(0,0,W,HH,night);if(LAB.complete&&LAB.naturalWidth)g.drawImage(LAB,0,0,224,473)   // 448 x 946 art: two art pixels per game pixel
  /* top strip: back, day, money */
  for(let i=0;i<5;i++)rect(8+i,9-i,1,1+i*2,gold)
  txt('BACK',16,5,cream);hit(0,0,60,19,()=>homeScreen())
