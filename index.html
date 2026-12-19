@@ -1167,7 +1167,7 @@ const TUT={
   ['#board','Some scenery can be used. Attack a parked car, a hydrant, a shopping trolley or a lawn mower and see what happens. Stand under a washing line to be safe from ranged attacks, and end a turn by a fountain to heal. Tap any object to read what it does.'],
   ['#ucard','This card shows whose turn it is, with its health, stats and class.'],
   [null,'Down every enemy to win the fight. An animal that falls is out for the rest of the run and retires afterwards.']],
- reward:[['#muts','After each win, choose one mutation and give it to one animal. It is permanent. Or take the snacks instead and heal the whole squad to full.']],
+ reward:[['#menu','After each win, choose one mutation and give it to one animal. It is permanent. Or take the snacks instead and heal the whole squad to full.']],
  end:[[null,'That is a run. The £ and GM you earned go in the bank, survivors come home as veterans, and any new species you met can now turn up at the gate. Three new strays arrive after every run.']]};
 function tutor(key){BANK.tut=BANK.tut||{};if(BANK.tut.off||BANK.tut[key]||!TUT[key])return;
  const steps=TUT[key];let i=0;const old=$('#coach');if(old)old.remove();
@@ -1408,15 +1408,11 @@ function routeScreen(){
 function rewardScreen(){
  score.play('mutation');
  const opts=shuffle(MUT.filter(m=>!m.bad)).slice(0,B&&B.nd&&B.nd.type==='tough'?ROUTE.toughPicks:3);
- scr(`<div class="pad"><h2>Gene upgrade</h2><p><b class="px">${esc(CAT)}:</b> Choose a mutation. All of them are improvements, because I made them.</p>
- <p class="muted">Mutations are permanent. Survivors also healed 50% on the way back.</p>
- <div class="route" id="muts"></div><div id="pickA"></div></div>`);
- opts.forEach(m=>{const b=document.createElement('button');b.type='button';b.className='card on';b.innerHTML=`<div class="nm">${esc(m.n)}</div><div class="sp">${esc(m.d)}</div>`;b.onclick=()=>pickAnimal(m);$('#muts').appendChild(b)});
- const h=document.createElement('button');h.type='button';h.className='card';h.innerHTML=`<div class="nm">Field snacks instead</div><div class="sp">Skip the mutation and heal the whole squad to full. Coward's choice.</div>`;h.onclick=()=>{RUN.squad.forEach(a=>a.hpNow=baseStats(a).hp);advance()};$('#muts').appendChild(h);
+ /* the pick is made on the Mutation Dispenser screen in menus.js: three tubes, or four after a tough fight */
+ menuScreen(5,{opts,squad:RUN.squad,
+  pick:(m,a)=>{const before=baseStats(a).hp;a.muts.push(m.id);if(m.flag)a.flags[m.flag]=true;if(m.cash){RUN.pounds+=m.cash}const after=baseStats(a).hp;a.hpNow=Math.max(1,Math.min(after,a.hpNow+(after-before)));advance()},
+  snacks:()=>{RUN.squad.forEach(a=>a.hpNow=baseStats(a).hp);advance()}});
  tutor('reward');
- function pickAnimal(m){$('#pickA').innerHTML=`<h2 style="font-size:11px">Who gets ${esc(m.n)}?</h2><div class="cards" id="pa"></div>`;
-  RUN.squad.forEach(a=>{const b=document.createElement('button');b.type='button';b.className='card on';b.appendChild(spriteCanvas(a));b.insertAdjacentHTML('beforeend',animalCard(a));b.onclick=()=>{const before=baseStats(a).hp;a.muts.push(m.id);if(m.flag)a.flags[m.flag]=true;if(m.cash){RUN.pounds+=m.cash}const after=baseStats(a).hp;a.hpNow=Math.max(1,Math.min(after,a.hpNow+(after-before)));advance()};$('#pa').appendChild(b)});
-  $('#pickA').scrollIntoView({behavior:'smooth'})}
 }
 
 function endScreen(won){

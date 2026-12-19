@@ -7,9 +7,9 @@ const palette=["#120e21", "#20142d", "#301832", "#372943", "#2a1838", "#493055",
 
 const {CL,TR,baseStats,lookOf,inKennel,breedOdds,ensureDen,ensureOffers,saveBank,header,scr,homeScreen,animalSheet,beginRun,onyxSays,$}=G
 const [night,plum,ink,shade,deep,metal,slate,grey,mauve,indigo,blue,lilac,pale,ice,brown,tan,paper,salmon,cream,ochre,orange,gold,trim,lemon,yellow,wine,ox,ruby,rose,danger,rust,berry,pink,blush,teal,purple,pine,leaf,grass,lime,navy,ocean,cyan,darkwood,wood,oak,violet,grape,iris,orchid,lavender,light]=palette
-const W=224,H=354,TRAP_H=360,MEDH=425,round=Math.round,floor=Math.floor,sin=Math.sin
+const W=224,H=354,TRAP_H=360,MEDH=425,DISPH=439,round=Math.round,floor=Math.floor,sin=Math.sin
 let g=null,K=1
-const HR=()=>room===4?MEDH:room===1||room===2?TRAP_H:H
+const HR=()=>room===5?DISPH:room===4?MEDH:room===1||room===2?TRAP_H:H
 
 /* Drawing helpers, from the kit's scenes.js */
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h))}
@@ -467,6 +467,84 @@ function medUI(){
  hit(0,0,34,32,()=>{if(m.from==='records')room=2;else G.toGarden(m.waiting,null)})
 }
 
+/* ---- Mutation dispenser: the post-fight pick (Marley's Mutation-Dispenser kit, 2026-12-19) ----
+   The kit is 342 x 670 logical; here it is 224 x 439 on the palette, one art pixel per game pixel (DS = 224/342).
+   Positions are the kit's layout.json times DS. The kit's animation (Onyx bobbing, monocle glint, beacons, bubbles,
+   the carriage on its rail, the syringe, the snack tray) is redrawn in flat palette colours with square pixels. */
+const DISP={3:new Image(),4:new Image(),cat:new Image(),icons:new Image()}
+DISP[3].src='art/menus/dispenser-3.png';DISP[4].src='art/menus/dispenser-4.png';DISP.cat.src='art/menus/dispenser-onyx.png';DISP.icons.src='art/menus/dispenser-icons.png'
+const DICON=["eye","stomach","roid","hide","legs","bones","venom","spikes","gut","regen","fleas","worms","rabies","mange","squits","tapeworm","heads","binjuice","paw","cone","catnip","bladder","scream","sticky","preg","haunted","glands","ticks","prolapse","hairball","dentures","botfly","poo","chem","sneeze","lid","lead","twin","stockholm","kidney","blessing","b_knees","b_bones","b_eye","b_arms","b_slug"]
+const DTUBE={3:[49,112,175],4:[35,86,138,189]},DPAD=[33,86,138,190],DY=13
+function openDisp(o){S.disp={opts:o.opts.slice(0,4),squad:o.squad.slice(0,4),pick:o.pick,snacks:o.snacks,choice:-1,pad:-1,rail:112,prev:performance.now(),shot:0,snack:0,arm:0,page:0,pageAt:performance.now()}}
+/* a name over two lines, split at the space that keeps both short */
+function twoLines(s){const w=s.split(' ');if(w.length<2)return[s];let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' '),m=Math.max(a.length,b.length);if(!best||m<best[2])best=[a,b,m]}return[best[0],best[1]]}
+function dispCorners(x,y,w,h){for(const a of [-1,1])for(const b of [-1,1]){const X=x-a*w/2,Y=y-b*h/2,R=(dx,dy,ww,hh,c)=>rect(a>0?X+dx:X-dx-ww,b>0?Y+dy:Y-dy-hh,ww,hh,c)
+ R(-1,-1,10,4,ink);R(-1,-1,4,10,ink);R(0,0,8,2,lemon);R(0,0,2,8,lemon)}}
+function dispUI(){
+ const d=S.disp,now=performance.now(),t=still?0:now/1000,n=d.opts.length>3?4:3,xs=DTUBE[n],busy=d.shot||d.snack
+ /* resolve: the syringe takes 0.8 s, the snack tray 1.2 s, then the game moves on */
+ if(d.shot&&now-d.shot>=(still?0:800)){const m=d.opts[d.choice],a=d.squad[d.pad];S.disp=null;d.pick(m,a);return}
+ if(d.snack&&now-d.snack>=(still?0:1200)){S.disp=null;d.snacks();return}
+ rect(0,0,W,DISPH,night)
+ const art=DISP[n];if(art.complete&&art.naturalWidth){g.drawImage(art,0,0,224,1,0,0,224,DY+1);g.drawImage(art,0,DY)}
+ /* Onyx leans over the top, bobbing; his monocle glints every three seconds */
+ {const y=1+round(sin(t*2)*.9);if(DISP.cat.complete&&DISP.cat.naturalWidth)g.drawImage(DISP.cat,70,y)
+  const gl=still?0:Math.max(0,1-Math.abs(t%3-1.5)*4),k=round(gl*5);if(k){rect(131,y+22-k,1,2*k+1,cream);rect(131-k,y+22,2*k+1,1,cream)}}
+ /* beacons flash in turn */
+ if(!still)[52,172].forEach((x,i)=>{if((floor(now/420)+i)%2)return
+  rect(x,10,1,3,lemon);rect(x-12,26,3,1,lemon);rect(x+10,26,3,1,lemon);rect(x-9,15,1,1,lemon);rect(x-10,14,1,1,lemon);rect(x+9,15,1,1,lemon);rect(x+10,14,1,1,lemon);rect(x-1,24,2,5,cream)})
+ /* header: the chosen mutation's name */
+ {const m=d.opts[d.choice];if(m){const L=wrap(m.n.toUpperCase(),19).slice(0,2);L.forEach((s,i)=>txt(s,112,(L.length>1?53:58)+i*11,gold,1,1))}
+  else{txt('GENE UPGRADE',112,53,gold,1,1);txt('CHOOSE A MUTATION',112,64,lilac,1,1)}}
+ /* tubes: icon, bubbles, name plate */
+ const dt=Math.min(60,Math.max(0,now-d.prev))/1000;d.prev=now
+ const dest=d.choice<0?112:xs[d.choice];d.rail=still?dest:d.rail+Math.sign(dest-d.rail)*Math.min(Math.abs(dest-d.rail),dt*347)
+ xs.forEach((x,i)=>{const m=d.opts[i];if(!m)return
+  const k=DICON.indexOf(m.id),bob=still?0:round(sin(t*1.7+i*1.3))
+  if(k>=0&&DISP.icons.complete&&DISP.icons.naturalWidth)g.drawImage(DISP.icons,(k%8)*32,floor(k/8)*32,32,32,x-16,141+bob,32,32)
+  if(!still)for(let j=0;j<6;j++){const f=(t*(.21+j%4*.095)+.618*j+i*.33)%1;if(sin(f*Math.PI)<.3)continue
+   const bx=round(x+sin(j*45+i+f*4)*13),by=round(183-f*52)
+   if(j%3)rect(bx,by,1,1,cream);else{rect(bx,by-1,1,1,cream);rect(bx-1,by,1,1,cream);rect(bx+1,by,1,1,cream);rect(bx,by+1,1,1,cream)}}
+  twoLines(m.n).forEach((s,r,all)=>ptxt(s,x,(all.length>1?198:201)+r*6,i===d.choice?gold:cream,.5))
+  if(i===d.choice)dispCorners(x,155,45,67)
+  if(!busy)hit(x-(n===3?31:25),108,n===3?62:50,105,()=>{if(d.choice!==i){d.choice=i;d.page=0;d.pageAt=performance.now();d.arm=0}})})
+ /* the carriage runs along the rail to the chosen tube; the syringe drops when it fires */
+ {const r=round(d.rail),s=d.shot?(now-d.shot)/1000:-1,p=s>=0&&s<.8?Math.min(1,s*5,(.8-s)*4):0,e=round(p*22),y=DY+76
+  rect(r-3,y+3,6,9+e,ink);rect(r-2,y+4,4,8+e,mauve);rect(r-1,y+4,1,8+e,cream)
+  rect(r-1,y+17+e,3,11,ink);rect(r,y+18+e,1,9,cream)
+  rect(r-6,y+10+e,12,10,ink);rect(r-5,y+11+e,10,8,gold);rect(r-3,y+12+e,7,6,teal);rect(r-3,y+12+e,2,5,cyan)
+  rect(r-22,y-7,43,15,ink);rect(r-20,y-6,39,12,rust);rect(r-20,y-5,39,8,gold)
+  for(const x of [-18,15])for(const j of [-3,0,3])rect(r+x,y+j,3,1,brown)
+  rect(r-14,y-9,27,18,ink);rect(r-12,y-8,23,16,gold);rect(r-11,y-7,21,2,lemon);rect(r-11,y-4,21,10,ink)
+  for(let j=0;j<7;j++)rect(r-10+3*j,y-2,2,6,j<(t*6)%8?cyan:navy)
+  if(p&&floor(now/90)%2){rect(49,351,126,1,lemon);rect(49,381,126,1,lemon);rect(49,351,1,31,lemon);rect(174,351,1,31,lemon)}
+  if(p&&d.pad>=0)spark(DPAD[d.pad]+12,300,round(p*4),lemon)}
+ /* readout: what the chosen mutation does, three lines at a time */
+ {const m=d.opts[d.choice],say=d.arm?'Skip the mutation and heal the whole squad to full. Coward\'s choice.':m?m.d:G.CAT+': Choose a mutation. All of them are improvements, because I made them.'
+  const L=wrap(say,23),pages=Math.ceil(L.length/3);if(!still&&pages>1&&now-d.pageAt>3500){d.page++;d.pageAt=now}
+  const pg=d.page%pages;L.slice(pg*3,pg*3+3).forEach((s,i)=>txt(s,20,225+i*11,d.arm?gold:grass))
+  if(pages>1){for(let i=0;i<pages;i++)rect(203-(pages-1-i)*4,256,2,2,i===pg?grass:pine);hit(18,220,189,40,()=>{d.page++;d.pageAt=performance.now()})}}
+ /* the squad on its four pads, health in the slot below each */
+ {const a=d.squad[d.pad];if(a)ptxt(a.name,112,273,cream,fitz(a.name,116));else txt('WHO GETS IT?',112,273,cream,1,1)}
+ DPAD.forEach((x,i)=>{const a=d.squad[i];if(!a)return
+  drawAnimal(a,x,324,1,still?0:tick+i*2)
+  const max=baseStats(a).hp,hp=Math.max(0,Math.min(max,a.hpNow==null?max:a.hpNow)),w=Math.max(hp>0?1:0,round(22*hp/max))
+  rect(x-11,335,w,4,hp*3<=max?danger:hp*3<=max*2?gold:grass)
+  if(i===d.pad)dispCorners(x,313,48,57)
+  if(!busy)hit(x-26,285,52,60,()=>{d.pad=i;d.arm=0})})
+ /* inject */
+ {const ready=d.choice>=0&&d.pad>=0&&d.squad[d.pad],there=Math.abs(d.rail-dest)<1,label=d.shot?'INJECTING':d.choice<0?'PICK A MUTATION':!ready?'PICK AN ANIMAL':'INJECT'
+  txt(label,112,362,ready?pine:leaf,1,1)
+  if(ready&&there&&!busy)hit(36,346,152,39,()=>{d.shot=performance.now()})}
+ /* snacks: the tray slides out of the hatch; needs a second tap, because it gives up the mutation */
+ if(d.snack){const k=(now-d.snack)/1000,f=Math.min(1,k*4,(1.2-k)*4);g.save();g.beginPath();g.rect(19,399,69,30);g.clip()
+  const x=52,y=round(386+29*f);rect(x-24,y-9,48,19,ink);rect(x-23,y-8,46,16,tan);rect(x-20,y-8,40,13,cream)
+  for(const u of [-7,7]){rect(x+u-6,y-4,12,9,rust);rect(x+u-4,y-6,8,13,rust);rect(x+u-5,y-3,10,7,gold);rect(x+u-3,y-5,6,11,gold);for(const [a,b] of [[-3,-3],[2,-1],[-1,2]])rect(x+u+a,y+b,2,2,brown)}
+  g.restore()}
+ {const label=d.snack?'ENJOY':d.arm?'TAP AGAIN':'FIELD SNACKS';txt(label,157,406,plum,1,1)
+  if(!busy)hit(95,390,125,44,()=>{if(d.arm)d.snack=performance.now();else{d.arm=1;d.page=0;d.pageAt=performance.now()}})}
+}
+
 const UI=[squadUI,gateUI,filesUI,labUI],SCENE=[squadScene,gateScene,filesScene,labScene]
 function draw(){
  if(!cvs)return
@@ -476,6 +554,7 @@ function draw(){
  if(room===1){gateUI();helmBar();return}
  if(room===2){recordsUI();helmBar();return}
  if(room===4){medUI();return}
+ if(room===5){if(S.disp)dispUI();return}
  rect(0,0,W,H,night)
  const A=ART[room],img=still?A.still:A.loop,f=tick%A.frames
  if(img.complete&&img.naturalWidth){if(still)g.drawImage(img,0,0);else g.drawImage(img,224*(f%12),160*floor(f/12),224,160,0,0,224,160)}
@@ -492,21 +571,21 @@ function size(){if(!cvs)return;const d=devicePixelRatio||1,top=cvs.getBoundingCl
 
 return function menuScreen(r=0,o){
  ensureDen();ensureOffers();G.GARDEN=null
- room=r;tick=0;S.report=false;S.msg=null;S.joined=null;if(r===4)openMed(o.a,'garden',o)
+ room=r;tick=0;S.report=false;S.msg=null;S.joined=null;if(r===4)openMed(o.a,'garden',o);if(r===5)openDisp(o)
  {const pool=labPool(),m=pool.findIndex(a=>a.sex==='M'),f=pool.findIndex(a=>a.sex==='F');const a=pool[S.par[0]],b=pool[S.par[1]];if(m>=0&&f>=0&&!(a&&b&&a.sex!==b.sex))S.par=[f,m]}
- scr(`<div class="menuwrap"><canvas id="menu" width="${W}" height="${H}" aria-label="Lab menus: war room, stray trap, records, gene lab and the medical chamber"></canvas></div><dialog id="petsheet" class="sheet"></dialog>`)
- if(room!==4)G.roomMusic(room)   // the chamber keeps whatever music was playing
- $('#where').textContent='Under the house'
+ scr(`<div class="menuwrap"><canvas id="menu" width="${W}" height="${H}" aria-label="Lab menus: war room, stray trap, records, gene lab, the medical chamber and the mutation dispenser"></canvas></div><dialog id="petsheet" class="sheet"></dialog>`)
+ if(room<4)G.roomMusic(room)   // the chamber and the dispenser keep whatever music was playing
+ if(room!==5)$('#where').textContent='Under the house'
  cvs=$('#menu');g=cvs.getContext('2d')
  // whole, even number of device pixels per menu pixel: sharp art, and text sizes like 1.5 land on whole pixels
  K=Math.max(2,Math.min(6,2*Math.ceil(Math.min(document.documentElement.clientWidth||innerWidth,560)*(devicePixelRatio||1)/W/2)))
  cvs.width=W*K;cvs.height=HR()*K;size();addEventListener('resize',size);trapEnter()
  still=matchMedia('(prefers-reduced-motion:reduce)').matches
  cvs.addEventListener('click',e=>{const b0=cvs.getBoundingClientRect(),x=W*(e.clientX-b0.left)/b0.width,y=HR()*(e.clientY-b0.top)/b0.height
-  const b=buttons.slice().reverse().find(b=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h);if(!b)return;S.msg=null;const was=room;b.fn();if(cvs&&room!==was&&room!==4)G.roomMusic(room);if(cvs&&room===1&&was!==1)trapEnter();if(cvs)draw()})
+  const b=buttons.slice().reverse().find(b=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h);if(!b)return;S.msg=null;const was=room;b.fn();if(cvs&&room!==was&&room<4)G.roomMusic(room);if(cvs&&room===1&&was!==1)trapEnter();if(cvs)draw()})
  $('#petsheet').addEventListener('close',()=>{if(cvs)draw()})
  draw();let beat=0;timer=setInterval(()=>{if(!cvs||!cvs.isConnected){stopMenu();return}const third=++beat%3===0
-  if(!document.hidden&&!still){if(third){tick++;draw()}else if(trapBusy()||room===4)draw()}else if(trapBusy()||(third&&room===3&&G.BANK.kennel))draw()},33)
+  if(!document.hidden&&!still){if(third){tick++;draw()}else if(trapBusy()||room>=4)draw()}else if(trapBusy()||(third&&room===3&&G.BANK.kennel))draw()},33)
  G.titleCleanup=stopMenu
 }
 }
