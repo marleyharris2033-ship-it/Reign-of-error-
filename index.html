@@ -935,7 +935,8 @@ function animalCard(a,extra=''){const s=baseStats(a);const sx=a.sex==='M'?'♂':
 function rollFoes(F,i){const out=[];let b=F.budget;const slots=shuffle(F.slots.slice());if(F.boss)out.push(['landlord',...F.bossAt]);let first=!F.boss;
  while(b>0&&slots.length){const opts=Object.keys(WILDCOST).filter(k=>WILDCOST[k]<=b&&(!first||NEWCOMERS.includes(k))&&!(i===0&&WILDCOST[k]>2));if(!opts.length)break;const k=pick(opts);first=false;b-=WILDCOST[k];out.push([k,...slots.pop()])}
  return out}
-const RCOST={dog:2,cat:2,rat:1,pigeon:1,newt:2,raccoon:3,goose:4,fox:4};
+/* Stray prices in GM, times stars; hybrids +9. Tripled on Marley's say (2026-12-19): one fight used to pay for almost any stray. */
+const RCOST={dog:6,cat:6,rat:3,pigeon:3,newt:6,raccoon:9,goose:12,fox:12};
 const HYBRID_CHANCE=.04;
 function validGenes(g){try{for(let r=0;r<6;r++)for(let t=0;t<6;t++)castSprite(g,r,t,'');return true}catch(e){return false}}
 function spliceGenes(A,B_){for(let tries=0;tries<12;tries++){const g=A.map((v,i)=>Math.random()<.5?v:B_[i]);if(g.slice(0,6).join()!==A.slice(0,6).join()&&g.slice(0,6).join()!==B_.slice(0,6).join()&&validGenes(g))return g}return null}
@@ -945,9 +946,10 @@ function ensureDen(){if(!BANK.den){usedNames.clear();BANK.den=['dog','cat','rat'
 function rollOffers(){const pool=['dog','cat','rat','pigeon',...NEWCOMERS.filter(k=>BANK.seen.includes(k))];const out=[];
  for(let i=0;i<3;i++){let k=pick(pool),g=pickLook(k),hybrid=false;
   if(Math.random()<HYBRID_CHANCE){const k2=pick(pool.filter(x=>x!==k));const h=spliceGenes(g,pickLook(k2));if(h){g=h;hybrid=true;k=traits(g).sp}}
-  const a=recruit(k,g);const r=Math.random();starify(a,r<.05?3:r<.3?2:1);a.cost=(RCOST[k]+(hybrid?3:0))*a.star;a.hybrid=hybrid;out.push(a)}
+  const a=recruit(k,g);const r=Math.random();starify(a,r<.05?3:r<.3?2:1);a.cost=(RCOST[k]+(hybrid?9:0))*a.star;a.hybrid=hybrid;out.push(a)}
  return out}
-function ensureOffers(){if(!BANK.offers||BANK.offers.day!==BANK.day||(BANK.offers.list||[]).some(a=>!CL[a.cls]||!a.star)){syncNames();BANK.offers={day:BANK.day,list:rollOffers()};saveBank(BANK)}}
+function ensureOffers(){if(!BANK.offers||BANK.offers.day!==BANK.day||(BANK.offers.list||[]).some(a=>!CL[a.cls]||!a.star)){syncNames();BANK.offers={day:BANK.day,list:rollOffers(),v:2};saveBank(BANK)}
+ if(BANK.offers.v!==2){(BANK.offers.list||[]).forEach(a=>{if(a.cost)a.cost*=3});BANK.offers.v=2;saveBank(BANK)}}
 function clsPickerHTML(a){return `<div class="clsgrid">${Object.keys(CL).map(k=>`<button type="button" class="clsb ${a.cls===k?'sel':''}" data-k="${k}" style="--c:${CL[k].col}">${clsIcon(k,22)}<span><b>${CL[k].n}${TR(a).aff===k?' ★':''}</b><small>${CL[k].role}</small><small>${boosts(k)}</small><small>${CL[k].abs.map(x=>AB[x].n).join(' + ')}</small></span></button>`).join('')}</div>`}
 function backBtn(){return `<button type="button" class="back" id="back">Back to the garden</button>`}
 
