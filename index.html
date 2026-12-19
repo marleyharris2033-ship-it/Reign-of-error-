@@ -32,8 +32,65 @@ button{font:inherit;color:inherit}
 .scene .face{width:48px;height:48px;flex:none;image-rendering:pixelated;background:#120e21;border:2px solid #4a3b58}
 .xpbox{border:2px solid #4a3b58;background:#241733;padding:8px 10px;margin:10px 0;color:#fff4bb;font-size:8px}.xpbox .xpl b{color:#ffb62e}.xpbar{height:8px;background:#120e21;border:2px solid #4a3b58;margin:6px 0}.xpbar i{display:block;height:100%;background:#6fe0c0}.xpn{color:#a895c9}
 .xpgain{margin-top:12px}.xprow{display:flex;justify-content:space-between;margin:2px 0;font-size:8px}
-.branch{border:2px solid #4a3b58;padding:8px 10px;margin:10px 0}.branch h3{margin:0 0 2px;color:#ffb62e;font-size:10px}.branch p{margin:0 0 6px;color:#a895c9;font-size:8px}.branch.shut{opacity:.6}.branch .soon{color:#6b5a78;margin:0}
-.tnode{display:block;width:100%;text-align:left;background:#3d7a3a;border:2px solid #301832;box-shadow:0 3px 0 #301832;color:#fff4bb;padding:8px 10px;margin:6px 0;font-size:8px;line-height:1.8;cursor:pointer}.tnode b{display:block;font-size:10px}.tnode span{display:block}.tnode em{display:block;font-style:normal;color:#ffe07a}.tnode.no{background:#4a3b58}.tnode.got{background:#241733;color:#6fe0c0}.tnode.got em{color:#6fe0c0}
+/* Ivory Tower research screen (Marley's Research-Kit design; text in the game font, art on the palette) */
+#research{position:fixed;inset:0;z-index:60;margin:0 auto;max-width:560px;display:flex;flex-direction:column;background:#1d102b;color:#fff2ce;font:8px/1.6 'Press Start 2P',monospace}
+#research *{box-sizing:border-box}
+#research button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;border-radius:0}
+#research button:active{transform:translateY(2px)}
+#research .iv-ic{display:block;flex:none;width:48px;height:48px;background:url(art/research/icons.png) 0 0/400% 400% no-repeat;image-rendering:pixelated}
+#research .iv-head{flex:none;display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 10px;background:linear-gradient(#492543,#2b1639);border-bottom:3px solid #99623d;box-shadow:inset 0 -2px #ffce78}
+html.homeapp #research .iv-head{height:66px;padding-top:6px}
+#research .iv-head h1{margin:0;font-size:12px;line-height:1.5;color:#ffda80;text-shadow:2px 2px #210e29;text-align:center;font-weight:400}
+#research .iv-back{width:40px;height:40px;background:#54335d;border:2px solid #9b6895;box-shadow:inset 0 3px #704871,0 3px #130a1e;font-size:14px;color:#fff2ce}
+#research .iv-bar{flex:none;display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 14px;background:#140b21;border-bottom:2px solid #503054;color:#ffce66;font-size:8px}
+#research .iv-bar span:first-child{color:#66efd2}#research .iv-bar span:last-child{color:#c8b3d5}
+#research .iv-pad{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 20px}
+#research .iv-quote{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+#research .iv-quote .iv-ll{flex:none;width:96px;height:96px;background:url(art/research/landlord.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
+#research .iv-bubble{position:relative;flex:1;background:#ffefcb;color:#311830;padding:11px;font-size:9px;line-height:1.7;box-shadow:0 4px #ba8160}
+#research .iv-bubble:before{content:'';position:absolute;left:-8px;top:calc(50% - 4px);width:8px;height:8px;background:#ffefcb}
+#research .iv-bubble b{display:block;font-weight:400;font-size:8px;color:#873850;margin-bottom:6px}
+#research .iv-note{color:#c8b3d5;margin:0 0 12px;line-height:1.8}#research .iv-note b{color:#66efd2;font-weight:400}
+#research .iv-level{padding:12px;background:#311e40;border-left:4px solid #7ae4d3;margin-bottom:16px}
+#research .iv-level div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#research .iv-level b{font-weight:400;font-size:9px}#research .iv-level small{font-size:7px;color:#f6c765;white-space:nowrap}
+#research .iv-track{height:10px;margin-top:10px;background:#140e21;box-shadow:0 1px #78577d}
+#research .iv-track i{display:block;height:100%;background:linear-gradient(#aaffdf 30%,#4cd2af 30%)}
+#research .iv-h{font-size:8px;color:#f6c765;margin:0 0 2px}
+#research .iv-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:62px;margin:7px 0;padding:5px 10px 5px 6px;background:#342041;border:2px solid #66436e;border-left:4px solid var(--c);box-shadow:inset 0 2px #52335d,0 3px #0f071a}
+#research .iv-row span.t{flex:1;min-width:0}#research .iv-row b{display:block;font-weight:400;font-size:9px;line-height:1.5}
+#research .iv-row em{display:block;font-style:normal;font-size:7px;color:#ccb6d7;margin-top:4px}
+#research .iv-row strong{font-weight:400;font-size:14px;color:#ffce72}
+#research .iv-row:disabled{opacity:.8;cursor:default}#research .iv-row:disabled .iv-ic{filter:grayscale(.4)}
+#research .iv-lock{display:inline-block;flex:none;width:12px;height:10px;background:#ccb8d3;position:relative;margin-top:5px}
+#research .iv-lock:before{content:'';position:absolute;left:2px;top:-6px;width:8px;height:6px;border:2px solid #ccb8d3;border-bottom:0}
+#research .iv-tick{display:inline-block;width:10px;height:8px;background:linear-gradient(#0000,#0000);position:relative}
+#research .iv-tick:before{content:'';position:absolute;left:0;top:4px;width:4px;height:4px;background:currentColor;box-shadow:2px 2px currentColor,4px 0 currentColor,6px -2px currentColor,8px -4px currentColor}
+#research .iv-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(90deg,#5b40642d 1px,transparent 1px),linear-gradient(#5b40642d 1px,transparent 1px),#241634;background-size:24px 24px,24px 24px,auto;background-attachment:local}
+#research .iv-tree{position:relative;min-width:100%}
+#research .iv-tree svg{position:absolute;left:0;top:0;width:100%;height:100%}
+#research .iv-node{position:absolute;width:116px;margin-left:-58px;display:flex;flex-direction:column;align-items:center;gap:6px}
+#research .iv-tile{position:relative;display:grid;place-items:center;width:58px;height:58px;background:#302042;border:3px solid #8e709a;box-shadow:0 0 0 3px #130a21,inset 0 3px #ffffff21,inset 0 -4px #0003}
+#research .iv-name{font-size:7px;line-height:1.4;background:#20122f;padding:3px 4px;white-space:nowrap}
+#research .iv-node.done .iv-tile{background:#164239;border-color:#57e8b2}#research .iv-node.done .iv-name{color:#7bf1c1}
+#research .iv-node.locked .iv-ic{filter:grayscale(.75) brightness(.68)}#research .iv-node.locked .iv-name{color:#c0adcb}
+#research .iv-node.focus .iv-tile{border-color:#ffdb61;box-shadow:0 0 0 3px #9a4c1d,0 0 0 5px #ffb52566}#research .iv-node.focus .iv-name{color:#ffd968}
+#research .iv-tile u{position:absolute;bottom:-7px;right:-14px;min-width:20px;text-align:center;background:#22142f;border:2px solid #94769d;padding:3px 4px;font-size:7px;line-height:1;text-decoration:none;color:#fff2ce}
+#research .iv-tile u .iv-lock{margin:5px 0 0;transform:scale(.8)}
+#research .iv-node.done u{background:#68eac6;color:#142926;border-color:#102426}
+#research .iv-legend{flex:none;display:flex;justify-content:space-around;align-items:center;height:28px;background:#170e23;color:#cbb8db;font-size:7px}
+#research .iv-legend span{display:flex;align-items:center;gap:6px}#research .iv-legend .iv-lock{margin-top:5px}
+#research .iv-dia{display:inline-block;width:8px;height:8px;background:#ffd468}
+#research .iv-card{flex:none;position:relative;margin:14px 12px 0;padding:14px 12px 10px;background:#ffedca;color:#341c36;border:3px solid #dba96b;box-shadow:inset 0 0 0 3px #fff7dc,0 4px #6b3845}
+#research .iv-card:before{content:'';position:absolute;top:-11px;left:calc(50% - 22px);width:44px;height:12px;background:linear-gradient(#ffd889,#b26b2c);border:2px solid #753832}
+#research .iv-card .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#research .iv-card b{font-weight:400;font-size:10px}#research .iv-card small{font-size:7px;color:#745068;white-space:nowrap}
+#research .iv-card p{font-size:8px;line-height:1.8;margin:9px 0;min-height:28px}
+#research .iv-cost{border-top:2px dashed #c8a27f;padding-top:8px;font-size:7px;line-height:1.8}
+#research .iv-buy{flex:none;margin:12px 12px 14px;width:calc(100% - 24px);min-height:50px;font-size:10px;color:#321831;background:#ffbe44;border:3px solid #ffe18e;box-shadow:inset 0 -5px #da7533,0 3px #0d0718}
+#research .iv-buy:disabled{background:#4a3257;color:#e4ccea;border-color:#76517e;box-shadow:inset 0 -4px #36213d;cursor:default}
+#research .iv-buy.owned{color:#66e8be;background:#173c38;border-color:#308979;box-shadow:none}
+@media(max-height:700px){#research .iv-card p{min-height:0;margin:6px 0}#research .iv-card{margin-top:12px;padding:12px 10px 8px}#research .iv-buy{margin:9px 12px 10px;min-height:44px}#research .iv-head{height:52px}}
 #edgebar{position:fixed;top:0;left:0;right:0;height:6px;z-index:2147483000;background-color:#120e21;pointer-events:none;display:none}
 html.homeapp #edgebar{display:block}
 #top{display:none;align-items:center;gap:8px;padding:8px 10px;background:var(--ink);color:var(--bg)}
@@ -985,6 +1042,7 @@ function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure;
 const inKennel=a=>!!(BANK.kennel&&BANK.kennel.until>Date.now()&&BANK.kennel.ids.includes(a.name));
 const PERV=['They are busy. So, apparently, are you. Pervert.','Stop tapping the kennel, you absolute creep.','I am conducting science in there. You are conducting yourself like a weirdo.','No, you may not watch. What is wrong with you?','Every tap is logged. The file is labelled "Deviant".','It is two animals in a shed, not a matinee. Move along, pervert.','Knock again and I shall have you neutered.','I have seen things through that door I cannot unsee. You want to see them on purpose. Creep.','Privacy is a basic right. Not theirs, obviously. But you are still a weirdo.','Do you press your face against other people\'s windows as well? Do not answer that.','Hands where I can see them, you grubby little voyeur.','I would say get a hobby, but I fear this is the hobby.'];
 let GARDEN=null;
+const TOWER=new Image();TOWER.src='art/garden/ivory-tower.png';   // Marley's Ivory Tower: 8x4 frames of 224x240, anchor (112,186), 100 ms a frame
 function gardenScene(cv,pick){
  /* Marley's garden kit: a blank 20x20 isometric lawn, 1280x864 at native size, with only the boundary, the intake gate, the rest home, Onyx's house
     and the gene lab kennel on it. The screen shows a 576-wide window that you drag around. Positions are in cells; iso() turns them into pixels. */
@@ -997,7 +1055,11 @@ function gardenScene(cv,pick){
  cv.width=VW0*S;cv.height=VH0*S;const g=cv.getContext('2d');
  const iso=(x,y)=>[640+32*(x-y),185+16*(x+y)],cell=(u,v)=>{const a=(u-640)/32,b=(v-185)/16;return[(a+b)/2,(b-a)/2]};
  const st=(c,n,u,v)=>{if(KIT&&KIT[n])kstamp(c,n,u,v)};
- const [HU,HV]=iso(...GK.house),[KU,KV]=iso(...GK.kennel),[GU,GV]=iso(...GK.gate),[RU,RV]=iso(...(GK.rest||[15,2.5]));
+ /* Every building except Onyx's house can be moved (Garden settings, Move buildings). The save keeps only the ones that
+    were moved, in BANK.layout, as cells. place() works out everything that hangs off a building's position. */
+ const [HU,HV]=iso(...GK.house),LAY=BANK.layout||{},P={kennel:[...(LAY.kennel||GK.kennel)],gate:[...(LAY.gate||GK.gate)],rest:[...(LAY.rest||GK.rest||[15,2.5])],research:[...(LAY.research||[4,15])]};
+ const PKEY={kennel:'gene-kennel0',gate:'intake0',rest:'rest-home0',research:'potting-shed'},PNAME={kennel:'GENE LAB',gate:'STRAY TRAP',rest:'REST HOME',research:'RESEARCH'};
+ let KU,KV,GU,GV,RU,RV,SU,SV,SPOTS=[],mv=null,moving=false;
  const cam={x:GVW.cx!=null?GVW.cx-VW/2:(W-VW)/2,y:GVW.cy!=null?GVW.cy-VH/2:TOP};const clampCam=()=>{cam.x=Math.max(0,Math.min(W-VW,cam.x));cam.y=VH>BOT-TOP?(TOP+BOT-VH)/2:Math.max(TOP,Math.min(BOT-VH,cam.y));GVW.z=Z;GVW.cx=cam.x+VW/2;GVW.cy=cam.y+VH/2};
  /* zoomTo keeps the garden point under (sx,sy), given as a fraction of the view, where it is */
  const zoomTo=(z,fx=.5,fy=.5)=>{z=Math.max(1,Math.min(3,z));const wx=cam.x+VW*fx,wy=cam.y+VH*fy;Z=z;VW=VW0/Z;VH=VH0/Z;cam.x=wx-VW*fx;cam.y=wy-VH*fy;clampCam()};
@@ -1012,10 +1074,20 @@ function gardenScene(cv,pick){
  /* everything that stands up is depth sorted with the animals, so they can walk behind the hedge and in front of the fence */
  const props=GK.props.map(([k,x,y])=>({k,x,y,d:x+y+(k==='onyx-house0'||k==='gene-kennel0'?1:0),loop:/0$/.test(k)&&KIT&&KIT[k.slice(0,-1)+'3']?k.slice(0,-1):''}));
  const spot=()=>[4+Math.random()*14,4+Math.random()*14],near=()=>[5+Math.random()*6,5+Math.random()*6];
- const SHED=[4,15],[SU,SV]=iso(...SHED);props.push({k:'potting-shed',x:SHED[0],y:SHED[1],d:SHED[0]+SHED[1]+1,loop:''});
+ props.push({k:'potting-shed',x:4,y:15,d:20,loop:''});
  const actors=BANK.den.map(a=>{const[x,y]=near();return{a,x,y,tx:x,ty:y,wait:Math.random()*3000,flip:Math.random()<.5,react:-1e9}});
- BANK.retired.slice(-6).forEach((a,k)=>actors.push({a,x:[14,18.3,12.6,18.3,15.4,18.3][k],y:[5.2,2.6,5.2,1.4,5.2,3.8][k],retired:true,flip:k%2===0,react:-1e9}));
- const SPOTS=[{id:'kennel',x:KU-104,y:KV-180,w:208,h:226,label:''},{id:'run',x:HU-104,y:HV-180,w:208,h:226,label:'WAR ROOM',lx:HU-44,ly:HV+62},{id:'rec',x:GU-70,y:GV-130,w:140,h:160,label:BANK.offers.taken?'':'NEW STRAYS!',lx:GU,ly:GV-128},{id:'den',x:RU-104,y:RV-140,w:208,h:190,label:''},{id:'research',x:SU-80,y:SV-150,w:160,h:180,label:''}];
+ BANK.retired.slice(-6).forEach((a,k)=>actors.push({a,x:0,y:0,seat:k,retired:true,flip:k%2===0,react:-1e9}));
+ const SEAT=[[-1,2.7],[3.3,.1],[-2.4,2.7],[3.3,-1.1],[.4,2.7],[3.3,1.3]],lim=v=>Math.max(.6,Math.min(18.6,v));
+ function place(){[KU,KV]=iso(...P.kennel);[GU,GV]=iso(...P.gate);[RU,RV]=iso(...P.rest);[SU,SV]=iso(...P.research);
+  for(const id in PKEY){const q=props.find(o=>o.k===PKEY[id]);if(q){q.x=P[id][0];q.y=P[id][1];q.d=q.x+q.y+(id==='kennel'||id==='research'?1:0)}}
+  actors.forEach(o=>{if(o.retired&&o!==drag){o.x=lim(P.rest[0]+SEAT[o.seat][0]);o.y=lim(P.rest[1]+SEAT[o.seat][1])}});
+  SPOTS=[{id:'kennel',x:KU-104,y:KV-180,w:208,h:226},{id:'run',x:HU-104,y:HV-180,w:208,h:226},{id:'rec',x:GU-70,y:GV-130,w:140,h:160},{id:'den',x:RU-104,y:RV-140,w:208,h:190},{id:'research',x:SU-80,y:SV-190,w:160,h:220}]}
+ const MOVE={kennel:'kennel',rec:'gate',den:'rest',research:'research'};
+ /* a building takes three cells by three; it may not overlap the house or another building */
+ const fits=id=>[GK.house,...Object.keys(P).filter(k=>k!==id).map(k=>P[k])].every(q=>Math.max(Math.abs(q[0]-P[id][0]),Math.abs(q[1]-P[id][1]))>=3);
+ const setMv=()=>{const c=cell(ptr[0]+cam.x+mv.off[0],ptr[1]+cam.y+mv.off[1]),r=v=>Math.max(1.5,Math.min(18,Math.round(v*2)/2));P[mv.id]=[r(c[0]),r(c[1])];place();mv.ok=fits(mv.id)};
+ const DONE={w:150,h:40,x:()=>(VW0-150)/2,y:()=>Math.round(VH0*.2)};
+ cv._moving=()=>moving;cv._move=on=>{moving=!!on;mv=null;if(moving&&Z>1)zoomTo(1)};cv._place=(id,x,y)=>{P[id]=[x,y];const ok=fits(id);if(ok){(BANK.layout=BANK.layout||{})[id]=[x,y];saveBank(BANK)}else P[id]=[...(LAY[id]||P[id])];place();return ok};
  const PX='"Press Start 2P",monospace',UI=PX;
  /* signs are little cream boards with an ink border and a pointer; names are outlined pixel text with no box, so they don't cover the animals */
  const tag=(s,x,y,hot)=>{g.font='10px '+PX;g.textAlign='center';const w=(Math.ceil(g.measureText(s).width)+17)&~1;x=Math.round(Math.max(w/2+2,Math.min(W-w/2-2,x)));const l=x-w/2,t=y-17;
@@ -1023,7 +1095,7 @@ function gardenScene(cv,pick){
   g.fillStyle=hot?'#c8322b':'#fff4bb';g.fillRect(l,t,w,22);g.fillStyle=hot?'#8f1f2b':'#e8c98a';g.fillRect(l,t+20,w,2);g.fillStyle=hot?'#fff4bb':'#301832';g.fillText(s,x,y)};
  const nameTag=(s,x,y,col)=>{g.font='10px '+PX;g.textAlign='center';const w=g.measureText(s).width;x=Math.round(Math.max(w/2+4,Math.min(W-w/2-4,x)));g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#301832';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)};
  let last=performance.now(),raf2=0,dead=false,toast=null;
- const kennel=[];let rock=-1e9,drag=null;const KSLOT=[[1.1,9.4],[2.5,9.4]];
+ const kennel=[];let rock=-1e9,drag=null;const kslot=i=>[lim(P.kennel[0]+.1+i*1.4),lim(P.kennel[1]+2.4)];
  const overKennel=(u,v)=>u>=KU-104&&u<KU+104&&v>=KV-180&&v<KV+70;
  function drawKennel(now){const rocking=now-rock<1500||!!busy;g.save();g.translate(KU,KV);if(rocking)g.rotate(Math.sin(now/45)*.03);
   if(KIT&&KIT['gene-kennel0'])kstamp(g,'gene-kennel'+Math.floor(now/240)%4,0,0);else{g.fillStyle='#a04a3a';g.fillRect(-60,-110,120,110)}
@@ -1038,7 +1110,7 @@ function gardenScene(cv,pick){
  let busy=null;
  if(BANK.kennel){if(BANK.kennel.until>Date.now()){busy=BANK.kennel;actors.forEach(o=>{if(busy.ids.includes(o.a.name)&&kennel.length<2){o.inK=o.inside=true;kennel.push(o)}})}else{setTimeout(()=>{if(!dead)pick('done')},300)}}
  const startBusy=()=>{const o=breedOdds(kennel[0].a,kennel[1].a);BANK.gm-=o.cost;busy=BANK.kennel={ids:kennel.map(k=>k.a.name),until:Date.now()+o.ms,sure:o.first};BANK.bred=(BANK.bred||0)+1;saveBank(BANK);header()};
- function leaveKennel(){kennel.splice(0).forEach(o=>{o.inK=false;o.inside=false;[o.x,o.y]=[1.5+Math.random()*2,9.6+Math.random()];[o.tx,o.ty]=spot();o.wait=600})}
+ function leaveKennel(){kennel.splice(0).forEach(o=>{o.inK=false;o.inside=false;[o.x,o.y]=[lim(P.kennel[0]+.5+Math.random()*2),lim(P.kennel[1]+2.6+Math.random())];[o.tx,o.ty]=spot();o.wait=600})}
  const setDrag=()=>{const c=cell(ptr[0]+cam.x,ptr[1]+cam.y+26);drag.x=Math.max(.6,Math.min(18.6,c[0]));drag.y=Math.max(.6,Math.min(18.6,c[1]))};
  function drawActor(o,now){const [u0,v0]=iso(o.x,o.y),u=Math.round(u0),v=Math.round(v0);const L=lookOf(o.a);const moving=!o.retired&&!o.inK&&o!==drag&&o.wait<=0;const rt=now-o.react;let row=moving?1:0,fr=clipFrame(row,now+u0*40);
   if(rt<700){row=3;fr=clipFrame(3,rt);if(fr<0){row=0;fr=0}}
@@ -1053,22 +1125,27 @@ function gardenScene(cv,pick){
   const height=Math.round(VW0*cv.clientHeight/(cv.clientWidth||1));
   if(height>0&&height!==VH0){const cy=cam.y+VH/2;VH0=height;VH=VH0/Z;cv.height=VH0*S;if(GVW.cy!=null)cam.y=cy-VH/2;clampCam()}
   if(VH>BOT-TOP){g.resetTransform();g.fillStyle='#120e21';g.fillRect(0,0,cv.width,cv.height)}
-  if(drag&&ptr){const e=44,v=280*dt/1000;if(ptr[0]<e)cam.x-=v;if(ptr[0]>VW-e)cam.x+=v;if(ptr[1]<e)cam.y-=v;if(ptr[1]>VH-e)cam.y+=v;clampCam();setDrag()}
+  if((drag||mv)&&ptr){const e=44,v=280*dt/1000;if(ptr[0]<e)cam.x-=v;if(ptr[0]>VW-e)cam.x+=v;if(ptr[1]<e)cam.y-=v;if(ptr[1]>VH-e)cam.y+=v;clampCam();if(drag)setDrag();else setMv()}
   {const k=S*Z;g.setTransform(k,0,0,k,-Math.round(cam.x*k),-Math.round(cam.y*k))}g.imageSmoothingEnabled=false;g.drawImage(bg,0,0);
   if(busy&&Date.now()>=busy.until){busy=null;pick('done');return}
   actors.forEach(o=>{if(o.retired||o.inK||o===drag)return;if(now-o.react<700)return;if(o.wait>0){o.wait-=dt;return}
    const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<.06){[o.tx,o.ty]=spot();o.wait=800+Math.random()*4200;return}
    const v=(o.a.feral?1.3:.7)*dt/1000;o.x+=dx/d*v;o.y+=dy/d*v;o.flip=dx-dy<0});
+  if(moving)for(const id in P){const [u,v]=iso(...P[id]),on=mv&&mv.id===id;g.fillStyle=on?(mv.ok?'rgba(111,224,192,.55)':'rgba(200,50,43,.6)'):'rgba(255,244,187,.28)';g.beginPath();g.moveTo(u,v-48);g.lineTo(u+96,v);g.lineTo(u,v+48);g.lineTo(u-96,v);g.fill()}
   const items=props.map(p=>({d:p.d,p}));actors.forEach(o=>{if(!o.inside)items.push({d:o===drag?99:o.x+o.y,o})});
   items.sort((p,q)=>p.d-q.d).forEach(it=>{if(it.o)return drawActor(it.o,now);const p=it.p,[u,v]=iso(p.x,p.y);
    if(p.k==='gene-kennel0')return drawKennel(now);
-   if(p.k==='potting-shed'){st(g,p.k,u,v);if(hasAlly('landlord')&&SHEETS.Landlord)g.drawImage(SHEETS.Landlord,Math.floor(now/200)%6*64,0,64,64,u+34,v-38,64,64);return}
+   if(p.k==='potting-shed'){   // a padlocked shed until The Landlord joins, then his Ivory Tower with him on the throne
+    if(!hasAlly('landlord')||!TOWER.complete||!TOWER.naturalWidth){st(g,p.k,u,v);return}
+    const i=Math.floor(now/100)%32;g.drawImage(TOWER,i%8*224,(i>>3)*240,224,240,Math.round(u)-112,Math.round(v)-186,224,240);
+    if(SHEETS.Landlord)g.drawImage(SHEETS.Landlord,Math.floor(now/200)%6*64,0,64,64,Math.round(u)+4-21,Math.round(v)-137-37,42,42);return}
    if(p.k==='onyx-house0'){st(g,'onyx-house'+Math.floor(now/240)%4,u,v);if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,Math.floor(now/150)%6*48,0,48,48,u-25,v-58,28,28);return}
    st(g,p.loop?p.loop+Math.floor(now/240)%4:p.k,u,v)});
   kennelLabels(now);
 
   {const placed=[];g.font='10px '+PX;actors.filter(o=>!o.inside&&(o===drag||now-o.react<1500)).map(o=>({o,p:iso(o.x,o.y)})).sort((p,q)=>p.p[1]-q.p[1]).forEach(({o,p})=>{const w=g.measureText(o.a.name).width+10;let x=Math.max(w/2+1,Math.min(W-w/2-1,p[0])),y=p[1]+21;for(let k=0;k<4&&placed.some(r=>Math.abs(r.x-x)<(r.w+w)/2&&Math.abs(r.y-y)<17);k++)y+=17;placed.push({x,y,w});nameTag(o.a.name,x,y,o===drag?'#ffd23a':o.a.feral?'#ff8a75':o.a.sex==='F'?(o.retired?'#d9a9bd':'#ffc9dc'):(o.retired?'#a3bcd6':'#bfe0ff'))})}
-  tag(hasAlly('landlord')?(techFree()>0?'RESEARCH!':'RESEARCH'):'LOCKED',SU,SV-150,hasAlly('landlord')&&techFree()>0);
+  if(moving){for(const id in P){const [u,v]=iso(...P[id]);tag(mv&&mv.id===id&&!mv.ok?'NO ROOM HERE':PNAME[id],u,v-(id==='research'&&hasAlly('landlord')?196:id==='gate'?128:id==='rest'?140:180),mv&&mv.id===id&&!mv.ok)}}
+  else tag(hasAlly('landlord')?(techFree()>0?'RESEARCH!':'RESEARCH'):'LOCKED',SU,SV-(hasAlly('landlord')?196:150),hasAlly('landlord')&&techFree()>0);
   if(toast&&now<toast.until)tag(toast.s,toast.x,toast.y);
   // Keep the small pan indicators at the viewport edges.
   g.setTransform(S,0,0,S,0,0);g.fillStyle='rgba(255,244,187,.75)';const tri=(x,y,dx,dy)=>{g.beginPath();g.moveTo(x+dx*11,y+dy*11);g.lineTo(x-dy*11-dx*3,y+dx*11-dy*3);g.lineTo(x+dy*11-dx*3,y-dx*11-dy*3);g.fill()};
@@ -1076,10 +1153,12 @@ function gardenScene(cv,pick){
   // zoom buttons: plum squares with a gold line, like the other menus
   [['+',Z<3],['-',Z>1]].forEach(([c,live],k)=>{const x=ZB.x(),y=ZB.y(k),w=ZB.w;g.globalAlpha=live?1:.45;g.fillStyle='#301832';g.fillRect(x,y,w,w);g.fillStyle='#ffb632';g.fillRect(x+2,y+2,w-4,2);g.fillRect(x+2,y+w-4,w-4,2);g.fillRect(x+2,y+2,2,w-4);g.fillRect(x+w-4,y+2,2,w-4);
    g.fillStyle='#fff3d8';g.fillRect(x+12,y+w/2-3,w-24,6);if(c==='+')g.fillRect(x+w/2-3,y+12,6,w-24);g.globalAlpha=1});
+  if(moving){const x=DONE.x(),y=DONE.y();g.fillStyle='#301832';g.fillRect(x,y,DONE.w,DONE.h);g.fillStyle='#3d7a3a';g.fillRect(x+2,y+2,DONE.w-4,DONE.h-4);g.fillStyle='#6fe0c0';g.fillRect(x+2,y+2,DONE.w-4,2);
+   g.font='12px '+PX;g.textAlign='center';g.fillStyle='#fff4bb';g.fillText('DONE',x+DONE.w/2,y+27);g.font='8px '+PX;g.lineWidth=4;g.strokeStyle='#301832';g.strokeText('DRAG A BUILDING TO MOVE IT',VW0/2,y+60);g.fillText('DRAG A BUILDING TO MOVE IT',VW0/2,y+60)}
 
   raf2=requestAnimationFrame(frame)}
  cv._actors=actors;cv._iso=iso;
- function enter(o){if(busy||kennel.length>=2||o.inK)return false;o.inK=true;kennel.push(o);[o.x,o.y]=KSLOT[kennel.length-1];o.flip=kennel.length===2;
+ function enter(o){if(busy||kennel.length>=2||o.inK)return false;o.inK=true;kennel.push(o);[o.x,o.y]=kslot(kennel.length-1);o.flip=kennel.length===2;
   if(kennel.length===2){rock=performance.now();kennel.forEach(k=>k.inside=true);const pair=kennel.map(k=>k.a);setTimeout(()=>{if(dead)return;pick('pair',pair,leaveKennel,startBusy)},1100)}return true}
  GARDEN={send:a=>{const o=actors.find(x=>x.a===a);cam.x=KU-VW/2;cam.y=TOP;clampCam();return o?enter(o):false},canSend:a=>{const o=actors.find(x=>x.a===a);return!!o&&!busy&&kennel.length<2&&!o.inK},waiting:()=>kennel.length===1&&!busy?kennel[0].a:null,busy:()=>!!busy};
  cv.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});cv.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -1094,17 +1173,23 @@ function gardenScene(cv,pick){
  cv.onpointerdown=e=>{touches.set(e.pointerId,e);
   if(touches.size===2){if(drag){drag=null}down=null;ptr=null;pinch={d:spread(),z:Z};return}
   {const f=frac(e.clientX,e.clientY),bx=f[0]*VW0,by=f[1]*VH0,k=[0,1].find(k=>bx>=ZB.x()-4&&bx<=ZB.x()+ZB.w+4&&by>=ZB.y(k)-3&&by<=ZB.y(k)+ZB.w+3);if(k!=null){zoomStep(k?-1:1);return}}
+  if(moving){const f=frac(e.clientX,e.clientY),bx=f[0]*VW0,by=f[1]*VH0;if(bx>=DONE.x()&&bx<=DONE.x()+DONE.w&&by>=DONE.y()&&by<=DONE.y()+DONE.h){moving=false;mv=null;return}
+   const [x,y]=pos(e),v=vpos(e),sp=SPOTS.filter(q=>MOVE[q.id]&&x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h).sort((a,b)=>b.y+b.h-a.y-a.h)[0];ptr=v;
+   if(sp){const id=MOVE[sp.id],[u,w]=iso(...P[id]);mv={id,from:[...P[id]],off:[u-x,w-y],ok:true};down=null}else down={x,y,o:null,moved:false,v,c:[cam.x,cam.y]};
+   try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
   const[x,y]=pos(e);let best=null,bd=36;actors.forEach(o=>{if(o.inside)return;const p=iso(o.x,o.y),d=Math.hypot(p[0]-x,p[1]-26-y);if(d<bd){bd=d;best=o}});
   down={x,y,o:best,moved:false,v:vpos(e),c:[cam.x,cam.y]};ptr=down.v;try{cv.setPointerCapture(e.pointerId)}catch(_){}};
  cv.onpointermove=e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,e);
   if(pinch&&touches.size===2){const [a,b]=[...touches.values()],f=frac((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);zoomTo(pinch.z*spread()/Math.max(1,pinch.d),f[0],f[1]);return}
+  if(mv){ptr=vpos(e);setMv();return}
   if(!down)return;const v=vpos(e);ptr=v;if(!down.moved&&Math.hypot(v[0]-down.v[0],v[1]-down.v[1])<10/Z)return;
   if(!down.o){down.moved=true;panned=true;cam.x=down.c[0]-(v[0]-down.v[0]);cam.y=down.c[1]-(v[1]-down.v[1]);clampCam();return}
   if(!down.moved){down.moved=true;drag=down.o;if(drag.inK){drag.inK=false;kennel.splice(kennel.indexOf(drag),1)}}
   setDrag()};
  cv.onpointerup=cv.onpointercancel=e=>{touches.delete(e.pointerId);
   if(pinch){if(touches.size<2){pinch=touches.size?pinch:null;zoomStep(0)}if(!touches.size)pinch=null;return}
-  const d=down;down=null;const at=ptr;ptr=null;if(!d)return;const o=d.o;if(!o&&d.moved)return;
+  if(mv){const m=mv;mv=null;ptr=null;if(m.ok&&e.type==='pointerup'){if(P[m.id][0]!==m.from[0]||P[m.id][1]!==m.from[1]){(BANK.layout=BANK.layout||{})[m.id]=[...P[m.id]];saveBank(BANK)}}else{P[m.id]=m.from;place()}return}
+  const d=down;down=null;const at=ptr;ptr=null;if(!d)return;if(moving)return;const o=d.o;if(!o&&d.moved)return;
   if(o&&d.moved){drag=null;
    if(e.type==='pointerup'&&at&&overKennel(at[0]+cam.x,at[1]+cam.y)&&kennel.length<2&&!busy)enter(o);
    else{o.x=Math.max(3.6,o.x);o.y=Math.max(o.retired?1.2:3.6,o.y);if(!o.retired){[o.tx,o.ty]=spot();o.wait=900}}
@@ -1112,7 +1197,7 @@ function gardenScene(cv,pick){
   if(o){o.react=performance.now();o.wait=Math.max(o.wait||0,1500);pick('animal',o.a);return}
   const sp=SPOTS.find(q=>d.x>=q.x&&d.x<q.x+q.w&&d.y>=q.y&&d.y<q.y+q.h);if(!sp)return;
   if(sp.id==='kennel'){if(busy||kennel.length===2){pick('perv');return}toast={s:'DRAG TWO ANIMALS HERE',x:KU,y:KV+70,until:performance.now()+2000};return}pick(sp.id)};
- raf2=requestAnimationFrame(frame);
+ place();raf2=requestAnimationFrame(frame);
  return()=>{dead=true;cancelAnimationFrame(raf2)}
 }
 function geneticsHTML(a){const t=TR(a);const b=a.bonus||{};
@@ -1178,6 +1263,7 @@ function homeScreen(){
  <strong>Garden settings</strong><p>${BANK.wins} of ${BANK.runs} runs won · Autosave on</p>
  <button class="ab" type="button" id="gardenMusic">Music ${score.enabled()?"on":"off"}</button>
  <button class="ab" type="button" id="gardenSpeed">Battle speed ${$('#spd').textContent}</button>
+ <button class="ab" type="button" id="gardenMove">Move buildings</button>
  <button class="ab" type="button" id="r-tut">Replay tutorial</button>
  <button class="ab" type="button" id="r-story">Replay opening</button>
  <button class="ab" type="button" id="r-title">Title screen</button>
@@ -1199,6 +1285,7 @@ function homeScreen(){
  $('#gardenMusic').onclick=e=>{score.toggle(!score.enabled());e.currentTarget.textContent=score.enabled()?'Music on':'Music off'};
  $('#gardenSpeed').onclick=e=>{setSpeed(SPEEDF===1);e.currentTarget.textContent='Battle speed '+$('#spd').textContent};
  $('#r-story').onclick=()=>storyScreen(homeScreen);
+ $('#gardenMove').onclick=()=>{$('#gardenSettings').close();$('#garden')._move(true)};
  $('#r-tut').onclick=()=>{BANK.tut={};saveBank(BANK);homeScreen()};
  $('#ho').appendChild(bigOnyx(1.3,1));
  $('#r-title').onclick=titleScreen;
@@ -1496,8 +1583,25 @@ const xpNeed=l=>100+25*(l-1);
 function levelOf(xp){let l=1;xp=xp||0;while(l<100&&xp>=xpNeed(l)){xp-=xpNeed(l);l++}return{l,into:xp,need:xpNeed(l)}}
 const titleOf=l=>TITLES.filter(t=>t[0]<=l).pop()[1];
 const TECH=[
- {id:'cond1',branch:'Military Science',n:'Conditioning I',d:'Every animal in your army has +1 health.',tp:1,cost:0},
- {id:'breed1',branch:'Genetic Engineering',n:'Breeding I',d:'Breeding costs 3 Genetic Material less.',tp:1,cost:0}];
+ /* id is the save key and must never change. icon = cell in art/research/icons.png; req = ids needed first.
+    soon:1 = Marley's example project, shown in the tree but not fundable until its mechanic is built. */
+ {id:'breed1',branch:'Genetic Engineering',n:'Breeding I',d:'Breeding costs 3 Genetic Material less.',tp:1,cost:0,icon:0,req:[]},
+ {id:'twins',branch:'Genetic Engineering',n:'Twins',d:'Gain a small chance of twins.',tp:2,cost:0,icon:8,req:['breed1'],soon:1},
+ {id:'genes',branch:'Genetic Engineering',n:'Strong Genes',d:'Improve the odds of higher-star offspring.',tp:2,cost:0,icon:11,req:['breed1'],soon:1},
+ {id:'dna',branch:'Genetic Engineering',n:'Steady DNA',d:'Reduce the risk of harmful mutations.',tp:1,cost:0,icon:4,req:['breed1'],soon:1},
+ {id:'fertility',branch:'Genetic Engineering',n:'Fertility',d:'Increase breeding success.',tp:2,cost:0,icon:7,req:['twins'],soon:1},
+ {id:'inherit',branch:'Genetic Engineering',n:'Inheritance',d:'Choose one inherited body part.',tp:3,cost:0,icon:0,req:['genes'],soon:1},
+ {id:'hybrids',branch:'Genetic Engineering',n:'Hybrids',d:'Unlock three-species hybrids.',tp:3,cost:0,icon:2,req:['dna'],soon:1},
+ {id:'god',branch:'Genetic Engineering',n:'Playing God',d:'Guarantee selected traits for an extra breeding fee.',tp:5,cost:0,icon:7,req:['fertility','inherit','hybrids'],soon:1,ult:1},
+ {id:'cond1',branch:'Military Science',n:'Conditioning I',d:'Every animal in your army has +1 health.',tp:1,cost:0,icon:8,req:[]},
+ {id:'hide',branch:'Military Science',n:'Thick Hide',d:'Every animal in your army gains 1 Defence.',tp:2,cost:0,icon:9,req:['cond1'],soon:1},
+ {id:'paws',branch:'Military Science',n:'Quick Paws',d:'Every animal in your army gains 1 Speed.',tp:1,cost:0,icon:10,req:['cond1'],soon:1},
+ {id:'brute',branch:'Military Science',n:'Brute Force',d:'Every animal in your army gains 1 Attack.',tp:2,cost:0,icon:11,req:['cond1'],soon:1},
+ {id:'last',branch:'Military Science',n:'Last Stand',d:'Gain a chance to survive a lethal hit with 1 HP.',tp:3,cost:0,icon:12,req:['hide'],soon:1},
+ {id:'first',branch:'Military Science',n:'First Strike',d:'Move one extra tile on the opening turn.',tp:2,cost:0,icon:14,req:['paws'],soon:1},
+ {id:'heavy',branch:'Military Science',n:'Heavy Hit',d:'Increase the chance of a critical hit.',tp:3,cost:0,icon:13,req:['brute'],soon:1},
+ {id:'frenzy',branch:'Military Science',n:'War Frenzy',d:'Your entire squad gains extra attack on the first turn.',tp:5,cost:0,icon:15,req:['last','first','heavy'],soon:1,ult:1}];
+const BRANCH_UI=[['Genetic Engineering','#4adeb0'],['Military Science','#fb6c7b'],['Mind Control','#bc81db'],['Economics','#f9c659'],['Experimental Science','#99d848'],['Infrastructure','#70c7f3']];
 const BRANCHES=[['Genetic Engineering','For players who want to plan a bloodline.'],['Military Science','For players who want their current squad to survive harder fights.'],['Mind Control','For players who want more reliable animals and a longer active career.'],['Economics & Exploitation','For players who want the garden to pay for itself.'],['Experimental Science','For players willing to gamble on stranger mutations.'],['Infrastructure','For players who want to raise and support a larger roster.']];
 const hasTech=id=>!!(BANK&&BANK.tech&&BANK.tech[id]);
 const hasAlly=id=>!!(BANK&&(BANK.allies||[]).includes(id));
@@ -1532,22 +1636,47 @@ function landlordScene(after){
   $('#scnNext').textContent=i===LL_SCENE.length-1?'To the Research Institute':'Next'};
  $('#scnNext').onclick=()=>{if(++i>=LL_SCENE.length)after();else show()};$('#scnSkip').onclick=()=>after();show()}
 /* The Research Institute: the Landlord's converted shed. Locked, with a clue, until he joins. */
+/* Ivory Tower research screen. View state lives here: branch -1 = the six-branch overview. Trees are laid out from
+   each project's prerequisites (one row per depth), so a branch can grow to any size and scrolls on its own. */
+function techRows(ns){const dep={},d=t=>dep[t.id]??(dep[t.id]=1+Math.max(0,...(t.req||[]).map(r=>{const q=ns.find(x=>x.id===r);return q?d(q):0})));ns.forEach(d);const rows=[];ns.forEach(t=>(rows[dep[t.id]-1]=rows[dep[t.id]-1]||[]).push(t));return rows.filter(Boolean)}
 function researchScreen(){
  score.play('lab');const open=hasAlly('landlord'),first=open&&!BANK.instSeen;if(first){BANK.instSeen=true;saveBank(BANK)}
- const tp=techFree(),say=!open?null:first?'Good heavens. Who authorised this one’s skeleton?':pick(['Another resounding demonstration of your military genius.','I’ve already submitted the paperwork.','A premium toaster.']);
- const node=t=>{const got=hasTech(t.id),can=!got&&tp>=t.tp&&BANK.pounds>=t.cost;return `<button type="button" class="tnode ${got?'got':can?'':'no'}" data-t="${t.id}"><b>${esc(t.n)}</b><span>${esc(t.d)}</span><em>${got?'RESEARCHED':t.tp+' Tech Point'+(t.tp>1?'s':'')+' · £'+t.cost}</em></button>`};
- scr(`<div class="scene" id="research"><h2>Research Institute</h2>
- ${xpBar(BANK.xp)}
- ${open?`<div class="line ll" id="rsay"><p><b>The Landlord</b>${esc('“'+say+'”')}</p></div><p class="gain">Tech Points to spend: <b>${tp}</b>${first?' You earn one every time '+esc(CAT)+' gains a level, and they have been banked since the start of this save.':''}</p>`
-  :`<p class="stage">A potting shed with a padlock on it. Tech Points banked so far: <b>${tp}</b>.</p><p class="stage">Nobody here knows how to run a laboratory. The white Persian next door has spent years building one in his shed.</p>`}
- ${BRANCHES.map(([b,why])=>{const ns=TECH.filter(t=>t.branch===b);return `<div class="branch ${open?'':'shut'}"><h3>${esc(b)}</h3><p>${esc(why)}</p>${open?(ns.length?ns.map(node).join(''):'<p class="soon">No projects here yet.</p>'):'<p class="soon">LOCKED</p>'}</div>`}).join('')}
- <div class="row"><button class="btn" id="rback" type="button">Back to the garden</button></div>
- <dialog class="gardenDialog" id="tconfirm"></dialog></div>`);
- if(open)$('#rsay').prepend(facePic('L'));
- $('#rback').onclick=homeScreen;
- document.querySelectorAll('#research .tnode').forEach(b=>b.onclick=()=>{const t=TECH.find(x=>x.id===b.dataset.t),got=hasTech(t.id),can=!got&&tp>=t.tp&&BANK.pounds>=t.cost,d=$('#tconfirm');
-  d.innerHTML=`<form method="dialog"><strong>${esc(t.n)}</strong><p>${esc(t.d)}</p><p>Price: ${t.tp} Tech Point${t.tp>1?'s':''} and £${t.cost}.<br>You have ${tp} Tech Point${tp===1?'':'s'} and £${BANK.pounds}.<br>Needs first: nothing.</p>${got?'<p>Already researched.</p>':can?'':'<p>You cannot afford this yet.</p>'}<button class="ab">${can?'Not yet':'Close'}</button>${can?'<button class="ab tog" type="button" id="tbuy">Fund it</button>':''}</form>`;
-  d.showModal();if(can)$('#tbuy').onclick=()=>{BANK.tech=BANK.tech||{};BANK.tech[t.id]=1;BANK.pounds-=t.cost;saveBank(BANK);header();researchScreen()}})}
+ const say=!open?null:first?'Good heavens. Who authorised this one’s skeleton?':pick(['Another resounding demonstration of your military genius.','I’ve already submitted the paperwork.','A premium toaster.']);
+ let branch=-1,sel=null,busy=false,keep=0;
+ const ic=n=>`<i class="iv-ic" style="background-position:${n%4*100/3}% ${Math.floor(n/4)*100/3}%"></i>`,lock='<span class="iv-lock"></span>',tick='<span class="iv-tick"></span>';
+ const pts=n=>n+' Tech Point'+(n===1?'':'s'),short=n=>n+' TP';
+ const of=b=>TECH.filter(t=>t.branch===BRANCHES[b][0]),missing=t=>(t.req||[]).filter(r=>!hasTech(r)).map(r=>TECH.find(x=>x.id===r)).filter(Boolean);
+ const can=t=>open&&!t.soon&&!hasTech(t.id)&&!missing(t).length&&techFree()>=t.tp&&BANK.pounds>=t.cost;
+ function fund(){const t=TECH.find(x=>x.id===sel);if(busy||!t||!can(t))return;busy=true;
+  BANK.tech=BANK.tech||{};BANK.tech[t.id]=1;BANK.pounds-=t.cost;saveBank(BANK);header();render();busy=false}
+ function render(){
+  const tp=techFree(),home=branch<0,L=levelOf(BANK.xp),ns=home?[]:of(branch),done=ns.filter(t=>hasTech(t.id)).length;
+  const head=`<div class="iv-head"><button class="iv-back" id="rback" type="button" aria-label="${home?'Back to the garden':'All branches'}">&lt;</button><h1>${home?(open?'IVORY TOWER':'RESEARCH INSTITUTE'):esc(BRANCH_UI[branch][0].toUpperCase())}</h1>${ic(home?7:branch)}</div><div class="iv-bar"><span>${pts(tp)}</span><span>£${BANK.pounds}</span><span>${home?'DAY '+(BANK.day||1):done+' / '+ns.length+' DONE'}</span></div>`;
+  if(home){
+   scrSet(head+`<div class="iv-pad">${open?`<div class="iv-quote"><i class="iv-ll"></i><div class="iv-bubble"><b>THE LANDLORD</b>${esc('“'+say+'”')}</div></div>${first?`<p class="iv-note">You earn a Tech Point every time ${esc(CAT)} gains a level, and they have been banked since the start of this save.</p>`:''}`
+    :`<p class="iv-note">A potting shed with a padlock on it. Tech Points banked so far: <b>${tp}</b>.</p><p class="iv-note">Nobody here knows how to run a laboratory. The white Persian next door has spent years building one in his shed.</p>`}
+   <div class="iv-level"><div><b>Lv ${L.l} · ${esc(titleOf(L.l))}</b><small>${L.l>=100?'':L.into+'/'+L.need+' XP'}</small></div><div class="iv-track"><i style="width:${L.l>=100?100:Math.round(100*L.into/L.need)}%"></i></div></div>
+   <p class="iv-h">RESEARCH BRANCHES</p>${BRANCH_UI.map(([n,c],i)=>{const all=of(i),shut=!open||!all.length;return `<button class="iv-row" type="button" style="--c:${c}" data-b="${i}" ${shut?'disabled':''}>${ic(i)}<span class="t"><b>${esc(n)}</b><em>${shut?'Locked':all.filter(t=>hasTech(t.id)).length+' / '+all.length+' researched'}</em></span>${shut?lock:'<strong>&gt;</strong>'}</button>`}).join('')}</div>`);
+   $('#rback').onclick=homeScreen;document.querySelectorAll('#research .iv-row').forEach(b=>b.onclick=()=>{branch=+b.dataset.b;sel=null;keep=0;render()});return}
+  const rows=techRows(ns),wide=Math.max(...rows.map(r=>r.length)),RH=112,H=rows.length*RH+8,pos={};
+  rows.forEach((r,j)=>r.forEach((t,i)=>pos[t.id]=[(i+.5)/r.length*100,14+j*RH]));
+  if(!sel||!ns.some(t=>t.id===sel))sel=(ns.find(can)||ns.find(t=>!hasTech(t.id)&&!t.soon)||ns[0]).id;
+  let links='';ns.forEach(t=>(t.req||[]).forEach(r=>{if(!pos[r])return;const [x,y]=pos[r],[u,v]=pos[t.id],mid=v-14;links+=`<path d="M${x} ${y+60} V${mid} H${u} V${v}" stroke="${hasTech(r)?'#55dcb8':'#755983'}" stroke-width="3" vector-effect="non-scaling-stroke" fill="none"/>`}));
+  const state=t=>hasTech(t.id)?'done':(t.soon||missing(t).length)?'locked':'';
+  const nodes=ns.map(t=>{const st=state(t);return `<button class="iv-node ${st}${sel===t.id?' focus':''}" type="button" data-t="${t.id}" style="left:${pos[t.id][0]}%;top:${pos[t.id][1]}px"><span class="iv-tile">${ic(t.icon||0)}<u>${st==='done'?tick:st==='locked'?lock:short(t.tp)}</u></span><span class="iv-name">${esc(t.n)}</span></button>`}).join('');
+  const t=ns.find(x=>x.id===sel),got=hasTech(t.id),miss=missing(t),ok=can(t);
+  const tag=got?'FUNDED':t.soon?'NOT BUILT YET':miss.length?'LOCKED':t.ult?'ULTIMATE':'PROJECT';
+  const price='Cost: '+short(t.tp)+' · £'+t.cost;
+  const cost=got?'Active for your entire army.':t.soon?'Planned cost: '+short(t.tp)+'. This project is not in the game yet.':miss.length?'Requires '+miss.map(m=>esc(m.n)).join(' + ')+'. '+price+'.':tp<t.tp?price+'. You need '+(t.tp-tp)+' more TP.':BANK.pounds<t.cost?price+'. You need £'+(t.cost-BANK.pounds)+' more.':price+'. '+short(tp-t.tp)+' left after funding.';
+  scrSet(head+`<div class="iv-scroll" id="rtree"><div class="iv-tree" style="height:${H}px;width:${wide>3?wide*120+'px':'100%'}"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">${links}</svg>${nodes}</div></div>
+   <div class="iv-legend"><span style="color:#65dfbc">${tick} Researched</span><span style="color:#ffd468"><i class="iv-dia"></i> Selected</span><span>${lock} Locked</span></div>
+   <div class="iv-card"><div class="hd"><b>${esc(t.n)}</b><small>${tag}</small></div><p>${esc(t.d)}</p><div class="iv-cost">${cost}</div></div>
+   <button class="iv-buy ${got?'owned':''}" id="rfund" type="button" ${ok?'':'disabled'}>${got?'RESEARCHED':t.soon?'COMING LATER':miss.length?'LOCKED':tp<t.tp?'NEED MORE POINTS':BANK.pounds<t.cost?'NEED MORE MONEY':'FUND RESEARCH'}</button>`);
+  const tr=$('#rtree');tr.scrollTop=keep;tr.onscroll=()=>keep=tr.scrollTop;
+  $('#rback').onclick=()=>{branch=-1;render()};$('#rfund').onclick=fund;
+  document.querySelectorAll('#research .iv-node').forEach(b=>b.onclick=()=>{sel=b.dataset.t;render()})}
+ const scrSet=h=>{$('#research').innerHTML=h};
+ scr('<div id="research"></div>');render()}
 
 function endScreen(won){
  score.play(won?'victory':'defeat');
