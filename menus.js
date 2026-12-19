@@ -239,7 +239,7 @@ function gateScene(){}
 /* ---- Records: every animal's file ---- */
 /* The rest home also takes unwanted animals off your hands (Marley): destroying one pays Genetic Material by its
    stars, 3 / 6 / 9. Retired animals have files here too so they can be destroyed. Two taps, because it is for good. */
-const DESTROY_GM=[0,3,6,9]
+const DESTROY_GM=[0,3,6,9],payOf=a=>(DESTROY_GM[a.star||1]||3)*(G.hasTech('glue')?2:1)
 /* What Onyx says over the body. {n} is the animal's name. Marley asked for these: unhinged. */
 const EULOGY=[
  '{n} is now a fine paste. Science thanks them. I do not.',
@@ -264,7 +264,7 @@ const fileList=()=>G.BANK.den.concat(G.BANK.retired||[])
 function destroyAnimal(a){
  const B=G.BANK;B.den=B.den.filter(x=>x!==a);B.retired=(B.retired||[]).filter(x=>x!==a)
  if(a.gear&&a.gear.length){B.gearBox=(B.gearBox||[]).concat(a.gear);a.gear=[]}
- const gm=DESTROY_GM[a.star||1]||3;B.gm+=gm;saveBank(B);header()
+ const gm=payOf(a);B.gm+=gm;saveBank(B);header()
  const pool=EULOGY.filter(t=>t!==S.lastEulogy),t=pool[floor(Math.random()*pool.length)];S.lastEulogy=t
  S.eulogy={t:t.replace('{n}',a.name),gm,until:performance.now()+7000}
 }
@@ -283,7 +283,7 @@ function filesUI(){
  txt('TAP FOR FULL DOSSIER',112,290,slate,1,1)
  hit(9,218,206,84,()=>{openMed(a,'records');room=4})
  button(9,306,206,20,'CHANGE CLASS',()=>{a.cls=CLS_KEYS[(CLS_KEYS.indexOf(a.cls)+1)%4];saveBank(G.BANK)})
- const pay=DESTROY_GM[a.star||1]||3,busy=inKennel(a),sure=S.kill===a&&performance.now()-S.killAt<4000
+ const pay=payOf(a),busy=inKennel(a),sure=S.kill===a&&performance.now()-S.killAt<4000
  button(9,330,206,20,busy?'BUSY IN THE KENNEL':sure?'SURE? TAP AGAIN':'DESTROY  +'+pay+' GM',busy?null:()=>{
   if(S.kill===a&&performance.now()-S.killAt<4000){S.kill=null;destroyAnimal(a)}else{S.kill=a;S.killAt=performance.now()}},!busy)
  eulogyUI()
@@ -332,9 +332,9 @@ function recordsUI(){
  const old=(G.BANK.retired||[]).includes(a),runs=a.runs||0
  ;[151,214,277].forEach((x,i)=>{const [u,v]=at(x,1023);if(old||i<runs)ellipse(round(u),round(v),2,2,old?grey:teal)})
  {const [x,y,w,h]=[352,1008,543,29].map(n=>n/RS),risk=a.feral?100:old?0:FERAL[runs]||0;if(risk)rect(round(x)+1,round(RY+y)+1,round((w-2)*risk/100),round(h)-2,a.feral?danger:orange)}
- {const [u,v]=at(512,1124),risk=a.feral?'ALREADY FERAL':old?'RETIRED':'FERAL RISK '+(FERAL[runs]||0)+'%'
+ {const [u,v]=at(512,1124),risk=a.feral?'ALREADY FERAL':old?'RETIRED':'FERAL RISK '+G.feralRisk(runs)+'%'
   const t=!still&&floor(now/3000)%2?risk:TR(a).n+' '+a.sex+' / '+CL[a.cls].n;ptxt(t,u,v-4,a.feral&&t===risk?danger:grass,fitz(t,170))}
- const pay=DESTROY_GM[a.star||1]||3,busy=inKennel(a),sure=S.kill===a&&now-S.killAt<4000
+ const pay=payOf(a),busy=inKennel(a),sure=S.kill===a&&now-S.killAt<4000
  const key=(i,label,col,fn)=>{const [x,y,w,h]=[[141,1211,742,84],[141,1314,742,84],[141,1416,742,84]][i].map(n=>n/RS);ptxt(label,112,RY+y+h/2-4,col,fitz(label,140));if(fn)hit(x,RY+y,w,h,fn)}
  key(0,'CHANGE CLASS',plum,()=>{a.cls=CLS_KEYS[(CLS_KEYS.indexOf(a.cls)+1)%4];saveBank(G.BANK)})
  key(1,'FULL DOSSIER',plum,()=>{openMed(a,'records');room=4})
@@ -482,12 +482,14 @@ function medPages(a,tab){
   add(c.n);para(c.role,soft,0);{const ag=G.ageOf(a),lf=G.lifeOf(a);add('Age '+ag+' of '+lf+' days',lf-ag<=2?danger:ink)}gap()
   add(two('HP',st.hp,'ATK',st.atk));add(two('DEF',st.def,'SPD',st.spd));add(two('MOV',st.mov,'LCK',st.luck));gap()
   if(old)para('Retired. '+(a.why||''),ink,0)
-  else{add('Runs '+runs+' of 3 used');add(a.feral?'Already feral':'Feral risk '+(FERAL[runs]||0)+'%',a.feral?danger:ink)}
+  else{add('Runs '+runs+' of 3 used');add(a.feral?'Already feral':'Feral risk '+G.feralRisk(runs)+'%',a.feral?danger:ink)}
   const grp=G.GROUP[t.sp];para((grp?grp[0].toUpperCase()+grp.slice(1)+'. ':'')+(a.star||1)+((a.star||1)===1?' star.':' stars.'),soft,0)}
  if(tab===1){add('PARTS',head)
   G.partsOf(a).forEach(([slot,n,e])=>{para(slot+': '+n,ink,0);if(e)para(e,soft)})
   gap();add('ABNORMALITIES',head);const at=L.length
-  ;(a.muts||[]).forEach(id=>{const m=G.MUT.find(x=>x.id===id);if(m){para(m.n+(m.bad?' (bad)':''),m.bad?danger:ink,0);para(m.d,soft)}})
+  ;(a.muts||[]).forEach(id=>{const m=G.MUT.find(x=>x.id===id);if(m){para(m.n+(m.bad?' (bad)':''),m.bad?danger:ink,0);para(m.d,soft)
+    /* The Scalpel (Experimental Science): cut a harmful mutation out for 8 GM, at home only */
+    if(m.bad&&!old&&G.hasTech('scalpel')){const can=G.BANK.gm>=8;para(can?'CUT OUT: 8 GM':'CUT OUT: NEED 8 GM',can?danger:soft,0,can?()=>{a.muts=a.muts.filter(x=>x!==id);if(m.flag&&a.flags)delete a.flags[m.flag];G.BANK.gm-=8;saveBank(G.BANK);header();S.med.page=0}:null)}}})
   if(t.pure===false){add('Hybrid');para('Parts spliced from more than one species.',soft)}
   const b=a.bonus||{},keys=Object.keys(b)
   if(keys.length){add((a.star||1)+' star genes');para(keys.map(k=>'+'+b[k]+' '+G.STATN[k]).join(', ')+'. Already counted in the stats.',soft)}
@@ -589,7 +591,7 @@ function medUI(){
   key('kennel',label,399,ink,oak,busy||m.can===false?null:()=>G.toGarden(m.waiting,a))}
  hit(0,0,34,32,()=>{if(m.from==='records')room=2;else G.toGarden(m.waiting,null)})
  /* the destroy key, under the chamber (Marley: destroy for GM from the dossier too). Two taps, because it is for good. */
- {const y=MEDH,pay=DESTROY_GM[a.star||1]||3,busy=inKennel(a),sure=S.kill===a&&now-S.killAt<4000,label=busy?'BUSY IN THE KENNEL':sure?'SURE? TAP AGAIN':'DESTROY  +'+pay+' GM'
+ {const y=MEDH,pay=payOf(a),busy=inKennel(a),sure=S.kill===a&&now-S.killAt<4000,label=busy?'BUSY IN THE KENNEL':sure?'SURE? TAP AGAIN':'DESTROY  +'+pay+' GM'
   rect(0,y,W,30,ox);rect(0,y,W,1,ink);rect(4,y+29,216,1,ink)
   box(19,y+3,186,22,busy?wine:sure?danger:ruby,busy?wine:rose,wine);rect(24,y+13,2,2,wine);rect(198,y+13,2,2,wine)
   ptxt(label,112,y+10,busy?mauve:cream,fitz(label,170))
