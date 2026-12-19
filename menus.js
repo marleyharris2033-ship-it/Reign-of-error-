@@ -259,6 +259,7 @@ function eulogyUI(){const e=S.eulogy;if(!e||performance.now()>e.until){S.eulogy=
  panel(9,218,206,84);rect(15,225,3,70,danger);txt(G.CAT.toUpperCase(),25,226,gold)
  wrap(e.t,22).slice(0,5).forEach((l,i)=>txt(l,25,240+i*11,cream))
  txt('+'+e.gm+' GM',202,226,teal,1,2);hit(9,218,206,84,()=>{S.eulogy=null})}
+window.ROE_EULOGY=EULOGY;window.ROE_DESTROY_GM=DESTROY_GM   // the rest-home-full screen in index.html uses the same lines and pay
 const fileList=()=>G.BANK.den.concat(G.BANK.retired||[])
 function destroyAnimal(a){
  const B=G.BANK;B.den=B.den.filter(x=>x!==a);B.retired=(B.retired||[]).filter(x=>x!==a)
