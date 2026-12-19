@@ -7,9 +7,11 @@ const palette=["#120e21", "#20142d", "#301832", "#372943", "#2a1838", "#493055",
 
 const {CL,TR,baseStats,lookOf,inKennel,breedOdds,ensureDen,ensureOffers,saveBank,header,scr,homeScreen,animalSheet,beginRun,onyxSays,$}=G
 const [night,plum,ink,shade,deep,metal,slate,grey,mauve,indigo,blue,lilac,pale,ice,brown,tan,paper,salmon,cream,ochre,orange,gold,trim,lemon,yellow,wine,ox,ruby,rose,danger,rust,berry,pink,blush,teal,purple,pine,leaf,grass,lime,navy,ocean,cyan,darkwood,wood,oak,violet,grape,iris,orchid,lavender,light]=palette
-const W=224,H=354,TRAP_H=360,MEDH=425,DISPH=439,round=Math.round,floor=Math.floor,sin=Math.sin
+const W=224,H=354,LABH=473,TRAP_H=360,MEDH=425,DISPH=439,round=Math.round,floor=Math.floor,sin=Math.sin
 let g=null,K=1
-const BASEH=()=>room===5?DISPH:room===4?MEDH:room===1||room===2?TRAP_H:H
+/* The gene lab cabinet is 473 tall; when the phone is a little shorter its decorative foot (30 px) is cropped rather than shrinking the lot. */
+const availH=()=>{const avW=Math.min(document.documentElement.clientWidth||innerWidth,560),top=cvs?cvs.getBoundingClientRect().top+scrollY:0;return floor(Math.max(300,innerHeight-top)*W/avW)}
+const BASEH=()=>room===5?DISPH:room===4?MEDH:room===3?Math.max(LABH-30,Math.min(LABH,availH())):room===1||room===2?TRAP_H:H
 /* Tall phones: the rooms grow downwards to fill the screen (Marley: too much black space at the bottom).
    E is the extra height in menu pixels for the room on show; each room spends it on something useful. */
 let E=0
@@ -18,7 +20,7 @@ function spare(){const avW=Math.min(document.documentElement.clientWidth||innerW
  return floor(Math.max(300,innerHeight-top)*W/avW)-BASEH()}
 function extra(){const r=room;if(r===4)return 30;if(r>4)return 0
  if(r===0&&squadPool().length<=4)return 0
- if(r===3&&(G.BANK.kennel||labPool().length<2))return 0
+ if(r===3)return 0
  const s=spare();if(s<XMIN[r])return 0
  return r===0?Math.min(XMAX[0],floor(s/49)*49):Math.min(s,XMAX[r])}
 const HR=()=>BASEH()+E
@@ -392,6 +394,67 @@ function labScene(t){
  pa.forEach((a,j)=>{if(!a)return;const x=6+116*j;g.save();g.beginPath();g.rect(x,53,96,96);g.clip();drawAnimal(a,x+48,53+86,2,t+j*5);g.restore()})
 }
 
+/* ---- Gene lab cabinet (Marley's Gene-Lab kit, 2026-12-19) ----
+   The kit art is 863 x 1822; here it is 224 x 473 on the palette, one art pixel per game pixel. Positions are the kit's
+   layout.json times 224/863. The kit's animation (bubbles, scan beams, the helix in the middle tube, lights running down
+   the pipes, lamps) is redrawn in flat palette colours with square pixels. The rules are the old gene lab's, unchanged. */
+const LAB=new Image();LAB.src='art/menus/gene-lab.png'
+function geneUI(){
+ const now=performance.now(),t=still?0:now/1000,TAU=Math.PI*2,phase=t*TAU/8,HH=HR()
+ rect(0,0,W,HH,night);if(LAB.complete&&LAB.naturalWidth)g.drawImage(LAB,0,0,224,473)
+ /* top strip: back, day, money */
+ for(let i=0;i<5;i++)rect(8+i,9-i,1,1+i*2,gold)
+ txt('BACK',16,5,cream);hit(0,0,60,19,()=>homeScreen())
+ txt('DAY '+G.BANK.day,104,5,lilac,1,1);txt('£'+G.BANK.pounds,152,5,gold,1,1);txt(G.BANK.gm+' GM',218,5,teal,1,2)
+ ptxt('GENE LAB',112,33,gold,1.5,ink)
+ const k=G.BANK.kennel,pool=labPool();let pa=[null,null],o=null
+ if(k){const all=G.BANK.den.concat(G.BANK.retired);pa=k.ids.map(n=>all.find(a=>a.name===n))}
+ else if(pool.length>=2){S.par=S.par.map(i=>Math.min(i,pool.length-1));if(S.par[0]===S.par[1])S.par[1]=(S.par[0]+1)%pool.length;pa=S.par.map(i=>pool[i]);o=breedOdds(pa[0],pa[1])}
+ /* the tanks: each parent floats in its own, bobbing; bubbles rise and a scan beam sweeps down */
+ for(let i=0;i<2;i++){const cx=i?170:56,lit=i?light:ice,a=pa[i]
+  g.save();g.beginPath();g.rect(cx-36,91,72,78);g.clip()
+  if(a)drawAnimal(a,cx,163+(still?0:round(2*sin(phase*2+Math.PI*i))),2,still?0:tick+i*5)
+  if(!still){for(let j=0;j<10;j++){const u=(j*.618+t*(2+j%3)/8+i*.4)%1,x=round(cx+sin(j*11.8)*31+sin(u*8+j)*2),y=round(167-72*u),r=1+j%2
+    g.globalAlpha=.8*sin(u*Math.PI);rect(x,y,r+1,1,lit);rect(x,y+r,r+1,1,lit);rect(x,y,1,r+1,lit);rect(x+r,y,1,r+1,lit)}
+   const f=(t/4+i*.5)%1;if(f<.7){const y=round(94+f*100);g.globalAlpha=.55*sin(Math.PI*f/.7);rect(cx-36,y,72,1,lit);g.globalAlpha*=.3;rect(cx-36,y-3,72,3,i?orchid:cyan)}
+   g.globalAlpha=1}
+  g.restore()
+  if(!still){for(let j=0;j<2;j++){const u=(t*.5+j*.5)%1,px=54.5+Math.max(0,u-.22)*33,py=192+Math.min(1,u/.28)*11;rect(round(i?224-px:px)-1,round(py)-1,2,2,lit)}
+   g.globalAlpha=.3+.25*sin(phase*5+i);rect(i?193:27,41,4,7,lemon);g.globalAlpha=1
+   for(let j=0;j<3;j++)if(sin(phase*8-j*1.9+i)>0)rect(round((i?180.4:27.5)+7.8*j)-1,455,2,2,lemon)}}
+ /* the helix turning in the middle tube */
+ if(!still){const tw=y=>y*TAU/40+phase*2
+  for(let y=82;y<160;y+=4){const w=round(6*Math.abs(sin(tw(y))));rect(112-w,y,w,1,cyan);rect(112,y,w,1,orchid)}
+  for(const front of [false,true])for(let y=80;y<162;y++)for(let i=0;i<2;i++){const a=tw(y)+i*Math.PI;if((Math.cos(a)>0)!==front)continue
+   rect(112+round(sin(a)*6)-1,y,2,1,front?(i?pink:cyan):(i?berry:ocean))}
+  g.globalAlpha=.3+.25*sin(phase*8);rect(108,201,8,5,ice);g.globalAlpha=1
+  rect(round(91+42*(t*.5%1)),458,3,2,ice)}
+ /* name plates: role, name, species and sex */
+ const plate=(i,l1,l2,l3)=>{const cx=i?167:57;ptxt(l1,cx,225,i?lavender:cyan,fitz(l1,64));ptxt(l2,cx,236,cream,fitz(l2,64));ptxt(l3,cx,247,lilac,fitz(l3,64))}
+ const mon=(rows)=>rows.forEach(([s,c],j)=>txt(s,112,287+j*12,c,1,1))
+ const rkey=(label,fn)=>{ptxt(label,112,376,fn?cream:mauve,fitz(label,176));if(fn)hit(6,364,212,33,fn)}
+ const bkey=(label,fn)=>{ptxt(label,112,415,fn?ink:pine,fitz(label,112));if(!fn){g.globalAlpha=.45;rect(14,402,196,34,night);g.globalAlpha=1}else hit(6,399,212,40,fn)}
+ if(k){const busy=k.until>Date.now(),left=Math.max(0,Math.ceil((k.until-Date.now())/1000))
+  k.ids.forEach((n,j)=>plate(j,'PARENT '+(j?'B':'A'),fit(n,96),pa[j]?spName(pa[j])+' '+pa[j].sex:''))
+  mon(busy?[['KENNEL BUSY  '+left+'s',lemon],['',cream],["If it's rockin',",cream],["don't come knockin'",cream]]:[['LITTER READY',lemon],['',cream],['Something has',cream],['happened in there',cream]])
+  rkey('KENNEL REPORT',null);bkey('TO THE KENNEL',()=>homeScreen());return}
+ if(!o){mon([['',cream],['NEED TWO ANIMALS',rose]]);rkey('KENNEL REPORT',null);bkey('BREED',null);return}
+ const [a,b]=pa
+ for(let j=0;j<2;j++){const p=pa[j],x0=j?115:1
+  const swap=d=>{let i=S.par[j];do{i=(i+d+pool.length)%pool.length}while(i===S.par[1-j]);S.par[j]=i}
+  plate(j,'PARENT '+(j?'B':'A'),fit(p.name,96),spName(p)+' '+p.sex)
+  hit(x0,217,35,45,()=>swap(-1));hit(x0+74,217,35,45,()=>swap(1))}
+ if(!o.ok){mon([['NO MATCH',rose],['',cream],['Choose one male',cream],['and one female',cream]])
+  const i=pool.findIndex((q,n)=>n!==S.par[0]&&q.sex!==a.sex);rkey('SWAP PARENT B',i<0?null:()=>{S.par[1]=i});bkey('BREED',null);return}
+ if(S.report){const sa=baseStats(a),sb=baseStats(b)
+  ;[['HP','hp'],['ATK','atk'],['DEF','def'],['SPD','spd'],['MOV','mov'],['LCK','luck']].forEach(([n,key],j)=>{const y=285+j*10;txt(n,112,y,lemon,1,1);txt(sa[key],66,y,cyan,1,1);txt(sb[key],158,y,lavender,1,1)
+   if(!j){stars(a.star||1,36+((a.star||1)-1)*9,y+33);stars(b.star||1,188,y+33)}})}
+ else mon([[o.first?'FIRST LITTER: SURE':o.same?'SAME SPECIES':o.grp?'SAME GROUP':'CROSS-GROUP',lemon],['Offspring       '+String(o.odds).padStart(3)+'%',cream],['Mutation risk   '+String(o.bad).padStart(3)+'%',cream],['Time         '+String(round(o.ms/1000)).padStart(3)+' sec',cream],['Cost         '+(o.cost?String(o.cost).padStart(4)+' GM':'   FREE'),cream]])
+ rkey(S.report?'BACK TO THE ODDS':'KENNEL REPORT',()=>{S.report=!S.report})
+ const can=G.BANK.gm>=o.cost
+ bkey(can?(o.cost?'BREED '+o.cost+' GM':'BREED FREE'):'NEED '+o.cost+' GM',can?()=>{G.BANK.gm-=o.cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null)
+}
+
 /* ---- Medical chamber: the animal dossier (Marley's Medical-Chamber kit, 2026-12-19) ----
    The kit art is 911 x 1727; here it is 224 x 425 on the palette, one art pixel per game pixel, with its own back key.
    Positions are the kit's layout.json times 224/911. The kit's animation (bubbles, dial, pad glow, scan beam,
@@ -608,6 +671,7 @@ function draw(){
  buttons=[];g.imageSmoothingEnabled=false
  if(room===1){gateUI();helmBar();return}
  if(room===2){recordsUI();helmBar();return}
+ if(room===3){geneUI();return}
  if(room===4){medUI();return}
  if(room===5){if(S.disp)dispUI();return}
  rect(0,0,W,H+E,night)
@@ -640,7 +704,7 @@ return function menuScreen(r=0,o){
   const b=buttons.slice().reverse().find(b=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h);if(!b)return;S.msg=null;const was=room;b.fn();if(cvs&&room!==was&&room<4)G.roomMusic(room);if(cvs&&room===1&&was!==1)trapEnter();if(cvs)draw()})
  $('#petsheet').addEventListener('close',()=>{if(cvs)draw()})
  draw();let beat=0;timer=setInterval(()=>{if(!cvs||!cvs.isConnected){stopMenu();return}const third=++beat%3===0
-  if(!document.hidden&&!still){if(third){tick++;draw()}else if(trapBusy()||room>=4)draw()}else if(trapBusy()||(third&&room===3&&G.BANK.kennel))draw()},33)
+  if(!document.hidden&&!still){if(third){tick++;draw()}else if(trapBusy()||room>=3)draw()}else if(trapBusy()||(third&&room===3&&G.BANK.kennel))draw()},33)
  G.titleCleanup=stopMenu
 }
 }
