@@ -24,6 +24,9 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:8px/1.7 'Press Sta
 button{font:inherit;color:inherit}
 .px{font-family:'Press Start 2P',monospace}
 #app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+/* iOS 26 Home Screen web apps blur whatever sits under the status bar unless a full-width, fixed, opaque bar is at the very top of the page: this is that bar. */
+#edgebar{position:fixed;top:0;left:0;right:0;height:6px;z-index:2147483000;background-color:#120e21;pointer-events:none;display:none}
+html.homeapp #edgebar{display:block}
 #top{display:none;align-items:center;gap:8px;padding:8px 10px;background:var(--ink);color:var(--bg)}
 #top b{font-family:'Press Start 2P',monospace;font-size:9px;letter-spacing:.5px}
 #top .where{flex:1;font-size:8px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -237,6 +240,8 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 <link rel="stylesheet" href="title.css">
 </head>
 <body>
+<div id="edgebar" aria-hidden="true"></div>
+<script>if(navigator.standalone||/[?&]homeapp/.test(location.search))document.documentElement.classList.add('homeapp')</script>
 <audio id="royal" preload="auto" src="Onyx-Royal-Blunder.mp3"></audio>
 <div id="app">
   <div id="top"><b>Reign of Error</b><span class="where" id="where">First playable test</span><span class="cur" id="cur"></span><button id="spd" type="button">1x</button></div>

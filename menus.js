@@ -9,7 +9,19 @@ const {CL,TR,baseStats,lookOf,inKennel,breedOdds,ensureDen,ensureOffers,saveBank
 const [night,plum,ink,shade,deep,metal,slate,grey,mauve,indigo,blue,lilac,pale,ice,brown,tan,paper,salmon,cream,ochre,orange,gold,trim,lemon,yellow,wine,ox,ruby,rose,danger,rust,berry,pink,blush,teal,purple,pine,leaf,grass,lime,navy,ocean,cyan,darkwood,wood,oak,violet,grape,iris,orchid,lavender,light]=palette
 const W=224,H=354,TRAP_H=360,MEDH=425,DISPH=439,round=Math.round,floor=Math.floor,sin=Math.sin
 let g=null,K=1
-const HR=()=>room===5?DISPH:room===4?MEDH:room===1||room===2?TRAP_H:H
+const BASEH=()=>room===5?DISPH:room===4?MEDH:room===1||room===2?TRAP_H:H
+/* Tall phones: the rooms grow downwards to fill the screen (Marley: too much black space at the bottom).
+   E is the extra height in menu pixels for the room on show; each room spends it on something useful. */
+let E=0
+const XMIN=[49,44,80,92,0,0],XMAX=[98,110,100,104,0,0]
+function spare(){const avW=Math.min(document.documentElement.clientWidth||innerWidth,560),top=cvs?cvs.getBoundingClientRect().top+scrollY:0
+ return floor(Math.max(300,innerHeight-top)*W/avW)-BASEH()}
+function extra(){const r=room;if(r===4)return 30;if(r>4)return 0
+ if(r===0&&squadPool().length<=4)return 0
+ if(r===3&&(G.BANK.kennel||labPool().length<2))return 0
+ const s=spare();if(s<XMIN[r])return 0
+ return r===0?Math.min(XMAX[0],floor(s/49)*49):Math.min(s,XMAX[r])}
+const HR=()=>BASEH()+E
 
 /* Drawing helpers, from the kit's scenes.js */
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h))}
@@ -88,11 +100,11 @@ function squadUI(){
  const pool=squadPool()
  if(!S.on||S.on.some(n=>!pool.find(a=>a.name===n)))S.on=pool.slice(0,4).map(a=>a.name)
  const isOn=a=>S.on.includes(a.name)
- const pages=Math.max(1,Math.ceil(pool.length/4));S.page=Math.min(S.page,pages-1)
- if(pages>1){arrow(18,194,-1,()=>S.page=(S.page+pages-1)%pages);arrow(130,194,1,()=>S.page=(S.page+1)%pages);txt((S.page*4+1)+'-'+Math.min(pool.length,S.page*4+4)+' OF '+pool.length,74,190,cream,1,1)}
+ const per=4+2*floor(E/49),pages=Math.max(1,Math.ceil(pool.length/per));S.page=Math.min(S.page,pages-1)
+ if(pages>1){arrow(18,194,-1,()=>S.page=(S.page+pages-1)%pages);arrow(130,194,1,()=>S.page=(S.page+1)%pages);txt((S.page*per+1)+'-'+Math.min(pool.length,S.page*per+per)+' OF '+pool.length,74,190,cream,1,1)}
  else txt('FIELD TEAM',10,190,cream)
  txt(S.on.length+' / 4',214,190,teal,1,2)
- pool.slice(S.page*4,S.page*4+4).forEach((a,i)=>{
+ pool.slice(S.page*per,S.page*per+per).forEach((a,i)=>{
   const x=9+i%2*106,y=209+floor(i/2)*49
   panel(x,y,100,42);rect(x+1,y+1,4,40,CLS_COL[a.cls]||grey)
   txt(fit(a.name,64),x+11,y+9,cream);txt(fit(CL[a.cls].n,64),x+11,y+25,lilac)
@@ -101,8 +113,8 @@ function squadUI(){
   if(a.runs)for(let r=0;r<a.runs;r++)rect(x+79+r*4,y+27,3,3,r?danger:orange)
   hit(x,y,100,42,()=>{if(isOn(a)){if(S.on.length>1)S.on=S.on.filter(n=>n!==a.name)}else if(S.on.length<4)S.on.push(a.name);else S.msg='SQUAD IS FULL'})
  })
- if(S.msg)txt(S.msg,112,304,danger,1,1)
- button(9,315,206,30,'START RUN',()=>{const sq=pool.filter(isOn);if(sq.length){stopMenu();beginRun(sq,false)}})
+ if(S.msg)txt(S.msg,112,304+E,danger,1,1)
+ button(9,315+E,206,30,'START RUN',()=>{const sq=pool.filter(isOn);if(sq.length){stopMenu();beginRun(sq,false)}})
 }
 /* The squad stands in front of the map for the briefing. */
 function squadScene(t){
@@ -153,10 +165,24 @@ function ptxt(str,cx,y,c,z=1,shade=null){
  put(0,0,c)
 }
 const fitz=(str,px)=>{const n=String(str).length*8;return n<=px?1:n*5/6<=px?5/6:n*2/3<=px?2/3:.5}
+/* The plate between the trap and the panel on tall phones: the chosen stray's other stats and its quirks. */
+function trapPlate(){
+ const y=249,h=E-2;panel(6,y,212,h)
+ const offers=T.show||[],open=!G.BANK.offers.taken&&offers.length>0,a=S.joined||(open?offers[S.gate]:null)
+ if(!a){const n=G.BANK.den.length,r=(G.BANK.retired||[]).length,m=y+floor(h/2);txt('ARMY '+n,112,m-10,cream,1,1);txt('RETIRED '+r,112,m+3,lilac,1,1);return}
+ const st=baseStats(a);let ly=y+7
+ ;[['SPD',st.spd,43,gold],['MOV',st.mov,112,grass],['LCK',st.luck,181,pink]].forEach(([k,v,cx,c])=>{const t=k+' '+v,x=round(cx-t.length*4);txt(k,x,ly,c);txt(v,x+(k.length+1)*8,ly,cream)})
+ ly+=13;rect(12,ly-3,200,1,metal);ly+=3
+ const L=[];(a.quirks||[]).forEach(q=>{L.push([q,gold]);if(G.QK[q])wrap(G.QK[q].d,24).forEach(l=>L.push([' '+l,lilac]))})
+ if(!L.length)L.push(['No quirks',lilac])
+ const fitn=floor((y+h-4-ly)/11);L.slice(0,fitn).forEach(([l,c],i)=>txt(fit(l,200),14,ly+i*11,c))
+}
 function gateUI(){
  trapStep()
  g.imageSmoothingEnabled=false
- rect(0,0,W,TRAP_H,night)
+ rect(0,0,W,TRAP_H+E,night)
+ const PY=248+E
+ if(E)trapPlate()
  if(TRAP.bg.complete&&TRAP.bg.naturalWidth)g.drawImage(TRAP.bg,0,TY,224,224)
  const offers=T.show||[],open=!G.BANK.offers.taken&&offers.length>0,t=still?0:tick
  /* lights: the sign bulbs chase round the board, the red beacon flashes, and each bay lamp is lit only while its shutter is up.
@@ -264,8 +290,20 @@ function filesUI(){
    Field positions are the kit's fields.json divided by RS. The animal stands on the CRT, in front of the picture. */
 const TERM=new Image();TERM.src='art/menus/records-terminal.png'
 const RS=1024/224,RY=24,FERAL=[0,15,35]
+/* The file drawer under the terminal on tall phones: four files at a time, tap one to open it. */
+function fileDrawer(){
+ const y=TRAP_H+1,h=E-3,list=fileList();panel(6,y,212,h)
+ if(!list.length)return
+ const start=floor(Math.min(S.file,list.length-1)/4)*4
+ list.slice(start,start+4).forEach((a,i)=>{const n=start+i,x=8+i*52,cx=x+26,on=n===S.file
+  if(on){rect(x,y+2,52,h-4,shade);rect(x,y+2,52,1,gold);rect(x,y+h-3,52,1,gold);rect(x,y+2,1,h-4,gold);rect(x+51,y+2,1,h-4,gold)}
+  g.save();g.beginPath();g.rect(x+1,y+3,50,h-18);g.clip();shadow(cx,y+h-18,11);drawAnimal(a,cx,y+h-17,1,on&&!still?tick:0);g.restore()
+  txt(fit(a.name,48),cx,y+h-13,on?cream:lilac,1,1)
+  hit(x,y,52,h,()=>{S.file=n;S.kill=null;S.eulogy=null})})
+}
 function recordsUI(){
- rect(0,0,W,TRAP_H,night)
+ rect(0,0,W,TRAP_H+E,night)
+ if(E)fileDrawer()
  if(TERM.complete&&TERM.naturalWidth)g.drawImage(TERM,0,RY,224,336)
  const at=(x,y)=>[x/RS,RY+y/RS],now=performance.now(),beat=still?0:floor(now/400)
  const list=fileList(),e=S.eulogy&&now<S.eulogy.until?S.eulogy:(S.eulogy=null)
@@ -312,6 +350,15 @@ function filesScene(t){
 
 /* ---- Gene lab: choose parents, read the odds, send them to the kennel ---- */
 function labPool(){return G.BANK.den.concat(G.BANK.retired).filter(a=>!inKennel(a))}
+/* On tall phones: both parents' stats side by side, between the odds and the button. */
+function labPlate(a,b){
+ const y=307,h=E-2;panel(9,y,206,h);rect(112,y+4,1,h-8,metal)
+ ;[a,b].forEach((p,j)=>{const x=55+114*j,st=baseStats(p),n=p.star||1;let ly=y+floor((h-86)/2)+3
+  stars(n,x+(n-1)*4.5,ly+3);ly+=12
+  txt(fit(CL[p.cls].n,96),x,ly,j?lavender:cyan,1,1);ly+=14
+  ;[['HP',st.hp,teal],['ATK',st.atk,rose],['DEF',st.def,lilac],['SPD',st.spd,gold],['MOV',st.mov,grass],['LCK',st.luck,pink]].forEach(([k,v,c],r)=>{
+   const yy=ly+r*10;txt(k,x-26,yy,c);txt(v,x+26,yy,cream,1,2)})})
+}
 function labUI(){
  const k=G.BANK.kennel
  if(k){const busy=k.until>Date.now(),left=Math.max(0,Math.ceil((k.until-Date.now())/1000))
@@ -319,7 +366,7 @@ function labUI(){
   k.ids.forEach((n,j)=>txt(fit(n,104),55+114*j,201,cream,1,1))
   panel(9,237,206,65)
   ;[busy?'KENNEL BUSY  '+left+'s':'LITTER READY',busy?'If it\'s rockin\',':'Something has',busy?'don\'t come knockin\'':'happened in there'].forEach((s,j)=>txt(s,112,246+j*19,j?cream:gold,1,1))
-  button(9,315,206,30,'TO THE KENNEL',()=>homeScreen());return}
+  button(9,315+E,206,30,'TO THE KENNEL',()=>homeScreen());return}
  const pool=labPool()
  if(pool.length<2){panel(9,237,206,65);txt('NEED TWO ANIMALS',112,264,danger,1,1);return}
  S.par=S.par.map(i=>Math.min(i,pool.length-1));if(S.par[0]===S.par[1])S.par[1]=(S.par[0]+1)%pool.length
@@ -329,13 +376,14 @@ function labUI(){
   arrow(x-46,205,-1,()=>swap(-1));arrow(x+46,205,1,()=>swap(1))
   txt('PARENT '+(j?'B':'A'),x,186,j?lavender:cyan,1,1);txt(fit(p.name,72),x,201,cream,1,1);txt(fit(spName(p),72)+' '+p.sex,x,217,lilac,1,1)}
  panel(9,237,206,65)
+ if(E)labPlate(a,b)
  const kind=o.same?'SAME SPECIES':o.grp?'SAME GROUP':'CROSS-GROUP'
  const rows=!o.ok?['NO MATCH','Choose one male','and one female']:S.report?['KENNEL REPORT','Time        '+String(round(o.ms/1000)).padStart(3)+' sec','Cost     '+(o.cost?String(o.cost).padStart(3)+' GM':'  FREE')]:[o.first?'FIRST LITTER: SURE':kind,'Offspring       '+String(o.odds).padStart(3)+'%','Mutation risk   '+String(o.bad).padStart(3)+'%']
  rows.forEach((s,j)=>txt(s,112,246+j*19,j?cream:o.ok?gold:danger,1,1))
- if(!o.ok){const i=pool.findIndex((q,n)=>n!==S.par[0]&&q.sex!==a.sex);button(9,315,206,30,'SWAP PARENT B',i<0?null:()=>{S.par[1]=i;S.report=false},i>=0);return}
- if(!S.report){button(9,315,206,30,'KENNEL REPORT',()=>S.report=true);return}
+ if(!o.ok){const i=pool.findIndex((q,n)=>n!==S.par[0]&&q.sex!==a.sex);button(9,315+E,206,30,'SWAP PARENT B',i<0?null:()=>{S.par[1]=i;S.report=false},i>=0);return}
+ if(!S.report){button(9,315+E,206,30,'KENNEL REPORT',()=>S.report=true);return}
  const can=G.BANK.gm>=o.cost
- button(9,315,206,30,can?(o.cost?'BREED  '+o.cost+' GM':'BREED  FREE'):'NEED '+o.cost+' GM',can?()=>{G.BANK.gm-=o.cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null,can)
+ button(9,315+E,206,30,can?(o.cost?'BREED  '+o.cost+' GM':'BREED  FREE'):'NEED '+o.cost+' GM',can?()=>{G.BANK.gm-=o.cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null,can)
 }
 function labScene(t){
  const k=G.BANK.kennel;let pa
@@ -465,6 +513,12 @@ function medUI(){
  {const kb=G.BANK.kennel,busy=!!(kb&&kb.until>Date.now()),label=inKennel(a)?'BUSY IN THE KENNEL':busy?'KENNEL IS BUSY':m.can===false?'WAITING IN THE KENNEL':m.waiting?'KENNEL WITH '+m.waiting.name.toUpperCase():'SEND TO THE KENNEL'
   key('kennel',label,399,ink,oak,busy||m.can===false?null:()=>G.toGarden(m.waiting,a))}
  hit(0,0,34,32,()=>{if(m.from==='records')room=2;else G.toGarden(m.waiting,null)})
+ /* the destroy key, under the chamber (Marley: destroy for GM from the dossier too). Two taps, because it is for good. */
+ {const y=MEDH,pay=DESTROY_GM[a.star||1]||3,busy=inKennel(a),sure=S.kill===a&&now-S.killAt<4000,label=busy?'BUSY IN THE KENNEL':sure?'SURE? TAP AGAIN':'DESTROY  +'+pay+' GM'
+  rect(0,y,W,30,ox);rect(0,y,W,1,ink);rect(4,y+29,216,1,ink)
+  box(19,y+3,186,22,busy?wine:sure?danger:ruby,busy?wine:rose,wine);rect(24,y+13,2,2,wine);rect(198,y+13,2,2,wine)
+  ptxt(label,112,y+10,busy?mauve:cream,fitz(label,170))
+  if(!busy)hit(18,y,188,28,()=>{if(S.kill===a&&performance.now()-S.killAt<4000){S.kill=null;destroyAnimal(a);room=2}else{S.kill=a;S.killAt=performance.now()}})}
 }
 
 /* ---- Mutation dispenser: the post-fight pick (Marley's Mutation-Dispenser kit, 2026-12-19) ----
@@ -548,6 +602,7 @@ function dispUI(){
 const UI=[squadUI,gateUI,filesUI,labUI],SCENE=[squadScene,gateScene,filesScene,labScene]
 function draw(){
  if(!cvs)return
+ E=extra()
  if(cvs.height!==HR()*K){cvs.width=W*K;cvs.height=HR()*K;size()}
  g.setTransform(K,0,0,K,0,0)
  buttons=[];g.imageSmoothingEnabled=false
@@ -555,7 +610,7 @@ function draw(){
  if(room===2){recordsUI();helmBar();return}
  if(room===4){medUI();return}
  if(room===5){if(S.disp)dispUI();return}
- rect(0,0,W,H,night)
+ rect(0,0,W,H+E,night)
  const A=ART[room],img=still?A.still:A.loop,f=tick%A.frames
  if(img.complete&&img.naturalWidth){if(still)g.drawImage(img,0,0);else g.drawImage(img,224*(f%12),160*floor(f/12),224,160,0,0,224,160)}
  try{SCENE[room](still?0:tick)}catch(e){console.warn(e)}
@@ -579,7 +634,7 @@ return function menuScreen(r=0,o){
  cvs=$('#menu');g=cvs.getContext('2d')
  // whole, even number of device pixels per menu pixel: sharp art, and text sizes like 1.5 land on whole pixels
  K=Math.max(2,Math.min(6,2*Math.ceil(Math.min(document.documentElement.clientWidth||innerWidth,560)*(devicePixelRatio||1)/W/2)))
- cvs.width=W*K;cvs.height=HR()*K;size();addEventListener('resize',size);trapEnter()
+ E=extra();cvs.width=W*K;cvs.height=HR()*K;size();addEventListener('resize',size);trapEnter()
  still=matchMedia('(prefers-reduced-motion:reduce)').matches
  cvs.addEventListener('click',e=>{const b0=cvs.getBoundingClientRect(),x=W*(e.clientX-b0.left)/b0.width,y=HR()*(e.clientY-b0.top)/b0.height
   const b=buttons.slice().reverse().find(b=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h);if(!b)return;S.msg=null;const was=room;b.fn();if(cvs&&room!==was&&room<4)G.roomMusic(room);if(cvs&&room===1&&was!==1)trapEnter();if(cvs)draw()})
