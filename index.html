@@ -2182,11 +2182,11 @@ function landlordScene(after){
  #llfilm canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-block:3px solid #eeba62}
  #llfilm section{position:relative;background:linear-gradient(#392645,#20142d);padding:7cqw 5cqw 2cqw;min-height:49cqw;cursor:pointer}
  #llfilm strong{position:absolute;top:-5cqw;left:4cqw;padding:2.4cqw 3cqw;color:#20142d;background:#ffb632;box-shadow:0 3px #120e21;font-size:3cqw}
- #llfilm p{font:500 4.7cqw/1.38 system-ui;color:#fff3d8;margin:0;text-align:left}
+ #llfilm p{font:2.9cqw/1.75 "Press Start 2P",monospace;color:#fff3d8;margin:0;text-align:left}
  #llfilm footer{height:17cqw;font-size:2.8cqw}
  #llfilm #llnext{width:59%;background:#ffb632;color:#20142d;box-shadow:inset 0 3px #ffe593,inset 0 -4px #d9772b}
  #llfilm button:disabled{opacity:.3}
- @media(orientation:landscape) and (max-height:550px){#llfilm article{width:90vw;display:grid;grid-template-columns:42% 58%;container-type:normal;font-size:12px}#llfilm header,#llfilm footer{grid-column:1/3;height:44px;font-size:11px;padding:0 12px}#llfilm button{height:40px;min-width:65px}#llfilm section{min-height:0;padding:38px 12px 0}#llfilm strong{top:4px;font-size:12px;padding:6px}#llfilm p{font-size:16px}#llfilm canvas{max-height:65dvh;object-fit:contain}}
+ @media(orientation:landscape) and (max-height:550px){#llfilm article{width:90vw;display:grid;grid-template-columns:42% 58%;container-type:normal;font-size:12px}#llfilm header,#llfilm footer{grid-column:1/3;height:44px;font-size:11px;padding:0 12px}#llfilm button{height:40px;min-width:65px}#llfilm section{min-height:0;padding:38px 12px 0}#llfilm strong{top:4px;font-size:12px;padding:6px}#llfilm p{font-size:10px}#llfilm canvas{max-height:65dvh;object-fit:contain}}
  </style><article><header>THE FIRST RECRUIT<button id="llskip">SKIP</button></header><canvas width="640" height="640"></canvas><section><strong></strong><p aria-live="polite"></p></section><footer><button id="llprev">BACK</button><span></span><button id="llnext">NEXT &gt;</button></footer></article></section>`)
  const root=$('#llfilm'),q=s=>root.querySelector(s),c=q('canvas'),g=c.getContext('2d'),bg=new Image(),still=matchMedia('(prefers-reduced-motion:reduce)').matches
  let i=0,start=0,id,done=false,last=-1
@@ -2333,7 +2333,7 @@ function defeatScreen(S,done){
  const pct=x=>Math.round(Math.max(0,Math.min(1,x))*100)
  ui.innerHTML=`<style>
  *{box-sizing:border-box}
- main{width:min(100vw,480px);height:100dvh;background:linear-gradient(#28132f,#130f21);color:#fff3d8;display:flex;flex-direction:column;container-type:inline-size;font:16px/1.3 system-ui,sans-serif;text-align:left}
+ main{width:min(100vw,480px);height:100dvh;background:linear-gradient(#28132f,#130f21);color:#fff3d8;display:flex;flex-direction:column;container-type:inline-size;font:2.3cqw/1.6 'Press Start 2P',monospace;text-align:left}
  article{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#795576 #1b1227}
  h1,h2,b,button,.pixel{font:normal 2.8cqw/1.45 'Press Start 2P',monospace;margin:0}
  h1{background:#220d35;color:#ff999c;font-size:8.5cqw;text-align:center;line-height:1;padding:5cqw 0 2.4cqw;text-shadow:0 1cqw #a62a4f,0 1.8cqw #120e21}
@@ -2343,15 +2343,15 @@ function defeatScreen(S,done){
  img,canvas{image-rendering:pixelated;display:block}
  .stage>*{position:absolute;width:100%;height:100%}
  img{mask-image:linear-gradient(transparent,#000 15%)}
- aside{font-size:4.15cqw;padding:3.1cqw 4cqw;background:#352343;border-block:2px solid #855580;overflow-wrap:anywhere}
+ aside{font-size:2.5cqw;line-height:1.7;padding:3.1cqw 4cqw;background:#352343;border-block:2px solid #855580;overflow-wrap:anywhere}
  aside b{color:#ffcc65;margin-right:2.5cqw;text-transform:uppercase}
  section{padding:0 4cqw}
  h2,.level,.event{display:flex;justify-content:space-between;align-items:center;gap:2cqw}
  h2{margin:4cqw 0 2.5cqw;color:#ffcb77;font-size:3cqw}
  h2 span{color:#c8caeb;font-size:2.4cqw}
  .money,.team{display:grid;gap:1.5cqw;text-align:center;grid-template-columns:1fr 1.3fr 1fr}
- .money div{background:#2d203f;padding:2.5cqw 0;font-size:3.45cqw;color:#e0d6f1;border-top:2px solid #68507d}
- .money b{font-size:4.5cqw;color:#ffce62;display:block}
+ .money div{background:#2d203f;padding:2.5cqw 0;font-size:2.1cqw;color:#e0d6f1;border-top:2px solid #68507d}
+ .money b{font-size:4.5cqw;color:#ffce62;display:block;margin-bottom:1cqw}
  .money div:nth-child(2) b{color:#70e7ef}.money div:last-child b{color:#d8a6ff}
  .level{font-size:2.5cqw;margin:3cqw 0;color:#e0c9ff}
  .bar{flex:1;background:#493055;height:2cqw}
@@ -2359,10 +2359,10 @@ function defeatScreen(S,done){
  @keyframes fill{from{width:var(--start)}}
  .pet{background:#281c37;padding:1.5cqw 0 2cqw;border-bottom:2px solid #69465f;min-width:0}
  .pet canvas{margin:auto;width:min(100%,16cqw)}
- .pet strong{display:block;overflow-wrap:anywhere;font-size:3.6cqw}
- .pet small{color:#ff999c;font-size:3.3cqw}
- p{font-size:3.8cqw;color:#e0cfe8;margin:2.5cqw 0}
- .event{border-top:1px solid #58415e;padding:2.2cqw 0;font-size:3.75cqw;color:#fff3d8}
+ .pet strong{display:block;overflow-wrap:anywhere;font-size:2.1cqw;font-weight:normal;line-height:1.5;padding:0 .5cqw}
+ .pet small{color:#ff999c;font-size:2.1cqw}
+ p{font-size:2.3cqw;line-height:1.7;color:#e0cfe8;margin:2.5cqw 0}
+ .event{border-top:1px solid #58415e;padding:2.2cqw 0;font-size:2.3cqw;color:#fff3d8}.event strong{font-weight:normal}
  .event b{color:#b8b0da;font-size:2.5cqw}
  .event canvas{width:9cqw;margin-left:auto}
  footer{padding:3cqw 4cqw max(3cqw,env(safe-area-inset-bottom));background:#20142d;border-top:2px solid #53435d}
@@ -3051,9 +3051,9 @@ window.showBattleSpoils=function(data,next){
  const path='art/victory/'
  const pending=squad.some(a=>a.pend>0)
  ui.innerHTML=`<style>
- :host{display:block;container-type:inline-size;font:15px/1.25 system-ui,sans-serif;color:#fff3d8;background:#130e22;text-align:left;letter-spacing:normal}
+ :host{display:block;container-type:inline-size;font:9px/1.6 'Press Start 2P',monospace;color:#fff3d8;background:#130e22;text-align:left;letter-spacing:normal}
  *{box-sizing:border-box}
- main{height:100dvh;display:flex;flex-direction:column;max-height:100dvh;background:linear-gradient(#241331,#120e21)}
+ main{height:100dvh;display:flex;flex-direction:column;max-height:100dvh;background:linear-gradient(#241331,#120e21);font:2.3cqw/1.6 'Press Start 2P',monospace}
  .scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#775a89 #120e21;flex:1}
  h1,h2,b,button,.pix{font:normal 2.7cqw/1.45 'Press Start 2P',monospace;margin:0}
  h1{display:flex;justify-content:center;gap:4cqw;align-items:center;font-size:8.4cqw;color:#ffe593;text-shadow:0 1cqw #c56925,0 1.8cqw #120e21;background:#301040;padding:4cqw 0 2cqw;line-height:1.2}
@@ -3065,28 +3065,28 @@ window.showBattleSpoils=function(data,next){
  .pay{display:grid;grid-template-columns:1fr 1.25fr 1fr;background:#281c39;border-block:3px solid #cf9055;text-align:center;padding:3cqw 0}
  .pay>div+div{border-left:2px solid #59416b}
  .pay b{display:block;font-size:5cqw;color:#ffcc54}
- .pay small{font-size:3.45cqw;font-weight:600;color:#e5d8ef}
+ .pay small{display:block;font-size:2.1cqw;margin-top:1cqw;color:#e5d8ef}
  .pay div:nth-child(2) b{color:#65e3f8}.pay div:last-child b{color:#deafff}
  .body{padding:0 4cqw 3cqw}
- .tally{margin:3cqw 0;color:#dacbe6;font-size:3.8cqw;line-height:1.5}
+ .tally{margin:3cqw 0;color:#dacbe6;font-size:2.3cqw;line-height:1.8}
  .line,h2{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw}
- .line span{overflow-wrap:anywhere}.line strong{white-space:nowrap;color:#ffe593}
+ .line span{overflow-wrap:anywhere}.line strong{white-space:nowrap;color:#ffe593;font-weight:normal}
  .fee strong{color:#ff999c}
  .gear{display:flex;align-items:center;gap:3cqw;border:2px solid #9963ba;box-shadow:inset 0 0 0 2px #301832;background:linear-gradient(105deg,#4b2965,#281c39);padding:3cqw;margin:3cqw 0;animation:pop .4s .3s backwards}
  .gear img{width:20cqw;image-rendering:pixelated;filter:drop-shadow(0 3px #160d24)}
- .gear b{display:block;font-size:3.65cqw;margin:1.5cqw 0;color:#fff3d8}
+ .gear b{display:block;font-size:3cqw;margin:1.5cqw 0;color:#fff3d8}
  .gear .pix{font-size:2.3cqw;color:#e4b3ff}
- .gear div{font-size:3.65cqw;color:#e9dff3}
+ .gear div{font-size:2.3cqw;line-height:1.6;color:#e9dff3}
  h2{color:#ffce6b;margin:4cqw 0 2cqw;font-size:3cqw}h2 span{color:#8ce9c3;font-size:2.45cqw}
  .team{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1.5cqw}
  .pet{background:#271c39;border-bottom:3px solid #57456b;text-align:center;padding:1.5cqw 0;min-width:0;position:relative}
  .pet canvas{width:17cqw;max-width:100%;display:block;margin:auto;image-rendering:pixelated}
- .pet strong{display:block;overflow-wrap:anywhere;font-size:3.55cqw}
- .pet small{color:#a5f6da;font-size:3.1cqw}
+ .pet strong{display:block;overflow-wrap:anywhere;font-size:2.1cqw;font-weight:normal;line-height:1.5;padding:0 .5cqw}
+ .pet small{color:#a5f6da;font-size:2.1cqw}
  .bar{height:1.4cqw;background:#100d1b;margin:1.5cqw 2cqw .7cqw}
  .bar i{display:block;height:100%;background:#57d6a5;transform-origin:left;animation:grow .65s backwards}
- em{position:absolute;right:1cqw;top:.5cqw;color:#ffe593;font: bold 5cqw system-ui;text-shadow:1px 2px #301832}
- p{margin:3cqw 0 0;color:#d4c6e8;font-size:3.7cqw;overflow-wrap:anywhere}p b{color:#ffce6b}
+ em{position:absolute;right:.6cqw;top:.6cqw;color:#ffe593;font:normal 2.1cqw 'Press Start 2P',monospace;text-shadow:1px 2px #301832}
+ p{margin:3cqw 0 0;color:#d4c6e8;font-size:2.3cqw;line-height:1.7;overflow-wrap:anywhere}p b{color:#ffce6b;font-size:inherit}
  footer{background:#20142d;padding:3cqw 4cqw max(3cqw,env(safe-area-inset-bottom));border-top:2px solid #53435d}
  button{width:100%;height:13cqw;min-height:45px;background:#ffb632;color:#24132a;border:2px solid #120e21;box-shadow:inset 0 4px #ffe593,inset 0 -5px #d77624;font-size:3.6cqw;cursor:pointer;touch-action:manipulation}
  button:active{transform:translateY(2px)}
@@ -3102,7 +3102,7 @@ window.showBattleSpoils=function(data,next){
  ${drop?`<div class="gear"><img src="${path}${safe(drop.id)}.png" alt=""><div><div class="pix">GEAR SENT HOME</div><b>${safe(drop.n)}</b>${safe(drop.d)}</div></div>`:''}
  <h2>FIELD TEAM<span>AFTER HEALING</span></h2><div class="team" style="--n:${squad.length}">${squad.map(a=>{
  const mx=stats(a).hp
- return `<div class="pet"><canvas width="48" height="48"></canvas>${a.pend?'<em aria-label="Level up">↑</em>':''}<strong>${safe(a.name)}</strong><div class="bar"><i style="width:${Math.min(100,100*a.hpNow/mx)}%"></i></div><small>${a.hpNow}/${mx} HP</small></div>`}).join('')}</div>
+ return `<div class="pet"><canvas width="48" height="48"></canvas>${a.pend?'<em aria-label="Level up">LV+</em>':''}<strong>${safe(a.name)}</strong><div class="bar"><i style="width:${Math.min(100,100*a.hpNow/mx)}%"></i></div><small>${a.hpNow}/${mx} HP</small></div>`}).join('')}</div>
  ${lost.length?`<p>Back at the lab for breeding · ${lost.map(safe).join(', ')}</p>`:''}
  ${born.map(html=>'<p>'+html+'</p>').join('')}
  </div></div><footer><div class="pix" style="text-align:center;color:#e0cdec;margin:0 0 2.5cqw">RUN TOTAL &nbsp; £${cash} &nbsp; ${gm} GM</div><button type="button">${pending?'LEVEL UP':'CARRY ON'} &gt;</button></footer></main>`
