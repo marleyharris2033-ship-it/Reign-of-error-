@@ -47,6 +47,7 @@ html.homeapp #research .iv-head{height:66px;padding-top:6px}
 #research .iv-pad{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 20px}
 #research .iv-quote{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 #regionpick{position:fixed;inset:0;z-index:80;background:rgba(18,14,33,.82);display:flex;align-items:center;justify-content:center;padding:16px}#regionpick .rp-box{width:min(340px,100%);background:#20142d;border:3px solid #ffb632;padding:14px;display:flex;flex-direction:column;gap:10px}#regionpick h2{margin:0 0 2px;font-size:12px;color:#ffe593;text-align:center}#regionpick button{font:inherit;font-family:'Press Start 2P',monospace;background:#372943;color:#fff3d8;border:2px solid #736985;padding:12px 10px;text-align:left;cursor:pointer}#regionpick button b{display:block;font-size:10px;color:#46c7ac;font-weight:400}#regionpick button small{display:block;margin-top:6px;font-size:7px;line-height:1.5;color:#c2bbe2}#regionpick .rp-x{text-align:center;font-size:9px;background:#20142d}
+#keithin{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}#keithcv{width:min(100%,calc((100dvh - 80px)*240/332));max-width:480px;image-rendering:pixelated;display:block}#keithin .btn{min-width:160px}
 #research .iv-quote .iv-ll{flex:none;width:96px;height:96px;background:url(art/research/landlord.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
 #research .iv-bubble{position:relative;flex:1;background:#ffefcb;color:#311830;padding:11px;font-size:9px;line-height:1.7;box-shadow:0 4px #ba8160}
 #research .iv-bubble:before{content:'';position:absolute;left:-8px;top:calc(50% - 4px);width:8px;height:8px;background:#ffefcb}
@@ -742,7 +743,7 @@ const scatter=['daisies buttercups poppies clover-patch violets toadstools twig 
    Floors fill the block, fences stay one tile thick, and single things (crates, BBQs, bins, scenery, bottles) land on one tile of their block. */
 function makeTerrain(i,variant,seed){
  if(i>=4){ /* the sewers: straight from the kit's layout. Sewage is deep water (swimmers and fliers only), bridges and grates are floor, props block. */
-  const M=window.SEWERMAPS[i===7?2:i-4],random=seeded(seed+41+i*927),map=[];
+  const M=window.SEWERMAPS[i-4],random=seeded(seed+41+i*927),map=[];
   for(let y=0;y<ROWS;y++){map.push([]);for(let x=0;x<COLS;x++){const c=M.cells[y*COLS+x];map[y].push({t:c[0]==='s'?'w':'g',fire:0,v:Math.floor(random()*1000),layers:c.slice(1),bridge:c[0]==='b',orig:'.',floor:'sewer'})}}
   for(const [k,x,y] of M.props)if(x>=0&&y>=0&&x<COLS&&y<ROWS&&map[y][x].t==='g'){map[y][x].t='o';map[y][x].prop='sewer-'+k}
   return map}
@@ -1571,7 +1572,53 @@ function enterStop(nd){RUN.node=nd;nd.visited=true;
  if(nd.type==='rest'){RUN.squad.forEach(a=>a.hpNow=baseStats(a).hp);advance();return}
  if(nd.type==='shop'){shopScreen(nd);return}
  if(nd.type==='event'){eventScreen(nd);return}
+ if(nd.F.boss&&RUN.region===1&&!nd.met){nd.met=true;keithIntro(()=>startBattle(nd));return}
  startBattle(nd)}
+/* Big Keith's arrival (Marley's Keiths-Court kit, 2026-12-20): the kit's own scene.js, lines and timing, drawn at two canvas pixels per
+   scene pixel so the hall keeps its detail. The boss theme starts at time zero and simply carries on into the fight. Skip, the end and
+   a failed image all enter the same fight exactly once. */
+const KEITH_LINES=[{at:0,who:'The Filthy Underground',say:['BIG KEITH','The Sewer Rat King']},{at:4,who:'Big Keith',say:['Darren. Put the brake on.']},{at:6.4,who:'Darrel',say:["I'm Darrel."]},{at:8.2,who:'Big Keith',say:["Right. Where's Darren?"]},{at:10.5,who:'Darren',say:["I'm the brake, Keith."]},{at:13.1,who:'Onyx',say:['You rule the underworld','from a shopping trolley?']},{at:16.6,who:'Big Keith',say:['See that pound in the','handle, sunshine?']},{at:19.4,who:'Big Keith',say:["That's a fucking mortgage."]}];
+const KEITH_ART={};
+const keithScene=(canvas,images,time)=>{
+ const ctx=canvas.getContext('2d'),t=Math.min(time,21.99);ctx.imageSmoothingEnabled=false;
+ const pic=(key,x,y,w,h)=>ctx.drawImage(images[key],Math.round(x),Math.round(y),w,h);
+ const fill=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
+ const text=(s,x,y,c,size=6)=>{ctx.font=size+"px 'Press Start 2P'";ctx.fillStyle=c;ctx.fillText(s,x,y)};
+ function cast(k,row,f,x,y,flip=false){const s=k==='keith'?64:48;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(flip?-1:1,1);ctx.drawImage(images[k],f*s,row*s,s,s,-s/2,-s,s,s);ctx.restore()}
+ const cue=images.lines.findLast(v=>v.at<=t),move=Math.max(0,Math.min(1,t/4)),roll=move<1,x=120-210*(1-move)**1.35+(t>=4&&t<4.4?2:0),y=96+(roll&&Math.floor(t*9)%2?1:0),frame=Math.floor(t*5)%6;
+ pic('hall',0,0,240,240);
+ for(const side of [1,-1]){const u=120+side*85;for(let k=0;k<3;k++)fill(u+k*2,47+((t*21+k*32+side*14)%69+69)%69,1,2,'#f8b34780')}
+ const shadow=(x,y,a)=>{ctx.fillStyle='#120e2180';ctx.beginPath();ctx.ellipse(Math.round(x),y,a,5,0,0,Math.PI*2);ctx.fill()};
+ shadow(x,187,47);pic('wheels',x-48,96,96,96);
+ if(roll)for(const j of [-27,-17,17,27])fill(x+j+Math.sin(x/4)*2,96+(Math.abs(j)===27?89:86)+Math.cos(x/4)*2,1,1,'#fff3d8');
+ pic('rear',x-48,y,96,96);
+ const shout=cue.who==='Big Keith'&&t-cue.at<.8;
+ cast('keith',shout?2:0,shout?Math.floor((t-cue.at)*7):frame,x,y+80);
+ pic('front',x-48,y,96,96);
+ for(const i of [-1,1]){const u=x+i*(50+Math.min(1,Math.max(0,t-4))*(i===1?18:-10)),v=195+(i===1?4:0);shadow(u,v-5,16);
+  const speak=cue.who===(i===1?'Darrel':'Darren')&&t-cue.at<.7;
+  cast('lads',t<5?1:speak?2:0,t<5?Math.floor(t*10)%6:speak?Math.floor((t-cue.at)*8):(frame+(i===1?2:0))%6,u,v,i===1)}
+ if(t>4.2&&t<4.65){const q=Math.round((t-4.2)*14);for(const d of [-1,1]){fill(x+d*(48+q),182-q,2,2,'#ffbd40');fill(x+d*(45+q),180-q,1,2,'#fff3d8')}}
+ fill(0,240,240,92,'#120e21');fill(4,243,232,85,'#a87544');fill(5,244,230,83,'#271831');
+ text((cue.who==='Onyx'?CAT:cue.who).toUpperCase(),13,261,'#ffbb3b',8);
+ cue.say.forEach((s,j)=>text(s,13,280+j*13,'#fff3d8',7));
+ if(Math.floor(t*3)%2)for(let i=0;i<4;i++)fill(220+i,317+i,7-i*2,1,'#ffb632')};
+function keithIntro(done){
+ let over=false,raf=0,snd=null;const go=()=>{if(over)return;over=true;cancelAnimationFrame(raf);if(snd){try{snd.pause()}catch(e){}}done()};
+ score.play('big-keith');
+ scr(`<div id="keithin"><canvas id="keithcv" width="480" height="664" role="img" aria-label="Big Keith, the Sewer Rat King, is wheeled in on a shopping trolley throne by Darren and Darrel."></canvas><button class="btn alt" id="fight" type="button">SKIP</button></div>`);
+ $('#fight').onclick=go;
+ const names={hall:'art/keith/hall.png',wheels:'art/keith/wheels.png',rear:'art/keith/rear.png',front:'art/keith/front.png'};let left=0;
+ for(const k in names)if(!KEITH_ART[k]){left++;const im=new Image();im.onload=()=>{KEITH_ART[k]=im;if(!--left)start()};im.onerror=go;im.src=names[k]}
+ const cv=$('#keithcv'),g=cv.getContext('2d');g.setTransform(2,0,0,2,0,0);g.fillStyle='#120e21';g.fillRect(0,0,240,332);
+ function start(){if(over||!cv.isConnected)return;
+  if(SETTINGS.sound!==false){try{snd=new Audio('art/keith/trolley.mp3');snd.volume=.7;snd.play().catch(()=>{})}catch(e){}}
+  const imgs=Object.assign({keith:SHEETS.BigKeith,lads:SHEETS.Darren,lines:KEITH_LINES},KEITH_ART),t0=performance.now();
+  const tick=()=>{if(over)return;if(!cv.isConnected){over=true;if(snd)snd.pause();return}const t=(performance.now()-t0)/1000;
+   try{g.setTransform(2,0,0,2,0,0);keithScene(cv,imgs,t)}catch(e){go();return}
+   if(t>=22){go();return}raf=requestAnimationFrame(tick)};
+  tick()}
+ if(!left)start()}
 function useSupply(it,a){
  if(it.use==='heal')a.hpNow=Math.min(baseStats(a).hp,(a.hpNow||0)+it.hp);
  else if(it.use==='boost'){a.boost=a.boost||{};for(const k in it.b)a.boost[k]=(a.boost[k]||0)+it.b[k];a.boostN=(a.boostN||[]).concat(it.n)}
@@ -1669,7 +1716,7 @@ function shopScreen(nd){
  build();{const i=S.stock.findIndex(w=>!w.reason);if(i>=0)S.sel=i}keys();
  (document.fonts&&document.fonts.load?document.fonts.load('10px "Press Start 2P"'):Promise.resolve()).finally(()=>{raf=requestAnimationFrame(draw)});
 }
-const RT_IMG=new Image();RT_IMG.src='art/menus/route-terminal.png';
+const RT_IMG=new Image();RT_IMG.src='art/menus/route-terminal.png';const RT_UG=new Image();RT_UG.src='art/menus/underground-terminal.png';   // Marley's Keiths-Court kit: the Underground's own map frame
 const RT_COL={fight:'#493055',tough:'#a62a4f',rest:'#2b6b45',shop:'#2c4f7a',event:'#6a3a9a',boss:'#ee9b30'};
 const RT_GLYPH={fight:['X.......X','.X.....X.','..X...X..','...X.X...','....X....','...X.X...','.XX...XX.','.X.....X.','X.......X'],
  tough:['..XXXXX..','.XXXXXXX.','.X..X..X.','.X..X..X.','.XXX.XXX.','..XXXXX..','..X.X.X..','..XXXXX..','.........'],
@@ -1685,7 +1732,7 @@ function stopLoot(nd){const more=RUN&&RUN.region===1?1.1:1;   // the Underground
 function stopReward(nd){if(nd.type==='rest')return'full health';if(nd.type==='shop')return'things to buy';if(nd.type==='event')return'unknown';
  const l=stopLoot(nd);return nd.type==='boss'?`£${l.pounds}, ${l.gm} GM`:nd.type==='tough'?`£${l.pounds}, ${l.gm} GM (+${ROUTE.toughGM}), bonus from ${ROUTE.toughPicks}, ${Math.round(toughGear()*100)}% gear`:`£${l.pounds}, ${l.gm} GM, bonus from 3`}
 function routeScreen(){
- score.play('route');
+ score.play(RUN&&RUN.region===1?'sewer-route':'route');
  const rows=RUN.map,choices=routeChoices();let sel=choices[0];
  /* The map terminal (Marley's frame, 2026-12-19): art/menus/route-terminal.png is the frame at 224 x 425 on the palette.
     The picture and the stops are drawn on one canvas at the screen's own resolution; the words are real text laid over the panels. */
@@ -1702,7 +1749,7 @@ function routeScreen(){
  const glyph=(k,cx,cy,c)=>RT_GLYPH[k].forEach((row,j)=>{for(let i=0;i<9;i++)if(row[i]==='X')P(cx-4+i,cy-4+j,1,1,c)});
  const badge=(k,cx,cy,was)=>{disc(cx,cy,9,'#120e21');disc(cx,cy,8,was?'#173d33':RT_COL[k]);glyph(was?'tick':k,cx,cy,was?'#4fa04a':k==='boss'?'#301832':'#fff3d8')};
  const paint=()=>{if(!cv.isConnected)return;const blink=Math.floor(performance.now()/450)%2;
-  g.imageSmoothingEnabled=false;g.clearRect(0,0,cv.width,cv.height);if(RT_IMG.complete&&RT_IMG.naturalWidth)g.drawImage(RT_IMG,0,0,cv.width,cv.height);else P(0,0,224,425,'#120e21');
+  g.imageSmoothingEnabled=false;g.clearRect(0,0,cv.width,cv.height);{const im=RUN&&RUN.region===1?RT_UG:RT_IMG;if(im.complete&&im.naturalWidth)g.drawImage(im,0,0,cv.width,cv.height);else P(0,0,224,425,'#120e21')}
   rows.forEach((row,r)=>row.forEach(nd=>nd.next.forEach(k=>{const t=rows[r+1][k],walked=nd.visited&&t.visited,open=nd===RUN.from&&choices.includes(t);
    const x1=X(nd),y1=Y(nd),x2=X(t),y2=Y(t),n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));
    for(let i=0;i<=n;i++){if(!walked&&!open&&i%4>1)continue;if(open&&(i+blink*2)%4>1)continue;const x=Math.round(x1+(x2-x1)*i/n),y=Math.round(y1+(y2-y1)*i/n);if(walked||open){P(x-1,y-1,3,3,'#120e21');P(x,y,1,1,walked?'#9bd34e':'#ffb632');P(x,y-1,1,1,walked?'#9bd34e':'#ffb632')}else{P(x,y,2,2,'#120e21');P(x,y,1,1,'#4fa04a')}}})));
@@ -1712,7 +1759,7 @@ function routeScreen(){
    if(nd===RUN.from){P(x-2,y-16,5,1,'#fff3d8');P(x-1,y-15,3,1,'#fff3d8');P(x,y-14,1,1,'#fff3d8')}}))};
  const size=()=>{if(!cv.isConnected){removeEventListener('resize',size);return}const w=Math.floor(Math.min(innerWidth,520,innerHeight*224/425)),u=w/224,d=Math.min(3,devicePixelRatio||1);
   box.style.width=w+'px';box.style.height=Math.round(w*425/224)+'px';box.style.setProperty('--u',u+'px');cv.width=Math.round(w*d);cv.height=Math.round(w*425/224*d);S=cv.width/224;paint()};
- addEventListener('resize',size);RT_IMG.onload=paint;
+ addEventListener('resize',size);RT_IMG.onload=paint;RT_UG.onload=paint;
  const timer=setInterval(()=>{if(!cv.isConnected){clearInterval(timer);return}paint()},450);
  cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*224/r.width,y=(e.clientY-r.top)*224/r.width;let best=null,bd=18*18;
   rows.forEach(row=>row.forEach(nd=>{const d=(X(nd)-x)**2+(Y(nd)-y)**2;if(d<bd){bd=d;best=nd}}));if(best){sel=best;info(sel)}};
@@ -1977,7 +2024,7 @@ function mkUnit(sp,side,x,y,a){
  if(a&&a.gear)for(const id of a.gear){if(id==='foil')u.flags.foil=true;if(id==='collar')u.flags.spikes=true;if(id==='skate')u.flags.skate=true;if(id==='wellies')u.flags.wellies=true;if(id==='squeaky')u.flags.squeak=true}
  u.look=lookOf(u);if(a&&a.quirks.includes('Greedy')||t.perks.has('gut'))u.flags.stomach=true;if(t.perks.has('regrow'))u.flags.regen=true;return u}
 function startBattle(nd){
- score.play(nd.F.boss?'landlord':nd.type==='tough'?'tough':'battle');
+ {const ug=RUN.region===1;score.play(nd.F.boss?(ug?'big-keith':'landlord'):nd.type==='tough'?(ug?'sewer-tough':'tough'):ug?'sewer-battle':'battle')}
  const F=nd.F,i=nd.place;
  const variant=nd.variant;
  const map=makeTerrain(i,variant,RUN.seed);
@@ -1985,8 +2032,9 @@ function startBattle(nd){
  const snap=(x,y)=>{let best=null,bd=1e9;for(let yy=0;yy<ROWS;yy++)for(let xx=0;xx<COLS;xx++){if(!okT(map[yy][xx])||taken.has(xx+','+yy))continue;const d=Math.abs(xx-x)+Math.abs(yy-y)*1.5;if(d<bd){bd=d;best=[xx,yy]}}taken.add(best.join());return best};
  const units=[];
  const big=(x,y)=>[1+x*2,y+5];
- RUN.squad.forEach((a,k)=>{const [x,y]=snap(...big(...SPAWN[k]));const u=mkUnit(a.sp,'p',x,y,a);if(a.boost){for(const k2 in a.boost)u.s[k2]+=a.boost[k2];u.boosted=a.boostN.join(', ');delete a.boost;delete a.boostN}if(a.queasy){u.st.poison=2;delete a.queasy}units.push(u)});
- nd.foes.forEach(([sp,x0,y0])=>{const [x,y]=snap(...big(x0,y0));units.push(mkUnit(sp,'e',x,y));if(GENES[sp]&&sp!=='landlord')RUN.seen.add(sp)});
+ const SPN=i>=4&&window.SEWERMAPS[i-4].spawn,at=(q,x,y)=>q?snap(q[0],q[1]):snap(...big(x,y));   // Keith's court: the kit's own start cells
+ RUN.squad.forEach((a,k)=>{const [x,y]=at(SPN&&SPN.squad[k],...SPAWN[k]);const u=mkUnit(a.sp,'p',x,y,a);if(a.boost){for(const k2 in a.boost)u.s[k2]+=a.boost[k2];u.boosted=a.boostN.join(', ');delete a.boost;delete a.boostN}if(a.queasy){u.st.poison=2;delete a.queasy}units.push(u)});
+ nd.foes.forEach(([sp,x0,y0])=>{const [x,y]=at(SPN&&SPN[sp],x0,y0);units.push(mkUnit(sp,'e',x,y));if(GENES[sp]&&sp!=='landlord')RUN.seen.add(sp)});
  const cats=units.filter(u=>u.side==='p'&&perk(u,'loner'));
  /* Free Will Is Overrated: once a run the strongest ordinary enemy of the first tough or boss fight changes sides for that battle */
  if(hasTech('freewill')&&!RUN.puppet&&(nd.type==='tough'||F.boss)){const v=units.filter(u=>u.side==='e'&&!TR(u).boss).sort((a,b)=>b.s.hp+b.s.atk-a.s.hp-a.s.atk)[0];if(v){RUN.puppet=true;v.side='p';v.auto=true;v.face=1;v.puppet=true;v.name=v.name+' (yours)'}}if(cats.length===1){const c=cats[0];for(const k of['atk','def','spd','luck'])c.s[k]+=2;c.s.hp+=2;c.hp+=2;c.lone=true}
@@ -2040,7 +2088,7 @@ function paintGroundLayer(now){const k=Math.floor(now/230);if(GROUND&&groundKey=
 /* with the kit: ground diamonds, edges and the scenic border are stamped into a hidden canvas a few times a second */
 const GOX=800,GOY=120;let GISO=null,gisoKey=-1;
 function sceneryFor(i,v){const k=i,floor=[],stand=[];
- if(i>=4){for(const [key,x,y] of window.SEWERMAPS[i===7?2:i-4].props)if(x<0||y<0)stand.push({k:'sewer-'+key,x,y});return{floor,stand}}
+ if(i>=4){for(const [key,x,y] of window.SEWERMAPS[i-4].props)if(x<0||y<0)stand.push({k:'sewer-'+key,x,y});return{floor,stand}}
  for(let x=-3;x<COLS;x++)for(let y=-3;y<ROWS;y++)if(x<0||y<0)floor.push([k===1?'brick1':k===2?'asphalt0':k===3?'terrace2':'lawn'+((x*x+2*y*y+x*y+150)%5),x,y]);
  for(let j=0;j<COLS;j++)for(let side=0;side<2;side++){const put=(name,d=-1)=>stand.push(side?{k:name,x:d,y:j}:{k:name,x:j,y:d});
   if(j!==9&&j!==10)put((k===3?'fence-white':k===1?'fence-red':'fence-oak')+(side?'-y':''));
