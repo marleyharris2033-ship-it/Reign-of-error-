@@ -436,7 +436,7 @@ const CL={
  stalker:{n:'Stalker',role:'Fast assassin',col:'#8a4fc8',tw:{spd:2,mov:1,luck:1},abs:['pounce'],key:'spd',blurb:'Acts first, gets anywhere, and pounces for big damage.'},
  quack:{n:'Witch Doctor',role:'Healer, buffs and debuffs',col:'#2f9e5a',tw:{hp:2,def:1,luck:1},abs:['regurg','shriek'],key:'def',blurb:'Heals and pumps up allies, stuns and weakens enemies.'},
  /* Class 5 (Marley 2026-12-20: "introduce the tank in here with the terrapin"). Unlocked the first time one is met; see clsKeys. Numbers and the Bodyguard rule are PROVISIONAL. */
- bouncer:{n:'Bouncer',role:'Tank',col:'#736985',tw:{hp:4,def:2,spd:-1},abs:['shield'],key:'def',locked:true,blurb:'Bodyguard: allies standing next to a Bouncer take 1 less damage from every hit.'},
+ bouncer:{n:'Bouncer',role:'Tank',col:'#736985',tw:{hp:4,def:2,spd:-1},abs:['shield','nottonight'],key:'def',locked:true,blurb:'Bodyguard: allies standing next to a Bouncer take 1 less damage from every hit.'},
 };
 const clsKeys=()=>Object.keys(CL).filter(k=>!CL[k].locked||((BANK&&BANK.classes)||[]).includes(k));
 const STATN={hp:'HP',atk:'Attack',def:'Defence',spd:'Speed',mov:'Move',luck:'Luck'};
