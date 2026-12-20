@@ -48,6 +48,7 @@ html.homeapp #research .iv-head{height:66px;padding-top:6px}
 #research .iv-quote{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 #regionpick{position:fixed;inset:0;z-index:80;background:rgba(18,14,33,.82);display:flex;align-items:center;justify-content:center;padding:16px}#regionpick .rp-box{width:min(340px,100%);background:#20142d;border:3px solid #ffb632;padding:14px;display:flex;flex-direction:column;gap:10px}#regionpick h2{margin:0 0 2px;font-size:12px;color:#ffe593;text-align:center}#regionpick button{font:inherit;font-family:'Press Start 2P',monospace;background:#372943;color:#fff3d8;border:2px solid #736985;padding:12px 10px;text-align:left;cursor:pointer}#regionpick button b{display:block;font-size:10px;color:#46c7ac;font-weight:400}#regionpick button small{display:block;margin-top:6px;font-size:7px;line-height:1.5;color:#c2bbe2}#regionpick .rp-x{text-align:center;font-size:9px;background:#20142d}
 #comms{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#commscv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*320/620));max-width:640px;height:auto;image-rendering:pixelated;display:block;touch-action:manipulation}
+#academy{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#acadcv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*340/650));max-width:680px;height:auto;image-rendering:pixelated;display:block;touch-action:manipulation}
 #campaign{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#campcv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*320/620));max-width:640px;height:auto;image-rendering:pixelated;display:block;touch-action:manipulation}
 #keithin{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}#keithcv{width:min(100%,calc((100dvh - 80px)*240/332));max-width:480px;image-rendering:pixelated;display:block}#keithin .btn{min-width:160px}
 #research .iv-quote .iv-ll{flex:none;width:96px;height:96px;background:url(art/research/landlord.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
@@ -2835,20 +2836,50 @@ async function battleLoop(){
 function gainXP(a,n){a.xp=(a.xp||0)+n;while(alv(a)<ALV_CAP&&a.xp>=axpNeed(alv(a))){a.xp-=axpNeed(alv(a));a.lv=alv(a)+1;a.pend=(a.pend||0)+1}}
 function animalXP(n){for(const a of RUN.squad)if(!a.dead)gainXP(a,n)}
 const learnable=a=>(LMOVES[a.cls]||[]).filter(m=>!(a.learn||[]).includes(m)&&!CL[a.cls].abs.includes(m));
-/* One screen per pending level: pick 1 of 3 moves from the class; with four already learned, pick which to forget. */
+/* Combat Academy (Marley's Combat-Academy kit, 2026-12-20): one screen per pending level, pick 1 of 3 moves from the class; with four
+   already learned, a second screen asks which one goes. Layout is the kit's START-HERE.txt on a 340 x 650 canvas at 2x; art/academy/*.png
+   are the kit's pieces on the palette (art-bible/academy.py). Tap a card to highlight it, then the big button. Hidden buttons mirror it. */
+const ACAD_ART={},ACAD_FILES=['shell','level-idle','level-selected','replace-idle','replace-selected'];
 function levelUps(done){
  const a=RUN&&RUN.squad.find(a=>!a.dead&&a.pend>0);if(!a)return done();
  const pool=shuffle(learnable(a)).slice(0,3);a.pend--;if(!pool.length){saveBank(BANK);return levelUps(done)}
- a.learn=a.learn||[];const col=CL[a.cls].col;
- const card=(id,k,extra='')=>`<button type="button" class="card on" data-k="${k}"><div class="nm" style="color:${col}">${esc(AB[id].n)}</div><div class="sp">${esc(AB[id].d)}${AB[id].cd?' Ready again after '+AB[id].cd+(AB[id].cd===1?' turn.':' turns.'):''}${extra}</div></button>`;
- const next=()=>{saveBank(BANK);levelUps(done)};
- const swap=id=>{scr(`<div class="pad" id="lvup"><h2>Four moves already</h2><p>${esc(a.name)} can only hold ${MOVE_SLOTS} learned moves. Which one does it forget to make room for <b>${esc(AB[id].n)}</b>?</p><div class="route" id="lvopts">${myLearn(a).map((m,k)=>card(m,k)).join('')}</div><div class="row"><button class="btn" id="lvskip" type="button">Keep the old ones</button></div></div>`);
-  $('#lvopts').querySelectorAll('button').forEach(b=>b.onclick=()=>{a.learn[a.learn.indexOf(myLearn(a)[+b.dataset.k])]=id;next()});$('#lvskip').onclick=next};
- scr(`<div class="pad" id="lvup"><h2>Level ${alv(a)-(a.pend||0)}</h2><p><b>${esc(a.name)}</b> the ${esc(CL[a.cls].n)} has levelled up. Pick one move for it to learn.</p>
- <div class="node" style="border-color:var(--ink);align-items:flex-start"><div id="ro" style="flex:none"></div><div><b class="px">${esc(CAT)}:</b> ${esc(pick(LVUP_LINES))}</div></div>
- <div class="route" id="lvopts">${pool.map((m,k)=>card(m,k)).join('')}</div><div class="row"><button class="btn" id="lvskip" type="button">Learn nothing</button></div></div>`);
- $('#ro').appendChild(bigOnyx(1.3));
- $('#lvopts').querySelectorAll('button').forEach(b=>b.onclick=()=>{const id=pool[+b.dataset.k];if(myLearn(a).length>=MOVE_SLOTS)swap(id);else{a.learn.push(id);next()}});$('#lvskip').onclick=next}
+ a.learn=a.learn||[];const lv=alv(a)-(a.pend||0),line=pick(LVUP_LINES);
+ let gone=false,raf=0,sel=-1,mode='pick',incoming=null,locked=false;
+ const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ scr(`<div id="academy"><canvas id="acadcv" width="680" height="1300" role="img" aria-label="Combat Academy"></canvas><div class="sr" id="lvup"><h2></h2><div id="lvopts"></div><button id="lvskip" type="button"></button></div></div>`);
+ const cv=$('#acadcv'),g=cv.getContext('2d'),A=ACAD_ART,C={paper:'#fff3d8',muted:'#736985',lilac:'#c2bbe2',gold:'#ffb632',mint:'#46c7ac',ink:'#120e21',red:'#ff999c'};
+ for(const k of ACAD_FILES)if(!A[k]){const im=new Image();im.src='art/academy/'+k+'.png';A[k]=im}
+ const pic=(k,x,y)=>{const im=A[k];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y))};
+ const text=(t,x,y,c,size,al)=>{g.font=size+"px 'Press Start 2P'";g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(t,Math.round(x),Math.round(y+size))};
+ const fit=(t,x,y,c,size,max,al)=>{g.font=size+"px 'Press Start 2P'";while(size>5&&g.measureText(t).width>max){size--;g.font=size+"px 'Press Start 2P'"}text(t,x,y,c,size,al)};
+ const wrap=(t,n)=>{const out=[];let cur='';for(const w of String(t).split(' ')){if((cur+' '+w).trim().length>n&&cur){out.push(cur);cur=w}else cur=(cur+' '+w).trim()}if(cur)out.push(cur);return out};
+ const effect=(id,max)=>{let L=wrap(AB[id].d,40),size=7;if(L.length>max){L=wrap(AB[id].d,47);size=6}return{L:L.slice(0,max),size}};
+ const cdText=id=>id==='wake'?'ONCE A FIGHT':AB[id].cd?AB[id].cd+'T COOLDOWN':'NO COOLDOWN';
+ const sprite=spriteCanvas(a),onyxLines=wrap(line,28).slice(0,3);
+ const rows=()=>mode==='pick'?pool:myLearn(a),rowH=()=>mode==='pick'?82:62,top=()=>{const n=rows().length,full=mode==='pick'?3:4;return 271+Math.round((full-n)*rowH()/2)};
+ const leave=()=>{gone=true;cancelAnimationFrame(raf)},next=()=>{if(locked)return;locked=true;leave();saveBank(BANK);levelUps(done)};
+ const sync=()=>{$('#lvup h2').textContent=mode==='pick'?'Level '+lv:'Four moves already';const o=$('#lvopts');o.innerHTML='';rows().forEach((m,k)=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=AB[m].n+'. '+AB[m].d;b.onclick=()=>{sel=k;confirm()};o.appendChild(b)});const k=$('#lvskip');k.textContent=mode==='pick'?'Learn nothing':'Keep the old ones';k.onclick=next};
+ function confirm(){if(locked||sel<0)return;
+  if(mode==='pick'){const id=pool[sel];if(myLearn(a).length>=MOVE_SLOTS){incoming=id;mode='swap';sel=-1;sync();return}a.learn.push(id);next();return}
+  a.learn[a.learn.indexOf(myLearn(a)[sel])]=incoming;next()}
+ function paint(){if(gone)return;if(!cv.isConnected){gone=true;return}g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;const now=performance.now(),R=rows(),h=rowH(),y0=top(),P=mode==='pick';
+  pic('shell',0,0);text('COMBAT ACADEMY',170,44,C.mint,8,'center');fit(P?'LEVEL UP!':'REPLACE A MOVE',170,62,C.gold,18,300,'center');
+  g.drawImage(sprite,26,112,52,52);fit(a.name,100,119,C.paper,10,140);text(CL[a.cls].n.toUpperCase(),100,141,C.mint,8);
+  text('LV '+String(lv).padStart(2,'0'),306,119,C.gold,9,'right');{const n=myLearn(a).length;text(n+'/'+MOVE_SLOTS+' MOVES',306,141,n>=MOVE_SLOTS?C.red:C.paper,8,'right')}
+  if(P){if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,(still?0:Math.floor(now/160)%6)*48,0,48,48,26,182,48,48);text(CAT.toUpperCase(),85,185,C.gold,8);onyxLines.forEach((t,i)=>text(t,85,200+i*12,C.paper,7))}
+  else{text('NEW',26,185,C.mint,9);fit(AB[incoming].n,62,185,C.paper,9,150);text(cdText(incoming),314,186,C.mint,7,'right');const E=effect(incoming,3);E.L.forEach((t,i)=>text(t,26,203+i*11,C.paper,E.size))}
+  text(P?'CHOOSE A NEW MOVE':'WHICH MOVE GOES?',170,251,C.paper,9,'center');
+  R.forEach((m,i)=>{const y=y0+i*h,on=i===sel;pic((P?'level-':'replace-')+(on?'selected':'idle'),12,y);fit(AB[m].n,29,y+(P?11:8),on?C.gold:C.paper,10,170);text(cdText(m),310,y+(P?13:10),C.mint,7,'right');
+   const E=effect(m,P?4:3);E.L.forEach((t,j)=>text(t,29,y+(P?30:24)+j*(P?11:10),C.lilac,E.size))});
+  {const lab=sel<0?(P?'PICK A MOVE':'PICK ONE TO FORGET'):P?'LEARN '+AB[pool[sel]].n.toUpperCase():AB[R[sel]].n.toUpperCase()+' > '+AB[incoming].n.toUpperCase();fit(lab,170,540,sel<0?'#2b6b45':C.ink,11,290,'center')}
+  text(P?'LEARN NOTHING':'KEEP CURRENT MOVES',170,583,C.lilac,8,'center');
+  raf=requestAnimationFrame(paint)}
+ const hit=(x,y,[q,w,e,r])=>x>=q&&y>=w&&x<q+e&&y<w+r;
+ cv.onclick=ev=>{const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)*340/r.width,y=(ev.clientY-r.top)*650/r.height,R=rows(),h=rowH(),y0=top();
+  for(let i=0;i<R.length;i++)if(hit(x,y,[12,y0+i*h,316,h-2])){sel=i;return}
+  if(hit(x,y,[13,524,314,46])){confirm();return}
+  if(hit(x,y,[60,572,220,30]))next()};
+ sync();paint()}
 const LVUP_LINES=['It has learned something. I taught it, obviously.','Growth. Under my supervision, naturally.','Choose carefully. It can only hold so much in that head.','A new trick. Do try to use it before it dies.','Look at it. Almost competent.','Education is wasted on the stupid, but here we are.'];
 function finishBattle(){
  RUN.squad.forEach(a=>{const u=B.units.find(x=>x.a===a);if(u&&!u.dead)a.hpNow=u.hp});
