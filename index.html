@@ -906,7 +906,7 @@ const FERAL_RISK=[0,15,35],feralRisk=n=>Math.round((FERAL_RISK[n]||0)*(hasTech('
 function baseStats(a){const s=traits(a.g);const o={hp:s.hp,atk:s.atk,def:s.def,spd:s.spd,mov:s.mov,luck:s.luck};
  const add=tw=>{for(const k in tw)o[k]+=tw[k]};
  if(a.cls){add(CL[a.cls].tw);if(s.aff===a.cls)o[CL[a.cls].key]+=1}
- if(a.bonus)add(a.bonus);
+ if(a.bonus)add(a.bonus);if(a.rb)add(a.rb);
  if(hasTech('cond1'))o.hp+=1;if(a.hard)o.hp+=a.hard;if(hasTech('hide'))o.def+=1;if(hasTech('paws'))o.spd+=1;if(hasTech('brute'))o.atk+=1;
  (a.quirks||[]).forEach(q=>add(QK[q].tw));(a.muts||[]).forEach(m=>{const M=MUT.find(x=>x.id===m);if(M&&M.tw)add(M.tw)});
  (a.gear||[]).forEach(id=>{const G=GEAR.find(x=>x.id===id);if(G&&G.tw)add(G.tw)});
@@ -1593,7 +1593,117 @@ const EVENTS=[
    {n:'Tear the poster down',d:'Nothing happens.',do(){return 'You tear it down. Nobody is taking my soldiers. Not for forty pounds, anyway.'}}]},
  {id:'sprinkler',rg:0,n:'The Sprinkler',t:'A lawn sprinkler sweeps back and forth. Beyond it, someone has dropped a shopping bag.',say:'Water. The coward\'s weapon. Somebody fetch me that bag.',
   opts:[{n:'Run through it',d:'Everyone takes 2 damage and you get one free supply.',do(){RUN.squad.forEach(a=>hurtOut(a,2));const it=pick(SUPPLY.filter(x=>x.use!=='revive'||(!RUN.revived&&RUN.team.some(a=>a.dead))));return{text:`Everyone takes 2 damage and is furious about it. In the bag: ${it.n}.`,supply:it}}},
-   {n:'Go round',d:'Nothing happens.',do(){return 'You go round. It takes four minutes and nobody gets wet.'}}]}];
+   {n:'Go round',d:'Nothing happens.',do(){return 'You go round. It takes four minutes and nobody gets wet.'}}]},
+ /* The 25 encounters drafted by Claude and approved by Marley 2026-12-20 19:37 ("Yes do what you suggest"). Pictures: art/comms/pic/<id>.png. rg = the region they belong to (none = anywhere). */
+ {id:'pigeon-post',n:'Pigeon Post',t:'A pigeon in a postman\'s cap holds a letter for "The Occupier". He wants a signature.',say:'I occupy everywhere. Sign for it.',
+  opts:[{n:'Sign for it',d:'3 in 5 it holds £20. Otherwise it is a bill: -£10.',do(){if(Math.random()<.6){RUN.pounds+=20;return 'A birthday card for somebody called Maureen, with a twenty in it. Happy birthday, Maureen. +£20.'}const n=Math.min(10,RUN.pounds);RUN.pounds-=n;return `It is a final demand from the water board. The pigeon will not leave until it is paid. -£${n}.`}},
+   {n:'Mug the postman',d:'+£8 and a free supply. One animal takes 2.',do(){const a=anyOf();RUN.pounds+=8;hurtOut(a,2);const it=freeSupply();return{text:`${a.name} takes 2 damage from a very angry beak. +£8, and in the sack: ${it.n}.`,supply:it}}},
+   {n:'Return to sender',d:'Nothing happens.',do(){return 'The pigeon sighs, stamps it NOT KNOWN AT THIS ADDRESS and flies into a window.'}}]},
+ {id:'snake-oil',n:'Snake Oil',t:'A fox opens his trench coat on three green bottles. Cures everything. Mostly.',say:'I know a fellow fraud when I smell one. Buy it anyway.',
+  opts:[{n:'Buy one bottle',d:'-£12. One animal heals fully. 1 in 4 it starts the next fight poisoned.',need:()=>RUN.pounds>=12,do(){RUN.pounds-=12;const a=hurtest();fullHeal(a);if(Math.random()<.25){a.queasy=true;return `${a.name} is fully healed and has gone a worrying colour. It will start the next fight poisoned.`}return `${a.name} drinks it and is fully healed. The fox looks as surprised as anyone.`}},
+   {n:'Buy all three',d:'-£30. The whole squad heals fully.',need:()=>RUN.pounds>=30,do(){RUN.pounds-=30;RUN.squad.forEach(fullHeal);return 'Everyone is fully healed. It tastes of mint and drain cleaner.'}},
+   {n:'Walk on',d:'Nothing happens.',do(){return 'The fox closes his coat and wishes you a short life.'}}]},
+ {id:'counting-sheep',n:'Counting Sheep',t:'A sheep swings a pocket watch. Its eyes are spirals. Shortly, so are yours.',say:'Do not look at the wa... oh. That is rather soothing.',
+  opts:[{n:'Stare at the watch',d:'Everyone heals 4. You wake up £10 lighter.',do(){healAll(4);const n=Math.min(10,RUN.pounds);RUN.pounds-=n;return `Best sleep the squad has ever had. Everyone heals 4. The sheep has gone, and so has £${n}.`}},
+   {n:'Hypnotise it back',d:'1 in 2: +6 Genetic Material. Otherwise one animal misses its first turn of the next fight.',do(){if(Math.random()<.5){RUN.gm+=6;return 'The sheep goes under and tells you where it buried things. Several things. +6 Genetic Material.'}const a=anyOf();a.dazed=true;return `${a.name} is now a chicken, as far as ${a.name} knows. It will miss its first turn of the next fight.`}},
+   {n:'Shear it',d:'+£12.',do(){RUN.pounds+=12;return 'One fleece, slightly hypnotic. +£12.'}}]},
+ {id:'piggy-bank',n:'Piggy Bank',t:'A cracked piggy bank on a pile of coins. It is smiling. It should not be smiling.',say:'Break it. Savings are for creatures with a future.',
+  opts:[{n:'Smash it',d:'+£25. One animal takes 3 from the shards.',do(){const a=anyOf();RUN.pounds+=25;hurtOut(a,3);return `It stops smiling. +£25. ${a.name} takes 3 damage from the shards.`}},
+   {n:'Pay in £15',d:'-£15 now. £35 back after your next won fight.',need:()=>RUN.pounds>=15,do(){RUN.pounds-=15;RUN.due=(RUN.due||0)+35;return 'The pig swallows it and winks. £35 will be waiting after your next won fight.'}},
+   {n:'Leave it',d:'Nothing happens.',do(){return 'You leave it smiling. It watches you go.'}}]},
+ {id:'backstreet-dentist',n:'Backstreet Dentist',t:'A badger in a stained coat clicks his pliers. No appointment. No anaesthetic.',say:'Teeth are just genetic material nobody has collected yet.',
+  opts:[{n:'Sell a tooth',d:'One animal takes 3. +5 Genetic Material.',do(){const a=anyOf();hurtOut(a,3);RUN.gm+=5;return `${a.name} takes 3 damage and now whistles when it breathes. +5 Genetic Material.`}},
+   {n:'Sell everyone\'s',d:'Every animal takes 3. +3 Genetic Material each.',do(){RUN.squad.forEach(a=>hurtOut(a,3));const n=3*RUN.squad.length;RUN.gm+=n;return `Everyone takes 3 damage. The badger has not been this happy in years. +${n} Genetic Material.`}},
+   {n:'Gold tooth',d:'-£20. One animal gets +1 Attack for the rest of the run.',need:()=>RUN.pounds>=20,do(){RUN.pounds-=20;const a=anyOf();runBoost(a,'atk',1);return `${a.name} has a gold tooth and a new attitude. +1 Attack for the rest of the run.`}}]},
+ {id:'last-kebab',n:'The Last Kebab',t:'A kebab on a wall, still warm. Flies are queuing. It has been there since Tuesday.',say:'It is food. Technically. Somebody be brave.',
+  opts:[{n:'One animal eats it',d:'It heals fully. 1 in 3 it starts the next fight poisoned.',do(){const a=hurtest();fullHeal(a);if(Math.random()<1/3){a.queasy=true;return `${a.name} is fully healed and deeply unwell. It will start the next fight poisoned.`}return `${a.name} eats the lot and is fully healed. The flies are furious.`}},
+   {n:'Share it',d:'Everyone heals 3.',do(){healAll(3);return 'A bite each. Everyone heals 3 and nobody talks about the texture.'}},
+   {n:'Leave it to the flies',d:'Nothing happens.',do(){return 'The flies thank you. One of them salutes.'}}]},
+ {id:'borrowed-time',n:'Borrowed Time',t:'A magpie in sunglasses rolls up a wing full of watches. Fell off the back of a wrist.',say:'Time is money. He has stolen both. I approve.',
+  opts:[{n:'Buy time',d:'-£20. One animal gets 3 days younger.',need:()=>RUN.pounds>=20,do(){RUN.pounds-=20;const a=RUN.squad.slice().sort((x,y)=>(lifeOf(x)-ageOf(x))-(lifeOf(y)-ageOf(y)))[0];a.bd=Math.min(BANK.day||1,(a.bd==null?(BANK.day||1):a.bd)+3);return `${a.name} straps on a stolen watch and is somehow 3 days younger. Do not ask how.`}},
+   {n:'Rob him',d:'+£15, but he pockets 2 of your Genetic Material.',do(){RUN.pounds+=15;const n=Math.min(2,RUN.gm);RUN.gm-=n;return `You take his watches. +£15. He takes ${n} Genetic Material off you on the way out. Professional respect.`}},
+   {n:'Walk on',d:'Nothing happens.',do(){return 'He tuts and checks eleven watches at once.'}}]},
+ {id:'palm-reader',n:'Palm Reader',t:'A crystal ball with a glowing paw print. Nobody is behind it. It is reading you anyway.',say:'It can tell me nothing I have not already decided.',
+  opts:[{n:'Cross its palm',d:'-£10. One animal sees its future and gets 20 XP.',need:()=>RUN.pounds>=10,do(){RUN.pounds-=10;const a=anyOf();gainXP(a,20);return `${a.name} has seen how it dies and has decided to get better at fighting. +20 XP.`}},
+   {n:'Steal the ball',d:'+£18. One animal is cursed: -1 Luck for the run.',do(){RUN.pounds+=18;const a=anyOf();runBoost(a,'luck',-1);return `+£18 from a man who buys haunted things. ${a.name} carried it and is cursed: -1 Luck for the rest of the run.`}},
+   {n:'Leave',d:'Nothing happens.',do(){return 'The paw print waves. You did not like that.'}}]},
+ {id:'leg-day',n:'Leg Day',t:'A hamster with arms like bin bags full of walnuts wants a training partner.',say:'Look at him. Compensating for something.',
+  opts:[{n:'Train one animal',d:'+1 Attack for the run. It takes 3 from pulling something.',do(){const a=anyOf();runBoost(a,'atk',1);hurtOut(a,3);return `${a.name} gets +1 Attack for the rest of the run, and takes 3 damage from something that went twang.`}},
+   {n:'Everyone trains',d:'Every animal gets 10 XP and takes 2.',do(){RUN.squad.forEach(a=>{gainXP(a,10);hurtOut(a,2)});return 'One more rep, he screams. Every animal gets 10 XP and takes 2 damage.'}},
+   {n:'Steal his protein shake',d:'Everyone heals 3.',do(){healAll(3);return 'Banana flavour. Everyone heals 3. The hamster is crying into a kettlebell.'}}]},
+ {id:'going-going-goose',n:'Going, Going, Goose',t:'A goose in a top hat is auctioning a box. Nobody knows what is in it.',say:'An auction. The only fair fight is one I can buy.',
+  opts:[{n:'Bid £15',d:'-£15. A random supply.',need:()=>RUN.pounds>=15,do(){RUN.pounds-=15;const it=freeSupply();return{text:`Sold. In the box: ${it.n}.`,supply:it}}},
+   {n:'Bid £35',d:'-£35. A gear item for the gear box at home.',need:()=>RUN.pounds>=35,do(){RUN.pounds-=35;const g=pick(GEAR);BANK.gearBox=(BANK.gearBox||[]).concat(g.id);saveBank(BANK);return `Sold to the cat with the monocle. In the box: ${g.n}. It is in the gear box at home.`}},
+   {n:'Heckle',d:'The goose bites one animal for 2. £5 falls out of his hat.',do(){const a=anyOf();hurtOut(a,2);RUN.pounds+=5;return `${a.name} takes 2 damage from the auctioneer. +£5 from the hat.`}}]},
+ {id:'first-aid',n:'First Aid',t:'A first aid kit, wide open. Bandages, plasters, a rubber duck. Its owner is not coming back.',say:'Medical supplies. How novel. We normally just get another animal.',
+  opts:[{n:'Patch everyone up',d:'Everyone heals 6.',do(){healAll(6);return 'Plasters on everything. Everyone heals 6. The duck supervises.'}},
+   {n:'Take it with you',d:'A free supply.',do(){const it=freeSupply();return{text:`Under the bandages: ${it.n}.`,supply:it}}},
+   {n:'Flog it',d:'+£12.',do(){RUN.pounds+=12;return 'Someone always needs a rubber duck. +£12.'}}]},
+ {id:'house-rules',n:'House Rules',t:'A mole in dark glasses fans out a hand of cards. He can\'t see them. He says that makes it fair.',say:'Gambling is a tax on the stupid. Luckily I brought a squad of them.',
+  opts:[{n:'Bet £10',d:'1 in 2 you win £25.',need:()=>RUN.pounds>=10,do(){RUN.pounds-=10;if(Math.random()<.5){RUN.pounds+=25;return 'You win. The mole pays up without looking, which is how he does everything. +£25.'}return 'You lose. The mole says the house always wins. The house is a hole. -£10.'}},
+   {n:'Bet £25',d:'1 in 2 you win £60.',need:()=>RUN.pounds>=25,do(){RUN.pounds-=25;if(Math.random()<.5){RUN.pounds+=60;return 'You win big. The mole takes his glasses off to check. It does not help. +£60.'}return 'You lose. He was holding a bus ticket and three beer mats, and it still beat you. -£25.'}},
+   {n:'Bet blood',d:'1 in 2: +8 Genetic Material. Otherwise one animal takes 5.',do(){if(Math.random()<.5){RUN.gm+=8;return 'You win. He pays in jars. +8 Genetic Material.'}const a=anyOf();hurtOut(a,5);return `You lose. ${a.name} takes 5 damage. The mole takes his payment in advance and in person.`}},
+   {n:'Walk away',d:'Nothing happens.',do(){return 'The mole deals himself in and loses.'}}]},
+ {id:'sock-cup',n:'The Sock Cup',t:'A gold trophy with a steaming sock in it. The plaque reads WORST IN SHOW.',say:'A trophy. Mine by default. You may keep the sock.',
+  opts:[{n:'Take the trophy',d:'+£20. One animal starts the next fight stinking.',do(){RUN.pounds+=20;const a=anyOf();a.reek=true;return `+£20 for the cup. ${a.name} carried the sock and will start the next fight stinking.`}},
+   {n:'Wear the sock',d:'One animal gets a random mutation. 1 in 3 it is a bad one.',do(){const a=anyOf(),m=mutOn(a,1/3);return `${a.name} puts the sock on and grows: ${m.n}. ${m.d}`}},
+   {n:'Leave',d:'Nothing happens.',do(){return 'Some things are not worth winning.'}}]},
+ {id:'cone-of-shame',n:'Cone of Shame',t:'A beagle in a plastic cone. He has been to the vet. He won\'t say what they took.',say:'Whatever they removed, I could have used it.',
+  opts:[{n:'Get the cone off him',d:'He bites one animal for 2, then tells you where the vet\'s bins are: +5 Genetic Material.',do(){const a=anyOf();hurtOut(a,2);RUN.gm+=5;return `${a.name} takes 2 damage for its trouble. The beagle shows you the vet's bins. +5 Genetic Material.`}},
+   {n:'Laugh at him',d:'Everyone heals 3.',do(){healAll(3);return 'Laughter is the best medicine. Everyone heals 3. The beagle will remember this.'}},
+   {n:'Leave him to it',d:'Nothing happens.',do(){return 'He walks into a lamp post as you go.'}}]},
+ {id:'hotline',n:'Hotline',t:'A red phone rings in the middle of nowhere. It is furious. It has your number.',say:'If it is the Authority, I am out. Conquering.',
+  opts:[{n:'Answer it',d:'At random: +£20, +5 Genetic Material, or everyone takes 2.',do(){const r=R(0,2);if(r===0){RUN.pounds+=20;return 'Congratulations, caller. You have won a competition you did not enter. +£20.'}if(r===1){RUN.gm+=5;return 'A voice whispers where the bodies are. Literally. +5 Genetic Material.'}RUN.squad.forEach(a=>hurtOut(a,2));return 'Screaming. Just screaming. Everyone takes 2 damage, mostly in the ears.'}},
+   {n:'Rip out the wire',d:'+£8 of copper.',do(){RUN.pounds+=8;return 'The phone keeps ringing anyway. +£8 of copper.'}},
+   {n:'Let it ring',d:'Nothing happens.',do(){return 'It rings until you are out of earshot. Then it rings behind you.'}}]},
+ {id:'red-button',n:'The Red Button',t:'A big red button on a box with hazard stripes. The sign says DO NOT PRESS.',say:'It says DO NOT PRESS. How terribly presumptuous of it.',
+  opts:[{n:'Press it',d:'Trigger a random effect.',do(){return redButton()}},
+   {n:'Press it twice',d:'Two effects. Obviously.',do(){return redButton()+' '+redButton()}},
+   {n:'Strip it for parts',d:'+£10.',do(){RUN.pounds+=10;return 'Wires, a spring and one very good button. +£10.'}},
+   {n:'Walk away',d:'Leave it alone.',do(){return 'You leave it. It will bother you for the rest of your life.'}}]},
+ {id:'hedge-fund',rg:0,n:'The Hedge Fund',t:'A hedgehog in dungarees guards a hedge with secateurs. He says the hedge is an investment.',say:'Finance. Theft with paperwork.',
+  opts:[{n:'Invest £20',d:'1 in 2 it pays out £50. Otherwise it was just a hedge.',need:()=>RUN.pounds>=20,do(){RUN.pounds-=20;if(Math.random()<.5){RUN.pounds+=50;return 'The hedge matures. Nobody can explain it, least of all him. +£50.'}return 'It was just a hedge. He says the market is down. -£20.'}},
+   {n:'Rob the hedge',d:'+£15. One animal takes 3 from the spines.',do(){RUN.pounds+=15;const a=anyOf();hurtOut(a,3);return `There was £15 in the hedge. ${a.name} takes 3 damage from the fund manager.`}},
+   {n:'Leave',d:'Nothing happens.',do(){return 'He goes back to trimming his portfolio.'}}]},
+ {id:'gnome-alone',rg:0,n:'Gnome Alone',t:'A garden gnome with a lit stick of dynamite. Eleven years alone in this garden. He has had time to think.',say:'Finally, a garden ornament with ambition.',
+  opts:[{n:'Buy the dynamite',d:'-£15. Every enemy starts your next fight 3 health down.',need:()=>RUN.pounds>=15,do(){RUN.pounds-=15;RUN.boom=true;return 'He hands it over, still lit. Every enemy will start your next fight 3 health down.'}},
+   {n:'Snatch it',d:'1 in 2 you get the same for free. Otherwise everyone takes 3.',do(){if(Math.random()<.5){RUN.boom=true;return 'Got it. Every enemy will start your next fight 3 health down. The gnome wants it back.'}RUN.squad.forEach(a=>hurtOut(a,3));return 'It goes off. Everyone takes 3 damage. The gnome is fine. The gnome is always fine.'}},
+   {n:'Back away slowly',d:'Nothing happens.',do(){return 'He watches you leave. The fuse does not seem to be getting any shorter.'}}]},
+ {id:'neighbourhood-watch',rg:0,n:'Neighbourhood Watch',t:'A squirrel in curlers behind the net curtains, binoculars out. She has seen everything and written it down.',say:'A witness. I do not leave witnesses. I bill them.',
+  opts:[{n:'Buy her notes',d:'-£12. Every animal gets 15 XP.',need:()=>RUN.pounds>=12,do(){RUN.pounds-=12;RUN.squad.forEach(a=>gainXP(a,15));return 'Forty pages on who lives where and what bites. Every animal gets 15 XP.'}},
+   {n:'Steal the binoculars',d:'+£15. One animal takes 2.',do(){RUN.pounds+=15;const a=anyOf();hurtOut(a,2);return `+£15. ${a.name} takes 2 damage from a slipper thrown with real skill.`}},
+   {n:'Wave',d:'Nothing happens.',do(){return 'She writes that down too.'}}]},
+ {id:'burnt-offering',rg:0,n:'Burnt Offering',t:'A bulldog in a chef\'s hat is cremating sausages and shouting at them. There are a lot of sausages.',say:'Charred meat and rage. My two favourite food groups.',
+  opts:[{n:'Queue politely',d:'Everyone heals 4.',do(){healAll(4);return 'One black sausage each. Everyone heals 4.'}},
+   {n:'Steal the lot',d:'Everyone heals fully. One animal takes 4 from the spatula.',do(){RUN.squad.forEach(fullHeal);const a=anyOf();hurtOut(a,4);return `Everyone eats until fully healed. ${a.name} takes 4 damage from the spatula on the way out.`}},
+   {n:'Tip the barbecue over',d:'+£10 in the chaos. One animal takes 2.',do(){RUN.pounds+=10;const a=anyOf();hurtOut(a,2);return `Somebody's wallet was on the table. +£10. ${a.name} takes 2 damage from a flying sausage.`}}]},
+ {id:'bath-time',rg:1,n:'Bath Time',t:'A crocodile in the sewage with a rubber duck on his head. He says the water is lovely. He says to come in.',say:'It has a duck. How dangerous can it b... no. Look at the teeth.',
+  opts:[{n:'Get in',d:'Everyone heals 5. One animal takes 4 because he couldn\'t help himself.',do(){healAll(5);const a=anyOf();hurtOut(a,4);return `It is lovely, actually. Everyone heals 5. Then ${a.name} takes 4 damage. He says sorry. He is not sorry.`}},
+   {n:'Steal the duck',d:'+£18. One animal takes 5.',do(){RUN.pounds+=18;const a=anyOf();hurtOut(a,5);return `+£18 for one antique duck. ${a.name} takes 5 damage getting it.`}},
+   {n:'Decline politely',d:'Nothing happens.',do(){return 'He sinks to the eyes and waits for someone less sensible.'}}]},
+ {id:'holy-flush',rg:1,n:'The Holy Flush',t:'A toad in a bishop\'s hat raises a plunger. He offers blessings. Donations are not optional.',say:'Religion. I would be a god myself if I had the patience for the admin.',
+  opts:[{n:'Donate £15',d:'One animal gets a random good mutation.',need:()=>RUN.pounds>=15,do(){RUN.pounds-=15;const a=anyOf(),m=mutOn(a,0);return `${a.name} is blessed with the plunger and receives: ${m.n}. ${m.d}`}},
+   {n:'Confess',d:'-£10. One animal loses a bad mutation, if it has one.',need:()=>RUN.pounds>=10,do(){RUN.pounds-=10;for(const a of shuffle(RUN.squad.slice())){const id=a.muts.find(x=>(MUT.find(m=>m.id===x)||{}).bad);if(id){const m=MUT.find(x=>x.id===id),before=baseStats(a).hp;a.muts=a.muts.filter(x=>x!==id);if(m.flag&&a.flags)delete a.flags[m.flag];a.hpNow=Math.max(1,Math.min(baseStats(a).hp,a.hpNow+(baseStats(a).hp-before)));return `${a.name} confesses everything. ${m.n} is flushed away for good.`}}return 'Nobody had anything worth confessing. He keeps the £10. It is called a tithe.'}},
+   {n:'Rob the collection plate',d:'+£20. One animal takes 3 from the plunger.',do(){RUN.pounds+=20;const a=anyOf();hurtOut(a,3);return `+£20. ${a.name} takes 3 damage from the plunger, administered with great solemnity.`}}]},
+ {id:'pirate-radio',rg:1,n:'Pirate Radio',t:'A bat in headphones broadcasts from a pipe. Mostly swearing. Some jazz.',say:'Put me on. The world should hear who owns it.',
+  opts:[{n:'Request a song',d:'-£5. Everyone heals 3.',need:()=>RUN.pounds>=5,do(){RUN.pounds-=5;healAll(3);return 'He plays it badly and loudly. Everyone heals 3.'}},
+   {n:'Put Onyx on air',d:'1 in 2 the listeners send £25. Otherwise the complaints cost you £10.',do(){if(Math.random()<.5){RUN.pounds+=25;return 'Forty minutes on why I should own everything. The listeners send money to make it stop. +£25.'}const n=Math.min(10,RUN.pounds);RUN.pounds-=n;return `Forty minutes on why I should own everything. There are complaints. There is a fine. -£${n}.`}},
+   {n:'Steal the microphone',d:'+£15. One animal takes 2.',do(){RUN.pounds+=15;const a=anyOf();hurtOut(a,2);return `+£15. ${a.name} takes 2 damage from a shriek at point blank range.`}}]},
+ {id:'call-out-fee',rg:1,n:'Call-Out Fee',t:'A terrapin plumber climbs out of a pipe with a wrench. He has fixed nothing. That will be £25.',say:'He charges for arriving. I have never respected anyone more.',
+  opts:[{n:'Pay £25',d:'He fixes the squad instead. Everyone heals fully.',need:()=>RUN.pounds>=25,do(){RUN.pounds-=25;RUN.squad.forEach(fullHeal);return 'He tightens everyone up with the wrench. It works. Everyone is fully healed.'}},
+   {n:'Refuse',d:'One animal takes 4 from the wrench.',do(){const a=anyOf();hurtOut(a,4);return `${a.name} takes 4 damage from the wrench. He calls it a late payment charge.`}},
+   {n:'Haggle',d:'1 in 2 you pay £10 and everyone heals fully. Otherwise everyone takes 2.',do(){if(Math.random()<.5){const n=Math.min(10,RUN.pounds);RUN.pounds-=n;RUN.squad.forEach(fullHeal);return `Mates' rates. -£${n}, and everyone is fully healed.`}RUN.squad.forEach(a=>hurtOut(a,2));return 'He does not haggle. Everyone takes 2 damage from the wrench.'}}]},
+ {id:'rat-wedding',rg:1,n:'The Rat Wedding',t:'Two rats at the altar. The bride is delighted. The groom is sweating.',say:'A wedding. Free food and someone else\'s misery. Perfect.',
+  opts:[{n:'Stay for the buffet',d:'Everyone heals 5.',do(){healAll(5);return 'Vol-au-vents. Everyone heals 5 and one of you catches the bouquet.'}},
+   {n:'Steal the gifts',d:'+£25. 1 in 2 the bride catches one animal for 4.',do(){RUN.pounds+=25;if(Math.random()<.5){const a=anyOf();hurtOut(a,4);return `Four toasters and a fondue set. +£25. The bride catches ${a.name}: 4 damage.`}return 'Four toasters and a fondue set. +£25. Nobody notices until the speeches.'}},
+   {n:'Object',d:'1 in 2 the groom bolts and tips you £15. Otherwise the bride goes for everyone: all take 2.',do(){if(Math.random()<.5){RUN.pounds+=15;return 'The groom is out of the door before you finish the sentence. He presses £15 into your paw on the way.'}RUN.squad.forEach(a=>hurtOut(a,2));return 'The bride takes it personally. Everyone takes 2 damage from a bouquet with a brick in it.'}}]}];
+/* helpers for the encounters above */
+const healOut=(a,n)=>{a.hpNow=Math.min(baseStats(a).hp,a.hpNow+n)},healAll=n=>RUN.squad.forEach(a=>healOut(a,n)),fullHeal=a=>{a.hpNow=baseStats(a).hp};
+const hurtest=()=>RUN.squad.slice().sort((x,y)=>x.hpNow/baseStats(x).hp-y.hpNow/baseStats(y).hp)[0];
+const freeSupply=()=>pick(SUPPLY.filter(x=>x.use!=='revive'||(!RUN.revived&&RUN.team.some(a=>a.dead))));
+const runBoost=(a,k,n)=>{a.rb=a.rb||{};a.rb[k]=(a.rb[k]||0)+n;a.hpNow=Math.min(baseStats(a).hp,a.hpNow)};   // lasts until the run ends (cleared in endScreen)
+function mutOn(a,badChance){const bad=Math.random()<badChance,pool=MUT.filter(m=>!!m.bad===bad&&m.rg==null&&!a.muts.includes(m.id)),m=pick(pool.length?pool:MUT.filter(m=>!!m.bad===bad&&m.rg==null));giveMutation(a,m);return m}
+function redButton(){const r=R(0,4);if(r===0){RUN.pounds+=20;return 'A drawer opens. +£20.'}if(r===1){healAll(4);return 'A fine mist. Everyone heals 4.'}if(r===2){RUN.squad.forEach(a=>hurtOut(a,2));return 'A boxing glove on a spring. Everyone takes 2 damage.'}if(r===3){RUN.gm+=4;return 'A hatch opens on something in a jar. +4 Genetic Material.'}const a=anyOf(),m=mutOn(a,.25);return `A needle. ${a.name} now has: ${m.n}.`}
 const STOP={fight:{n:'Fight',icon:'⚔',col:'#2e193a'},tough:{n:'Tough fight',icon:'☠',col:'#c8322b'},rest:{n:'Rest stop',icon:'♥',col:'#2f7a3a'},shop:{n:'Shop',icon:'£',col:'#3a6ea5'},event:{n:'Event',icon:'?',col:'#7a4ab0'},boss:{n:'Boss',icon:'♛',col:'#b8860b'}};
 function makeRoute(rg){rg=rg||0;const RG=REGIONS[rg];
  const rows=[];let rests=0;
@@ -1719,8 +1829,8 @@ function eventScreen(nd){
    text(P.who,x,232,P.onyx?C.gold:C.mint,8);P.lines.forEach((t,i)=>text(t,x,249+i*16,C.paper,8));if(pages.length>1)text((page+1)+'/'+pages.length,296,285,C.muted,6,'right')}
   if(phase==='pick'||phase==='busy'){pic('choices-'+N,0,0);text(sel>=0?'TAP AGAIN TO CONFIRM':'YOUR RESPONSE',160,315,C.paper,7,'center');
    ev.opts.slice(0,N).forEach((o,i)=>{const y=331+i*rowH,h=rowH-4,col=ok[i]?C.paper:C.muted;if(i===sel)pic('selected-'+N,13,y);
-    const lines=wrap(ok[i]?o.d:o.d+' Not possible right now.',31).slice(0,N===2?4:N===3?2:1),top=y+Math.round((h-(12+lines.length*11))/2);
-    text('ABCD'[i],40,y+h/2-5,ok[i]?C.gold:C.muted,9,'center');fit(o.n,61,top,col,9,214);lines.forEach((t,j)=>fit(t,61,top+14+j*11,ok[i]?C.mint:C.muted,7,214))})}
+    const lim=N===2?4:N===3?3:2,lines=ok[i]?wrap(o.d,31).slice(0,lim):wrap(o.d,31).slice(0,lim-1).concat('Not possible right now.'),lh=N===4?9:N===3?10:11,top=y+Math.round((h-(12+lines.length*lh))/2);
+    text('ABCD'[i],40,y+h/2-5,ok[i]?C.gold:C.muted,9,'center');fit(o.n,61,top,col,9,214);lines.forEach((t,j)=>fit(t,61,top+(N===4?12:14)+j*lh,ok[i]?C.mint:C.muted,7,214))})}
   else{pic('outcome',0,0);const top=330+Math.max(4,Math.round((128-result.length*12)/2));result.slice(0,10).forEach((t,i)=>text(t,160,top+i*12,C.paper,8,'center'));
    if(phase==='give')fit('TAP WHO GETS THE '+supply.n.toUpperCase(),160,492,C.ink,9,270,'center');else text('CARRY ON',160,491,C.ink,12,'center')}
   const row=phase==='give'?cands:RUN.squad;row.slice(0,4).forEach((a,i)=>{const x=25+45*i;g.drawImage(sprite(a),x,550,39,39);const mx=baseStats(a).hp,f=Math.max(0,Math.min(1,(a.hpNow||0)/mx));g.fillStyle=C.ink;g.fillRect(x+4,590,31,2);g.fillStyle=f<.34?C.red:C.mint;g.fillRect(x+4,590,Math.round(31*f),2)
@@ -2123,7 +2233,7 @@ function endScreen(won){
   else if(a.feral&&hasTech('cure')){a.feral=false;notes.push(`<b>${esc(a.name)}</b> has been cured of being feral.`)}
   else{const risk=feralRisk(a.runs-1);if(!a.feral&&Math.random()*100<risk){a.feral=true;notes.push(`<b>${esc(a.name)}</b> came back <span class="warn">feral</span>. It will sometimes ignore orders.`)}else notes.push(`<b>${esc(a.name)}</b> survived and is now a veteran (${a.runs} of 3 runs used).`)}
   rows.push({name:a.name,pic:spriteCanvas(a),out:a.dead?'FELL':a.runs>=3?'RETIRED':a.feral&&/feral/.test(notes[notes.length-1])?'FERAL':'READY',col:a.dead?'#c8322b':a.runs>=3?'#a62a4f':a.feral&&/feral/.test(notes[notes.length-1])?'#c8322b':'#2b6b45'});
-  delete a.hpNow;delete a.on;delete a.dead;delete a.boost;delete a.boostN;delete a.queasy});
+  delete a.hpNow;delete a.on;delete a.dead;delete a.boost;delete a.boostN;delete a.queasy;delete a.rb;delete a.dazed;delete a.reek});
  notes.push(...gearNotes);if(gearNotes.length)notes.push('Tap an animal in the garden to put gear from the box on it.');
  saveBank(BANK);
  const line=won?(RG.boss==='landlord'?LINES.landlordDown[0]:pick(LINES.win)).replace(/\{c\}/g,CAT):pick(LINES.lose).replace(/\{c\}/g,CAT).replace(/\{s\}/g,(RUN.lastFallen||'rat').toLowerCase());
@@ -2204,7 +2314,7 @@ function startBattle(nd){
  const units=[];
  const big=(x,y)=>[1+x*2,y+5];
  const SPN=i>=4&&window.SEWERMAPS[i-4].spawn,at=(q,x,y)=>q?snap(q[0],q[1]):snap(...big(x,y));   // Keith's court: the kit's own start cells
- RUN.squad.forEach((a,k)=>{const [x,y]=at(SPN&&SPN.squad[k],...SPAWN[k]);const u=mkUnit(a.sp,'p',x,y,a);if(a.boost){for(const k2 in a.boost)u.s[k2]+=a.boost[k2];u.boosted=a.boostN.join(', ');delete a.boost;delete a.boostN}if(a.queasy){u.st.poison=2;delete a.queasy}units.push(u)});
+ RUN.squad.forEach((a,k)=>{const [x,y]=at(SPN&&SPN.squad[k],...SPAWN[k]);const u=mkUnit(a.sp,'p',x,y,a);if(a.boost){for(const k2 in a.boost)u.s[k2]+=a.boost[k2];u.boosted=a.boostN.join(', ');delete a.boost;delete a.boostN}if(a.queasy){u.st.poison=2;delete a.queasy}if(a.dazed){u.skip=1;u.skipWhy='hypnotised';delete a.dazed}if(a.reek){u.st.stink=2;delete a.reek}units.push(u)});
  nd.foes.forEach(([sp,x0,y0])=>{const [x,y]=at(SPN&&SPN[sp],x0,y0);units.push(mkUnit(sp,'e',x,y));if(GENES[sp]&&sp!=='landlord')RUN.seen.add(sp)});
  const cats=units.filter(u=>u.side==='p'&&perk(u,'loner'));
  /* Free Will Is Overrated: once a run the strongest ordinary enemy of the first tough or boss fight changes sides for that battle */
@@ -2213,6 +2323,7 @@ function startBattle(nd){
   if(f.tapeworm&&u.hp>1){u.hp--;}
   if(f.catnip){const ks=shuffle(['atk','def','spd','luck']),NM={atk:'Attack',def:'Defence',spd:'Speed',luck:'Luck'};u.s[ks[0]]+=3;u.s[ks[1]]=Math.max(0,u.s[ks[1]]-2);pre.push(`${u.name} is off its face on catnip: +3 ${NM[ks[0]]}, -2 ${NM[ks[1]]}.`)}
   if(f.scream){u.skip=1;units.filter(e=>e.side==='e').sort((a,b)=>man(a,u)-man(b,u)).slice(0,2).forEach(e=>e.skip=1);pre.push(`${u.name} will not stop screaming.`)}});
+ if(RUN.boom){RUN.boom=false;for(const u of units)if(u.side==='e')u.hp=Math.max(1,u.hp-3)}   // Gnome Alone's dynamite
  B={F,i,nd,map,units,scenery:sceneryFor(i,variant),title:ATLAS?WORLDS[i][variant].title:F.name,corpses:[],fx:[],queue:[],qi:0,round:0,turn:null,over:false,shake:0,inspect:null,log:pre.join(' ')};
  units.filter(u=>u.side==='p'&&u.a).forEach(u=>{const f=u.flags,a=u.a;
   if(f.ticks){u.s.spd=Math.max(1,u.s.spd-(a.tickN||0));a.tickN=(a.tickN||0)+1}
@@ -2721,7 +2832,8 @@ async function battleLoop(){
   if(checkEnd())break;
  }
  B.cur=null;B.turn=null;renderPanel();await wait(700);finishBattle()}
-function animalXP(n){for(const a of RUN.squad){if(a.dead)continue;a.xp=(a.xp||0)+n;while(alv(a)<ALV_CAP&&a.xp>=axpNeed(alv(a))){a.xp-=axpNeed(alv(a));a.lv=alv(a)+1;a.pend=(a.pend||0)+1}}}
+function gainXP(a,n){a.xp=(a.xp||0)+n;while(alv(a)<ALV_CAP&&a.xp>=axpNeed(alv(a))){a.xp-=axpNeed(alv(a));a.lv=alv(a)+1;a.pend=(a.pend||0)+1}}
+function animalXP(n){for(const a of RUN.squad)if(!a.dead)gainXP(a,n)}
 const learnable=a=>(LMOVES[a.cls]||[]).filter(m=>!(a.learn||[]).includes(m)&&!CL[a.cls].abs.includes(m));
 /* One screen per pending level: pick 1 of 3 moves from the class; with four already learned, pick which to forget. */
 function levelUps(done){
@@ -2744,13 +2856,13 @@ function finishBattle(){
  const won=B.result==='win'&&RUN.squad.length>0;
  score.play(won?'victory':'defeat');
  if(!won){say('lose',{s:(RUN.lastFallen||'rat').toLowerCase()},true);setTimeout(()=>endScreen(false),2200);return}
- const loot=stopLoot(B.nd),lp=loot.pounds,lg=loot.gm;RUN.pounds+=lp;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':B.nd.type==='tough'?'hard':'win');animalXP(B.F.boss||B.nd.type==='tough'?AXP.hard:AXP.win);saveBank(BANK);header();
+ const loot=stopLoot(B.nd),lp=loot.pounds,lg=loot.gm,due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':B.nd.type==='tough'?'hard':'win');animalXP(B.F.boss||B.nd.type==='tough'?AXP.hard:AXP.win);saveBank(BANK);header();
  let drop=null;if(B.nd.type==='tough'&&Math.random()<toughGear()){drop=pick(GEAR);BANK.gearBox=(BANK.gearBox||[]).concat(drop.id);saveBank(BANK)}
  if(B.F.boss){if(regionOf().boss==='landlord')say('landlordDown',{},true);else say('win',{},true);setTimeout(()=>levelUps(()=>endScreen(true)),2400);return}
  say('win',{},true);
  RUN.squad.forEach(a=>{const mx=baseStats(a).hp;a.hpNow=Math.min(mx,a.hpNow+Math.ceil(mx*(a.flags.worms?.25:hasTech('sickbay')?.75:.5)))});
  const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);k.bd=BANK.day;BANK.den.push(k);saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
- setTimeout(()=>{const p=$('#panel');if(!p)return;p.className='won';p.innerHTML=`<h2 style="font-size:12px">Victory</h2><p>Loot: £${lp} and ${lg} Genetic Material. Every animal you lost went back to the lab to breed.</p>${fee?`<p>${esc(mob.map(a=>a.name).join(' and '))} takes £${fee} protection money.</p>`:''}${drop?`<p>They dropped gear: <b>${esc(drop.n)}</b>. It is in the gear box at home.</p>`:''}${born.map(b=>`<p>${b}</p>`).join('')}<div class="row"><button class="btn" id="nx" type="button">Carry on</button></div>`;$('#nx').onclick=()=>{levelUps(()=>rewardScreen())}},1400)}
+ setTimeout(()=>{const p=$('#panel');if(!p)return;p.className='won';p.innerHTML=`<h2 style="font-size:12px">Victory</h2><p>Loot: £${lp} and ${lg} Genetic Material. Every animal you lost went back to the lab to breed.</p>${due?`<p>The piggy bank pays out £${due}.</p>`:''}${fee?`<p>${esc(mob.map(a=>a.name).join(' and '))} takes £${fee} protection money.</p>`:''}${drop?`<p>They dropped gear: <b>${esc(drop.n)}</b>. It is in the gear box at home.</p>`:''}${born.map(b=>`<p>${b}</p>`).join('')}<div class="row"><button class="btn" id="nx" type="button">Carry on</button></div>`;$('#nx').onclick=()=>{levelUps(()=>rewardScreen())}},1400)}
 
 function playerTurn(u,preMoved){return new Promise(res=>{B.turn={u,moved:preMoved,acted:false,mode:'idle',ab:null,targets:[],prev:null,busy:false,res};B.turn.reach=u.st.rooted?new Map():reach(u,movOf(u));renderPanel()})}
 function endPlayerTurn(){const T=B.turn;if(!T)return;T.u.went=true;B.turn=null;renderPanel();T.res()}
