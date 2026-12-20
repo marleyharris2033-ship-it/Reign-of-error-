@@ -1743,6 +1743,7 @@ function enterStop(nd){RUN.node=nd;nd.visited=true;
  if(nd.type==='rest'){RUN.squad.forEach(a=>a.hpNow=baseStats(a).hp);advance();return}
  if(nd.type==='shop'){shopScreen(nd);return}
  if(nd.type==='event'){eventScreen(nd);return}
+ if(nd.F.boss&&regionOf().boss==='landlord'&&!nd.met){nd.met=true;nd.llIntro=true;landlordIntro(()=>startBattle(nd));return}
  if(nd.F.boss&&RUN.region===1&&!nd.met){nd.met=true;keithIntro(()=>startBattle(nd));return}
  startBattle(nd)}
 /* Big Keith's arrival (Marley's Keiths-Court kit, 2026-12-20): the kit's own scene.js, lines and timing, drawn at two canvas pixels per
@@ -1774,6 +1775,106 @@ const keithScene=(canvas,images,time)=>{
  text((cue.who==='Onyx'?CAT:cue.who).toUpperCase(),13,261,'#ffbb3b',8);
  cue.say.forEach((s,j)=>text(s,13,280+j*13,'#fff3d8',7));
  if(Math.floor(t*3)%2)for(let i=0;i<4;i++)fill(220+i,317+i,7-i*2,1,'#ffb632')};
+/* The Landlord's entrance (Marley's Landlord-Intro kit, 2026-12-20). The exchange is Marley's own ("Option 2, the rent",
+   21:41). [who, line, seconds]: 'L' Landlord, 'O' Onyx, '*' stage direction; first and last rows are the title cards. */
+const LL_INTRO=[['-','A perfectly respectable neighbourhood. Until now.',3.6],
+ ['L','You’re three months behind on rent.',3.1],['O','I’m a fucking cat. Plus I owe you nothing.',3.6],
+ ['L','And yet you’ve managed to establish a private military.',4.2],['O','That’s different.',2.2],['L','Is it?',2.2],
+ ['O','They’re volunteers.',2.4],['*','The Landlord looks at the squad.',2.9],['L','That one’s crying.',2.4],
+ ['O','He’s patriotic. Die loser.',3.6],['!','',2.4]];
+const LL_INTRO_AT=LL_INTRO.map((r,i)=>LL_INTRO.slice(0,i).reduce((n,x)=>n+x[2],0)),LL_INTRO_END=LL_INTRO.reduce((n,x)=>n+x[2],0);
+function landlordEntrance(cv,bg,t,still){
+ const g=cv.getContext('2d'),gold='#ffbf49',ink='#180f28',ivory='#fff3d8',lilac='#d3b6ff'
+ const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)}
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+ function text(s,x,y,size,c,align='center',max=224){
+  g.font=size+'px "Press Start 2P",monospace';g.textAlign=align;g.textBaseline='top'
+  g.fillStyle=c;g.fillText(s,x,y,max)
+ }
+ g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false
+ const N=LL_INTRO.length,phase=LL_INTRO_AT.filter(x=>x<=t).length-1,sc=LL_INTRO[phase],who0=sc[0]
+ const intro=phase===0,final=phase===N-1,lt=still?4:t,HIT=LL_INTRO_AT[N-1]-1.1   // the fence slams down just before the last card
+ g.save();g.beginPath();g.rect(0,0,240,240);g.clip()
+ const push=still?0:1-ease(t/2.8),jolt=still?0:Math.sin(t*75)*3*(1-clamp((t-HIT-.36)/.27))*Number(t>=HIT+.36)
+ g.translate(120,125+jolt);g.scale(1+push*.48,1+push*.48);g.translate(-120,-125)
+ g.drawImage(bg,0,0,240,240)
+ for(let i=0;i<22;i++){
+  g.globalAlpha=.55+.4*Math.sin(i*12+lt*3)
+  rect(10+(i*41)%220+4*Math.sin(i+lt),158-((i*23+lt*6)%93),1,2,'#fff4bd')
+ }
+ g.globalAlpha=1
+ const walk=still?1:ease((t-.38)/2.4),entry=still?1:ease((t-1.1)/1.7)
+ function draw(l,x,y,w,row,f){
+  const m=l?64:48
+  g.fillStyle='#160b2388';g.beginPath();g.ellipse(Math.round(x),Math.round(y),w*.39,w*.055,0,0,Math.PI*2);g.fill()
+  g.save();g.translate(Math.round(x),Math.round(y));if(l)g.scale(-1,1)
+  g.drawImage(l?SHEETS.Landlord:SHEETS.Onyx,m*f,m*row,m,m,-Math.round(w/2),-Math.round(w*(l?56/64:43/48)),w,w);g.restore()
+ }
+ const swat=!still&&t>HIT-.29&&t<HIT+.6,row=walk<1?1:swat?2:0,ms=LANDLORD_MS[row]
+ let clock=still?0:((swat?t-HIT+.29:t)*1000)%ms.reduce((x,y)=>x+y,0),f=0
+ while(f<5&&clock>=ms[f])clock-=ms[f++]
+ if(t>.38||still)draw(true,120+56*walk,141+48*walk,Math.round(34+54*walk),row,f)
+ if(t>1.1||still)draw(false,-38+92*entry,198,76,entry<1?1:t>=HIT?4:0,still?0:Math.floor(t*5)%6)
+ if(who0==='L'||who0==='O'){
+  const x=who0==='O'?54:176,y=who0==='O'?118:98
+  for(let k=0;k<5;k++)rect(x-4+k,y+k+(still?0:Math.round(Math.sin(t*5))),9-k*2,1,gold)
+ }
+ if(t>=HIT){
+  const drop=still?1:clamp((t-HIT)/.36),y=drop<1?Math.round(-70+drop*drop*250):180
+  g.save();g.translate(0,y)
+  for(const dy of [13,34]){rect(0,dy,240,10,ink);rect(0,dy+1,240,6,'#965638')}
+  for(let x=-3;x<240;x+=19){
+   for(let k=0;k<8;k++)rect(x+7-k,k,1+2*k,1,ink)
+   rect(x,8,15,49,ink);rect(x+2,7,11,50,'#b47948');rect(x+2,8,2,47,'#ffc576');rect(x+11,8,2,48,'#79442e')
+   for(const dy of [15,36]){rect(x+6,dy,3,3,ink);rect(x+6,dy,2,1,ivory)}
+  }
+  g.translate(120,29);g.rotate(-.055)
+  rect(-54,-15,108,30,ink);rect(-52,-13,104,26,'#ffdfa1');rect(-50,-11,100,22,'#982247');text('PRIVATE',0,-5,11,ivory)
+  g.restore()
+ }
+ if(intro||final){
+  const cy=final?58:41
+  rect(14,cy-25,212,50,ink);rect(16,cy-23,208,46,gold);rect(17,cy-22,206,44,'#391733')
+  text(final?'BOSS BATTLE':'OVERGROWN SUBURBS',120,cy-15,6,ivory)
+  text('THE LANDLORD',120,cy-1,14,gold)
+ }
+ g.restore()
+ rect(0,240,240,92,ink);rect(0,240,240,2,gold)
+ const line=final?'':sc[1].replace('{c}',CAT)
+ const who=intro?'THE CONSERVATORY':who0==='O'?CAT.toUpperCase():who0==='*'?'':'THE LANDLORD'
+ text(who,12,255,9,who0==='O'?lilac:gold,'left',216)
+ const rows=['']
+ for(const word of line.split(' ')){let j=rows.length-1;if(rows[j]&&rows[j].length+word.length+1>26)rows.push(word);else rows[j]+=(rows[j]?' ':'')+word}
+ rows.forEach((s,j)=>text(s,12,(who?276:262)+j*13,8,who0==='*'?lilac:ivory,'left',216))
+ if(final)text('FIGHT!',120,281,20,'#ff999c')
+ for(let i=0;i<N;i++)rect(12+i*(216/N),322,216/N-3,2,i<=phase?gold:'#493055')
+}
+function landlordIntro(done){
+ let over=false,raf,timeout,elapsed=0,last=0
+ function go(){if(over)return;over=true;cancelAnimationFrame(raf);clearTimeout(timeout);done()}
+ score.play('landlord')
+ scr('<div id="keithin"><canvas id="keithcv" width="480" height="664" role="img" aria-label="The Landlord steps out of his conservatory to confront Onyx."></canvas><button id="fight" type="button" class="btn alt">SKIP</button></div>')
+ const cv=$('#keithcv'),art=new Image(),still=matchMedia('(prefers-reduced-motion:reduce)').matches
+ $('#fight').onclick=go
+ cv.onclick=()=>{const nx=LL_INTRO_AT.find(x=>x>elapsed+.05);elapsed=nx==null?LL_INTRO_END:nx}   // a tap turns to the next line
+ timeout=setTimeout(go,6500)
+ art.onerror=go
+ art.onload=()=>{
+  if(over||!cv.isConnected)return
+  clearTimeout(timeout)
+  last=performance.now()
+  function frame(now){
+   if(over||!cv.isConnected)return
+   if(!document.hidden)elapsed+=Math.min(.15,(now-last)/1000)
+   last=now
+   if(elapsed>=LL_INTRO_END){go();return}
+   try{landlordEntrance(cv,art,elapsed,still)}catch(err){console.warn(err);go();return}
+   raf=requestAnimationFrame(frame)
+  }
+  frame(last)
+ }
+ art.src='art/landlord/lawn.png'
+}
 function keithIntro(done){
  let over=false,raf=0,snd=null;const go=()=>{if(over)return;over=true;cancelAnimationFrame(raf);if(snd){try{snd.pause()}catch(e){}}done()};
  score.play('big-keith');
@@ -2498,7 +2599,7 @@ function startBattle(nd){
  setTimeout(()=>{if($('#board'))tutor('battle')},700);
  bindBoard();
  {const met=[...new Set(units.filter(u=>u.side==='e'&&u.cls&&CL[u.cls]&&CL[u.cls].locked).map(u=>u.cls))].filter(k=>!(BANK.classes||[]).includes(k));if(met.length){BANK.classes=(BANK.classes||[]).concat(met);saveBank(BANK);setTimeout(()=>{if(B&&B.F===F){sayRaw(CAT,'A '+CL[met[0]].n+'. I want one. Class unlocked.');ftext(units[0].x,units[0].y-1,'NEW CLASS: '+CL[met[0]].n.toUpperCase(),'#ffd23a',TS*.4)}},5200)}}
- if(F.boss&&regionOf().boss==='landlord'){LANDLORD_OPEN.forEach(([who,line],k)=>setTimeout(()=>{if(B&&B.F===F)sayRaw(who==='O'?CAT:'The Landlord',line.replace('{c}',CAT))},600+k*3800))}else setTimeout(()=>say('start',{},true),400);
+ if(!nd.llIntro){if(F.boss&&regionOf().boss==='landlord'){LANDLORD_OPEN.forEach(([who,line],k)=>setTimeout(()=>{if(B&&B.F===F)sayRaw(who==='O'?CAT:'The Landlord',line.replace('{c}',CAT))},600+k*3800))}else setTimeout(()=>say('start',{},true),400);}
  battleLoop();
 }
 
