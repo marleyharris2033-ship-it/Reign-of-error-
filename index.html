@@ -1791,7 +1791,7 @@ function landlordEntrance(cv,bg,t,still){
   g.font=size+'px "Press Start 2P",monospace';g.textAlign=align;g.textBaseline='top'
   g.fillStyle=c;g.fillText(s,x,y,max)
  }
- g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false
+ {const k=fitCanvas(cv,240,332);g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false
  const N=LL_INTRO.length,phase=LL_INTRO_AT.filter(x=>x<=t).length-1,sc=LL_INTRO[phase],who0=sc[0]
  const intro=phase===0,final=phase===N-1,lt=still?4:t,HIT=LL_INTRO_AT[N-1]-1.1   // the fence slams down just before the last card
  g.save();g.beginPath();g.rect(0,0,240,240);g.clip()
@@ -1865,7 +1865,7 @@ function landlordIntro(done){
   last=performance.now()
   function frame(now){
    if(over||!cv.isConnected)return
-   if(!document.hidden)elapsed+=Math.min(.15,(now-last)/1000)
+   if(!document.hidden)elapsed+=Math.max(0,Math.min(.15,(now-last)/1000))
    last=now
    if(elapsed>=LL_INTRO_END){go();return}
    try{landlordEntrance(cv,art,elapsed,still)}catch(err){console.warn(err);go();return}
@@ -1882,12 +1882,12 @@ function keithIntro(done){
  $('#fight').onclick=go;
  const names={hall:'art/keith/hall.png',wheels:'art/keith/wheels.png',rear:'art/keith/rear.png',front:'art/keith/front.png'};let left=0;
  for(const k in names)if(!KEITH_ART[k]){left++;const im=new Image();im.onload=()=>{KEITH_ART[k]=im;if(!--left)start()};im.onerror=go;im.src=names[k]}
- const cv=$('#keithcv'),g=cv.getContext('2d');g.setTransform(2,0,0,2,0,0);g.fillStyle='#120e21';g.fillRect(0,0,240,332);
+ const cv=$('#keithcv'),g=cv.getContext('2d');{const k=fitCanvas(cv,240,332);g.setTransform(k,0,0,k,0,0)}g.fillStyle='#120e21';g.fillRect(0,0,240,332);
  function start(){if(over||!cv.isConnected)return;
   if(SETTINGS.sound!==false){try{snd=new Audio('art/keith/trolley.mp3');snd.volume=.7;snd.play().catch(()=>{})}catch(e){}}
   const imgs=Object.assign({keith:SHEETS.BigKeith,lads:SHEETS.Darren,lines:KEITH_LINES},KEITH_ART),t0=performance.now();
   const tick=()=>{if(over)return;if(!cv.isConnected){over=true;if(snd)snd.pause();return}const t=(performance.now()-t0)/1000;
-   try{g.setTransform(2,0,0,2,0,0);keithScene(cv,imgs,t)}catch(e){go();return}
+   try{{const k=fitCanvas(cv,240,332);g.setTransform(k,0,0,k,0,0)}keithScene(cv,imgs,t)}catch(e){go();return}
    if(t>=22){go();return}raf=requestAnimationFrame(tick)};
   tick()}
  if(!left)start()}
@@ -2224,7 +2224,7 @@ function campaignScreen(sq){
  const progress=(label,right,frac)=>{text(label,L.prog.label[0],L.prog.label[1],C.muted,8);text(right,L.prog.right,L.prog.label[1],C.gold,8,'right');const n=Math.round(L.prog.count*frac);for(let i=0;i<L.prog.count;i++)pic(i<n?'progress':'progress-empty',L.prog.first[0]+i*L.prog.step,L.prog.first[1])};
  const squad=()=>{text('YOUR SQUAD  '+sq.length+'/4',L.squad.heading[0],L.squad.heading[1],C.paper,8,'center');L.squad.slots.forEach(([x,y],i)=>{pic('slot',x,y);if(squadPics[i]){g.drawImage(squadPics[i],x+8,y+3);pic('squad-line',x+9,y+56)}})};
  const button=(label,locked)=>{const [x,y,w]=L.button;pic(locked?'button-locked':performance.now()<pressed?'button-pressed':'button',x,y);fit(label,x+w/2-8,y+18,locked?C.muted:C.ink,12,w-70,'center')};
- function paint(){if(gone)return;if(!cv.isConnected){gone=true;return}g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;g.fillStyle=C.ink;g.fillRect(0,0,320,620);
+ function paint(){if(gone)return;if(!cv.isConnected){gone=true;return}{const k=fitCanvas(cv,320,620);g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false;g.fillStyle=C.ink;g.fillRect(0,0,320,620);
   const W=view==='world',now=performance.now();
   pic(W?'map-world':'map-europe',L.map[0],L.map[1]);pic(W?'frame-world':'frame-europe',0,0);pic('back',L.back[0],L.back[1]);
   if(W){text('WORLD DOMINATION',160,22,C.gold,13,'center');
@@ -2298,7 +2298,7 @@ function landlordScene(after){
   if(now-last<40&&!still)return
   last=now
   const t=still?5:(now-start)/1000,u=Math.min(1,t/.8),ease=1-(1-u)**3,s=LL_SCENE[i][0],end=s==='!',gold='#ffbd48',ink='#20142d'
-  g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false
+  {const k=fitCanvas(c,320,320);g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false
   box(0,0,320,320,ink)
   if(bg.naturalWidth)g.drawImage(bg,0,0,320,320)
   for(let j=0;j<23;j++){g.globalAlpha=.55+.4*Math.sin(j+t*3);box(30+j*47%260+Math.sin(j+t)*6,185-(j*17+t*7)%120,1,2,'#fff4ab')}
