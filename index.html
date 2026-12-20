@@ -353,7 +353,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
-<script src="menus.js?v=war2"></script>
+<script src="menus.js?v=war3"></script>
 <script src="garden-console.js?v=sharp2"></script>
 <script>
 {
@@ -531,6 +531,11 @@ const AXP={base:6,act:6,ko:2,koMax:3,hard:2,region:1.1},ALV_CAP=10,MOVE_SLOTS=4,
 const alv=a=>a.lv||1;
 /* Learned moves belong to a class. After a change of class at home the old class's moves are kept but can't be used until it changes back (Claude's call, provisional). */
 const myLearn=a=>(a.learn||[]).filter(m=>AB[m]&&((LMOVES[a.cls]||[]).includes(m)||WMOVES.includes(m)));
+/* + versions (Marley 2026-12-20 22:20, one rule for every move): the same move, +1 to its damage, healing or effect, ready 1 turn sooner.
+   a.plus lists the upgraded moves; a pick id ending in '+' is the upgrade of that move. Got from level-up picks only. */
+const PLUS_D='The same move but stronger: +1 to its damage, healing or effect, and it is ready 1 turn sooner.',PLUS_ST=['bleed','poison','stink','knee','roid','juju','bones','rally','spiky','burn','hiss','pep'];
+const knownMoves=a=>CL[a.cls].abs.concat(myLearn(a)),plusOf=a=>(a.plus||[]).filter(m=>knownMoves(a).includes(m)),upgradable=a=>knownMoves(a).filter(m=>!(a.plus||[]).includes(m));
+const MV=id=>{if(!id.endsWith('+'))return AB[id];const b=AB[id.slice(0,-1)];return{n:b.n+' +',d:PLUS_D,cd:b.cd?Math.max(1,b.cd-1):0}};
 const QK={
  Greedy:{d:'Eating heals fully',tw:{}},
  Cowardly:{d:'+1 Move, -1 Attack',tw:{mov:1,atk:-1}},
@@ -2582,7 +2587,7 @@ function mkUnit(sp,side,x,y,a){
  const g=a?a.g:pickLook(sp==='keith'?'rat':sp);const t=sp==='landlord'||sp==='keith'?SP[sp]:traits(g);
  const deep=!a&&side==='e'&&RUN&&RUN.region===1&&!t.boss;   // the Underground's wildlife is tougher (Marley 2026-12-20): full health (the Suburbs' wildlife has 80%); +1 Attack as well made bots lose 32 of 32; wild terrapins are Bouncers
  const s=a?baseStats(a):{hp:t.boss?t.hp:deep?t.hp+(sp==='terrapin'?2:0):Math.max(3,Math.round(t.hp*.8)),atk:t.atk,def:t.def,spd:t.spd,mov:t.mov,luck:t.luck};
- const u={sp,g,t,side,x,y,dx:x,dy:y,z:0,lx:0,ly:0,flash:0,s,hp:a?Math.min(a.hpNow,s.hp):s.hp,cd:{},st:{},scav:0,learn:a?myLearn(a):[],face:side==='p'?1:-1,clip:0,clipT:0,a,name:a?a.name:t.wild,flags:a?Object.assign({},a.flags):{},quirks:a?a.quirks:[],cls:a?a.cls:deep&&sp==='terrapin'?'bouncer':null,id:Math.random()};
+ const u={sp,g,t,side,x,y,dx:x,dy:y,z:0,lx:0,ly:0,flash:0,s,hp:a?Math.min(a.hpNow,s.hp):s.hp,cd:{},st:{},scav:0,learn:a?myLearn(a):[],plus:a?plusOf(a):[],face:side==='p'?1:-1,clip:0,clipT:0,a,name:a?a.name:t.wild,flags:a?Object.assign({},a.flags):{},quirks:a?a.quirks:[],cls:a?a.cls:deep&&sp==='terrapin'?'bouncer':null,id:Math.random()};
  if(a&&a.gear)for(const id of a.gear){if(id==='foil')u.flags.foil=true;if(id==='collar')u.flags.spikes=true;if(id==='skate')u.flags.skate=true;if(id==='wellies')u.flags.wellies=true;if(id==='squeaky')u.flags.squeak=true}
  u.look=lookOf(u);if(a&&a.quirks.includes('Greedy')||t.perks.has('gut'))u.flags.stomach=true;if(t.perks.has('regrow'))u.flags.regen=true;return u}
 function startBattle(nd){
@@ -2834,6 +2839,7 @@ async function strike(a,t,o={}){
 async function hurt(t,dmg,src,tag){
  if(t.dead||dmg<=0)return;
  if(t.shield&&!t.shield.dead&&t.shield!==t&&!t.shield.shield){ftext(t.x,t.y-.5,'shielded','#c2bbe2',TS*.24);const sh=t.shield;if(t.shieldOnce){t.shield=null;t.shieldOnce=false}return hurt(sh,dmg,src,tag)}   // Human Shield
+ if(B.plusU&&src===B.plusU&&t.side!==src.side)dmg+=1;   // a + move
  if(src&&t.st.juju)dmg+=2;
  if(tag==='BURN'&&t.flags.wellies){ftext(t.x,t.y-.3,'wellies','#8cc6ea',TS*.24);return}
  if(tag==='BURN'&&t.flags.methane){dmg*=2;ftext(t.x,t.y-.5,'WHOOMPH','#ff8a3a',TS*.3)}
@@ -2874,7 +2880,7 @@ async function kill(t,src){
  if(t.flags.tapeworm&&t.a){const w=mkUnit('rat','p',t.x,t.y);w.name=t.name+"'s tapeworm";w.auto=true;w.worm=true;w.pet='worm';w.look=lookOf(w);w.t=Object.assign({},w.t,{n:'Tapeworm'});w.s={hp:4,atk:3,def:0,spd:7,mov:3,luck:2};w.hp=4;w.instinct=null;B.units.push(w);ftext(t.x,t.y-.4,'WORM!','#f2b8c8',TS*.4);B.log=`${t.name} is down. The tapeworm crawls out, furious.`;await wait(300)}
  if(t.flags.boom){ftext(t.x,t.y,'KABOOM','#ff8a3a',TS*.5);B.shake=12;burst(t.x,t.y,['#ff8a3a','#ffd23a','#b02a2a'],30,6);if(t.side==='p')say('boom',{n:t.name},true);for(const o of B.units.filter(o=>!o.dead&&Math.abs(o.x-t.x)<=1&&Math.abs(o.y-t.y)<=1))await hurt(o,4,null)}
  await wait(200)}
-async function heal(u,n,label){if(u.flags.worms)n=Math.ceil(n/2);const h=Math.min(n,u.s.hp-u.hp);if(h<=0)return;u.hp+=h;ftext(u.x,u.y,'+'+h,'#7dff8a');burst(u.x,u.y,['#7dff8a','#c8ffd0'],8,1.5,-.05)}
+async function heal(u,n,label){if(B&&B.plusU)n+=1;if(u.flags.worms)n=Math.ceil(n/2);const h=Math.min(n,u.s.hp-u.hp);if(h<=0)return;u.hp+=h;ftext(u.x,u.y,'+'+h,'#7dff8a');burst(u.x,u.y,['#7dff8a','#c8ffd0'],8,1.5,-.05)}
 
 /* terrain */
 const BURN={d:.55,T:.4,g:.06,f:.3};
@@ -3012,9 +3018,14 @@ function targetsFor(u,ab){
  }return[]}
 /* Build move helpers. Fire from a move burns on any dry floor (ignite only takes on things that burn); a unit burned by anything is "alight" for 2 of its turns. */
 function canLight(x,y){const q=tile(x,y);return !!q&&standable(x,y)&&!q.wet}
-async function torch(x,y,rounds){const q=tile(x,y);if(!canLight(x,y))return;if(!(q.fire>0)){if(!(q.t in BURN))q.lit=true;q.fire=rounds}const o=unitAt(x,y);if(o&&!o.dead)await hurt(o,3,null,'BURN')}
+async function torch(x,y,rounds){const q=tile(x,y);if(!canLight(x,y))return;if(!(q.fire>0)){if(!(q.t in BURN))q.lit=true;q.fire=rounds+(B.plusU?1:0)}const o=unitAt(x,y);if(o&&!o.dead)await hurt(o,3,null,'BURN')}
 function fetchDests(u){const out=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d<1||d>3)continue;const t=tile(x,y);if(unitAt(x,y))continue;if(t.t==='w'||t.t==='B'||standable(x,y))out.push({x,y})}return out}
 async function doAbility(u,ab,tg){
+ const pl=!!(u.plus&&u.plus.includes(ab)),was=B.plusU,snap=pl?new Map(B.units.map(o=>[o,Object.assign({},o.st)])):null;
+ if(pl){B.plusU=u;ftext(u.x,u.y-.7,'+','#ffd23a',TS*.34)}
+ try{await doAbility0(u,ab,tg)}finally{B.plusU=was}
+ if(pl){for(const o of B.units){if(o.dead)continue;const b=snap.get(o)||{};for(const k of PLUS_ST)if((o.st[k]||0)>(b[k]||0))o.st[k]+=1}if(u.cd[ab]>1)u.cd[ab]-=1}}
+async function doAbility0(u,ab,tg){
  const n=u.name;B.log='';if(u.a)u.a.did=1;
  switch(ab){
   case'tongue':{const t=tg.u;faceTo(u,t);setClip(u,3);const self=Math.random()<.2||perk(t,'balance')||!!t.flags.arse,mv=self?u:t,to=self?t:u,dx=Math.sign(to.x-mv.x),dy=Math.sign(to.y-mv.y);
@@ -3055,12 +3066,12 @@ async function doAbility(u,ab,tg){
   case'seconds':{await doAbility(u,'eat',tg);if(!u.dead){ftext(u.x,u.y-.5,'SECONDS','#7dff8a',TS*.3);B.queue.splice(B.qi,0,u)}B.log=`${n} has seconds and goes again.`;break}
   case'leftovers':{const t=tg.u,tx=t.x,ty=t.y;await lunge(u,t);ftext(tx,ty-.4,'CHUNK','#ff5a5a',TS*.34);await hurt(t,3,u);const q=tile(tx,ty);if(q)q.snack=u.side;B.log=`${n} tears a chunk off ${t.name} and leaves it for later.`;break}
   case'chunder':{const t=tg.u,d=Math.min(8,u.ate||0);faceTo(u,t);setClip(u,3);ftext(u.x,u.y-.4,'BLEURGH','#a8d05a',TS*.36);await projectile(u,t,'#a8d05a');burst(t.x,t.y,['#a8d05a','#c8b060','#8a6a3a'],22,3.5);u.ate=0;await hurt(t,d,u);if(!t.dead)addSt(t,'stink',2);B.log=`${n} brings its dinner back up all over ${t.name}.`;break}
-  case'lads':{u.ladsUsed=true;setClip(u,3);ftext(u.x,u.y-.4,'LADS!','#ffd23a',TS*.34);const q=nearestFree(u.x,u.y),w=mkUnit('rat',u.side,q.x,q.y);w.name='One of the lads';w.auto=true;w.worm=true;w.instinct=null;w.s=Object.assign({},w.s,{hp:3});w.hp=3;B.units.push(w);ftext(q.x,q.y,'!','#ffd23a',TS*.4);B.log=`${n} whistles. One of the lads turns up.`;await wait(300);break}
+  case'lads':{u.ladsUsed=true;setClip(u,3);ftext(u.x,u.y-.4,'LADS!','#ffd23a',TS*.34);const q=nearestFree(u.x,u.y),w=mkUnit('rat',u.side,q.x,q.y);w.name='One of the lads';w.auto=true;w.worm=true;w.instinct=null;w.s=Object.assign({},w.s,{hp:3+(B.plusU?1:0)});w.hp=w.s.hp;B.units.push(w);ftext(q.x,q.y,'!','#ffd23a',TS*.4);B.log=`${n} whistles. One of the lads turns up.`;await wait(300);break}
   case'pileon':{const t=tg.u,k=B.units.filter(o=>!o.dead&&o.side===u.side&&o!==u&&man(o,t)===1).length;if(k)ftext(u.x,u.y-.4,'pile on +'+k,'#ffd23a',TS*.26);await strike(u,t,{plus:k});B.log=`${n} piles on ${t.name}${k?' with '+k+' of its mates watching':''}.`;break}
   case'forgary':{const t=tg.u;ftext(u.x,u.y-.4,'FOR GARY','#ffd23a',TS*.32);await strike(u,t,{mult:2});B.log=`${n} hits ${t.name} for the fallen. Nobody here was called Gary.`;break}
   case'rally':{setClip(u,3);ftext(u.x,u.y-.4,'RALLY','#ffd23a',TS*.34);for(const o of friends(u).filter(o=>o!==u&&man(o,u)<=2)){o.st.rally=1;ftext(o.x,o.y-.3,'+1','#7dff8a',TS*.28)}B.log=`${n} gives a speech. It is mostly swearing, but it works.`;await wait(300);break}
   case'spiky':{setClip(u,3);u.st.spiky=3;ftext(u.x,u.y-.4,'SPIKY','#cfd3dc',TS*.32);B.log=`${n} goes all spiky. Anything that hits it takes 2.`;await wait(250);break}
-  case'isthatall':{setClip(u,3);u.payback=(u.payback||0)+u.hitsTaken;u.hitsTaken=0;ftext(u.x,u.y-.4,'IS THAT ALL? +'+u.payback,'#ffd23a',TS*.3);B.log=`${n} laughs it off. Its next hit does ${u.payback} more.`;await wait(250);break}
+  case'isthatall':{setClip(u,3);u.payback=(u.payback||0)+u.hitsTaken+(B.plusU?1:0);u.hitsTaken=0;ftext(u.x,u.y-.4,'IS THAT ALL? +'+u.payback,'#ffd23a',TS*.3);B.log=`${n} laughs it off. Its next hit does ${u.payback} more.`;await wait(250);break}
   case'takeone':{const t=tg.u,ux=u.x,uy=u.y;faceTo(u,t);ftext(u.x,u.y-.4,'MOVE','#c2bbe2',TS*.3);u.x=t.x;u.y=t.y;t.x=ux;t.y=uy;await wait(150);await arrive(u);if(!t.dead)await arrive(t);if(!u.dead&&!t.dead){t.shield=u;t.shieldOnce=true;ftext(t.x,t.y-.4,'covered','#c2bbe2',TS*.26)}B.log=`${n} swaps places with ${t.name} and will take its next hit.`;break}
   case'playdead':{setClip(u,5);u.hidden=true;u.possum=true;ftext(u.x,u.y-.4,'...','#fff',TS*.34);B.log=`${n} is dead. Very dead. Do not look at ${n}.`;await wait(300);break}
   case'toughit':{setClip(u,3);u.st.poison=0;u.st.bleed=0;ftext(u.x,u.y-.4,'toughs it out','#c2bbe2',TS*.28);await heal(u,4);B.log=`${n} decides it is fine, actually. Heals 4, no more poison or bleeding.`;await wait(200);break}
@@ -3171,7 +3182,7 @@ function animalXP(m){const rgx=Math.pow(AXP.region,RUN.region||0);   // each reg
  for(const a of RUN.squad){if(!a.dead)gainXP(a,Math.round(rgx*m*(AXP.base+(a.did?AXP.act:0)+AXP.ko*Math.min(AXP.koMax,a.kos||0))));delete a.did;delete a.kos}}   // m = 2 for a tough fight or boss
 const learnable=a=>(LMOVES[a.cls]||[]).filter(m=>!(a.learn||[]).includes(m)&&!CL[a.cls].abs.includes(m));
 const learnableWild=a=>WMOVES.filter(m=>!(a.learn||[]).includes(m));
-function learnPool(a){const c=shuffle(learnable(a)),w=shuffle(learnableWild(a));const out=c.slice(0,2).concat(w.slice(0,1));for(const m of c.slice(2).concat(w.slice(1)))if(out.length<3)out.push(m);return shuffle(out)}   // two class moves and one any-class move where there are enough
+function learnPool(a){const c=shuffle(learnable(a)),w=shuffle(learnableWild(a)),u=shuffle(upgradable(a)).map(m=>m+'+');const out=c.slice(0,u.length?1:2).concat(w.slice(0,1),u.slice(0,1));for(const m of c.slice(u.length?1:2).concat(w.slice(1),u.slice(1)))if(out.length<3)out.push(m);return shuffle(out)}   // one class move, one any-class move and one + version where there are enough (two class moves while nothing can be upgraded)
 /* Combat Academy (Marley's Combat-Academy kit, 2026-12-20): one screen per pending level, pick 1 of 3 moves from the class; with four
    already learned, a second screen asks which one goes. Layout is the kit's START-HERE.txt on a 340 x 650 canvas at 2x; art/academy/*.png
    are the kit's pieces on the palette (art-bible/academy.py). Tap a card to highlight it, then the big button. Hidden buttons mirror it. */
@@ -3191,25 +3202,25 @@ function levelUps(done){
  const text=(t,x,y,c,size,al)=>{g.font=size+"px 'Press Start 2P'";g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(t,Math.round(x),Math.round(y+size))};
  const fit=(t,x,y,c,size,max,al)=>{g.font=size+"px 'Press Start 2P'";while(size>5&&g.measureText(t).width>max){size--;g.font=size+"px 'Press Start 2P'"}text(t,x,y,c,size,al)};
  const wrap=(t,n)=>{const out=[];let cur='';for(const w of String(t).split(' ')){if((cur+' '+w).trim().length>n&&cur){out.push(cur);cur=w}else cur=(cur+' '+w).trim()}if(cur)out.push(cur);return out};
- const effect=(id,max)=>{for(const [n,size] of [[35,8],[40,7],[47,6]]){const L=wrap(AB[id].d,n);if(L.length<=max||size===6)return{L:L.slice(0,max),size}}};
- const cdText=id=>id==='wake'?'ONCE A FIGHT':AB[id].cd?AB[id].cd+'T COOLDOWN':'NO COOLDOWN';
+ const effect=(id,max)=>{for(const [n,size] of [[35,8],[40,7],[47,6]]){const L=wrap(MV(id).d,n);if(L.length<=max||size===6)return{L:L.slice(0,max),size}}};
+ const cdText=id=>id.replace('+','')==='wake'?'ONCE A FIGHT':MV(id).cd?MV(id).cd+'T COOLDOWN':'NO COOLDOWN';
  const sprite=spriteCanvas(a),onyxLines=wrap(line,27).slice(0,3);
  const rows=()=>mode==='pick'?pool:myLearn(a),rowH=()=>mode==='pick'?82:62,top=()=>{const n=rows().length,full=mode==='pick'?3:4;return 271+Math.round((full-n)*rowH()/2)};
  const leave=()=>{gone=true;cancelAnimationFrame(raf)},next=()=>{if(locked)return;locked=true;leave();saveBank(BANK);levelUps(done)};
- const sync=()=>{$('#lvup h2').textContent=mode==='pick'?'Level '+lv:'Four moves already';const o=$('#lvopts');o.innerHTML='';rows().forEach((m,k)=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=AB[m].n+'. '+AB[m].d;b.onclick=()=>{sel=k;confirm()};o.appendChild(b)});const k=$('#lvskip');k.textContent=mode==='pick'?'Learn nothing':'Keep the old ones';k.onclick=next};
+ const sync=()=>{$('#lvup h2').textContent=mode==='pick'?'Level '+lv:'Four moves already';const o=$('#lvopts');o.innerHTML='';rows().forEach((m,k)=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=MV(m).n+'. '+MV(m).d;b.onclick=()=>{sel=k;confirm()};o.appendChild(b)});const k=$('#lvskip');k.textContent=mode==='pick'?'Learn nothing':'Keep the old ones';k.onclick=next};
  function confirm(){if(locked||sel<0)return;
-  if(mode==='pick'){const id=pool[sel];if(myLearn(a).length>=MOVE_SLOTS){incoming=id;mode='swap';sel=-1;sync();return}a.learn.push(id);next();return}
+  if(mode==='pick'){const id=pool[sel];if(id.endsWith('+')){a.plus=(a.plus||[]).concat(id.slice(0,-1));next();return}if(myLearn(a).length>=MOVE_SLOTS){incoming=id;mode='swap';sel=-1;sync();return}a.learn.push(id);next();return}
   a.learn[a.learn.indexOf(myLearn(a)[sel])]=incoming;next()}
  function paint(){if(gone)return;if(!cv.isConnected){gone=true;return}{const k=fitCanvas(cv,340,650);g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false;const now=performance.now(),R=rows(),h=rowH(),y0=top(),P=mode==='pick';
   pic('shell',0,0);text('COMBAT ACADEMY',170,44,C.mint,8,'center');fit(P?'LEVEL UP!':'REPLACE A MOVE',170,62,C.gold,18,300,'center');
   g.drawImage(sprite,26,112,52,52);fit(a.name,100,119,C.paper,10,140);text(CL[a.cls].n.toUpperCase(),100,141,C.mint,8);
   text('LV '+String(lv).padStart(2,'0'),306,119,C.gold,9,'right');{const n=myLearn(a).length;text(n+'/'+MOVE_SLOTS+' MOVES',306,141,n>=MOVE_SLOTS?C.red:C.paper,8,'right')}
   if(P){if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,(still?0:Math.floor(now/160)%6)*48,0,48,48,26,182,48,48);text(CAT.toUpperCase(),85,185,C.gold,8);onyxLines.forEach((t,i)=>text(t,85,200+i*13,C.paper,8))}
-  else{text('NEW',26,185,C.mint,9);fit(AB[incoming].n,62,185,C.paper,9,150);text(cdText(incoming),314,186,C.mint,7,'right');const E=effect(incoming,3);E.L.forEach((t,i)=>text(t,26,203+i*11,C.paper,E.size))}
+  else{text('NEW',26,185,C.mint,9);fit(MV(incoming).n,62,185,C.paper,9,150);text(cdText(incoming),314,186,C.mint,7,'right');const E=effect(incoming,3);E.L.forEach((t,i)=>text(t,26,203+i*11,C.paper,E.size))}
   text(P?'CHOOSE A NEW MOVE':'WHICH MOVE GOES?',170,251,C.paper,9,'center');
-  R.forEach((m,i)=>{const y=y0+i*h,on=i===sel;pic((P?'level-':'replace-')+(on?'selected':'idle'),12,y);fit(AB[m].n,29,y+(P?11:8),on?C.gold:C.paper,10,170);text(cdText(m),310,y+(P?13:10),C.mint,7,'right');
+  R.forEach((m,i)=>{const y=y0+i*h,on=i===sel;pic((P?'level-':'replace-')+(on?'selected':'idle'),12,y);fit(MV(m).n,29,y+(P?11:8),on?C.gold:C.paper,10,170);text(cdText(m),310,y+(P?13:10),C.mint,7,'right');
    const E=effect(m,P?4:3);E.L.forEach((t,j)=>text(t,29,y+(P?30:24)+j*(P?11:10),C.paper,E.size))});
-  {const lab=sel<0?(P?'PICK A MOVE':'PICK ONE TO FORGET'):P?'LEARN '+AB[pool[sel]].n.toUpperCase():AB[R[sel]].n.toUpperCase()+' > '+AB[incoming].n.toUpperCase();fit(lab,170,540,sel<0?'#2b6b45':C.ink,11,290,'center')}
+  {const lab=sel<0?(P?'PICK A MOVE':'PICK ONE TO FORGET'):P?(pool[sel].endsWith('+')?'UPGRADE TO ':'LEARN ')+MV(pool[sel]).n.toUpperCase():MV(R[sel]).n.toUpperCase()+' > '+MV(incoming).n.toUpperCase();fit(lab,170,540,sel<0?'#2b6b45':C.ink,11,290,'center')}
   text(P?'LEARN NOTHING':'KEEP CURRENT MOVES',170,583,C.paper,8,'center');
   raf=requestAnimationFrame(paint)}
  const hit=(x,y,[q,w,e,r])=>x>=q&&y>=w&&x<q+e&&y<w+r;
@@ -3448,7 +3459,7 @@ function renderPanel(){
  if(!T||T.u.side!=='p'){bt.innerHTML=B.over?'':Array.from({length:6},()=>keyBtn({id:'',on:false},'disabled')).join('');if(!B.over&&B.cur&&B.cur.side==='e'&&!B.log)$('#log').textContent=B.cur.name+' is thinking about violence…';return}
  const me=T.u;const can=ab=>!T.acted&&!T.busy&&!(me.cd[ab]>0)&&targetsFor(me,ab).length>0;
  const cabs=CL[me.cls].abs;const cdt=ab=>me.cd[ab]>0?`ready in ${me.cd[ab]}`:'';
- const acts=[{id:'attack',label:TR(me).bite,sub:'adjacent'}].concat(TR(me).moves.map(m=>({id:m,label:AB[m].n,sub:cdt(m)||'part move'})),cabs.concat(me.learn.filter(m=>!cabs.includes(m))).map(c=>({id:c,label:AB[c].n,sub:c==='wake'&&me.woke?'used':cdt(c)||CL[me.cls].n,col:CL[me.cls].col})),
+ const acts=[{id:'attack',label:TR(me).bite,sub:'adjacent'}].concat(TR(me).moves.map(m=>({id:m,label:AB[m].n,sub:cdt(m)||'part move'})),cabs.concat(me.learn.filter(m=>!cabs.includes(m))).map(c=>({id:c,label:AB[c].n+(me.plus&&me.plus.includes(c)?' +':''),sub:c==='wake'&&me.woke?'used':cdt(c)||CL[me.cls].n,col:CL[me.cls].col})),
   me.flags.tongue?[{id:'tongue',label:'Tongue',sub:cdt('tongue')||'pull 3 tiles'}]:[],me.flags.hairball?[{id:'hairball',label:'Hairball Cannon',sub:me.hairUsed?'used':'once a fight'}]:[],[{id:'eat',label:'Eat',sub:'downed enemy'}]);
  acts.forEach(k=>{k.on=can(k.id);if(T.ab===k.id&&T.mode==='confirm')k.sub='tap again to use'});
  if(B.hudFor!==me){B.hudFor=me;B.hudPage=0}

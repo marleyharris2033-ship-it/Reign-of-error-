@@ -551,7 +551,7 @@ function medPages(a,tab){
   const two=(k1,v1,k2,v2)=>[[k1,head],[String(v1).padStart(9-k1.length),ink],['    '+k2,head],[String(v2).padStart(9-k2.length),ink]]
   add(c.n);para(c.role,soft,0);{const ag=G.ageOf(a),lf=G.lifeOf(a);add('Age '+ag+' of '+lf+' days',lf-ag<=2?danger:ink)}gap()
   add(two('HP',st.hp,'ATK',st.atk));add(two('DEF',st.def,'SPD',st.spd));add(two('MOV',st.mov,'LCK',st.luck));gap()
-  {const lv=G.alv(a);add('Level '+lv+(lv>=G.ALV_CAP?'  MAX':'  XP '+(a.xp||0)+' of '+G.axpNeed(lv)),head);const ms=c.abs.concat(G.myLearn(a));if(ms.length){add('MOVES',head);ms.forEach(m=>{para(G.AB[m].n,ink,0);para(G.AB[m].d,soft)})}else para('No class moves yet.',soft,0);gap()}
+  {const lv=G.alv(a);add('Level '+lv+(lv>=G.ALV_CAP?'  MAX':'  XP '+(a.xp||0)+' of '+G.axpNeed(lv)),head);const ms=c.abs.concat(G.myLearn(a));if(ms.length){add('MOVES',head);ms.forEach(m=>{para(G.AB[m].n+((a.plus||[]).includes(m)?' +':''),ink,0);para(G.AB[m].d,soft)})}else para('No class moves yet.',soft,0);gap()}
   if(old)para('Retired. '+(a.why||''),ink,0)
   else{add('Runs '+runs+' of 3 used');add(a.feral?'Already feral':'Feral risk '+G.feralRisk(runs)+'%',a.feral?danger:ink)}
   const grp=G.GROUP[t.sp];para((grp?grp[0].toUpperCase()+grp.slice(1)+'. ':'')+(a.star||1)+((a.star||1)===1?' star.':' stars.'),soft,0)}
