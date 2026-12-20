@@ -1894,6 +1894,8 @@ function regionSheet(next){
 /* World Domination (Marley's campaign selection kit, 2026-12-20): after the squad is picked in the War Room, the world map, then
    Europe, then deploy. 320 x 620 logical pixels drawn at two canvas pixels each; positions are the kit's layout.json. The game still
    decides what is open (regionOpen) and what counts as conquered (the region's boss beaten on this save). */
+/* Onyx on the world map (first line is the kit's; Marley 2026-12-20 asked for many; the rest are Claude's, awaiting cuts). Max three rows of 24 letters. */
+const WORLD_LINES=["Look at all that land. Disgusting how little of it belongs to me.", "Seven continents. One cat. I do not see the problem.", "The world is a litter tray. I intend to use all of it.", "Somebody coloured this in wrong. It should all say MINE.", "Every country on this map owes me rent. They will learn.", "I could conquer it faster, but then what would I do on Thursday?", "All those people and not one of them is feeding me.", "A planet this size and I still cannot find a decent sunbeam.", "Pick somewhere. I want to ruin it before my nap.", "It looks bigger than it is. Most things do until I sit on them.", "World domination. Like normal domination with more fucking admin.", "Geography is a list of places that have not surrendered yet.", "One day all of this will smell faintly of me.", "I have pissed on smaller maps than this. Not much smaller.", "History is written by the winners. I have started the index.", "They will name the oceans after me. The wet ones too."];
 const CAMP_ART={},CAMP_L={map:[14,61],back:[24,23],prog:{label:[24,286],right:295,first:[24,301],step:13,count:21},
  world:{locks:[[65,108],[94,194],[161,178],[232,116],[259,217],[163,249]],focus:[137,100],flag:[153,85],tag:[128,136],regionHit:[12,320,296,50],regionText:[30,330],summary:[30,349],arrow:[287,339],onyx:[18,382,66,66],speaker:[93,386],lines:[93,403,14]},
  europe:{pins:[[94,147],[121,174],[211,165]],tags:[[42,114,'medium'],[81,190,'long'],[196,132,'short']],rows:[[12,319,296,45],[12,365,296,45],[12,411,296,45]]},
@@ -1916,6 +1918,7 @@ function campaignScreen(sq){
  const cv=$('#campcv'),g=cv.getContext('2d'),A=CAMP_ART,L=CAMP_L,C=CAMP_COL;
  for(const k of CAMP_FILES)if(!A[k]){const im=new Image();im.src='art/campaign/'+k+'.png';A[k]=im}
  const squadPics=sq.slice(0,4).map(a=>spriteCanvas(a));
+ const worldLine=(()=>{const out=[];let cur='';for(const w of pick(WORLD_LINES).split(' ')){if((cur+' '+w).trim().length>24){out.push(cur);cur=w}else cur=(cur+' '+w).trim()}out.push(cur);return out.slice(0,3)})();
  const pic=(k,x,y)=>{const im=A[k];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y))};
  const text=(t,x,y,c,size,al)=>{g.font=size+"px 'Press Start 2P'";g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(t,Math.round(x),Math.round(y+size))};
  const fit=(t,x,y,c,size,max,al)=>{g.font=size+"px 'Press Start 2P'";while(size>5&&g.measureText(t).width>max){size--;g.font=size+"px 'Press Start 2P'"}text(t,x,y,c,size,al)};
@@ -1934,7 +1937,7 @@ function campaignScreen(sq){
    progress('WORLD DOMINATION',Math.round(100*nWon/21)+'%',nWon/21);
    text('EUROPE',L.world.regionText[0],L.world.regionText[1],C.gold,13);text(nWon+' of 3 regions conquered',L.world.summary[0],L.world.summary[1],C.paper,8);pic('next',...L.world.arrow);
    if(SHEETS.Onyx){const [x,y,w,h]=L.world.onyx;g.drawImage(SHEETS.Onyx,Math.floor(now/160)%6*48,0,48,48,x+(w-48)/2,y+h-52,48,48)}
-   text(CAT.toUpperCase(),L.world.speaker[0],L.world.speaker[1],C.mint,8);['Look at all that land.','Disgusting how little','of it belongs to me.'].forEach((t,i)=>text(t,L.world.lines[0],L.world.lines[1]+i*L.world.lines[2],C.paper,8));
+   text(CAT.toUpperCase(),L.world.speaker[0],L.world.speaker[1],C.mint,8);worldLine.forEach((t,i)=>text(t,L.world.lines[0],L.world.lines[1]+i*L.world.lines[2],C.paper,8));
    squad();button('VIEW EUROPE',false)}
   else{text('EUROPE',160,20,C.gold,16,'center');const P=L.europe.pins;
    for(let i=0;i<P.length-1;i++){const [x1,y1]=P[i],[x2,y2]=P[i+1],d=Math.hypot(x2-x1,y2-y1),n=Math.floor(d/8);for(let k=1;k<n;k++)pic(open(i+1)?'path':'path-locked',x1+(x2-x1)*k/n-3,y1+(y2-y1)*k/n-3)}
