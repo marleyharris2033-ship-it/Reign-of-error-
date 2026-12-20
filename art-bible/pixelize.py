@@ -28,7 +28,9 @@ PALETTE = (
     "ad6086 dc779d ff999c 46c7ac 9658b9 "
     # Proposed: green, lab blue, wood, violet
     "173d33 2b6b45 4fa04a 9bd34e 1d2447 2c4f7a 5fd3e8 3d2433 6b3f2f 9c6a43 "
-    "3b1f5c 5a2e6e 6a3a9a 7d4596 c48ce0 f2d0f5"
+    "3b1f5c 5a2e6e 6a3a9a 7d4596 c48ce0 f2d0f5 "
+    # Teal (added 2026-12-20, Marley: "I don't mind adding colours to the palette where they make sense"): terminal glass and buttons
+    "064749 0a9190"
 ).split()
 ALWAYS_KEEP = ("120e21", "301832", "ffe593", "ffb632", "ee9b30", "fff3d8", "4fa04a", "2b6b45")
 INK = PALETTE.index("120e21")
