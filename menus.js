@@ -39,7 +39,7 @@ function fit(str,px){str=String(str);const n=floor(px/8);return str.length<=n?st
 const ROOMS=[['WAR ROOM','War-room',72],['STRAY TRAP','Gate',120],['RECORDS','Records',144],['GENE LAB','Gene-lab',120]]
 const TABS=['Squad','Gate','Files','Lab']
 const ART=ROOMS.map(([,n,frames])=>{const loop=new Image(),still=new Image();loop.src='art/menus/'+n+'-loop.png';still.src='art/menus/'+n+'-background.png';return{loop,still,frames}})
-const CLS_COL={brawler:ruby,slinger:ocean,stalker:purple,quack:leaf}
+const CLS_COL={brawler:ruby,slinger:ocean,stalker:purple,quack:leaf,bouncer:grey}
 const CLS_KEYS=['brawler','slinger','stalker','quack']
 
 let room=0,tick=0,buttons=[],still=false
@@ -282,7 +282,7 @@ function filesUI(){
  if(!old)for(let j=0;j<3;j++){const x=154+j*17;box(x,272,12,11,shade,grey,ink);if(j<a.runs)rect(x+2,274,8,7,teal)}
  txt('TAP FOR FULL DOSSIER',112,290,slate,1,1)
  hit(9,218,206,84,()=>{openMed(a,'records');room=4})
- button(9,306,206,20,'CHANGE CLASS',()=>{a.cls=CLS_KEYS[(CLS_KEYS.indexOf(a.cls)+1)%4];saveBank(G.BANK)})
+ button(9,306,206,20,'CHANGE CLASS',()=>{a.cls=G.clsKeys()[(G.clsKeys().indexOf(a.cls)+1)%G.clsKeys().length];saveBank(G.BANK)})
  const pay=payOf(a),busy=inKennel(a),sure=S.kill===a&&performance.now()-S.killAt<4000
  button(9,330,206,20,busy?'BUSY IN THE KENNEL':sure?'SURE? TAP AGAIN':'DESTROY  +'+pay+' GM',busy?null:()=>{
   if(S.kill===a&&performance.now()-S.killAt<4000){S.kill=null;destroyAnimal(a)}else{S.kill=a;S.killAt=performance.now()}},!busy)
@@ -336,7 +336,7 @@ function recordsUI(){
   const t=!still&&floor(now/3000)%2?risk:TR(a).n+' '+a.sex+' / '+CL[a.cls].n;ptxt(t,u,v-4,a.feral&&t===risk?danger:grass,fitz(t,170))}
  const pay=payOf(a),busy=inKennel(a),sure=S.kill===a&&now-S.killAt<4000
  const key=(i,label,col,fn)=>{const [x,y,w,h]=[[141,1211,742,84],[141,1314,742,84],[141,1416,742,84]][i].map(n=>n/RS);ptxt(label,112,RY+y+h/2-4,col,fitz(label,140));if(fn)hit(x,RY+y,w,h,fn)}
- key(0,'CHANGE CLASS',plum,()=>{a.cls=CLS_KEYS[(CLS_KEYS.indexOf(a.cls)+1)%4];saveBank(G.BANK)})
+ key(0,'CHANGE CLASS',plum,()=>{a.cls=G.clsKeys()[(G.clsKeys().indexOf(a.cls)+1)%G.clsKeys().length];saveBank(G.BANK)})
  key(1,'FULL DOSSIER',plum,()=>{openMed(a,'records');room=4})
  key(2,busy?'BUSY IN KENNEL':sure?'SURE? TAP AGAIN':'DESTROY  +'+pay+' GM',cream,busy?null:()=>{
   if(S.kill===a&&performance.now()-S.killAt<4000){S.kill=null;destroyAnimal(a)}else{S.kill=a;S.killAt=performance.now()}})
@@ -586,7 +586,7 @@ function medUI(){
  const old=(G.BANK.retired||[]).includes(a),down=k=>m.press===k&&now-m.pressAt<160?1:0
  const key=(k,label,y,col,dim,fn)=>{const d=down(k);if(d)rect(21,y-6,182,1,k==='class'?leaf:orange)
   ptxt(label,111,y+d,fn?col:dim,fitz(label,172));if(fn)hit(18,y-10,188,30,()=>{m.press=k;m.pressAt=performance.now();fn()})}
- key('class',old?'RETIRED':'CLASS: '+CL[a.cls].n.toUpperCase(),367,pine,leaf,old?null:()=>{a.cls=CLS_KEYS[(CLS_KEYS.indexOf(a.cls)+1)%4];saveBank(G.BANK)})
+ key('class',old?'RETIRED':'CLASS: '+CL[a.cls].n.toUpperCase(),367,pine,leaf,old?null:()=>{a.cls=G.clsKeys()[(G.clsKeys().indexOf(a.cls)+1)%G.clsKeys().length];saveBank(G.BANK)})
  {const kb=G.BANK.kennel,busy=!!(kb&&kb.until>Date.now()),label=inKennel(a)?'BUSY IN THE KENNEL':busy?'KENNEL IS BUSY':m.can===false?'WAITING IN THE KENNEL':m.waiting?'KENNEL WITH '+m.waiting.name.toUpperCase():'SEND TO THE KENNEL'
   key('kennel',label,399,ink,oak,busy||m.can===false?null:()=>G.toGarden(m.waiting,a))}
  hit(0,0,34,32,()=>{if(m.from==='records')room=2;else G.toGarden(m.waiting,null)})
