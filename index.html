@@ -2172,13 +2172,85 @@ const LL_SCENE=[
 function facePic(who){const c=document.createElement('canvas');c.width=c.height=48;c.className='face';if(who==='L'){const x=c.getContext('2d');x.imageSmoothingEnabled=false;if(SHEETS.Landlord)x.drawImage(SHEETS.Landlord,8,8,48,48,0,0,48,48)}else portrait(c,'Onyx',0,0);return c}
 /* The recruitment scene. Tap to go on. Skipping loses nothing: the ally, the file and the institute are already granted. */
 function landlordScene(after){
- score.play('lab');let i=0;
- scr(`<div class="scene" id="llscene"><h2>The first recruit</h2><div class="scn" id="scn"></div><div class="row"><button class="btn" id="scnNext" type="button">Next</button><button class="btn alt" id="scnSkip" type="button">Skip</button></div></div>`);
- const show=()=>{const [who,t]=LL_SCENE[i],el=$('#scn');el.innerHTML='';const text=t.replace(/\{c\}/g,CAT);
-  if(who==='*'||who==='!'){const d=document.createElement('p');d.className=who==='!'?'gain':'stage';d.textContent=text;el.appendChild(d)}
-  else{const d=document.createElement('div');d.className='line '+(who==='L'?'ll':'on');d.appendChild(facePic(who));const q=document.createElement('p');q.innerHTML='<b>'+esc(who==='L'?'The Landlord':CAT)+'</b>'+esc('“'+text+'”');d.appendChild(q);el.appendChild(d)}
-  $('#scnNext').textContent=i===LL_SCENE.length-1?'To the Research Institute':'Next'};
- $('#scnNext').onclick=()=>{if(++i>=LL_SCENE.length)after();else show()};$('#scnSkip').onclick=()=>after();show()}
+ score.play('lab')
+ scr(`<section id="llfilm"><style>
+ #llfilm{position:fixed;inset:0;z-index:9000;background:#120e21;color:#fff3d8;display:grid;place-items:center;overflow:auto;font:12px "Press Start 2P",monospace;text-align:left}
+ #llfilm *{box-sizing:border-box}
+ #llfilm article{width:min(100vw,54dvh,540px);min-width:min(100vw,325px);background:#20142d;border:3px solid #53435d;box-shadow:0 0 60px #0008;container-type:inline-size}
+ #llfilm header,#llfilm footer{position:static;display:flex;align-items:center;justify-content:space-between;background:#20142d;padding:0 3cqw;height:13cqw;font:inherit;font-size:3cqw;color:#ffcc65}
+ #llfilm button{font:inherit;border:0;border-radius:0;padding:0;height:11cqw;color:#c2bbe2;background:none;cursor:pointer;touch-action:manipulation;min-width:16cqw}
+ #llfilm canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-block:3px solid #eeba62}
+ #llfilm section{position:relative;background:linear-gradient(#392645,#20142d);padding:7cqw 5cqw 2cqw;min-height:49cqw;cursor:pointer}
+ #llfilm strong{position:absolute;top:-5cqw;left:4cqw;padding:2.4cqw 3cqw;color:#20142d;background:#ffb632;box-shadow:0 3px #120e21;font-size:3cqw}
+ #llfilm p{font:500 4.7cqw/1.38 system-ui;color:#fff3d8;margin:0;text-align:left}
+ #llfilm footer{height:17cqw;font-size:2.8cqw}
+ #llfilm #llnext{width:59%;background:#ffb632;color:#20142d;box-shadow:inset 0 3px #ffe593,inset 0 -4px #d9772b}
+ #llfilm button:disabled{opacity:.3}
+ @media(orientation:landscape) and (max-height:550px){#llfilm article{width:90vw;display:grid;grid-template-columns:42% 58%;container-type:normal;font-size:12px}#llfilm header,#llfilm footer{grid-column:1/3;height:44px;font-size:11px;padding:0 12px}#llfilm button{height:40px;min-width:65px}#llfilm section{min-height:0;padding:38px 12px 0}#llfilm strong{top:4px;font-size:12px;padding:6px}#llfilm p{font-size:16px}#llfilm canvas{max-height:65dvh;object-fit:contain}}
+ </style><article><header>THE FIRST RECRUIT<button id="llskip">SKIP</button></header><canvas width="640" height="640"></canvas><section><strong></strong><p aria-live="polite"></p></section><footer><button id="llprev">BACK</button><span></span><button id="llnext">NEXT &gt;</button></footer></article></section>`)
+ const root=$('#llfilm'),q=s=>root.querySelector(s),c=q('canvas'),g=c.getContext('2d'),bg=new Image(),still=matchMedia('(prefers-reduced-motion:reduce)').matches
+ let i=0,start=0,id,done=false,last=-1
+ const box=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
+ function draw(now){
+  if(done||!root.isConnected)return
+  if(!still)id=requestAnimationFrame(draw)
+  if(now-last<40&&!still)return
+  last=now
+  const t=still?5:(now-start)/1000,u=Math.min(1,t/.8),ease=1-(1-u)**3,s=LL_SCENE[i][0],end=s==='!',gold='#ffbd48',ink='#20142d'
+  g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false
+  box(0,0,320,320,ink)
+  if(bg.naturalWidth)g.drawImage(bg,0,0,320,320)
+  for(let j=0;j<23;j++){g.globalAlpha=.55+.4*Math.sin(j+t*3);box(30+j*47%260+Math.sin(j+t)*6,185-(j*17+t*7)%120,1,2,'#fff4ab')}
+  g.globalAlpha=1
+  function cat(l,x,y,active){
+   const m=l?64:48,w=l?112:96,img=l?SHEETS.Landlord:SHEETS.Onyx
+   let f=Math.floor(t*4+(l?2:0))%6,row=0
+   if(!l&&i===11){row=4;f=Math.min(5,Math.floor(t*6))}
+   if(l&&i===9){row=2;f=Math.min(5,Math.floor(t*6))}
+   if(l&&i===7){row=4;f=Math.min(5,Math.floor(t*5))}
+   if(!l&&!i&&u<1)row=1
+   g.fillStyle='#190e29aa';g.beginPath();g.ellipse(x,y,44,7,0,0,7);g.fill()
+   g.save();g.translate(Math.round(x),y);if(l)g.scale(-1,1)
+   if(img)g.drawImage(img,m*f,m*row,m,m,-w/2,-w+(l?16:6),w,w)
+   if(active){const dy=Math.round(Math.sin(t*5)*2);for(let r=0;r<6;r++)box(r-5,-w-9+r+dy,11-2*r,1,gold)}
+   g.restore()
+  }
+  cat(false,80-(!i?65*(1-ease):0),261,s==='O')
+  cat(true,239,257,s==='L')
+  if(i>=3&&i<=7){
+   const h=i===7?Math.round(30*(1-ease)):30
+   if(h){box(178,220,24,h+2,ink);box(180,221,20,h,'#fff3d8');for(let j=4;j<h-1;j+=4)box(183,220+j,13,1,'#784344')}
+  }
+  if(i<9){
+   const w=Math.round(68*(i?1:ease));g.save();g.translate(149,275);g.scale(w/68,1)
+   box(-35,-12,70,29,ink);box(-33,-10,66,25,'#f2cb8a')
+   for(const [x,y,w,h] of [[-30,-7,16,5],[-26,-2,10,4],[-22,2,6,3],[-17,4,8,5],[-15,9,4,4],[0,-4,23,6],[6,-7,22,5],[1,2,10,5],[4,7,5,4],[16,2,4,4],[22,7,7,4]])box(x,y,w,h,"#639175")
+   box(-4,-6,9,4,'#a62a4f');for(let j=0;j<3;j++)box(-4+j*4,-9,2,4,'#a62a4f');g.restore()
+  }else{
+   const x=Math.round(i===9?202-81*ease:121)
+   box(x-2,260,68,41,ink);box(x,262,64,37,'#bd702d');box(x+2,257,23,6,gold);box(x,265,64,30,'#f6bc5b')
+   if(i>=10){box(x+5,259,54,34,'#fff3d8');for(let j=0;j<7;j++){box(x+10+j*6,284,4,4,'#a62a4f');box(x+11+j*6,268+j%3*3,4,5,'#493055')}}
+   else{box(x+9,274,46,10,'#a62a4f');box(x+13,278,38,2,'#ffdb97')}
+  }
+  if(end){box(42,36,236,43,ink);box(44,38,232,39,gold);g.fillStyle=ink;g.font='13px "Press Start 2P"';g.textAlign='center';g.fillText('NEW ALLY',160,64)}
+ }
+ function finish(){if(done)return;done=true;cancelAnimationFrame(id);after()}
+ function show(){
+  const [s,line]=LL_SCENE[i]
+  q('strong').textContent=({L:'THE LANDLORD',O:CAT,'*':'THE CONSERVATORY','!':'ALLY RECRUITED'})[s]
+  q('strong').style.background=({L:'#ffe593',O:'#c4a3ef','*':'#f2cb8a','!':'#74f9cd'})[s]
+  q('p').textContent=line.replace(/\{c\}/g,()=>CAT)
+  q('span').textContent=(i+1)+'/'+LL_SCENE.length
+  q('#llprev').disabled=!i;q('#llnext').textContent=s==='!'?'RESEARCH INSTITUTE >':'NEXT >'
+  start=performance.now();cancelAnimationFrame(id);last=-100;draw(start)
+ }
+ q('#llprev').onclick=()=>{if(i){i--;show()}}
+ q('#llskip').onclick=finish
+ q('#llnext').onclick=()=>{if(i===LL_SCENE.length-1)finish();else{i++;show()}}
+ q('section').onclick=()=>q('#llnext').click()
+ bg.onload=()=>{if(still)draw(performance.now())}
+ bg.src='art/menus/conservatory.png';show()
+}
 /* The Research Institute: the Landlord's converted shed. Locked, with a clue, until he joins. */
 /* Ivory Tower research screen. View state lives here: branch -1 = the six-branch overview. Trees are laid out from
    each project's prerequisites (one row per depth), so a branch can grow to any size and scrolls on its own. */
@@ -2252,7 +2324,89 @@ function endScreen(won){
    the highlight fades in. It only shows the settled result: nothing is awarded here. Positions are the kit's layout.json
    (863 wide) scaled to the converted 448-wide art. The button works on release, at once, and from the keyboard. */
 const DBART={};['panel','top-win','win','loss'].forEach(k=>{(DBART[k]=new Image()).src='art/debrief/'+k+'.png'});
+/* Defeat screen (Marley's Battle-Defeat kit, 2026-12-20): a lost run's debrief */
+function defeatScreen(S,done){
+ scr('<div id="debrief"><span id="dbc" aria-label="Defeat. Run debrief."></span><button id="again" type="button"></button></div>')   // light children are not drawn (shadow root); they are the bots' handles
+ const host=$('#debrief'),ui=host.attachShadow({mode:'open'})
+ const safe=x=>esc(String(x)),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const all=S.rows.length&&S.rows.every(r=>r.out==='FELL')
+ const pct=x=>Math.round(Math.max(0,Math.min(1,x))*100)
+ ui.innerHTML=`<style>
+ *{box-sizing:border-box}
+ main{width:min(100vw,480px);height:100dvh;background:linear-gradient(#28132f,#130f21);color:#fff3d8;display:flex;flex-direction:column;container-type:inline-size;font:16px/1.3 system-ui,sans-serif;text-align:left}
+ article{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#795576 #1b1227}
+ h1,h2,b,button,.pixel{font:normal 2.8cqw/1.45 'Press Start 2P',monospace;margin:0}
+ h1{background:#220d35;color:#ff999c;font-size:8.5cqw;text-align:center;line-height:1;padding:5cqw 0 2.4cqw;text-shadow:0 1cqw #a62a4f,0 1.8cqw #120e21}
+ h1:before,h1:after{content:'';display:inline-block;margin:0 4cqw;width:9cqw;height:5cqw;background:linear-gradient(#ea5058 0 33%,transparent 33% 55%,#ea5058 55%);clip-path:polygon(0 0,100% 0,100% 100%,45% 100%)}
+ h1:after{transform:scaleX(-1)}
+ .stage{position:relative;aspect-ratio:2;background:#220d35}
+ img,canvas{image-rendering:pixelated;display:block}
+ .stage>*{position:absolute;width:100%;height:100%}
+ img{mask-image:linear-gradient(transparent,#000 15%)}
+ aside{font-size:4.15cqw;padding:3.1cqw 4cqw;background:#352343;border-block:2px solid #855580;overflow-wrap:anywhere}
+ aside b{color:#ffcc65;margin-right:2.5cqw;text-transform:uppercase}
+ section{padding:0 4cqw}
+ h2,.level,.event{display:flex;justify-content:space-between;align-items:center;gap:2cqw}
+ h2{margin:4cqw 0 2.5cqw;color:#ffcb77;font-size:3cqw}
+ h2 span{color:#c8caeb;font-size:2.4cqw}
+ .money,.team{display:grid;gap:1.5cqw;text-align:center;grid-template-columns:1fr 1.3fr 1fr}
+ .money div{background:#2d203f;padding:2.5cqw 0;font-size:3.45cqw;color:#e0d6f1;border-top:2px solid #68507d}
+ .money b{font-size:4.5cqw;color:#ffce62;display:block}
+ .money div:nth-child(2) b{color:#70e7ef}.money div:last-child b{color:#d8a6ff}
+ .level{font-size:2.5cqw;margin:3cqw 0;color:#e0c9ff}
+ .bar{flex:1;background:#493055;height:2cqw}
+ i{display:block;background:#c48ce0;height:100%;width:var(--end);animation:fill 1s .2s backwards}
+ @keyframes fill{from{width:var(--start)}}
+ .pet{background:#281c37;padding:1.5cqw 0 2cqw;border-bottom:2px solid #69465f;min-width:0}
+ .pet canvas{margin:auto;width:min(100%,16cqw)}
+ .pet strong{display:block;overflow-wrap:anywhere;font-size:3.6cqw}
+ .pet small{color:#ff999c;font-size:3.3cqw}
+ p{font-size:3.8cqw;color:#e0cfe8;margin:2.5cqw 0}
+ .event{border-top:1px solid #58415e;padding:2.2cqw 0;font-size:3.75cqw;color:#fff3d8}
+ .event b{color:#b8b0da;font-size:2.5cqw}
+ .event canvas{width:9cqw;margin-left:auto}
+ footer{padding:3cqw 4cqw max(3cqw,env(safe-area-inset-bottom));background:#20142d;border-top:2px solid #53435d}
+ button{background:#ffb632;color:#20142d;width:100%;height:13cqw;min-height:46px;border:2px solid #120e21;box-shadow:inset 0 4px #ffe593,inset 0 -5px #d77624;font-size:3.65cqw;cursor:pointer;touch-action:manipulation}
+ button:active{transform:translateY(2px)}
+ @media(prefers-reduced-motion:reduce){i{animation:none}}
+ </style><main><article><h1>DEFEAT</h1>
+ <div class="stage"><img src="art/menus/defeat.png" alt=""><canvas width="320" height="160"></canvas></div>
+ <aside><b>${safe(CAT)}</b>“${safe(S.line)}”</aside>
+ <section><h2>RUN TOTALS<span>KEPT IN FULL</span></h2>
+ <div class="money"><div><b>£${S.cash}</b>Cash</div><div><b>${S.gm}</b>Genetic material</div><div><b>+${S.xp}</b>XP</div></div>
+ <div class="level pixel">LV ${levelOf(BANK.xp).l}<div class="bar"><i style="--start:${S.levels?0:pct(S.start)}%;--end:${pct(S.fill)}%"></i></div>${pct(S.fill)}%</div>
+ <h2>FIELD TEAM<span>${all?'RETIRED TO BREED':'RUN COMPLETE'}</span></h2>
+ <div class="team" style="grid-template-columns:repeat(${Math.max(1,S.rows.length)},1fr)">${S.rows.map(r=>`<div class="pet"><strong>${safe(r.name)}</strong><small>${safe(({FELL:'Fell',READY:'Ready',RETIRED:'Retired',FERAL:'Feral'})[r.out]||r.out)}</small></div>`).join('')}</div>
+ <p>${all?'The whole team is back at the lab.':'Fallen animals return to the lab to breed.'}</p>
+ ${S.hl.map(h=>`<div class="event"><b>${safe(h[0])}</b><strong>${safe(h[1])}</strong></div>`).join('')}
+ </section></article><footer><button type="button">${safe(S.button)} &gt;</button></footer></main>`
+ ui.querySelectorAll('.pet').forEach((el,j)=>{if(S.rows[j].pic)el.prepend(S.rows[j].pic)})
+ ui.querySelectorAll('.event').forEach((el,j)=>{if(S.hl[j][2])el.lastChild.before(S.hl[j][2])})
+ const g=ui.querySelector('.stage canvas').getContext('2d'),cat=document.createElement('canvas')
+ cat.width=cat.height=48;g.imageSmoothingEnabled=false
+ let frame=0,closed=false,timer
+ function paint(){
+  if(!host.isConnected){clearInterval(timer);return}
+  g.clearRect(0,0,320,160)
+  g.fillStyle='#100921aa';g.beginPath();g.ellipse(75,140,46,6,0,0,7);g.fill()
+  portrait(cat,'Onyx',0,Math.floor(frame/6)%6);g.drawImage(cat,19,35,112,112)
+  g.fillStyle='#c2bbe2'
+  for(let j=0;j<3;j++)if(still||frame%72>7*j)g.fillRect(91+8*j,30,4,4)
+  for(let j=0;j<74;j++){
+   const y=(j*53+frame*(5+j%4))%168,x=(j*73+400-y*.32)%330
+   g.fillStyle=j%3?'#becaff63':'#9583f254'
+   for(let k=0;k<3;k++)g.fillRect(Math.round(x)-k,y+2*k,1,2)
+   if(y>124&&j%3===0)g.fillRect(Math.round(x)-5,y,8,1)
+  }
+  frame++
+ }
+ paint();if(!still)timer=setInterval(paint,50)
+ titleCleanup=()=>clearInterval(timer)
+ $('#again').onclick=ui.querySelector('button').onclick=()=>{if(closed)return;closed=true;clearInterval(timer);done()}
+}
+
 function debriefScreen(S,done){
+ if(!S.won)return defeatScreen(S,done);
  scr('<div id="debrief"><canvas id="dbc" role="img" aria-label="'+(S.won?'Victory':'Defeat')+'. Run debrief."></canvas><button id="again" type="button">'+esc(S.button)+'</button></div>');
  const cv=$('#dbc'),g=cv.getContext('2d'),F=448/863,PXF='"Press Start 2P",monospace',ink='#301832',cream='#fff3d8',t0=performance.now();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,clamp=x=>Math.max(0,Math.min(1,x));
@@ -2885,6 +3039,102 @@ function levelUps(done){
   if(hit(x,y,[60,572,220,30]))next()};
  sync();paint()}
 const LVUP_LINES=['It has learned something. I taught it, obviously.','Growth. Under my supervision, naturally.','Choose carefully. It can only hold so much in that head.','A new trick. Do try to use it before it dies.','Look at it. Almost competent.','Education is wasted on the stupid, but here we are.'];
+/* Battle victory screen (Marley's Battle-Victory kit, 2026-12-20) */
+window.showBattleSpoils=function(data,next){
+ const {lp,lg,due,fee,mob,drop,born,squad,lost,xp,cash,gm,portrait,stats}=data
+ const net=lp+due-fee, money=n=>(n<0?'−':'+')+'£'+Math.abs(n)
+ const safe=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+ const dlg=document.createElement('dialog')
+ dlg.setAttribute('aria-label','Battle victory and loot')
+ dlg.style.cssText='background:#120e21;border:0;padding:0;margin:auto;width:min(100vw,480px);height:100dvh;max-width:100%;max-height:100%;overflow:hidden;color:#fff3d8'
+ const host=document.createElement('div');dlg.append(host);const ui=host.attachShadow({mode:'open'})
+ const path='art/victory/'
+ const pending=squad.some(a=>a.pend>0)
+ ui.innerHTML=`<style>
+ :host{display:block;container-type:inline-size;font:15px/1.25 system-ui,sans-serif;color:#fff3d8;background:#130e22;text-align:left;letter-spacing:normal}
+ *{box-sizing:border-box}
+ main{height:100dvh;display:flex;flex-direction:column;max-height:100dvh;background:linear-gradient(#241331,#120e21)}
+ .scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#775a89 #120e21;flex:1}
+ h1,h2,b,button,.pix{font:normal 2.7cqw/1.45 'Press Start 2P',monospace;margin:0}
+ h1{display:flex;justify-content:center;gap:4cqw;align-items:center;font-size:8.4cqw;color:#ffe593;text-shadow:0 1cqw #c56925,0 1.8cqw #120e21;background:#301040;padding:4cqw 0 2cqw;line-height:1.2}
+ h1:before,h1:after{content:'';width:10cqw;height:5cqw;background:linear-gradient(#ffb632 0 35%,transparent 35% 52%,#ffb632 52%);clip-path:polygon(0 0,100% 0,100% 100%,45% 100%)}
+ h1:after{transform:scaleX(-1)}
+ .stage{position:relative;background:#300f42;aspect-ratio:2;overflow:hidden}
+ .art,.fx{position:absolute;width:100%;height:100%;image-rendering:pixelated}
+ .art{mask-image:linear-gradient(transparent,#000 14%)}
+ .pay{display:grid;grid-template-columns:1fr 1.25fr 1fr;background:#281c39;border-block:3px solid #cf9055;text-align:center;padding:3cqw 0}
+ .pay>div+div{border-left:2px solid #59416b}
+ .pay b{display:block;font-size:5cqw;color:#ffcc54}
+ .pay small{font-size:3.45cqw;font-weight:600;color:#e5d8ef}
+ .pay div:nth-child(2) b{color:#65e3f8}.pay div:last-child b{color:#deafff}
+ .body{padding:0 4cqw 3cqw}
+ .tally{margin:3cqw 0;color:#dacbe6;font-size:3.8cqw;line-height:1.5}
+ .line,h2{display:flex;justify-content:space-between;align-items:baseline;gap:2cqw}
+ .line span{overflow-wrap:anywhere}.line strong{white-space:nowrap;color:#ffe593}
+ .fee strong{color:#ff999c}
+ .gear{display:flex;align-items:center;gap:3cqw;border:2px solid #9963ba;box-shadow:inset 0 0 0 2px #301832;background:linear-gradient(105deg,#4b2965,#281c39);padding:3cqw;margin:3cqw 0;animation:pop .4s .3s backwards}
+ .gear img{width:20cqw;image-rendering:pixelated;filter:drop-shadow(0 3px #160d24)}
+ .gear b{display:block;font-size:3.65cqw;margin:1.5cqw 0;color:#fff3d8}
+ .gear .pix{font-size:2.3cqw;color:#e4b3ff}
+ .gear div{font-size:3.65cqw;color:#e9dff3}
+ h2{color:#ffce6b;margin:4cqw 0 2cqw;font-size:3cqw}h2 span{color:#8ce9c3;font-size:2.45cqw}
+ .team{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1.5cqw}
+ .pet{background:#271c39;border-bottom:3px solid #57456b;text-align:center;padding:1.5cqw 0;min-width:0;position:relative}
+ .pet canvas{width:17cqw;max-width:100%;display:block;margin:auto;image-rendering:pixelated}
+ .pet strong{display:block;overflow-wrap:anywhere;font-size:3.55cqw}
+ .pet small{color:#a5f6da;font-size:3.1cqw}
+ .bar{height:1.4cqw;background:#100d1b;margin:1.5cqw 2cqw .7cqw}
+ .bar i{display:block;height:100%;background:#57d6a5;transform-origin:left;animation:grow .65s backwards}
+ em{position:absolute;right:1cqw;top:.5cqw;color:#ffe593;font: bold 5cqw system-ui;text-shadow:1px 2px #301832}
+ p{margin:3cqw 0 0;color:#d4c6e8;font-size:3.7cqw;overflow-wrap:anywhere}p b{color:#ffce6b}
+ footer{background:#20142d;padding:3cqw 4cqw max(3cqw,env(safe-area-inset-bottom));border-top:2px solid #53435d}
+ button{width:100%;height:13cqw;min-height:45px;background:#ffb632;color:#24132a;border:2px solid #120e21;box-shadow:inset 0 4px #ffe593,inset 0 -5px #d77624;font-size:3.6cqw;cursor:pointer;touch-action:manipulation}
+ button:active{transform:translateY(2px)}
+ @keyframes pop{from{opacity:0;transform:translateY(8px)}}@keyframes grow{from{transform:scaleX(0)}}
+ @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+ </style><main><div class="scroll"><h1>VICTORY</h1>
+ <div class="stage"><img class="art" alt="" src="${path}chest.png"><canvas class="fx" width="320" height="160"></canvas></div>
+ <div class="pay"><div><b style="${net<0?'color:#ff999c':''}">${money(net)}</b><small>Net cash</small></div><div><b>+${lg}</b><small>Genetic material</small></div><div><b>+${xp}</b><small>Win XP</small></div></div>
+ <div class="body">
+ ${due||fee?`<div class="tally"><div class="line">Battle cash<strong>+£${lp}</strong></div>
+ ${due?`<div class="line">Piggy bank<strong>+£${due}</strong></div>`:''}
+ ${fee?`<div class="line fee"><span>Protection money · ${mob.map(a=>safe(a.name)).join(', ')}</span><strong>−£${fee}</strong></div>`:''}</div>`:''}
+ ${drop?`<div class="gear"><img src="${path}${safe(drop.id)}.png" alt=""><div><div class="pix">GEAR SENT HOME</div><b>${safe(drop.n)}</b>${safe(drop.d)}</div></div>`:''}
+ <h2>FIELD TEAM<span>AFTER HEALING</span></h2><div class="team" style="--n:${squad.length}">${squad.map(a=>{
+ const mx=stats(a).hp
+ return `<div class="pet"><canvas width="48" height="48"></canvas>${a.pend?'<em aria-label="Level up">↑</em>':''}<strong>${safe(a.name)}</strong><div class="bar"><i style="width:${Math.min(100,100*a.hpNow/mx)}%"></i></div><small>${a.hpNow}/${mx} HP</small></div>`}).join('')}</div>
+ ${lost.length?`<p>Back at the lab for breeding · ${lost.map(safe).join(', ')}</p>`:''}
+ ${born.map(html=>'<p>'+html+'</p>').join('')}
+ </div></div><footer><div class="pix" style="text-align:center;color:#e0cdec;margin:0 0 2.5cqw">RUN TOTAL &nbsp; £${cash} &nbsp; ${gm} GM</div><button type="button">${pending?'LEVEL UP':'CARRY ON'} &gt;</button></footer></main>`
+ const nx=document.createElement('button');nx.id='nx';nx.type='button';host.append(nx)   // unrendered twin of the button, for bots
+ document.body.append(dlg);dlg.showModal()
+ const fx=ui.querySelector('.fx').getContext('2d'),pets=ui.querySelectorAll('.pet canvas')
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches
+ const onyx=document.createElement('canvas');onyx.width=onyx.height=48
+ let closed=false,frame=0
+ function paint(){
+  if(closed||!dlg.isConnected)return
+  fx.clearRect(0,0,320,160);fx.imageSmoothingEnabled=false
+  portrait(onyx,'Onyx',0,Math.floor(frame/3)%6)
+  fx.drawImage(onyx,7,41,104,104)
+  pets.forEach((c,i)=>portrait(c,squad[i],0,Math.floor(frame/3+i)%6))
+  for(let j=0;j<18;j++){
+   fx.fillStyle=['#ffe593','#ff999c','#65e3f8'][j%3]
+   fx.fillRect((j*71+Math.round(Math.sin(frame/5+j)*5)+8)%320,(j*37+frame*2)%160,2+j%3,3)
+  }
+  for(const [j,x,y] of [[0,145,69],[1,222,54],[2,269,75],[3,190,88]]){
+   const r=Math.round(3+3*Math.sin(frame/3+j*2));fx.fillStyle='#fffbd8'
+   fx.fillRect(x-r,y,r*2+1,1);fx.fillRect(x,y-r,1,r*2+1)
+  }
+  frame++
+ }
+ paint();const timer=still?0:setInterval(paint,80)
+ function finish(){if(closed)return;closed=true;clearInterval(timer);dlg.close();dlg.remove();next()}
+ dlg.oncancel=e=>{e.preventDefault();finish()}
+ ui.querySelector('button').onclick=finish
+ nx.onclick=finish
+}
+
 function finishBattle(){
  RUN.squad.forEach(a=>{const u=B.units.find(x=>x.a===a);if(u&&!u.dead)a.hpNow=u.hp});
  RUN.squad=RUN.squad.filter(a=>!a.dead);
@@ -2897,7 +3147,9 @@ function finishBattle(){
  say('win',{},true);
  RUN.squad.forEach(a=>{const mx=baseStats(a).hp;a.hpNow=Math.min(mx,a.hpNow+Math.ceil(mx*(a.flags.worms?.25:hasTech('sickbay')?.75:.5)))});
  const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);k.bd=BANK.day;BANK.den.push(k);saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
- setTimeout(()=>{const p=$('#panel');if(!p)return;p.className='won';p.innerHTML=`<h2 style="font-size:12px">Victory</h2><p>Loot: £${lp} and ${lg} Genetic Material. Every animal you lost went back to the lab to breed.</p>${due?`<p>The piggy bank pays out £${due}.</p>`:''}${fee?`<p>${esc(mob.map(a=>a.name).join(' and '))} takes £${fee} protection money.</p>`:''}${drop?`<p>They dropped gear: <b>${esc(drop.n)}</b>. It is in the gear box at home.</p>`:''}${born.map(b=>`<p>${b}</p>`).join('')}<div class="row"><button class="btn" id="nx" type="button">Carry on</button></div>`;$('#nx').onclick=()=>{levelUps(()=>rewardScreen())}},1400)}
+ const victoryData={cash:RUN.pounds,gm:RUN.gm,lp,lg,due,fee,mob,drop,born,squad:RUN.squad,lost:B.units.filter(u=>u.a&&u.a.dead).map(u=>u.a.name),xp:XP_AWARD[B.nd.type==='tough'?'hard':'win'],portrait,stats:baseStats};
+ const battle=B;
+ setTimeout(()=>{if(B===battle&&$('#panel'))window.showBattleSpoils(victoryData,()=>levelUps(()=>rewardScreen()))},1400)}
 
 function playerTurn(u,preMoved){return new Promise(res=>{B.turn={u,moved:preMoved,acted:false,mode:'idle',ab:null,targets:[],prev:null,busy:false,res};B.turn.reach=u.st.rooted?new Map():reach(u,movOf(u));renderPanel()})}
 function endPlayerTurn(){const T=B.turn;if(!T)return;T.u.went=true;B.turn=null;renderPanel();T.res()}
