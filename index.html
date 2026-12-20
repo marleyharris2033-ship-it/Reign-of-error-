@@ -492,9 +492,11 @@ const AB={
  siton:{n:'Sit On It',cd:3,d:'A light hit, and the target cannot move for 2 turns.'},
  brace:{n:'Brace',cd:3,d:'+4 Defence until its next turn, and anything that hits it takes 1.'},
  lastorders:{n:'Last Orders',cd:3,d:'Damage equal to its own Defence, ignoring the target\'s Defence.'},
+ bellybump:{n:'Belly Bump',cd:3,d:'Hit every enemy next to you for half damage and shove each back a tile.'},
+ toughit:{n:'Tough It Out',cd:4,d:'Heal 4 and shake off poison and bleeding.'},
  charge:{n:'Doorman\'s Charge',cd:3,d:'Run up to 4 tiles in a straight line, hit the first enemy and shove it 2.'},
 };
-const LMOVES={brawler:['binlid','suplex','windmill','kneecap','roid','comeat'],slinger:['brick','dogbag','nappy','headshot','bottles','trolley'],stalker:['backstab','hitrun','slit','nutshot','finish','vanish'],quack:['lick','juju','bones','holy','blood','wake'],bouncer:['nottonight','shield','siton','brace','lastorders','charge']};
+const LMOVES={brawler:['binlid','suplex','windmill','kneecap','roid','comeat'],slinger:['brick','dogbag','nappy','headshot','bottles','trolley'],stalker:['backstab','hitrun','slit','nutshot','finish','vanish'],quack:['lick','juju','bones','holy','blood','wake'],bouncer:['siton','brace','lastorders','charge','bellybump','toughit']};
 /* Animal levels (Marley 2026-12-20: XP from every battle, the same for every survivor, double for a tough fight or a boss; each level = pick 1 of 3 moves; four learned moves, a fifth swaps).
    The amounts, the curve and the cap are PROVISIONAL (Claude's). */
 const AXP={win:10,hard:20},ALV_CAP=10,MOVE_SLOTS=4,axpNeed=l=>10*l;
@@ -2536,7 +2538,8 @@ function targetsFor(u,ab){
   case'lob':return en.filter(o=>man(o,u)<=4&&!tile(o.x,o.y).line).map(o=>({x:o.x,y:o.y,u:o}));
   case'binlid':case'kneecap':case'backstab':case'hitrun':case'slit':case'nutshot':case'finish':case'siton':case'lastorders':case'nottonight':return adjE.map(o=>({x:o.x,y:o.y,u:o}));
   case'suplex':return adjE.filter(o=>!perk(o,'balance')&&!o.flags.arse&&!TR(o).boss&&canEnd(2*u.x-o.x,2*u.y-o.y,o)&&!unitAt(2*u.x-o.x,2*u.y-o.y)).map(o=>({x:o.x,y:o.y,u:o}));
-  case'windmill':return adjE.length?[{x:u.x,y:u.y,self:true}]:[];
+  case'windmill':case'bellybump':return adjE.length?[{x:u.x,y:u.y,self:true}]:[];
+  case'toughit':return u.hp<u.s.hp||u.st.poison||u.st.bleed?[{x:u.x,y:u.y,self:true}]:[];
   case'roid':case'brace':case'vanish':case'bones':return[{x:u.x,y:u.y,self:true}];
   case'comeat':return en.some(o=>man(o,u)<=3)?[{x:u.x,y:u.y,self:true}]:[];
   case'bottles':return en.some(o=>man(o,u)<=4)?[{x:u.x,y:u.y,self:true}]:[];
@@ -2576,6 +2579,8 @@ async function doAbility(u,ab,tg){
   case'binlid':{const t=tg.u;ftext(t.x,t.y-.5,'CLANG','#cfd3dc',TS*.36);const hit=await strike(u,t);if(hit&&!t.dead)addSt(t,'rooted',1);B.log=`${n} bashes ${t.name} with a bin lid. It is going nowhere.`;break}
   case'suplex':{const t=tg.u,bx=2*u.x-t.x,by=2*u.y-t.y;await lunge(u,t);ftext(u.x,u.y-.5,'SUPLEX','#ffd23a',TS*.36);t.z=TS*.9;t.x=bx;t.y=by;await wait(260);t.z=0;B.shake=8;await strike(u,t,{mult:1.5,sure:true});if(!t.dead)await arrive(t);B.log=`${n} throws ${t.name} over its head.`;break}
   case'windmill':{setClip(u,3);ftext(u.x,u.y-.5,'WINDMILL','#ffd23a',TS*.3);for(const o of foes(u).filter(o=>man(o,u)===1)){if(u.dead)break;await strike(u,o)}B.log=`${n} spins with everything out. Everyone nearby is hit.`;break}
+  case'bellybump':{setClip(u,3);ftext(u.x,u.y-.5,'BELLY BUMP','#ffd23a',TS*.3);B.shake=7;for(const o of foes(u).filter(o=>man(o,u)===1)){if(u.dead)break;const dx=o.x-u.x,dy=o.y-u.y;const hit=await strike(u,o,{mult:.5});if(hit&&!o.dead)await push(o,dx,dy,u)}B.log=`${n} leads with the stomach. Everyone nearby goes back a tile.`;break}
+  case'toughit':{setClip(u,3);u.st.poison=0;u.st.bleed=0;ftext(u.x,u.y-.4,'toughs it out','#c2bbe2',TS*.28);await heal(u,4);B.log=`${n} decides it is fine, actually. Heals 4, no more poison or bleeding.`;await wait(200);break}
   case'kneecap':{const t=tg.u;const hit=await strike(u,t);if(hit&&!t.dead){t.st.knee=2;ftext(t.x,t.y-.4,'-2 MOV','#ff9a3a',TS*.26)}B.log=`${n} goes for ${t.name}'s knees.`;break}
   case'roid':{setClip(u,3);u.st.roid=3;ftext(u.x,u.y-.4,'ROID RAGE','#ff5a5a',TS*.34);B.shake=5;B.log=`${n} is suddenly all veins. +3 Attack, -2 Defence.`;await wait(300);break}
   case'comeat':{setClip(u,3);u.taunting=true;ftext(u.x,u.y-.4,'COME AT ME','#ffd23a',TS*.32);for(const o of foes(u).filter(o=>man(o,u)<=3)){o.taunt=u;ftext(o.x,o.y-.3,'!','#ff5a5a',TS*.4)}B.log=`${n} invites everyone nearby to have a go.`;await wait(300);break}
@@ -2838,7 +2843,7 @@ function renderPanel(){
  if(!B.log&&!T.moved&&!T.acted)$('#log').textContent=me.st.rooted?`${me.name} is stunned and can't move this turn.`:`${me.name}'s turn. Tap a blue tile to move, or tap a move to read what it does.`;
 }
 /* Every move is tap to read, then confirm: a move with a target is confirmed by tapping the target, a move without one by tapping its key again. */
-const NOTARGET=id=>['hiss','shriek','honk','windmill','roid','comeat','bottles','vanish','bones','brace'].includes(id);
+const NOTARGET=id=>['hiss','shriek','honk','windmill','roid','comeat','bottles','vanish','bones','brace','bellybump','toughit'].includes(id);
 function btn(id){const T=B.turn;if(!T||T.busy)return;
  if(id==='more'){B.hudPage=(B.hudPage||0)+1;renderPanel();return}
  if(id==='cancel'){T.mode='idle';T.ab=null;T.targets=[];B.log='';renderPanel();return}
