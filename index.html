@@ -1820,7 +1820,7 @@ function rewardScreen(second,left){
 /* ---- Domination XP, allies and research: the first milestone of Marley's Seven Continents Campaign document ----
    XP awards, level titles, one Tech Point a level plus one every ten, banked until The Landlord opens research, and the
    Landlord's lines are the document's. The XP curve and the two first upgrades' sizes and prices are provisional. */
-const XP_AWARD={kill:5,win:25,hard:50,breed:20,mutation:50,species:100,ally:150,alpha:250,continent:1000};
+const XP_AWARD={kill:5,win:25,hard:100,breed:20,mutation:50,species:100,ally:150,alpha:250,continent:1000};   // hard win was 50 in Marley's document; Marley 2026-12-20 03:56 asked for more, the 100 is Claude's
 const XP_WHY={kill:'Enemies defeated',win:'Battles won',hard:'Hard battles won',breed:'Breeding',mutation:'Mutations discovered',species:'Species discovered',ally:'Ally recruited',alpha:'Alpha defeated'};
 /* Marley 2026-12-19 22:23: level cap 50 (was 100) and slower levelling; the document's titles are spread over 50 levels */
 const LEVEL_CAP=50,TITLES=[[1,'Domestic Nuisance'],[3,'Local Menace'],[5,'Garden Dictator'],[10,'Suburban Warlord'],[15,'Regional Tyrant'],[20,'Continental Threat'],[25,'International Bastard'],[30,'Supreme Overlord'],[35,'Biological Catastrophe'],[40,'Enemy of Humanity'],[45,'Emperor of Earth'],[50,'? ? ?']];
