@@ -1076,7 +1076,10 @@ function animalCard(a,extra=''){const s=baseStats(a);const sx=a.sex==='M'?'♂':
 
 function rollFoes(F,i,rg){const R_=REGIONS[rg||0],COST=R_.cost(),NEW=R_.first();const out=[];let b=F.budget;const slots=shuffle(F.slots.slice());if(F.boss){out.push([R_.boss,...F.bossAt]);if(R_.boss==='keith')out.push(['darren',F.bossAt[0]-1,F.bossAt[1]+1],['darrel',F.bossAt[0]+1,F.bossAt[1]+1])}let first=!F.boss;
  while(b>0&&slots.length){const opts=Object.keys(COST).filter(k=>COST[k]<=b&&(!first||NEW.includes(k))&&!(i===0&&COST[k]>2));if(!opts.length)break;const k=pick(opts);first=false;b-=COST[k];out.push([k,...slots.pop()])}
+ /* Marley 2026-12-20: sewer fights felt easy with 2 enemies against 4, so every Underground fight fields at least SEWER_MIN; the extras are the cheap ones */
+ if(rg===1&&!F.boss){const cheap=Object.keys(COST).filter(k=>COST[k]===1),extra=shuffle([[3,2],[6,1],[2,1],[5,2]]);while(out.length<SEWER_MIN){const sl=slots.length?slots.pop():extra.pop();if(!sl)break;out.push([pick(cheap),...sl])}}
  return out}
+const SEWER_MIN=4;
 /* Stray prices in GM, times stars; hybrids +9. Tripled on Marley's say (2026-12-19): one fight used to pay for almost any stray. */
 const RCOST={dog:6,cat:6,rat:3,pigeon:3,newt:6,raccoon:9,goose:12,fox:12,bat:6,toad:6,mole:9,terrapin:12};
 const HYBRID_CHANCE=.04;
