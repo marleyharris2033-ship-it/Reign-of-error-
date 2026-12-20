@@ -16,6 +16,6 @@ for f in sorted(glob.glob(kit+'/ui/*.png')):
     hsv=np.array(Image.fromarray(np.ascontiguousarray(ms)).convert('HSV')).astype(int);teal=((hsv[...,0]>105)&(hsv[...,0]<150)&(hsv[...,1]>90)).reshape(-1)
     o=snap(ms,list(range(len(px.PALETTE))));v=hsv[...,2].reshape(-1);lit=teal&(v>=125);dim=teal&~lit   # bright teal (the button, the tube) goes to mint, dark glass to pine
     if lit.any():o[lit]=snap(ms.reshape(-1,3)[lit].reshape(-1,1,3),TEAL[2:4])
-    if dim.any():o[dim]=snap(ms.reshape(-1,3)[dim].reshape(-1,1,3),[TEAL[0],TEAL[1],TEAL[4]])
+    if dim.any():o[dim]=snap(ms.reshape(-1,3)[dim].reshape(-1,1,3),[TEAL[0],TEAL[4]])   # one solid dark green for the glass (Marley 2026-12-20: "just make it one solid colour the darker green")
     Image.fromarray(o.reshape(h,w,3)).save(out+os.path.basename(f))
 print(sorted(os.listdir(out)))

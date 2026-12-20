@@ -1821,7 +1821,7 @@ function eventScreen(nd){
  const give=i=>{if(phase!=='give'||!cands[i])return;const a=cands[i],it=supply;useSupply(it,a);done(a.name+' gets the '+it.n+'.')};
  ev.opts.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.disabled=!ok[k];b.textContent=o.n+'. '+o.d;b.onclick=()=>choose(k);$('#evopts').appendChild(b)});
  const pics=new Map(),sprite=a=>{if(!pics.has(a))pics.set(a,spriteCanvas(a));return pics.get(a)};
- function paint(){if(gone)return;if(!cv.isConnected){gone=true;return}g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;const now=performance.now();
+ function paint(){if(gone)return;if(!cv.isConnected){gone=true;return}{const k=fitCanvas(cv,320,620);g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false;const now=performance.now();
   pic('shell',0,0);pic('pic-'+ev.id,16,42);pic('glass',0,0);if(!still)pic('sweep',16,45+(now/1000*53)%135);
   {const im=A['signal-strip'];if(im.complete&&im.naturalWidth)g.drawImage(im,(still?0:Math.floor(now/6280*32)%32)*176,0,176,16,26,11,176,16)}
   text('FIELD COMMS',53,16,C.mint,7);text('ENCOUNTER',290,16,C.paper,7,'right');fit(ev.n,160,193,C.gold,11,280,'center');
@@ -2839,6 +2839,8 @@ const learnable=a=>(LMOVES[a.cls]||[]).filter(m=>!(a.learn||[]).includes(m)&&!CL
 /* Combat Academy (Marley's Combat-Academy kit, 2026-12-20): one screen per pending level, pick 1 of 3 moves from the class; with four
    already learned, a second screen asks which one goes. Layout is the kit's START-HERE.txt on a 340 x 650 canvas at 2x; art/academy/*.png
    are the kit's pieces on the palette (art-bible/academy.py). Tap a card to highlight it, then the big button. Hidden buttons mirror it. */
+/* Canvas screens draw at the phone's real pixel size (CSS width x devicePixelRatio) so text is not stretched and blurred (Marley 2026-12-20). Returns the scale. */
+function fitCanvas(cv,W,H){const r=cv.getBoundingClientRect(),w=Math.max(W,Math.round(r.width*(window.devicePixelRatio||1)));if(cv.width!==w){cv.width=w;cv.height=Math.round(w*H/W)}return w/W}
 const ACAD_ART={},ACAD_FILES=['shell','level-idle','level-selected','replace-idle','replace-selected'];
 function levelUps(done){
  const a=RUN&&RUN.squad.find(a=>!a.dead&&a.pend>0);if(!a)return done();
@@ -2853,26 +2855,26 @@ function levelUps(done){
  const text=(t,x,y,c,size,al)=>{g.font=size+"px 'Press Start 2P'";g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(t,Math.round(x),Math.round(y+size))};
  const fit=(t,x,y,c,size,max,al)=>{g.font=size+"px 'Press Start 2P'";while(size>5&&g.measureText(t).width>max){size--;g.font=size+"px 'Press Start 2P'"}text(t,x,y,c,size,al)};
  const wrap=(t,n)=>{const out=[];let cur='';for(const w of String(t).split(' ')){if((cur+' '+w).trim().length>n&&cur){out.push(cur);cur=w}else cur=(cur+' '+w).trim()}if(cur)out.push(cur);return out};
- const effect=(id,max)=>{let L=wrap(AB[id].d,40),size=7;if(L.length>max){L=wrap(AB[id].d,47);size=6}return{L:L.slice(0,max),size}};
+ const effect=(id,max)=>{for(const [n,size] of [[35,8],[40,7],[47,6]]){const L=wrap(AB[id].d,n);if(L.length<=max||size===6)return{L:L.slice(0,max),size}}};
  const cdText=id=>id==='wake'?'ONCE A FIGHT':AB[id].cd?AB[id].cd+'T COOLDOWN':'NO COOLDOWN';
- const sprite=spriteCanvas(a),onyxLines=wrap(line,28).slice(0,3);
+ const sprite=spriteCanvas(a),onyxLines=wrap(line,27).slice(0,3);
  const rows=()=>mode==='pick'?pool:myLearn(a),rowH=()=>mode==='pick'?82:62,top=()=>{const n=rows().length,full=mode==='pick'?3:4;return 271+Math.round((full-n)*rowH()/2)};
  const leave=()=>{gone=true;cancelAnimationFrame(raf)},next=()=>{if(locked)return;locked=true;leave();saveBank(BANK);levelUps(done)};
  const sync=()=>{$('#lvup h2').textContent=mode==='pick'?'Level '+lv:'Four moves already';const o=$('#lvopts');o.innerHTML='';rows().forEach((m,k)=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=AB[m].n+'. '+AB[m].d;b.onclick=()=>{sel=k;confirm()};o.appendChild(b)});const k=$('#lvskip');k.textContent=mode==='pick'?'Learn nothing':'Keep the old ones';k.onclick=next};
  function confirm(){if(locked||sel<0)return;
   if(mode==='pick'){const id=pool[sel];if(myLearn(a).length>=MOVE_SLOTS){incoming=id;mode='swap';sel=-1;sync();return}a.learn.push(id);next();return}
   a.learn[a.learn.indexOf(myLearn(a)[sel])]=incoming;next()}
- function paint(){if(gone)return;if(!cv.isConnected){gone=true;return}g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;const now=performance.now(),R=rows(),h=rowH(),y0=top(),P=mode==='pick';
+ function paint(){if(gone)return;if(!cv.isConnected){gone=true;return}{const k=fitCanvas(cv,340,650);g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false;const now=performance.now(),R=rows(),h=rowH(),y0=top(),P=mode==='pick';
   pic('shell',0,0);text('COMBAT ACADEMY',170,44,C.mint,8,'center');fit(P?'LEVEL UP!':'REPLACE A MOVE',170,62,C.gold,18,300,'center');
   g.drawImage(sprite,26,112,52,52);fit(a.name,100,119,C.paper,10,140);text(CL[a.cls].n.toUpperCase(),100,141,C.mint,8);
   text('LV '+String(lv).padStart(2,'0'),306,119,C.gold,9,'right');{const n=myLearn(a).length;text(n+'/'+MOVE_SLOTS+' MOVES',306,141,n>=MOVE_SLOTS?C.red:C.paper,8,'right')}
-  if(P){if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,(still?0:Math.floor(now/160)%6)*48,0,48,48,26,182,48,48);text(CAT.toUpperCase(),85,185,C.gold,8);onyxLines.forEach((t,i)=>text(t,85,200+i*12,C.paper,7))}
+  if(P){if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,(still?0:Math.floor(now/160)%6)*48,0,48,48,26,182,48,48);text(CAT.toUpperCase(),85,185,C.gold,8);onyxLines.forEach((t,i)=>text(t,85,200+i*13,C.paper,8))}
   else{text('NEW',26,185,C.mint,9);fit(AB[incoming].n,62,185,C.paper,9,150);text(cdText(incoming),314,186,C.mint,7,'right');const E=effect(incoming,3);E.L.forEach((t,i)=>text(t,26,203+i*11,C.paper,E.size))}
   text(P?'CHOOSE A NEW MOVE':'WHICH MOVE GOES?',170,251,C.paper,9,'center');
   R.forEach((m,i)=>{const y=y0+i*h,on=i===sel;pic((P?'level-':'replace-')+(on?'selected':'idle'),12,y);fit(AB[m].n,29,y+(P?11:8),on?C.gold:C.paper,10,170);text(cdText(m),310,y+(P?13:10),C.mint,7,'right');
-   const E=effect(m,P?4:3);E.L.forEach((t,j)=>text(t,29,y+(P?30:24)+j*(P?11:10),C.lilac,E.size))});
+   const E=effect(m,P?4:3);E.L.forEach((t,j)=>text(t,29,y+(P?30:24)+j*(P?11:10),C.paper,E.size))});
   {const lab=sel<0?(P?'PICK A MOVE':'PICK ONE TO FORGET'):P?'LEARN '+AB[pool[sel]].n.toUpperCase():AB[R[sel]].n.toUpperCase()+' > '+AB[incoming].n.toUpperCase();fit(lab,170,540,sel<0?'#2b6b45':C.ink,11,290,'center')}
-  text(P?'LEARN NOTHING':'KEEP CURRENT MOVES',170,583,C.lilac,8,'center');
+  text(P?'LEARN NOTHING':'KEEP CURRENT MOVES',170,583,C.paper,8,'center');
   raf=requestAnimationFrame(paint)}
  const hit=(x,y,[q,w,e,r])=>x>=q&&y>=w&&x<q+e&&y<w+r;
  cv.onclick=ev=>{const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)*340/r.width,y=(ev.clientY-r.top)*650/r.height,R=rows(),h=rowH(),y0=top();
