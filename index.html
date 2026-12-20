@@ -501,7 +501,7 @@ const AB={
 const LMOVES={brawler:['binlid','suplex','windmill','kneecap','roid','comeat'],slinger:['brick','dogbag','nappy','headshot','bottles','trolley'],stalker:['backstab','hitrun','slit','nutshot','finish','vanish'],quack:['lick','juju','bones','holy','blood','wake'],bouncer:['siton','brace','lastorders','charge','bellybump','toughit']};
 /* Animal levels (Marley 2026-12-20: XP from every battle, the same for every survivor, double for a tough fight or a boss; each level = pick 1 of 3 moves; four learned moves, a fifth swaps).
    The amounts, the curve and the cap are PROVISIONAL (Claude's). */
-const AXP={base:6,act:6,ko:2,koMax:3,hard:2},ALV_CAP=10,MOVE_SLOTS=4,axpNeed=l=>20*l;
+const AXP={base:6,act:6,ko:2,koMax:3,hard:2,region:1.1},ALV_CAP=10,MOVE_SLOTS=4,axpNeed=l=>20*l;
 const alv=a=>a.lv||1;
 /* Learned moves belong to a class. After a change of class at home the old class's moves are kept but can't be used until it changes back (Claude's call, provisional). */
 const myLearn=a=>(a.learn||[]).filter(m=>AB[m]&&(LMOVES[a.cls]||[]).includes(m));
@@ -2835,7 +2835,8 @@ async function battleLoop(){
  }
  B.cur=null;B.turn=null;renderPanel();await wait(700);finishBattle()}
 function gainXP(a,n){a.xp=(a.xp||0)+n;while(alv(a)<ALV_CAP&&a.xp>=axpNeed(alv(a))){a.xp-=axpNeed(alv(a));a.lv=alv(a)+1;a.pend=(a.pend||0)+1}}
-function animalXP(m){for(const a of RUN.squad){if(!a.dead)gainXP(a,m*(AXP.base+(a.did?AXP.act:0)+AXP.ko*Math.min(AXP.koMax,a.kos||0)));delete a.did;delete a.kos}}   // m = 2 for a tough fight or boss
+function animalXP(m){const rgx=Math.pow(AXP.region,RUN.region||0);   // each region on pays 10% more (Marley 2026-12-20)
+ for(const a of RUN.squad){if(!a.dead)gainXP(a,Math.round(rgx*m*(AXP.base+(a.did?AXP.act:0)+AXP.ko*Math.min(AXP.koMax,a.kos||0))));delete a.did;delete a.kos}}   // m = 2 for a tough fight or boss
 const learnable=a=>(LMOVES[a.cls]||[]).filter(m=>!(a.learn||[]).includes(m)&&!CL[a.cls].abs.includes(m));
 /* Combat Academy (Marley's Combat-Academy kit, 2026-12-20): one screen per pending level, pick 1 of 3 moves from the class; with four
    already learned, a second screen asks which one goes. Layout is the kit's START-HERE.txt on a 340 x 650 canvas at 2x; art/academy/*.png
