@@ -789,7 +789,9 @@ function makeTerrain(i,variant,seed){
    break}}
  return map}
 const EXTRAS=[['line','mower','hydrant','fountain'],['car','trolley','hydrant'],['car','hydrant','trolley'],['fountain','line','mower']];
-const ACT={hydrant:'hydrant',trolley:'trolley',mower:'mower',fountain:'fountain','blue-car':'car','red-car':'car'};
+const ACT={hydrant:'hydrant',trolley:'trolley',mower:'mower',fountain:'fountain','blue-car':'car','red-car':'car',
+ /* sewer scenery (Marley 2026-12-20: "Decide what it does"; all of these effects and numbers are Claude's) */
+ 'sewer-valve':'valve','sewer-drum':'drum','sewer-leak':'leak','sewer-main0':'main','sewer-main1':'main','sewer-loo':'loo','sewer-bags':'bags','sewer-cone':'cone','sewer-crate':'crate','sewer-barrier0':'barrier','sewer-barrier1':'barrier','sewer-lamp':'lamp','sewer-loot':'loot'};
 const actOf=t=>t&&t.t==='o'&&!t.spent&&ACT[t.prop]||null;
 function shuffled(a,random){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a}
 function atlasAt(name,dx,dy,w,h){const k=atlasIndex[name];if(k===undefined||!ATLAS)return;ctx.drawImage(ATLAS,k%16*32,(k>>4)*32,32,32,dx,dy,w,h)}
@@ -1398,7 +1400,8 @@ function homeScreen(){
  const rooms={war:0,recruit:1,records:2,lab:3};
  if(!BANK.tut?.garden&&!BANK.tut?.off)gardenOpen=true;
  gardenHUD=mountOnyxConsole($('#gardenHome'),key=>{
-   if(key in rooms)menuScreen(rooms[key]);
+   if(key==='war')regionSheet(()=>menuScreen(0));   // the console's War Room key skipped the region choice (Marley 2026-12-20: could not reach the sewers)
+   else if(key in rooms)menuScreen(rooms[key]);
    else $(key==='sleep'?'#gardenSleep':'#gardenSettings').showModal();
  },{day:BANK.day,pounds:BANK.pounds,gm:BANK.gm,alert:!BANK.offers.taken,open:gardenOpen,onOpen:v=>gardenOpen=v});
  $('#gardenMusic').onclick=e=>{score.toggle(!score.enabled());e.currentTarget.textContent=score.enabled()?'Music on':'Music off'};
@@ -2324,7 +2327,41 @@ async function fireTick(){const lit=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS
  for(const [x,y] of spread)await ignite(x,y,2)}
 /* a trolley or mower moves from tile to tile: the prop is lifted off one tile and set down on the next */
 function shiftProp(x,y,nx,ny){const t=tile(x,y),n=tile(nx,ny);n.t='o';n.prop=t.prop;n.spent=t.spent;t.t='g';t.prop=null;t.spent=false}
+/* Who a piece of scenery would catch if `a` used it from (ax,ay). The sewer effects and the enemies' choice both read this, so they can't disagree. */
+function sceneryVictims(kind,x,y,a,ax,ay){const dx=Math.sign(x-ax),dy=Math.sign(y-ay),live=B.units.filter(o=>!o.dead&&o!==a);
+ if(['valve','drum','leak','loo','bags'].includes(kind))return live.filter(o=>Math.abs(o.x-x)<=1&&Math.abs(o.y-y)<=1);
+ if(kind==='main'||kind==='hydrant')return live.filter(o=>man(o,{x,y})===1);
+ if(kind==='car')return live.filter(o=>man(o,{x,y})<=2||man(o,{x:x+1,y})<=2);
+ if(kind==='lamp'){const o=unitAt(x+dx,y+dy);return o&&o!==a?[o]:[]}
+ if(kind==='cone'||kind==='trolley'||kind==='mower'){const max=kind==='trolley'?COLS:4;for(let k=1;k<=max;k++){const q=tile(x+dx*k,y+dy*k);if(!q)break;const o=unitAt(x+dx*k,y+dy*k);if(o)return o===a?[]:[o];if(SOLID.has(q.t)||q.t==='w')break}return[]}
+ return[]}
+async function useSewer(a,x,y,kind){const t=tile(x,y),dx=Math.sign(x-a.x),dy=Math.sign(y-a.y),vs=sceneryVictims(kind,x,y,a,a.x,a.y),clear=()=>{t.t='g';t.prop=null;t.spent=false};
+ if(kind==='crate'){clear();ftext(x,y,'SMASH','#e0c080');burst(x,y,['#b8864b','#8a5a2b','#d9a868'],16,3);if(a.side==='p'&&Math.random()<.6){const g=R(4,10);RUN.pounds+=g;header();ftext(x,y+.3,'+£'+g,'#ffd23a')}B.log=`${a.name} smashes the crate.`;return}
+ if(kind==='loot'){clear();burst(x,y,['#ffd23a','#ffb632','#fff3d8'],18,3);if(a.side==='p'){RUN.pounds+=10;header();ftext(x,y,'+£10','#ffd23a',TS*.4);B.log=`${a.name} helps itself to Big Keith's takings.`}return}
+ if(kind==='barrier'){t.hp=(t.hp||2)-1;burst(x,y,['#c8322b','#fff3d8'],8,2);if(t.hp<=0){clear();ftext(x,y,'CRACK','#e0c080');B.log='The barrier gives way.'}else{ftext(x,y,'thunk','#e0c080',TS*.26);B.log='The barrier wobbles. One more hit.'}return}
+ t.spent=true;
+ if(kind==='valve'){ftext(x,y,'HSSSSS','#fff3d8',TS*.44);B.shake=8;burst(x,y,['#fff3d8','#cfd3dc','#8d93a3'],34,5,-.08);B.log='The valve blows. Everything around it is scalded.';await wait(200);for(const o of vs)await hurt(o,3,a);return}
+ if(kind==='drum'){ftext(x,y,'GLUG','#9bd34e',TS*.44);burst(x,y,['#9bd34e','#4fa04a','#173d33'],30,4);B.log='The drum splits. Toxic gas hangs around it for three rounds.';for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const q=tile(x+k,y+j);if(q&&(j||k)&&!(x+k===a.x&&y+j===a.y))q.gas=3}await wait(200);for(const o of vs)gassed(o);return}
+ if(kind==='leak'){ftext(x,y,'SPLURT','#b08a5a',TS*.44);burst(x,y,['#6b4a2a','#b08a5a','#9bd34e'],26,4);B.log='The pipe gives out. The floor around it is slick with something.';for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const q=tile(x+k,y+j);if(q&&(j||k)&&standable(x+k,y+j)&&!(x+k===a.x&&y+j===a.y)){q.wet=true;q.slick=true}}await wait(200);for(const o of vs){o.st.slip=1;ftext(o.x,o.y-.3,'SLIP','#b08a5a',TS*.3)}return}
+ if(kind==='main'){ftext(x,y,'SPLOOSH','#8cc6ea',TS*.46);B.shake=8;burst(x,y,['#8cc6ea','#ffffff','#3f86c2'],40,6);B.log='The water main bursts and shoves everything away from it.';for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){const q=tile(x+k,y+j);if(q){if(q.fire>0)q.fire=0;if(j||k)q.wet=true}}await wait(200);for(const o of vs){await hurt(o,1,a);if(!o.dead)await push(o,o.x-x,o.y-y,a)}return}
+ if(kind==='loo'){ftext(x,y,'FLUSH','#9bd34e',TS*.44);burst(x,y,['#6b4a2a','#9bd34e','#fff3d8'],26,4);B.log='The toilet backs up. Everyone next to it reeks: -2 Attack for two turns.';await wait(200);for(const o of vs)addSt(o,'stink',2);return}
+ if(kind==='bags'){ftext(x,y,'BZZZZ','#120e21',TS*.4);burst(x,y,['#120e21','#301832','#fff3d8'],30,5);B.log='The bin bags burst. Flies everywhere: animals next to them can barely see to hit.';await wait(200);for(const o of vs){o.st.splat=2;ftext(o.x,o.y-.3,'flies','#fff',TS*.24)}return}
+ if(kind==='lamp'){ftext(x,y,'CRASH','#ffb632',TS*.4);B.log='The lamp goes over and the oil catches.';const q=tile(x+dx,y+dy);if(q){q.wet=false;if(q.t==='g')await ignite(x+dx,y+dy,2)}return}
+ if(kind==='cone'){ftext(x,y,'PUNT','#ffb632',TS*.36);B.log='The cone is punted down the tunnel.';t.spent=false;let cx=x,cy=y;for(let k=0;k<4;k++){const nx=cx+dx,ny=cy+dy,q=tile(nx,ny);if(!q)break;const o=unitAt(nx,ny);if(o){ftext(nx,ny,'DONK','#fff',TS*.36);await hurt(o,2,a);break}if(SOLID.has(q.t)||q.t==='w')break;shiftProp(cx,cy,nx,ny);cx=nx;cy=ny;await wait(80)}tile(cx,cy).spent=true;return}}
+const AI_SCENERY=new Set(['valve','drum','leak','main','loo','bags','lamp','cone']);
+/* Enemies use the scenery (Marley 2026-12-20, Underground only for now): an ordinary enemy that can reach a piece this turn and would catch more of your animals than its own does so 3 times in 4. */
+async function aiScenery(e){if(!RUN||RUN.region!==1||e.st.rooted||Math.random()>=.75)return false;
+ const r=reach(e,e.s.mov);let best=null;
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const kind=actOf(tile(x,y));if(!AI_SCENERY.has(kind))continue;
+  for(const [j,k] of DIRS){const c=r.get(key(x+j,y+k));if(!c||(unitAt(c.x,c.y)&&unitAt(c.x,c.y)!==e))continue;
+   const vs=sceneryVictims(kind,x,y,e,c.x,c.y),sc=vs.filter(o=>o.side!==e.side).length-vs.filter(o=>o.side===e.side).length*1.5-c.d*.01;
+   if(sc>=.9&&(!best||sc>best.sc))best={sc,x,y,c}}}
+ if(!best)return false;
+ if(best.c.x!==e.x||best.c.y!==e.y)await moveAlong(e,pathTo(r,best.c.x,best.c.y));
+ if(e.dead||man(e,best)!==1||!actOf(tile(best.x,best.y)))return false;
+ await hitObject(e,best.x,best.y);return true}
 async function useScenery(a,x,y){const t=tile(x,y),kind=actOf(t),dx=Math.sign(x-a.x),dy=Math.sign(y-a.y);
+ if(ACT[t.prop]&&t.prop.startsWith('sewer-')){await useSewer(a,x,y,kind);return}
  if(kind==='car'){t.spent=true;ftext(x,y,'WEE-OO WEE-OO','#ffd23a',TS*.42);B.shake=8;B.log='The car alarm goes off. Everyone nearby is too startled to move next turn.';
   for(const o of B.units.filter(o=>!o.dead&&(man(o,{x,y})<=2||man(o,{x:x+1,y})<=2))){if(o.flags.foil){ftext(o.x,o.y-.3,'foil hat','#cfd3dc',TS*.24);continue}o.st.rooted=o===a?2:1;ftext(o.x,o.y-.3,'startled','#fff',TS*.24)}await wait(350);return}
  if(kind==='hydrant'){t.spent=true;ftext(x,y,'SPLOOSH','#8cc6ea',TS*.46);B.shake=8;burst(x,y,['#8cc6ea','#ffffff','#3f86c2'],40,6);B.log='The hydrant bursts. Everything around it is soaked.';
@@ -2521,7 +2558,7 @@ async function tap(x,y){
  if(T.mode==='fetch2'){const tg=T.targets.find(t=>t.x===x&&t.y===y);if(!tg){T.mode='idle';T.ab=null;T.targets=[];renderPanel();return}T.busy=true;renderPanel();await fetchThrow(T.u,T.fetchT,tg);T.busy=false;T.acted=true;afterStep();return}
  if(!T.moved&&T.reach){const r=T.reach.get(key(x,y));if(r&&!(x===T.u.x&&y===T.u.y)){T.busy=true;T.prev={x:T.u.x,y:T.u.y,hp:T.u.hp};renderPanel();const hadShiny=tile(x,y).shiny||tile(x,y).fire>0;await moveAlong(T.u,pathTo(T.reach,x,y));T.busy=false;T.moved=true;if(hadShiny)T.prev=null;afterStep();return}}
  inspectAt(x,y)}
-function inspectAt(x,y){const u=unitAt(x,y);B.inspect=u&&u!==B.cur?u:null;const t=tile(x,y);if(!u){const names={o:'Scenery: blocks the way, but flyers pass over it',g:'Grass',T:'Tall grass: +20% dodge, Stalkers pounce from it for 2x',d:'Dry grass: burns easily',w:'Pond: most animals can\'t walk on it, and hate landing in it',p:'Paving',f:'Fence: blocks movement. Rats gnaw through it',c:'Crate: smash it for loot',B:'BBQ: attack it or fling something into it for fire',b:'Wheelie bin: rats love it',x:'Scorched ground'};const acts={car:'Parked car: hit it to set off the alarm. Everyone within 2 tiles can\'t move next turn',hydrant:'Hydrant: hit it to burst it. Shoves neighbours away, puts out fire and soaks the tiles around it',trolley:'Shopping trolley: hit it and it rolls away in a straight line. 3 damage to the first animal it meets',mower:'Lawn mower: hit it to start it. Drives 4 tiles, 4 damage to anything in the way, cuts tall grass',fountain:'Fountain: an animal that ends its turn next to it heals 1 and is cured of poison'};B.log=(actOf(t)?acts[actOf(t)]:t.t==='o'&&t.spent?'Scenery: used up':names[t.t]||'')+(t.line?'. Washing line: an animal under it can\'t be hit by ranged attacks':'')+(t.wet?'. Soaked: will not burn':'')+(t.fire?' (on fire)':'')+(t.shiny?' A shiny bottle cap: +£8 to whoever steps on it.':'')+(B.corpses.some(c=>c.x===x&&c.y===y&&!c.eaten)?' A corpse. Edible.':'')}renderPanel()}
+function inspectAt(x,y){const u=unitAt(x,y);B.inspect=u&&u!==B.cur?u:null;const t=tile(x,y);if(!u){const names={o:'Scenery: blocks the way, but flyers pass over it',g:'Grass',T:'Tall grass: +20% dodge, Stalkers pounce from it for 2x',d:'Dry grass: burns easily',w:'Pond: most animals can\'t walk on it, and hate landing in it',p:'Paving',f:'Fence: blocks movement. Rats gnaw through it',c:'Crate: smash it for loot',B:'BBQ: attack it or fling something into it for fire',b:'Wheelie bin: rats love it',x:'Scorched ground'};const acts={car:'Parked car: hit it to set off the alarm. Everyone within 2 tiles can\'t move next turn',hydrant:'Hydrant: hit it to burst it. Shoves neighbours away, puts out fire and soaks the tiles around it',trolley:'Shopping trolley: hit it and it rolls away in a straight line. 3 damage to the first animal it meets',mower:'Lawn mower: hit it to start it. Drives 4 tiles, 4 damage to anything in the way, cuts tall grass',fountain:'Fountain: an animal that ends its turn next to it heals 1 and is cured of poison',valve:'Steam valve: hit it and everything around it takes 3. Once',drum:'Toxic drum: hit it to leave poison gas on the tiles around it for three rounds',leak:'Leaking pipe: hit it and the floor around it turns slick. Animals next to it slip and lose their attack',main:'Water main: hit it to burst it. 1 damage to its neighbours and it shoves them away',loo:'Toilet: hit it and everyone next to it gets -2 Attack for two turns',bags:'Bin bags: hit them and the flies make animals next to them miss far more for two turns',cone:'Traffic cone: hit it and it flies up to 4 tiles in a straight line. 2 damage to the first animal it meets',crate:'Crate: smash it for loot',barrier:'Barrier: two hits clear it out of the way',lamp:'Oil lamp: hit it and it falls away from you, setting the next tile on fire',loot:"Big Keith's takings: hit them for £10"};if(t.layers){names.g='Sewer floor';names.w='Sewage: only swimmers and fliers can cross it, and standing in it costs 1 health a turn';names.o='Scenery: blocks the way, but flyers pass over it'}B.log=(actOf(t)?acts[actOf(t)]:t.t==='o'&&t.spent?'Scenery: used up':names[t.t]||'')+(t.line?'. Washing line: an animal under it can\'t be hit by ranged attacks':'')+(t.wet?'. Soaked: will not burn':'')+(t.fire?' (on fire)':'')+(t.shiny?' A shiny bottle cap: +£8 to whoever steps on it.':'')+(B.corpses.some(c=>c.x===x&&c.y===y&&!c.eaten)?' A corpse. Edible.':'')}renderPanel()}
 
 /* ---------------- AI ---------------- */
 function lineTargets(e){const out=[];for(const [dx,dy] of DIRS){const cells=[];let hitP=false;for(let i=1;i<=3;i++){const x=e.x+dx*i,y=e.y+dy*i;const t=tile(x,y);if(!t||SOLID.has(t.t))break;cells.push({x,y});const o=unitAt(x,y);if(o&&o.side==='p')hitP=true}if(hitP)out.push({dx,dy,cells})}return out}
@@ -2562,6 +2599,8 @@ async function aiTurn(e){
    return}
   if(!adjP().length)await moveToward(e,ps());if(adjP().length)await strike(e,adjP()[0]);
   if(Math.random()<.6)bicker();return}
+ if(await aiScenery(e))return;
+ if(e.dead)return;
  if(await aiMove(e))return;
  const ranged=TR(e).moves.some(m=>m==='spit'||m==='payload');
  if(!adjP().length)await moveToward(e,ps(),0,ranged?2:null);
