@@ -47,6 +47,7 @@ html.homeapp #research .iv-head{height:66px;padding-top:6px}
 #research .iv-pad{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 20px}
 #research .iv-quote{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 #regionpick{position:fixed;inset:0;z-index:80;background:rgba(18,14,33,.82);display:flex;align-items:center;justify-content:center;padding:16px}#regionpick .rp-box{width:min(340px,100%);background:#20142d;border:3px solid #ffb632;padding:14px;display:flex;flex-direction:column;gap:10px}#regionpick h2{margin:0 0 2px;font-size:12px;color:#ffe593;text-align:center}#regionpick button{font:inherit;font-family:'Press Start 2P',monospace;background:#372943;color:#fff3d8;border:2px solid #736985;padding:12px 10px;text-align:left;cursor:pointer}#regionpick button b{display:block;font-size:10px;color:#46c7ac;font-weight:400}#regionpick button small{display:block;margin-top:6px;font-size:7px;line-height:1.5;color:#c2bbe2}#regionpick .rp-x{text-align:center;font-size:9px;background:#20142d}
+#campaign{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#campcv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*320/620));max-width:640px;height:auto;image-rendering:pixelated;display:block;touch-action:manipulation}
 #keithin{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}#keithcv{width:min(100%,calc((100dvh - 80px)*240/332));max-width:480px;image-rendering:pixelated;display:block}#keithin .btn{min-width:160px}
 #research .iv-quote .iv-ll{flex:none;width:96px;height:96px;background:url(art/research/landlord.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
 #research .iv-bubble{position:relative;flex:1;background:#ffefcb;color:#311830;padding:11px;font-size:9px;line-height:1.7;box-shadow:0 4px #ba8160}
@@ -1400,8 +1401,7 @@ function homeScreen(){
  const rooms={war:0,recruit:1,records:2,lab:3};
  if(!BANK.tut?.garden&&!BANK.tut?.off)gardenOpen=true;
  gardenHUD=mountOnyxConsole($('#gardenHome'),key=>{
-   if(key==='war')regionSheet(()=>menuScreen(0));   // the console's War Room key skipped the region choice (Marley 2026-12-20: could not reach the sewers)
-   else if(key in rooms)menuScreen(rooms[key]);
+   if(key in rooms)menuScreen(rooms[key]);
    else $(key==='sleep'?'#gardenSleep':'#gardenSettings').showModal();
  },{day:BANK.day,pounds:BANK.pounds,gm:BANK.gm,alert:!BANK.offers.taken,open:gardenOpen,onOpen:v=>gardenOpen=v});
  $('#gardenMusic').onclick=e=>{score.toggle(!score.enabled());e.currentTarget.textContent=score.enabled()?'Music on':'Music off'};
@@ -1412,7 +1412,7 @@ function homeScreen(){
  $('#ho').appendChild(bigOnyx(1.3,1));
  $('#r-title').onclick=titleScreen;
  $('#confirmSleep').onclick=()=>{BANK.day=(BANK.day||1)+1;morning();BANK.offers=null;ensureDen();ensureOffers();saveBank(BANK);homeScreen();onyxSays(pick(['A new day. Fresh strays at the gate, fresh disappointments in the garden.','I slept eighteen hours. Do not look at me like that, it is a normal amount.','Morning. Something new is sniffing around the Free Food sign.','Day '+BANK.day+'. I dreamt I ruled the world. Then I woke up and it was still only a matter of time.']))};
- const stop=gardenScene($('#garden'),(what,a,after,start)=>{if(what==='animal')animalSheet(a);else if(what==='pair')pairSheet(a,after,start);else if(what==='perv')onyxSays(pick(PERV.filter(x=>x!==lastPerv)),true);else if(what==='done'){const r=breedFinish();homeScreen();bornSheet(r)}else if(what==='run')regionSheet(()=>menuScreen(0));else if(what==='rec')menuScreen(1);else if(what==='den')menuScreen(2);else if(what==='research')researchScreen()});
+ const stop=gardenScene($('#garden'),(what,a,after,start)=>{if(what==='animal')animalSheet(a);else if(what==='pair')pairSheet(a,after,start);else if(what==='perv')onyxSays(pick(PERV.filter(x=>x!==lastPerv)),true);else if(what==='done'){const r=breedFinish();homeScreen();bornSheet(r)}else if(what==='run')menuScreen(0);else if(what==='rec')menuScreen(1);else if(what==='den')menuScreen(2);else if(what==='research')researchScreen()});
  titleCleanup=()=>{stop();gardenHUD.destroy();gardenHUD=null;document.body.classList.remove('inGarden')};
  if((BANK.tut||{}).garden)tutor('kennel');else tutor('garden');
  oldAgeSheet(died);
@@ -1506,7 +1506,7 @@ function squadScreen(){
    d.querySelectorAll('.clsb').forEach(b=>b.onclick=()=>{a.cls=b.dataset.k;paint()});
    d.querySelector('.tog').onclick=()=>{if(a.on&&n()===1)return;if(!a.on&&n()>=4){d.querySelector('.tog').textContent='Squad is full (4)';return}a.on=!a.on;paint()}};
   paint();$('#cards').appendChild(d)});
- $('#start').onclick=()=>beginRun(avail.filter(a=>a.on),false);
+ $('#start').onclick=()=>campaignScreen(avail.filter(a=>a.on));
  tutor('squad');
 }
 
@@ -1890,6 +1890,65 @@ function regionSheet(next){
  let d=$('#regionpick');if(d)d.remove();d=document.createElement('div');d.id='regionpick';
  d.innerHTML=`<div class="rp-box"><h2>WHERE TO?</h2>${REGIONS.map((r,i)=>`<button type="button" data-r="${i}"><b>${esc(r.name.toUpperCase())}</b><small>${i?'Sewers. Boss: Big Keith.'+((BANK.beaten||{}).keith?' Beaten '+BANK.beaten.keith+'x.':''):'Gardens. Boss: The Landlord.'}</small></button>`).join('')}<button type="button" class="rp-x" data-r="x">BACK</button></div>`;
  document.body.appendChild(d);d.querySelectorAll('button').forEach(b=>b.onclick=()=>{d.remove();if(b.dataset.r==='x')return;window.ROE_REGION=+b.dataset.r;next()})}
+/* World Domination (Marley's campaign selection kit, 2026-12-20): after the squad is picked in the War Room, the world map, then
+   Europe, then deploy. 320 x 620 logical pixels drawn at two canvas pixels each; positions are the kit's layout.json. The game still
+   decides what is open (regionOpen) and what counts as conquered (the region's boss beaten on this save). */
+const CAMP_ART={},CAMP_L={map:[14,61],back:[24,23],prog:{label:[24,286],right:295,first:[24,301],step:13,count:21},
+ world:{locks:[[65,108],[94,194],[161,178],[232,116],[259,217],[163,249]],focus:[137,100],flag:[153,85],tag:[128,136],regionHit:[12,320,296,50],regionText:[30,330],summary:[30,349],arrow:[287,339],onyx:[18,382,66,66],speaker:[93,386],lines:[93,403,14]},
+ europe:{pins:[[94,147],[121,174],[211,165]],tags:[[42,114,'medium'],[81,190,'long'],[196,132,'short']],rows:[[12,319,296,45],[12,365,296,45],[12,411,296,45]]},
+ squad:{heading:[160,461],slots:[[23,478],[93,478],[163,478],[233,478]]},button:[17,552,286,52]};
+const CAMP_COL={paper:'#fff3d8',muted:'#c2bbe2',gold:'#ffb632',mint:'#3fb7a9',ink:'#120e21'};
+const CAMP_FILES=['map-world','map-europe','frame-world','frame-europe','back','next','lock','focus','flag','won','active','locked','row','row-selected','row-locked','button','button-pressed','button-locked','slot','progress','progress-empty','path','path-locked','tag-short','tag-medium','tag-long','squad-line','pulse'];
+const regionWon=i=>i===0?hasAlly('landlord')||!!(BANK.beaten||{}).landlord:!!(BANK.beaten||{})[REGIONS[i].boss];
+function campaignScreen(sq){
+ if(!sq||!sq.length)return;
+ let view='world',sel=regionOpen(1)&&!(regionWon(1)&&!regionWon(0))?1:0,raf=0,gone=false,pressed=0;
+ scr(`<div id="campaign"><canvas id="campcv" width="640" height="1240" role="img" aria-label="World Domination map"></canvas><div id="campkeys" class="sr"><button type="button" id="campback">Back</button>${REGIONS.map((r,i)=>`<button type="button" data-rg="${i}">${esc(r.name)}</button>`).join('')}<button type="button" id="campgo">Continue</button></div></div>`);
+ score.play('war');
+ const cv=$('#campcv'),g=cv.getContext('2d'),A=CAMP_ART,L=CAMP_L,C=CAMP_COL;
+ for(const k of CAMP_FILES)if(!A[k]){const im=new Image();im.src='art/campaign/'+k+'.png';A[k]=im}
+ const squadPics=sq.slice(0,4).map(a=>spriteCanvas(a));
+ const pic=(k,x,y)=>{const im=A[k];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y))};
+ const text=(t,x,y,c,size,al)=>{g.font=size+"px 'Press Start 2P'";g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(t,Math.round(x),Math.round(y+size))};
+ const fit=(t,x,y,c,size,max,al)=>{g.font=size+"px 'Press Start 2P'";while(size>5&&g.measureText(t).width>max){size--;g.font=size+"px 'Press Start 2P'"}text(t,x,y,c,size,al)};
+ const open=i=>i<REGIONS.length&&regionOpen(i),won=REGIONS.map((r,i)=>regionWon(i)),nWon=won.filter(Boolean).length;
+ const leave=()=>{gone=true;cancelAnimationFrame(raf)};
+ const back=()=>{if(view==='europe'){view='world';return}leave();menuScreen(0)};
+ const go=()=>{if(view==='world'){view='europe';return}if(!open(sel))return;leave();beginRun(sq,false,sel)};
+ const progress=(label,right,frac)=>{text(label,L.prog.label[0],L.prog.label[1],C.muted,8);text(right,L.prog.right,L.prog.label[1],C.gold,8,'right');const n=Math.round(L.prog.count*frac);for(let i=0;i<L.prog.count;i++)pic(i<n?'progress':'progress-empty',L.prog.first[0]+i*L.prog.step,L.prog.first[1])};
+ const squad=()=>{text('YOUR SQUAD  '+sq.length+'/4',L.squad.heading[0],L.squad.heading[1],C.paper,8,'center');L.squad.slots.forEach(([x,y],i)=>{pic('slot',x,y);if(squadPics[i]){g.drawImage(squadPics[i],x+8,y+3);pic('squad-line',x+9,y+56)}})};
+ const button=(label,locked)=>{const [x,y,w]=L.button;pic(locked?'button-locked':performance.now()<pressed?'button-pressed':'button',x,y);fit(label,x+w/2-8,y+18,locked?C.muted:C.ink,12,w-70,'center')};
+ function paint(){if(gone)return;if(!cv.isConnected){gone=true;return}g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;g.fillStyle=C.ink;g.fillRect(0,0,320,620);
+  const W=view==='world',now=performance.now();
+  pic(W?'map-world':'map-europe',L.map[0],L.map[1]);pic(W?'frame-world':'frame-europe',0,0);pic('back',L.back[0],L.back[1]);
+  if(W){text('WORLD DOMINATION',160,22,C.gold,13,'center');
+   L.world.locks.forEach(([x,y])=>pic('lock',x-7,y-9));pic('focus',...L.world.focus);pic('flag',L.world.flag[0],L.world.flag[1]+(Math.floor(now/500)%2));pic('tag-medium',...L.world.tag);text('EUROPE',L.world.tag[0]+27,L.world.tag[1]+5,C.gold,7,'center');
+   progress('WORLD DOMINATION',Math.round(100*nWon/21)+'%',nWon/21);
+   text('EUROPE',L.world.regionText[0],L.world.regionText[1],C.gold,13);text(nWon+' of 3 regions conquered',L.world.summary[0],L.world.summary[1],C.paper,8);pic('next',...L.world.arrow);
+   if(SHEETS.Onyx){const [x,y,w,h]=L.world.onyx;g.drawImage(SHEETS.Onyx,Math.floor(now/160)%6*48,0,48,48,x+(w-48)/2,y+h-52,48,48)}
+   text(CAT.toUpperCase(),L.world.speaker[0],L.world.speaker[1],C.mint,8);['Look at all that land.','Disgusting how little','of it belongs to me.'].forEach((t,i)=>text(t,L.world.lines[0],L.world.lines[1]+i*L.world.lines[2],C.paper,8));
+   squad();button('VIEW EUROPE',false)}
+  else{text('EUROPE',160,20,C.gold,16,'center');const P=L.europe.pins;
+   for(let i=0;i<P.length-1;i++){const [x1,y1]=P[i],[x2,y2]=P[i+1],d=Math.hypot(x2-x1,y2-y1),n=Math.floor(d/8);for(let k=1;k<n;k++)pic(open(i+1)?'path':'path-locked',x1+(x2-x1)*k/n-3,y1+(y2-y1)*k/n-3)}
+   P.forEach(([x,y],i)=>{if(i===sel&&open(i)&&A.pulse.complete)g.drawImage(A.pulse,Math.floor(now/105)%8*32,0,32,32,x-16,y-16,32,32);pic(!open(i)?'locked':won[i]?'won':'active',x-11,y-11)});
+   L.europe.tags.forEach(([x,y,k],i)=>{pic('tag-'+k,x,y);const w={short:33,medium:54,long:89}[k];fit(open(i)?(REGIONS[i].short||'Suburbs').toUpperCase():'???',x+w/2,y+5,open(i)?(i===sel?C.gold:C.mint):C.muted,7,w-8,'center')});
+   progress('EUROPEAN CAMPAIGN',nWon+'/3 WON',nWon/3);
+   L.europe.rows.forEach(([x,y],i)=>{const op=open(i);pic(!op?'row-locked':i===sel?'row-selected':'row',x,y);
+    if(!op){pic('lock',x+30,y+13);text('Unknown region',x+52,y+10,C.muted,9);text('LOCKED',x+52,y+26,C.muted,7);return}
+    const R=REGIONS[i],sh=R.boss==='keith'?SHEETS.BigKeith:SHEETS.Landlord;if(sh)g.drawImage(sh,11,12,42,42,x+5,y+1,42,42);
+    fit(R.name,x+52,y+10,C.paper,9,208);if(won[i]){text('CONQUERED',x+52,y+26,C.mint,7);pic('won',x+264,y+11)}else{text('BOSS',x+52,y+26,C.gold,7);text(R.boss==='keith'?'BIG KEITH':'THE LANDLORD',x+92,y+26,C.gold,7)}
+    if(i===sel&&!won[i])pic('next',x+277,y+16)});
+   squad();button(open(sel)?'ENTER '+(REGIONS[sel].short||'Suburbs').toUpperCase():'LOCKED',!open(sel))}
+  raf=requestAnimationFrame(paint)}
+ const hit=(x,y,[a,b,w,h])=>x>=a&&y>=b&&x<a+w&&y<b+h;
+ cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*320/r.width,y=(e.clientY-r.top)*620/r.height;
+  if(hit(x,y,[9,7,44,44])){back();return}
+  if(hit(x,y,L.button)){pressed=performance.now()+120;setTimeout(go,110);return}
+  if(view==='world'){if(hit(x,y,L.world.regionHit)||hit(x,y,[125,75,70,80]))view='europe';return}
+  L.europe.rows.forEach((rw,i)=>{if(hit(x,y,rw)&&open(i))sel=i});
+  let best=-1,bd=24;L.europe.pins.forEach(([px2,py2],i)=>{const d=Math.hypot(px2-x,py2-y);if(open(i)&&d<bd){bd=d;best=i}});if(best>=0&&y<270)sel=best};
+ $('#campback').onclick=back;$('#campgo').onclick=go;document.querySelectorAll('#campkeys [data-rg]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rg;if(open(i)){sel=i;view='europe'}});
+ paint()}
 function recruitLandlord(){if(hasAlly('landlord'))return false;BANK.allies=(BANK.allies||[]).concat('landlord');addXP('ally');saveBank(BANK);return true}
 const LL_SCENE=[
  ['*','The Landlord straightens his collar. {c} steps over the wreckage and unfolds a map of the world. Someone has drawn a crown over Britain.'],
@@ -2667,7 +2726,7 @@ function btn(id){const T=B.turn;if(!T||T.busy)return;
 
 /* The lab menus (menus.js): War room, Gate, Records and Gene lab, drawn with Marley's menu kit. */
 const menuScreen=window.reignMenus({roomMusic:r=>score.play(['war','trap','records','lab'][r]),get BANK(){return BANK},get CAT(){return CAT},set GARDEN(v){GARDEN=v},set titleCleanup(v){titleCleanup=v},
- CL,TR,baseStats,lookOf,inKennel,breedOdds,ensureDen,ensureOffers,saveBank,header,scr,homeScreen,animalSheet,beginRun,onyxSays,$,
+ CL,TR,baseStats,lookOf,inKennel,breedOdds,ensureDen,ensureOffers,saveBank,header,scr,homeScreen,animalSheet,beginRun:sq=>campaignScreen(sq),onyxSays,$,
  MUT,QK,PERK,GEAR,gearSlots,gearFree,GROUP,STATN,toGarden,ageOf,lifeOf,hasTech,GOD_GM,PART_SLOT,feralRisk,clsKeys,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
 
 loadSheets().then(titleScreen);
