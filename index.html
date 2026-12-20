@@ -1077,7 +1077,8 @@ function animalCard(a,extra=''){const s=baseStats(a);const sx=a.sex==='M'?'♂':
 function rollFoes(F,i,rg){const R_=REGIONS[rg||0],COST=R_.cost(),NEW=R_.first();const out=[];let b=F.budget;const slots=shuffle(F.slots.slice());if(F.boss){out.push([R_.boss,...F.bossAt]);if(R_.boss==='keith')out.push(['darren',F.bossAt[0]-1,F.bossAt[1]+1],['darrel',F.bossAt[0]+1,F.bossAt[1]+1])}let first=!F.boss;
  while(b>0&&slots.length){const opts=Object.keys(COST).filter(k=>COST[k]<=b&&(!first||NEW.includes(k))&&!(i===0&&COST[k]>2));if(!opts.length)break;const k=pick(opts);first=false;b-=COST[k];out.push([k,...slots.pop()])}
  /* Marley 2026-12-20: sewer fights felt easy with 2 enemies against 4, so every Underground fight fields at least SEWER_MIN; the extras are the cheap ones */
- if(rg===1&&!F.boss){const cheap=Object.keys(COST).filter(k=>COST[k]===1),extra=shuffle([[3,2],[6,1],[2,1],[5,2]]);while(out.length<SEWER_MIN){const sl=slots.length?slots.pop():extra.pop();if(!sl)break;out.push([pick(cheap),...sl])}}
+ if(rg===1&&!F.boss){const cheap=Object.keys(COST).filter(k=>COST[k]===1),extra=shuffle([[3,2],[6,1],[2,1],[5,2]]);while(out.length<SEWER_MIN+(F.tough?1:0)){   // tough sewer fights field five (Marley 2026-12-20 03:49)
+  const sl=slots.length?slots.pop():extra.pop();if(!sl)break;out.push([pick(cheap),...sl])}}
  return out}
 const SEWER_MIN=4;
 /* Stray prices in GM, times stars; hybrids +9. Tripled on Marley's say (2026-12-19): one fight used to pay for almost any stray. */
@@ -1575,7 +1576,7 @@ function makeRoute(rg){rg=rg||0;const RG=REGIONS[rg];
   if(nd.type==='shop'){nd.title='The corner shop';return}
   if(nd.type==='event'){nd.title='Something odd';return}
   const boss=nd.type==='boss';nd.place=boss?RG.bossPlace:r===0?RG.places[0]:pick(RG.places);nd.variant=rg?0:R(0,2);
-  nd.F=Object.assign({},FIGHTS[nd.place],boss?{}:{boss:false,budget:ROUTE.budget[Math.min(r,ROUTE.budget.length-1)]+(nd.type==='tough'?ROUTE.toughBudget:0)});
+  nd.F=Object.assign({},FIGHTS[nd.place],boss?{}:{boss:false,tough:nd.type==='tough',budget:ROUTE.budget[Math.min(r,ROUTE.budget.length-1)]+(nd.type==='tough'?ROUTE.toughBudget:0)});
   nd.foes=rollFoes(nd.F,r,rg);nd.title=ATLAS?WORLDS[nd.place][nd.variant].title:nd.F.name}));
  return rows}
 function beginRun(sq,quick,rg){rg=rg==null?(window.ROE_REGION||0):rg;if(!regionOpen(rg))rg=0;
