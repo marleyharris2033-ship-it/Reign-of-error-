@@ -33,6 +33,7 @@ The game uses one shared palette of 54 colours (52 plus two teals added on 2026-
 | Wood | #3d2433 #6b3f2f #9c6a43 | Fences, floorboards, the kennel, furniture |
 | Violet | #3b1f5c #5a2e6e #6a3a9a #7d4596 #c48ce0 #f2d0f5 | Lab walls, cosmic scenes, sparkles, shadows outdoors |
 | Teal | #064749 #0a9190 | Terminal glass and buttons on menu screens (added 2026-12-20 for the Combat Academy kit) |
+| Item red and blue | #da2028 #900d29 #375bd2 #003c8c | Bright plastic and paint on gear icons (added 2026-12-20 for the equipment icons) |
 
 ![The full palette, dark to light by ramp](palette.png)
 

@@ -636,7 +636,7 @@ function medUI(){
  /* tabs: the cream key surface moves to the open tab */
  if(art&&m.tab!==0){g.drawImage(MED,64,175,49,29,11,175,49,29);g.drawImage(MED,113,175,3,29,60,175,3,29);g.drawImage(MED,11,176,51,24,MSTAMP[m.tab],176,51,24)}
  MTABS.forEach((s,i)=>{ptxt(s,MTX[i],183,i===m.tab?ink:pink,fitz('QUIRKS',44))
-  hit([8,63,114,166][i],172,[55,51,52,50][i],30,()=>{if(i===m.tab)return;m.prev=m.tab;m.prevPage=m.page;m.tab=i;m.page=0;m.changed=performance.now()})})
+  hit([8,63,114,166][i],172,[55,51,52,50][i],30,()=>{if(i===2&&!(G.BANK.retired||[]).includes(a)){equipmentLocker(G,a,()=>{if(cvs)draw()});return}if(i===m.tab)return;m.prev=m.tab;m.prevPage=m.page;m.tab=i;m.page=0;m.changed=performance.now()})})
  /* clipboard: the open tab's page; a tap on the paper turns to the next page */
  const page=(tab,pg,live)=>{const P=medPages(a,tab),n=Math.min(pg,P.length-1)
   if(live){m.page=n;hit(9,218,206,128,()=>{m.page=(m.page+1)%P.length})}
@@ -793,4 +793,142 @@ return function menuScreen(r=0,o){
   if(!document.hidden&&!still){if(third){tick++;draw()}else if(trapBusy()||room>=3)draw()}else if(trapBusy()||(third&&room===3&&G.BANK.kennel))draw()},33)
  G.titleCleanup=stopMenu
 }
+}
+
+/* Equipment screen (Marley's Equipment kit, 2026-12-20): opens from the dossier's GEAR tab; kit text switched to Press Start 2P, icons are art/victory/<id>.png */
+function equipmentLocker(G,a,returnToSheet){
+ const dlg=document.createElement('dialog'),shell=document.createElement('div')
+ dlg.style.cssText='margin:auto;padding:0;width:min(100vw,480px,58dvh);min-width:min(100vw,320px);max-width:100vw;height:100dvh;max-height:100dvh;border:0;background:#160f24;color:#fff3d8;overflow:hidden'
+ dlg.setAttribute('aria-label','Equipment');dlg.append(shell)
+ const root=shell.attachShadow({mode:'open'}),q=s=>root.querySelector(s)
+ const lookup=new Map(G.GEAR.map(it=>[it.id,it])),item=id=>lookup.get(id)||{n:String(id),d:'Unknown equipment.'}
+ const path=k=>k==='bay'?'art/locker/bay.png':'art/victory/'+k+'.png',escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+ const img=id=>'<img alt="" src="'+path(id)+'">'
+ const capacity=Math.min(3,Math.max(1,G.gearSlots(a))),still=matchMedia('(prefers-reduced-motion:reduce)').matches
+ const worn=()=>a.gear||[],box=()=>G.BANK.gearBox||[],ids=()=>Array.from(new Set(box())).filter(k=>lookup.has(k))
+ const per=innerHeight/Math.min(innerWidth,480)<1.96?10:15
+ let page=0,selected=ids()[0],slot=selected?-1:0,swap=false,closed=false,frame=0
+ root.innerHTML=`<style>
+ *{box-sizing:border-box}
+ :host{display:block;container-type:inline-size;background:#170f25;color:#fff3d8;font:normal 2.3cqw/1.5 'Press Start 2P',monospace;text-align:left;letter-spacing:normal}
+ main{height:100dvh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;background:linear-gradient(#372741,#160f24);border-inline:3px solid #100b18;display:flex;flex-direction:column}
+ button{cursor:pointer;touch-action:manipulation;color:inherit;border:0;padding:0;background:none;font:inherit}
+ button:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+ button:disabled{cursor:default}
+ header,nav,.info,.panel,.gear,.socket,footer{display:flex;align-items:center}
+ header,nav,.info{justify-content:space-between}
+ header,nav,.pixel,footer button{font:normal 2.65cqw/1.35 'Press Start 2P',monospace}
+ header{background:#21152f;min-height:12cqw;border-block:1cqw solid #674668;border-bottom-color:#110c1d;box-shadow:inset 0 -2px #c48453}
+ header button{height:11cqw;width:21cqw;font-size:2.5cqw;color:#e6d5f5}
+ header b{font:inherit;font-size:4.8cqw;color:#ffce67;text-shadow:0 3px #88442e}
+ .stripe{width:14cqw;height:4cqw;background:repeating-linear-gradient(-60deg,#ffb632 0 1.8cqw,#301832 1.8cqw 3.6cqw);margin:0 3.5cqw}
+ .info{padding:0 3cqw;min-height:10cqw;background:#2d1d38;gap:1cqw}
+ .info b{font-size:3cqw;font-weight:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .info span{color:#cbbee1;font-size:2.35cqw;white-space:nowrap}
+ .info i{font:normal 3.4cqw/1 'Press Start 2P',monospace;color:#ffbf45;letter-spacing:.3cqw}
+ .gear{gap:2cqw;padding:0 2cqw 2.4cqw;align-items:stretch;background:#2d1d38;border-bottom:3px solid #120c1e}
+ .bay{flex:none;width:50cqw;height:50cqw;background:center/cover url("${path('bay')}");position:relative;image-rendering:pixelated;box-shadow:0 0 0 2px #120e21}
+ .bay:before{content:'';position:absolute;left:26%;width:48%;height:6%;top:78%;background:#171026a6;border-radius:50%}
+ canvas{position:absolute;inset:0;width:100%;height:100%}
+ .rack{display:grid;grid-template-rows:repeat(3,1fr);gap:1.4cqw;flex:1;min-width:0}
+ .socket,.cell{position:relative;background:#251832;border:2px solid #100b1a;box-shadow:inset 0 0 0 2px #624968,inset 0 -5px #392640}
+ .socket{text-align:left;gap:1.6cqw;padding:1cqw 1.3cqw}
+ .socket .well{display:grid;place-items:center;background:#140f22;width:12cqw;height:12cqw;flex:none;box-shadow:inset 1px 2px #090713,1px 1px #8f6993;color:#7e678d;font:normal 5cqw 'Press Start 2P',monospace}
+ .well img{width:11.5cqw}
+ .socket small{display:block;color:#71e2c6;font-size:2.05cqw;margin-bottom:.6cqw}
+ .socket strong{display:block;font-weight:normal;font-size:2.2cqw;line-height:1.4;overflow-wrap:anywhere}
+ .socket:disabled,.socket:disabled small{color:#ad9bbd}
+ .lock{width:5cqw;height:4cqw;background:#907ea5;position:relative;margin-top:2cqw}
+ .lock:before{content:'';position:absolute;bottom:95%;left:.6cqw;width:2cqw;height:2cqw;border:.9cqw solid #907ea5;border-bottom:0}
+ .lock:after{content:'';position:absolute;top:1cqw;left:2cqw;background:#21132a;width:1cqw;height:2cqw}
+ nav{min-height:11cqw;padding:0 1.8cqw 0 3cqw;background:#392642;border-top:2px solid #654566}
+ nav b{font:inherit;font-size:3.05cqw;color:#ffca69;margin-right:auto}
+ nav button{width:11cqw;height:10cqw;font-size:4cqw;color:#ffbe53}
+ nav button:disabled{color:#74617e}
+ nav span{width:15cqw;text-align:center}
+ .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1cqw;padding:1.6cqw 2cqw 2cqw;background:#21142e}
+ .cell{display:grid;place-items:center;aspect-ratio:1;min-width:0;background:#382747;box-shadow:inset 0 0 0 2px #745678,inset 0 -5px #493354}
+ .cell:disabled{background:#1a1229;box-shadow:inset 0 0 0 2px #34233f}
+ .cell img{width:14.5cqw;height:14.5cqw;filter:drop-shadow(0 2px #170e23)}
+ img{image-rendering:pixelated}
+ .cell sup{position:absolute;bottom:0;right:0;background:#160e24;color:#fff3d8;padding:.5cqw 1cqw;font:normal 2.2cqw 'Press Start 2P',monospace}
+ .pick,.target{border-color:#ffbe44;box-shadow:inset 0 0 0 2px #ffe29c,inset 0 -6px #784238;background:#573342}
+ .target{border-color:#6de0c5;box-shadow:inset 0 0 0 1px #6de0c5}
+ .stats{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;padding:2.2cqw 0;border-top:2px solid #654566;background:#1a1129}
+ .stats div+div{border-left:1px solid #493354}
+ .stats small{display:block;color:#bfb1d6;font-size:2.2cqw;margin-bottom:1cqw}
+ .stats strong{font-size:2.8cqw;font-weight:normal}.stats span{font-size:2.2cqw}
+ button:focus-visible.exit{outline:0;color:#ffe593}
+ .panel{flex:1;gap:3cqw;border-top:2px solid #89608c;min-height:24cqw;padding:2.5cqw 3cqw;background:#2b1c38}
+ .panel img{width:18cqw;flex:none}
+ .panel b{display:block;font-weight:normal;font-size:2.8cqw;color:#ffcf69;margin-bottom:1.6cqw}
+ .panel div{font-size:2.4cqw;color:#fff3d8;line-height:1.6}
+ footer{padding:2cqw 3cqw max(2cqw,env(safe-area-inset-bottom));background:#1c1227;gap:2cqw;position:sticky;bottom:0;flex-shrink:0}
+ footer button{height:12cqw;min-height:43px;flex:1;background:#ffb632;color:#27182e;border:2px solid #130d1c;box-shadow:inset 0 3px #ffe593,inset 0 -5px #cf6a29;font-size:3.35cqw}
+ footer button:disabled{background:#594369;color:#e1d1eb;box-shadow:inset 0 3px #80658b,inset 0 -4px #382643;font-size:2.8cqw}
+ .cancel{max-width:28cqw;font-size:2.65cqw;color:#fff3d8;background:#52385e;box-shadow:inset 0 3px #81658e}
+ @media(max-height:680px){.grid{gap:.6cqw}.cell img{width:13cqw;height:13cqw}}
+ </style><main><header><button class="exit">&lt; BACK</button><b>EQUIPMENT</b><div class="stripe"></div></header>
+ <div class="info pixel"><b>${escape(a.name)}</b><i>${'*'.repeat(capacity)}</i><span>LV ${G.alv(a)} ${escape(G.CL[a.cls]?.n||'')}</span></div>
+ <div class="gear"><div class="bay"><canvas width="128" height="128"></canvas></div><div class="rack"></div></div>
+ <nav><b>GEAR BOX</b><button aria-label="Previous page">&lt;</button><span></span><button aria-label="Next page">&gt;</button></nav>
+ <div class="grid"></div><div class="stats pixel"></div><div class="panel" aria-live="polite"></div><footer></footer></main>`
+ document.body.append(dlg);dlg.showModal()
+ const cv=q('canvas'),g=cv.getContext('2d')
+ function animate(){
+  const L=G.lookOf(a);if(!L||!L.img)return
+  const m=L.m,k=Math.min(102/m.w,104/m.gy)
+  g.clearRect(0,0,128,128);g.imageSmoothingEnabled=false
+  g.drawImage(L.img,frame*m.w,0,m.w,m.h,Math.round(64-m.cx*k),Math.round(104-m.gy*k),Math.round(m.w*k),Math.round(m.h*k))
+  frame=(frame+1)%6
+ }
+ animate();const timer=still?0:setInterval(animate,190)
+ function close(){if(closed)return;closed=true;clearInterval(timer);dlg.close();dlg.remove();returnToSheet()}
+ q('.exit').onclick=close;dlg.oncancel=e=>{e.preventDefault();close()}
+ function commit(index,off){
+  if(closed||(G.BANK.retired||[]).includes(a))return
+  const bag=box().slice(),gear=worn().slice()
+  if(index<0||index>=capacity||index>gear.length)return
+  if(off){if(!gear[index])return;bag.push(...gear.splice(index,1));selected=bag.at(-1);slot=-1}
+  else{
+   if(!bag.includes(selected)||gear.includes(selected)||!lookup.has(selected))return
+   bag.splice(bag.lastIndexOf(selected),1)
+   if(gear[index])bag.push(gear[index])
+   gear[index]=selected;slot=index;selected=null
+  }
+  a.gear=gear;G.BANK.gearBox=bag;G.saveBank(G.BANK)
+  if(off)page=Math.max(0,Math.floor(ids().indexOf(selected)/per))
+  swap=false;draw()
+ }
+ function draw(){
+  const all=ids(),pages=Math.max(1,Math.ceil(all.length/per)),gear=worn()
+  page=Math.min(page,pages-1)
+  q('.rack').innerHTML=Array.from({length:3},(_,i)=>{
+   const id=gear[i],locked=i>=capacity
+   return `<button class="socket ${swap?'target':slot===i?'pick':''}" ${locked?'disabled':''}><span class="well">${locked?'<i class="lock"></i>':id?img(id):'+'}</span><span><small class="pixel">${locked?'LOCKED':swap?'REPLACE':'SLOT 0'+(i+1)}</small><strong>${locked?(i+1)+' stars':id?escape(item(id).n):'Empty'}</strong></span></button>`
+  }).join('')
+  root.querySelectorAll('.socket').forEach((button,i)=>button.onclick=()=>{if(swap)return commit(i,false);slot=i;selected=null;draw()})
+  q('nav span').textContent=(page+1)+'/'+pages
+  root.querySelectorAll('nav button').forEach((b,i)=>{b.disabled=pages<2;b.onclick=()=>{page=(page+(i?1:-1)+pages)%pages;selected=all[page*per];slot=-1;swap=false;draw()}})
+  q('.grid').innerHTML=Array.from({length:per},(_,i)=>{
+   const id=all[page*per+i]
+   if(!id)return '<button class="cell" disabled aria-label="Empty"></button>'
+   const count=box().filter(k=>k===id).length
+   return `<button data-id="${id}" class="cell ${selected===id?'pick':''}" aria-label="${escape(item(id).n)}">${img(id)}${count>1?'<sup>x'+count+'</sup>':''}</button>`
+  }).join('')
+  root.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{selected=b.dataset.id;slot=-1;swap=false;draw()})
+  const id=selected||gear[slot],full=gear.length>=capacity,duplicate=gear.includes(selected)
+  const current=G.baseStats(a)
+  const projected=selected&&!full&&!duplicate?G.baseStats({...a,gear:gear.concat(selected)}):current
+  q('.stats').innerHTML=['hp','atk','def','spd','mov','luck'].map(k=>{
+   const diff=projected[k]-current[k]
+   return '<div><small>'+k.toUpperCase()+'</small><strong>'+current[k]+'</strong>'+(diff?'<span style="color:'+(diff>0?'#71e2c6':'#ff999c')+'">'+(diff>0?'+':'')+diff+'</span>':'')+'</div>'
+  }).join('')
+  q('.panel').innerHTML=id?img(id)+'<div><b class="pixel">'+escape(item(id).n)+'</b>'+escape(item(id).d)+'</div>':'<div><b class="pixel">EMPTY SLOT</b>'+(all.length?'Choose an item from the gear box.':'Find gear in tough fights or at the Corner Shop.')+'</div>'
+  const label=swap?'TAP A SLOT ABOVE':!id?'CHOOSE GEAR':!selected?'UNEQUIP':duplicate?'ALREADY EQUIPPED':full?'SWAP GEAR':'EQUIP'
+  q('footer').innerHTML=(swap?'<button class="cancel">CANCEL</button>':'')+'<button class="act" '+(swap||!id||duplicate?'disabled':'')+'>'+label+'</button>'
+  if(swap)q('.cancel').onclick=()=>{swap=false;draw()}
+  q('.act').onclick=()=>{if(!selected)commit(slot,true);else if(full){swap=true;draw();q('main').scrollTop=0}else commit(gear.length,false)}
+ }
+ draw()
 }

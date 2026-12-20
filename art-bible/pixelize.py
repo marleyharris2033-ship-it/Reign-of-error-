@@ -30,7 +30,8 @@ PALETTE = (
     "173d33 2b6b45 4fa04a 9bd34e 1d2447 2c4f7a 5fd3e8 3d2433 6b3f2f 9c6a43 "
     "3b1f5c 5a2e6e 6a3a9a 7d4596 c48ce0 f2d0f5 "
     # Teal (added 2026-12-20, Marley: "I don't mind adding colours to the palette where they make sense"): terminal glass and buttons
-    "064749 0a9190"
+    "064749 0a9190 "
+    "da2028 900d29 375bd2 003c8c"   # item red and blue, added 2026-12-20 for the gear icons
 ).split()
 ALWAYS_KEEP = ("120e21", "301832", "ffe593", "ffb632", "ee9b30", "fff3d8", "4fa04a", "2b6b45")
 INK = PALETTE.index("120e21")
