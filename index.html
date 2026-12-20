@@ -1597,7 +1597,40 @@ const GEAR=[{id:'foil',n:'Tin Foil Hat',price:35,d:'The wearer cannot be startle
  {id:'skate',n:'Roller Skate',price:40,tw:{mov:2},d:'+2 Move. The wearer slides one extra tile whenever it is shoved.'},
  {id:'wellies',n:'Wellies',price:30,d:'No damage from fire or from landing in a pond.'},
  {id:'squeaky',n:'Squeaky Toy',price:30,tw:{def:2},d:'Enemies go for the wearer first. +2 Defence.'},
- {id:'party',n:'Party Hat',price:45,tw:{luck:3},d:'+3 Luck.'}];
+ {id:'party',n:'Party Hat',price:45,tw:{luck:3},d:'+3 Luck.'},
+ /* 2026-12-20 gear expansion: 20 build and general pieces approved by Marley as drafted; the 12 defensive pieces are Claude's draft for cuts */
+ {id:'nail',n:'Rusty Nail',price:40,f:'nail',d:'Its attacks make the target bleed for 1 turn.'},
+ {id:'apron',n:"Butcher's Apron",price:40,f:'apron',d:'+2 damage to anything that is bleeding.'},
+ {id:'dkebab',n:'Dodgy Kebab',price:35,f:'dkebab',d:'Any poison the wearer causes lasts 1 turn longer.'},
+ {id:'marigolds',n:'Marigolds',price:40,f:'marigolds',d:'The wearer cannot be poisoned.'},
+ {id:'jerry',n:'Jerry Can',price:45,f:'jerry',d:'Fire the wearer starts burns 1 round longer.'},
+ {id:'lighter',n:'Disposable Lighter',price:40,f:'lighter',d:'1 in 4 of its attacks set the target alight.'},
+ {id:'bib',n:'Bib',price:35,f:'stomach',d:'Eating heals the wearer fully.'},
+ {id:'doggy',n:'Doggy Bag',price:40,f:'doggy',d:'When the wearer eats, allies next to it heal 3.'},
+ {id:'scarf',n:'Team Scarf',price:40,f:'scarf',d:'+1 Attack for each ally next to the wearer, up to 2.'},
+ {id:'whistle',n:'Dog Whistle',price:45,f:'whistle',d:'Call the Lads brings two lads, not one.'},
+ {id:'shin',n:'Shin Pads',price:40,f:'shin',d:'Every hit on the wearer does 1 less damage, but never less than 1.'},
+ {id:'brace',n:'Neck Brace',price:35,tw:{hp:4,spd:-1},d:'+4 health, -1 Speed.'},
+ {id:'duster',n:'Knuckle Duster',price:45,tw:{atk:2},d:'+2 Attack.'},
+ {id:'watch',n:'Stolen Watch',price:35,tw:{spd:2},d:'+2 Speed.'},
+ {id:'shoe',n:'One Running Shoe',price:35,tw:{mov:1,spd:1},d:'+1 Move, +1 Speed.'},
+ {id:'alarm',n:'Alarm Clock',price:40,f:'alarm',d:'The wearer goes first in the first round of every fight.'},
+ {id:'bumbag',n:'Bum Bag',price:40,d:'+£3 after every fight the squad wins.'},
+ {id:'badge',n:'Name Badge',price:45,d:'The wearer earns half as much XP again.'},
+ {id:'pants',n:'Lucky Pants',price:50,f:'pants',d:'Once a fight, a hit that would kill the wearer leaves it on 1 health.'},
+ {id:'popper',n:'Party Popper',price:35,f:'popper',d:'Its first attack of every fight is a critical hit.'},
+ {id:'tray',n:'Baking Tray',price:40,tw:{def:3},d:'+3 Defence.'},
+ {id:'puffer',n:'Puffer Jacket',price:40,tw:{hp:5},d:'+5 health.'},
+ {id:'helmet',n:'Bike Helmet',price:35,tw:{def:2,hp:2},d:'+2 Defence, +2 health.'},
+ {id:'duvet',n:'Duvet',price:45,tw:{hp:8,mov:-1},d:'+8 health, -1 Move.'},
+ {id:'wheelie',n:'Wheelie Bin',price:50,tw:{def:4,hp:4,spd:-2},d:'+4 Defence, +4 health, -2 Speed.'},
+ {id:'toecaps',n:'Steel Toe Caps',price:40,tw:{def:2},f:'toecaps',d:'+2 Defence. The wearer cannot be shoved.'},
+ {id:'plasters',n:'Box of Plasters',price:40,tw:{hp:3},f:'regen',d:'+3 health. The wearer heals 1 at the start of each of its turns.'},
+ {id:'hotwater',n:'Hot Water Bottle',price:40,tw:{hp:3},f:'hotwater',d:'+3 health. +2 Defence while the wearer is below half health.'},
+ {id:'mouthguard',n:'Mouthguard',price:35,tw:{hp:2},f:'mouthguard',d:'+2 health. The wearer cannot bleed.'},
+ {id:'box',n:'Cricket Box',price:35,tw:{def:1},f:'box',d:'+1 Defence. Critical hits on the wearer do normal damage.'},
+ {id:'hivis',n:'Hi-Vis Vest',price:40,tw:{hp:2},f:'hivis',d:'+2 health. Enemy ranged attacks on the wearer miss half the time.'},
+ {id:'bubble',n:'Padded Envelope',price:35,f:'bubble',d:'The first hit on the wearer in every fight does nothing.'}];
 const gearSlots=a=>a.star||1,gearFree=a=>gearSlots(a)-(a.gear||[]).length;
 function gearHTML(a,retired){const g=a.gear||[];if(retired)return'';
  return `<div class="gen"><h3>Gear (${g.length} of ${gearSlots(a)} ${gearSlots(a)===1?'slot':'slots'})</h3>${g.length?g.map(id=>{const G=GEAR.find(x=>x.id===id);return `<div><b>${esc(G.n)}:</b> ${esc(G.d)}</div>`}).join(''):'<div>Nothing worn. Gear is sold in the corner shop on a run.</div>'}<div class="muted">One slot per star. Gear can be swapped at home in the animal's file.</div><div id="gearbox"></div></div>`}
@@ -1981,7 +2014,7 @@ function eventScreen(nd){
    448 wide); the wares, text and small animations are drawn on top. Positions are the kit's (911 wide) scaled down.
    Stock, prices and what a purchase does are unchanged: tap a ware to read it, CHOOSE ANIMAL, then tap who gets it. */
 const SIDART={van:new Image(),items:new Image()};SIDART.van.src='art/sid/van.png';SIDART.items.src='art/sid/items.png';
-const SID_ITEMS=['kebab','tonic','wrap','pop','salts','foil','collar','skate','wellies','squeaky','party'],SID_SHORT={kebab:'Kebab'};
+const SID_ITEMS=['kebab','tonic','wrap','pop','salts'].concat(GEAR.map(g=>g.id)),SID_SHORT={kebab:'Kebab'};
 const sidPrice=p=>hasTech('haggle')?Math.ceil(p*.8):p;
 function shopScreen(nd){
  score.play('shop');
@@ -2588,7 +2621,7 @@ function mkUnit(sp,side,x,y,a){
  const deep=!a&&side==='e'&&RUN&&RUN.region===1&&!t.boss;   // the Underground's wildlife is tougher (Marley 2026-12-20): full health (the Suburbs' wildlife has 80%); +1 Attack as well made bots lose 32 of 32; wild terrapins are Bouncers
  const s=a?baseStats(a):{hp:t.boss?t.hp:deep?t.hp+(sp==='terrapin'?2:0):Math.max(3,Math.round(t.hp*.8)),atk:t.atk,def:t.def,spd:t.spd,mov:t.mov,luck:t.luck};
  const u={sp,g,t,side,x,y,dx:x,dy:y,z:0,lx:0,ly:0,flash:0,s,hp:a?Math.min(a.hpNow,s.hp):s.hp,cd:{},st:{},scav:0,learn:a?myLearn(a):[],plus:a?plusOf(a):[],face:side==='p'?1:-1,clip:0,clipT:0,a,name:a?a.name:t.wild,flags:a?Object.assign({},a.flags):{},quirks:a?a.quirks:[],cls:a?a.cls:deep&&sp==='terrapin'?'bouncer':null,id:Math.random()};
- if(a&&a.gear)for(const id of a.gear){if(id==='foil')u.flags.foil=true;if(id==='collar')u.flags.spikes=true;if(id==='skate')u.flags.skate=true;if(id==='wellies')u.flags.wellies=true;if(id==='squeaky')u.flags.squeak=true}
+ if(a&&a.gear)for(const id of a.gear){if(id==='foil')u.flags.foil=true;if(id==='collar')u.flags.spikes=true;if(id==='skate')u.flags.skate=true;if(id==='wellies')u.flags.wellies=true;if(id==='squeaky')u.flags.squeak=true;const G=GEAR.find(x=>x.id===id);if(G&&G.f)u.flags[G.f]=true}
  u.look=lookOf(u);if(a&&a.quirks.includes('Greedy')||t.perks.has('gut'))u.flags.stomach=true;if(t.perks.has('regrow'))u.flags.regen=true;return u}
 function startBattle(nd){
  if(nd.F.boss)metBoss(regionOf().boss);
@@ -2794,9 +2827,9 @@ async function moveToward(u,cells,extra=0,maxDist=null){
 
 /* ---------------- stats & combat ---------------- */
 const fresh=u=>u.side==='p'&&!!u.a&&!u.went,movOf=u=>u.bonusMov!=null?u.bonusMov:Math.max(0,u.s.mov+(fresh(u)&&hasTech('first')?1:0)-(u.st.knee?2:0)+(u.st.rally?1:0));
-const atkOf=u=>Math.max(0,u.s.atk+(fresh(u)&&hasTech('frenzy')?2:0)-(u.side==='p'&&B.sulk?B.sulk:0)+(u.st.pep?1:0)+u.scav-(u.st.hiss?1:0)-(u.st.stink?2:0)+(perk(u,'furious')&&u.hp<u.s.hp/2?1:0)+(perk(u,'loyal')&&friends(u).some(o=>o!==u&&man(o,u)===1)?1:0)+(perk(u,'pack')?friends(u).filter(o=>o!==u&&perk(o,'pack')).length:0)+(friends(u).some(o=>o!==u&&o.flags.crime&&man(o,u)===1)?2:0)-(u.weak?2:0)+(u.st.roid?3:0)+(u.st.bones?2:0)+(u.st.rally?1:0));
+const atkOf=u=>Math.max(0,u.s.atk+(fresh(u)&&hasTech('frenzy')?2:0)-(u.side==='p'&&B.sulk?B.sulk:0)+(u.st.pep?1:0)+u.scav-(u.st.hiss?1:0)-(u.st.stink?2:0)+(perk(u,'furious')&&u.hp<u.s.hp/2?1:0)+(perk(u,'loyal')&&friends(u).some(o=>o!==u&&man(o,u)===1)?1:0)+(perk(u,'pack')?friends(u).filter(o=>o!==u&&perk(o,'pack')).length:0)+(friends(u).some(o=>o!==u&&o.flags.crime&&man(o,u)===1)?2:0)-(u.weak?2:0)+(u.st.roid?3:0)+(u.st.bones?2:0)+(u.st.rally?1:0)+(u.flags.scarf?Math.min(2,friends(u).filter(o=>o!==u&&!o.dead&&man(o,u)===1).length):0));
 function addSt(t,k,v){if(t.flags.foil&&(k==='hiss'||k==='rooted')){ftext(t.x,t.y,'foil hat','#cfd3dc',TS*.24);return}if(perk(t,'unbothered')&&(k==='hiss'||k==='rooted'||k==='stink')){ftext(t.x,t.y,'unbothered','#fff',TS*.24);return}t.st[k]=v}
-const defOf=u=>Math.max(0,u.s.def+(u.shell?5:0)+(u.brace?4:0)+(u.taunting?2:0)-(u.st.roid?2:0));
+const defOf=u=>Math.max(0,u.s.def+(u.shell?5:0)+(u.brace?4:0)+(u.taunting?2:0)-(u.st.roid?2:0)+(u.flags.hotwater&&u.hp<u.s.hp/2?2:0));
 function dodgeOf(t,a){let d=t.s.luck*.02;const tt=tile(t.x,t.y);if(tt&&tt.t==='T')d+=.2;if(perk(t,'flock'))d+=.2;if(perk(t,'slippery'))d+=.15;if(a&&TR(a).pred&&!TR(t).pred&&TR(t).size<TR(a).size)d+=.1;return d}
 function faceTo(a,t){const d=(t.x-a.x)-(t.y-a.y);if(d)a.face=d>0?1:-1}
 async function lunge(a,t){faceTo(a,t);setClip(a,2);a.lx=(t.x-a.x)*TS*.35;a.ly=(t.y-a.y)*TS*.35;await wait(110)}
@@ -2808,14 +2841,16 @@ async function strike(a,t,o={}){
  if(a.flags.heads&&!o._h&&o.flat==null){const h={...o,_h:1,mult:(o.mult||1)*.5};const r1=await strike(a,t,h);let r2=false;if(!t.dead&&!a.dead){await wait(160);r2=await strike(a,t,h)}return r1||r2}
  if(o.ranged){faceTo(a,t);setClip(a,3)}else await lunge(a,t);
  let hit=.92-dodgeOf(t,a)-(a.st.splat?.4:0)-(a.st.hiss?.15:0)-(B.units.some(m=>!m.dead&&m!==a&&m.flags.mange&&man(m,a)===1)?.2:0);if(o.sure)hit=1;hit=Math.max(.1,Math.min(.98,hit));
+ if(o.ranged&&!o.sure&&t.flags.hivis&&a.side!==t.side){hit*=.5;ftext(t.x,t.y-.5,'hi-vis','#e0c23a',TS*.22)}
  if(perk(t,'feint')&&!t.feinted&&!o.sure){t.feinted=true;hit=0;ftext(t.x,t.y-.3,'feint','#fff',TS*.24)}
  if(Math.random()>hit){ftext(t.x,t.y,'MISS','#e0e0e0');a.st.splat=0;if(a.side==='p')say('miss',{n:a.name});await wait(250);return false}
  let dmg=o.flat!=null?o.flat:Math.max(1,atkOf(a)-(o.ignoreDef?0:Math.floor(defOf(t)/2))+R(0,1));
  if(o.flat==null&&TR(a).pred&&TR(a).size>TR(t).size)dmg+=1;
- let crit=false;if(Math.random()<(a.s.luck*.03+(perk(a,'cunning')?.1:0)+(a.flags.paw?.25:0)+(a.side==='p'&&hasTech('heavy')?.1:0))*(o.critx||1)){crit=true;dmg=Math.ceil(dmg*1.5)}
+ let crit=false;if((a.flags.popper&&!a.popped&&o.flat==null&&(a.popped=true))||Math.random()<(a.s.luck*.03+(perk(a,'cunning')?.1:0)+(a.flags.paw?.25:0)+(a.side==='p'&&hasTech('heavy')?.1:0))*(o.critx||1)){crit=true;if(t.flags.box)ftext(t.x,t.y-.5,'cricket box','#cfd3dc',TS*.22);else dmg=Math.ceil(dmg*1.5)}
  if(crit&&a.flags.paw&&Math.random()<.15){a.st.splat=0;ftext(a.x,a.y-.3,'OOPS','#ffd23a',TS*.34);B.log=`${a.name} crits itself with the lucky paw.`;await hurt(a,Math.ceil(dmg*(o.mult||1)),null,'CRIT');return true}
  if(a.flags.ratb&&o.flat==null){const set=t.hitR===B.round&&[...t.hitters].some(q=>q!==a&&q.side===a.side);dmg=set?Math.ceil(dmg*1.5):Math.max(1,Math.floor(dmg*.75));if(set)ftext(a.x,a.y-.4,'rat bastard','#ffb632',TS*.24)}
  dmg=Math.ceil(dmg*(o.mult||1))+(o.plus||0);
+ if(a.flags.apron&&t.st.bleed){dmg+=2;ftext(a.x,a.y-.4,'apron','#ff5a5a',TS*.22)}
  if(a.payback){dmg+=a.payback;ftext(a.x,a.y-.4,'payback','#ffd23a',TS*.24);a.payback=0}
  if(a.possum){a.possum=false;dmg*=2;ftext(a.x,a.y-.4,'not dead','#ffd23a',TS*.24)}
  if(a.ambush){a.ambush=false;dmg=Math.ceil(dmg*1.5);ftext(a.x,a.y-.4,'ambush','#bc81db',TS*.24)}
@@ -2825,6 +2860,8 @@ async function strike(a,t,o={}){
  if(crit){B.shake=8;if(a.side==='p')say('crit')}
  if(a.flags.sonic&&!a.dead&&o.flat==null&&(a.sonicN=(a.sonicN||0)+1)%3===0){const ax=t.x-a.x,ay=t.y-a.y,dx=Math.abs(ax)>=Math.abs(ay)?Math.sign(ax):0,dy=dx?0:Math.sign(ay);ftext(t.x,t.y-.5,'DONG','#ffd23a',TS*.4);B.shake=Math.max(B.shake,7);B.log=`${a.name}'s bollocks ring out. A shockwave rolls on behind ${t.name}.`;
   for(let k=1;k<=3;k++){const x=t.x+dx*k,y=t.y+dy*k;if(!inb(x,y))break;burst(x,y,['#ffd23a','#fff3d8','#3fb7a9'],8,2);const v=unitAt(x,y);if(v&&v!==a&&!v.dead)await hurt(v,SONIC_DMG,a);await wait(70)}}
+ if(!t.dead&&a.flags.nail&&o.flat==null&&!t.flags.mouthguard){t.st.bleed=Math.max(t.st.bleed||0,1);ftext(t.x,t.y-.4,'bleeding','#ff5a5a',TS*.24)}
+ if(!t.dead&&a.flags.lighter&&o.flat==null&&!TR(t).fly&&Math.random()<.25){t.st.burn=2;ftext(t.x,t.y-.5,'alight','#ff8a3a',TS*.26)}
  if(!t.dead&&a.flags.venom){t.st.poison=2}
  if(a.flags.ticks&&!a.dead)await heal(a,1);
  if(a.flags.dentures&&!a.dead&&!a.skip&&Math.random()<.2){a.skip=1;a.skipWhy='fetching teeth';ftext(a.x,a.y-.4,'teeth!','#fff',TS*.3);B.log=`${a.name}'s dentures fly out. It will spend next turn fetching them.`}
@@ -2840,6 +2877,7 @@ async function hurt(t,dmg,src,tag){
  if(t.dead||dmg<=0)return;
  if(t.shield&&!t.shield.dead&&t.shield!==t&&!t.shield.shield){ftext(t.x,t.y-.5,'shielded','#c2bbe2',TS*.24);const sh=t.shield;if(t.shieldOnce){t.shield=null;t.shieldOnce=false}return hurt(sh,dmg,src,tag)}   // Human Shield
  if(B.plusU&&src===B.plusU&&t.side!==src.side)dmg+=1;   // a + move
+ if(src&&src.side!==t.side&&t.flags.bubble&&!t.wrapPopped){t.wrapPopped=true;ftext(t.x,t.y-.4,'POP','#c2bbe2',TS*.36);B.log=`${t.name}'s padded envelope takes the hit.`;await wait(150);return}
  if(src&&t.st.juju)dmg+=2;
  if(tag==='BURN'&&t.flags.wellies){ftext(t.x,t.y-.3,'wellies','#8cc6ea',TS*.24);return}
  if(tag==='BURN'&&t.flags.methane){dmg*=2;ftext(t.x,t.y-.5,'WHOOMPH','#ff8a3a',TS*.3)}
@@ -2850,6 +2888,8 @@ async function hurt(t,dmg,src,tag){
  if(src&&t.flags.prolapse)dmg+=1;
  if(src&&dmg>1&&B.units.some(o=>!o.dead&&o!==t&&o.side===t.side&&o.cls==='bouncer'&&man(o,t)===1)){dmg-=1;ftext(t.x,t.y-.5,'guarded','#c2bbe2',TS*.24)}
  if(t.flags.loose&&!t.loosed&&dmg>=t.hp){t.loosed=true;t.s.hp=Math.max(1,t.s.hp-1);if(t.a){t.a.bonus=t.a.bonus||{};t.a.bonus.hp=(t.a.bonus.hp||0)-1}t.hp=Math.min(3,t.s.hp);t.flash=4;ftext(t.x,t.y-.5,'LOOSE SKIN','#ffd23a',TS*.34);B.log=`${t.name} slips out of its own skin and survives on ${t.hp}. It has lost 1 maximum health for good.`;await wait(200);return}
+ if(src&&src.side!==t.side&&t.flags.shin&&dmg>1)dmg-=1;
+ if(t.flags.pants&&!t.pantsUsed&&dmg>=t.hp){t.pantsUsed=true;dmg=t.hp-1;t.flash=4;ftext(t.x,t.y-.5,'LUCKY PANTS','#ffd23a',TS*.34);B.log=`${t.name} should be dead. The lucky pants disagree.`}
  let stand=false;if(t.side==='p'&&t.a&&dmg>=t.hp&&!t.stood&&hasTech('last')&&Math.random()<.25){t.stood=stand=true;dmg=t.hp-1}
  t.hp-=dmg;if(stand){ftext(t.x,t.y-.5,'LAST STAND','#ffd23a',TS*.34);B.log=`${t.name} should be dead. It has not noticed.`}
  if(dmg<=0)return;t.flash=4;setClip(t,4);ftext(t.x,t.y,(tag==='CRIT'?'CRIT ':tag==='BURN'?'BURN ':'')+'-'+dmg,tag==='CRIT'?'#ffd23a':tag==='BURN'?'#ff8a3a':'#ff5a5a',tag==='CRIT'?TS*.46:null);
@@ -2948,7 +2988,7 @@ async function hitObject(a,x,y){const t=tile(x,y);await lunge(a,{x,y});
  if(t.t==='b'){ftext(x,y,'clang','#ccc',TS*.26)}}
 async function push(t,dx,dy,src,again){
  if(t.flags.skate&&!again&&!perk(t,'balance')){const q=tile(t.x+dx,t.y+dy);if(q&&!unitAt(t.x+dx,t.y+dy)&&!SOLID.has(q.t)&&q.t!=='B'&&q.t!=='w'){await push(t,dx,dy,src,true);if(t.dead)return;ftext(t.x,t.y-.3,'wheee','#fff',TS*.24)}}
- if(perk(t,'balance')||t.flags.arse){ftext(t.x,t.y-.3,'unmoved','#fff',TS*.24);return}
+ if(perk(t,'balance')||t.flags.arse||t.flags.toecaps){ftext(t.x,t.y-.3,t.flags.toecaps?'toe caps':'unmoved','#fff',TS*.24);return}
  const nx=t.x+dx,ny=t.y+dy;const tt=tile(nx,ny);
  if(!tt){ftext(t.x,t.y,'BONK','#fff',TS*.3);await hurt(t,2,src);return}
  const o=unitAt(nx,ny);
@@ -3018,12 +3058,16 @@ function targetsFor(u,ab){
  }return[]}
 /* Build move helpers. Fire from a move burns on any dry floor (ignite only takes on things that burn); a unit burned by anything is "alight" for 2 of its turns. */
 function canLight(x,y){const q=tile(x,y);return !!q&&standable(x,y)&&!q.wet}
-async function torch(x,y,rounds){const q=tile(x,y);if(!canLight(x,y))return;if(!(q.fire>0)){if(!(q.t in BURN))q.lit=true;q.fire=rounds+(B.plusU?1:0)}const o=unitAt(x,y);if(o&&!o.dead)await hurt(o,3,null,'BURN')}
+async function torch(x,y,rounds){const q=tile(x,y);if(!canLight(x,y))return;if(!(q.fire>0)){if(!(q.t in BURN))q.lit=true;q.fire=rounds+(B.plusU?1:0)+(B.actU&&B.actU.flags.jerry?1:0)}const o=unitAt(x,y);if(o&&!o.dead)await hurt(o,3,null,'BURN')}
 function fetchDests(u){const out=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d<1||d>3)continue;const t=tile(x,y);if(unitAt(x,y))continue;if(t.t==='w'||t.t==='B'||standable(x,y))out.push({x,y})}return out}
+function gearClean(){for(const o of B.units){if(o.flags.marigolds)o.st.poison=0;if(o.flags.mouthguard)o.st.bleed=0}}   // Marigolds and Mouthguard
 async function doAbility(u,ab,tg){
- const pl=!!(u.plus&&u.plus.includes(ab)),was=B.plusU,snap=pl?new Map(B.units.map(o=>[o,Object.assign({},o.st)])):null;
+ const pl=!!(u.plus&&u.plus.includes(ab)),was=B.plusU,wasA=B.actU,kb=!!u.flags.dkebab,snap=pl||kb?new Map(B.units.map(o=>[o,Object.assign({},o.st)])):null;
  if(pl){B.plusU=u;ftext(u.x,u.y-.7,'+','#ffd23a',TS*.34)}
- try{await doAbility0(u,ab,tg)}finally{B.plusU=was}
+ B.actU=u;
+ try{await doAbility0(u,ab,tg)}finally{B.plusU=was;B.actU=wasA}
+ if(kb)for(const o of B.units){if(o.dead)continue;const b=snap.get(o)||{};if((o.st.poison||0)>(b.poison||0))o.st.poison+=1}
+ gearClean();
  if(pl){for(const o of B.units){if(o.dead)continue;const b=snap.get(o)||{};for(const k of PLUS_ST)if((o.st[k]||0)>(b[k]||0))o.st[k]+=1}if(u.cd[ab]>1)u.cd[ab]-=1}}
 async function doAbility0(u,ab,tg){
  const n=u.name;B.log='';if(u.a)u.a.did=1;
@@ -3066,7 +3110,7 @@ async function doAbility0(u,ab,tg){
   case'seconds':{await doAbility(u,'eat',tg);if(!u.dead){ftext(u.x,u.y-.5,'SECONDS','#7dff8a',TS*.3);B.queue.splice(B.qi,0,u)}B.log=`${n} has seconds and goes again.`;break}
   case'leftovers':{const t=tg.u,tx=t.x,ty=t.y;await lunge(u,t);ftext(tx,ty-.4,'CHUNK','#ff5a5a',TS*.34);await hurt(t,3,u);const q=tile(tx,ty);if(q)q.snack=u.side;B.log=`${n} tears a chunk off ${t.name} and leaves it for later.`;break}
   case'chunder':{const t=tg.u,d=Math.min(8,u.ate||0);faceTo(u,t);setClip(u,3);ftext(u.x,u.y-.4,'BLEURGH','#a8d05a',TS*.36);await projectile(u,t,'#a8d05a');burst(t.x,t.y,['#a8d05a','#c8b060','#8a6a3a'],22,3.5);u.ate=0;await hurt(t,d,u);if(!t.dead)addSt(t,'stink',2);B.log=`${n} brings its dinner back up all over ${t.name}.`;break}
-  case'lads':{u.ladsUsed=true;setClip(u,3);ftext(u.x,u.y-.4,'LADS!','#ffd23a',TS*.34);const q=nearestFree(u.x,u.y),w=mkUnit('rat',u.side,q.x,q.y);w.name='One of the lads';w.auto=true;w.worm=true;w.instinct=null;w.s=Object.assign({},w.s,{hp:3+(B.plusU?1:0)});w.hp=w.s.hp;B.units.push(w);ftext(q.x,q.y,'!','#ffd23a',TS*.4);B.log=`${n} whistles. One of the lads turns up.`;await wait(300);break}
+  case'lads':{u.ladsUsed=true;setClip(u,3);ftext(u.x,u.y-.4,'LADS!','#ffd23a',TS*.34);for(let i=0;i<(u.flags.whistle?2:1);i++){const q=nearestFree(u.x,u.y),w=mkUnit('rat',u.side,q.x,q.y);w.name='One of the lads';w.auto=true;w.worm=true;w.instinct=null;w.s=Object.assign({},w.s,{hp:3+(B.plusU?1:0)});w.hp=w.s.hp;B.units.push(w);ftext(q.x,q.y,'!','#ffd23a',TS*.4)}B.log=u.flags.whistle?`${n} blows the dog whistle. Two of the lads turn up.`:`${n} whistles. One of the lads turns up.`;await wait(300);break}
   case'pileon':{const t=tg.u,k=B.units.filter(o=>!o.dead&&o.side===u.side&&o!==u&&man(o,t)===1).length;if(k)ftext(u.x,u.y-.4,'pile on +'+k,'#ffd23a',TS*.26);await strike(u,t,{plus:k});B.log=`${n} piles on ${t.name}${k?' with '+k+' of its mates watching':''}.`;break}
   case'forgary':{const t=tg.u;ftext(u.x,u.y-.4,'FOR GARY','#ffd23a',TS*.32);await strike(u,t,{mult:2});B.log=`${n} hits ${t.name} for the fallen. Nobody here was called Gary.`;break}
   case'rally':{setClip(u,3);ftext(u.x,u.y-.4,'RALLY','#ffd23a',TS*.34);for(const o of friends(u).filter(o=>o!==u&&man(o,u)<=2)){o.st.rally=1;ftext(o.x,o.y-.3,'+1','#7dff8a',TS*.28)}B.log=`${n} gives a speech. It is mostly swearing, but it works.`;await wait(300);break}
@@ -3106,7 +3150,7 @@ async function doAbility0(u,ab,tg){
   case'brace':{setClip(u,3);u.brace=true;ftext(u.x,u.y-.4,'BRACED','#c2bbe2',TS*.32);B.log=`${n} braces. +4 Defence, and anything that hits it takes 1.`;await wait(250);break}
   case'lastorders':{const t=tg.u;ftext(u.x,u.y-.5,'LAST ORDERS','#ffd23a',TS*.3);await strike(u,t,{flat:Math.max(1,defOf(u))});B.log=`${n} calls last orders on ${t.name}.`;break}
   case'charge':{const t=tg.u,dx=Math.sign(t.x-u.x),dy=Math.sign(t.y-u.y);faceTo(u,t);while(man(u,t)>1){u.x+=dx;u.y+=dy;await wait(70)}await arrive(u);if(!u.dead&&!t.dead){B.shake=7;const hit=await strike(u,t);for(let k=0;hit&&k<2&&!t.dead;k++){const ox=t.x,oy=t.y;await push(t,dx,dy,u);if(t.x===ox&&t.y===oy)break}}B.log=`${n} charges ${t.name} like it has no wristband.`;break}
-  case'eat':{const c=tg.c;faceTo(u,c);await lunge(u,c);c.eaten=true;RUN.eaten++;RUN.gm+=ROUTE.eatGM;header();ftext(c.x,c.y,'CHOMP','#ff5a5a',TS*.42);burst(c.x,c.y,['#b02a2a','#d63c3c','#7a1414','#f2e6d6'],30,4);B.shake=4;{const h0=u.hp;await heal(u,u.flags.stomach?u.s.hp:Math.ceil(u.s.hp/2));u.ate=(u.ate||0)+(u.hp-h0)}say('eat',{n},true);B.log=`${n} eats the ${TR(c).n.toLowerCase()}. +2 GM.`;break}
+  case'eat':{const c=tg.c;faceTo(u,c);await lunge(u,c);c.eaten=true;RUN.eaten++;RUN.gm+=ROUTE.eatGM;header();ftext(c.x,c.y,'CHOMP','#ff5a5a',TS*.42);burst(c.x,c.y,['#b02a2a','#d63c3c','#7a1414','#f2e6d6'],30,4);B.shake=4;{const h0=u.hp;await heal(u,u.flags.stomach?u.s.hp:Math.ceil(u.s.hp/2));u.ate=(u.ate||0)+(u.hp-h0)}if(u.flags.doggy)for(const o of friends(u).filter(o=>o!==u&&!o.dead&&man(o,u)===1)){ftext(o.x,o.y-.4,'doggy bag','#7dff8a',TS*.22);await heal(o,3)}say('eat',{n},true);B.log=`${n} eats the ${TR(c).n.toLowerCase()}. +2 GM.`;break}
  }
  if(AB[ab].cd)u.cd[ab]=AB[ab].cd;
 }
@@ -3135,7 +3179,7 @@ async function runInstinct(u){const k=u.instinct;u.instinct=null;if(!instinctPos
 
 /* ---------------- turn flow ---------------- */
 function aliveSorted(){return B.units.filter(u=>!u.dead).map(u=>[u,u.s.spd-(u.flags.gills&&tile(u.x,u.y).t!=='w'?2:0)+(perk(u,'swarm')?friends(u).filter(o=>perk(o,'swarm')&&o!==u).length:0)+Math.random()*.5]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
-async function newRound(){B.round++;for(const row of B.map)for(const q of row){if(q.gas>0)q.gas--;if(q.holy>0)q.holy--}if(B.round>1)await fireTick();B.queue=aliveSorted();B.qi=0}
+async function newRound(){B.round++;for(const row of B.map)for(const q of row){if(q.gas>0)q.gas--;if(q.holy>0)q.holy--}if(B.round>1)await fireTick();B.queue=aliveSorted();if(B.round===1)B.queue.sort((a,b)=>(b.flags.alarm?1:0)-(a.flags.alarm?1:0));B.qi=0}
 function checkEnd(){if(B.over)return true;const pe=B.units.some(u=>!u.dead&&u.side==='p'&&!u.worm),ee=B.units.some(u=>!u.dead&&u.side==='e');if(!ee){B.over=true;B.result='win'}else if(!pe){B.over=true;B.result='lose'}return B.over}
 async function battleLoop(){
  await wait(300);
@@ -3148,7 +3192,7 @@ async function battleLoop(){
   const t=tile(u.x,u.y);
   if(u.skip&&u.flags.foil&&!u.skipWhy&&!u.flags.scream){u.skip=0;ftext(u.x,u.y-.3,'foil hat','#cfd3dc',TS*.26)}
   if(u.skip){u.skip=0;ftext(u.x,u.y-.3,u.skipWhy||(u.flags.scream?'AAAAAA':'stunned'),'#fff',TS*.3);u.skipWhy=null;await wait(350);continue}
-  if(u.flags.cone)u.st.poison=0;
+  gearClean();if(u.flags.cone)u.st.poison=0;
   if(u.st.poison){u.st.poison--;ftext(u.x,u.y,'poison','#5ac04a',TS*.26);await hurt(u,1,null)}
   if(!u.dead&&u.st.bleed){u.st.bleed--;ftext(u.x,u.y,'bleeding','#ff5a5a',TS*.26);await hurt(u,2,null)}
   if(!u.dead&&t.holy>0&&t.holySide===u.side&&u.hp<u.s.hp){ftext(u.x,u.y-.3,'blessed','#e0c23a',TS*.26);await heal(u,2)}
@@ -3179,7 +3223,7 @@ async function battleLoop(){
  B.cur=null;B.turn=null;renderPanel();await wait(700);finishBattle()}
 function gainXP(a,n){a.xp=(a.xp||0)+n;while(alv(a)<ALV_CAP&&a.xp>=axpNeed(alv(a))){a.xp-=axpNeed(alv(a));a.lv=alv(a)+1;a.pend=(a.pend||0)+1}}
 function animalXP(m){const rgx=Math.pow(AXP.region,RUN.region||0);   // each region on pays 10% more (Marley 2026-12-20)
- for(const a of RUN.squad){if(!a.dead)gainXP(a,Math.round(rgx*m*(AXP.base+(a.did?AXP.act:0)+AXP.ko*Math.min(AXP.koMax,a.kos||0))));delete a.did;delete a.kos}}   // m = 2 for a tough fight or boss
+ for(const a of RUN.squad){if(!a.dead)gainXP(a,Math.round(rgx*m*(AXP.base+(a.did?AXP.act:0)+AXP.ko*Math.min(AXP.koMax,a.kos||0))*((a.gear||[]).includes('badge')?1.5:1)));delete a.did;delete a.kos}}   // m = 2 for a tough fight or boss
 const learnable=a=>(LMOVES[a.cls]||[]).filter(m=>!(a.learn||[]).includes(m)&&!CL[a.cls].abs.includes(m));
 const learnableWild=a=>WMOVES.filter(m=>!(a.learn||[]).includes(m));
 function learnPool(a){const c=shuffle(learnable(a)),w=shuffle(learnableWild(a)),u=shuffle(upgradable(a)).map(m=>m+'+');const out=c.slice(0,u.length?1:2).concat(w.slice(0,1),u.slice(0,1));for(const m of c.slice(u.length?1:2).concat(w.slice(1),u.slice(1)))if(out.length<3)out.push(m);return shuffle(out)}   // one class move, one any-class move and one + version where there are enough (two class moves while nothing can be upgraded)
@@ -3332,7 +3376,7 @@ function finishBattle(){
  const won=B.result==='win'&&RUN.squad.length>0;
  score.play(won?'victory':'defeat');
  if(!won){say('lose',{s:(RUN.lastFallen||'rat').toLowerCase()},true);setTimeout(()=>endScreen(false),2200);return}
- const loot=stopLoot(B.nd),lp=loot.pounds,lg=loot.gm,due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':B.nd.type==='tough'?'hard':'win');animalXP(B.F.boss||B.nd.type==='tough'?AXP.hard:1);saveBank(BANK);header();
+ const loot=stopLoot(B.nd),lp=loot.pounds+3*RUN.squad.filter(a=>(a.gear||[]).includes('bumbag')).length,lg=loot.gm,due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':B.nd.type==='tough'?'hard':'win');animalXP(B.F.boss||B.nd.type==='tough'?AXP.hard:1);saveBank(BANK);header();
  let drop=null;if(B.nd.type==='tough'&&Math.random()<toughGear()){drop=pick(GEAR);BANK.gearBox=(BANK.gearBox||[]).concat(drop.id);saveBank(BANK)}
  if(B.F.boss){if(regionOf().boss==='landlord')say('landlordDown',{},true);else say('win',{},true);setTimeout(()=>levelUps(()=>endScreen(true)),2400);return}
  say('win',{},true);
