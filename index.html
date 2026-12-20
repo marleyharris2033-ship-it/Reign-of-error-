@@ -47,6 +47,7 @@ html.homeapp #research .iv-head{height:66px;padding-top:6px}
 #research .iv-pad{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 20px}
 #research .iv-quote{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 #regionpick{position:fixed;inset:0;z-index:80;background:rgba(18,14,33,.82);display:flex;align-items:center;justify-content:center;padding:16px}#regionpick .rp-box{width:min(340px,100%);background:#20142d;border:3px solid #ffb632;padding:14px;display:flex;flex-direction:column;gap:10px}#regionpick h2{margin:0 0 2px;font-size:12px;color:#ffe593;text-align:center}#regionpick button{font:inherit;font-family:'Press Start 2P',monospace;background:#372943;color:#fff3d8;border:2px solid #736985;padding:12px 10px;text-align:left;cursor:pointer}#regionpick button b{display:block;font-size:10px;color:#46c7ac;font-weight:400}#regionpick button small{display:block;margin-top:6px;font-size:7px;line-height:1.5;color:#c2bbe2}#regionpick .rp-x{text-align:center;font-size:9px;background:#20142d}
+#comms{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#commscv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*320/620));max-width:640px;height:auto;image-rendering:pixelated;display:block;touch-action:manipulation}
 #campaign{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#campcv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*320/620));max-width:640px;height:auto;image-rendering:pixelated;display:block;touch-action:manipulation}
 #keithin{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}#keithcv{width:min(100%,calc((100dvh - 80px)*240/332));max-width:480px;image-rendering:pixelated;display:block}#keithin .btn{min-width:160px}
 #research .iv-quote .iv-ll{flex:none;width:96px;height:96px;background:url(art/research/landlord.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
@@ -1590,7 +1591,7 @@ const EVENTS=[
  {id:'poster',n:'Lost Pet Poster',t:'MISSING. Much loved. Answers to "Mr Biscuits". REWARD £40. The photograph looks exactly like one of yours.',say:'A stranger will pay forty pounds for an animal I already own. Capitalism is wasted on humans.',
   opts:[{n:'Hand it over',d:'+£40. That animal goes home safe, but is out of this run.',need:()=>RUN.squad.length>1,do(){const a=anyOf();RUN.squad=RUN.squad.filter(x=>x!==a);RUN.pounds+=40;return `${a.name} is now Mr Biscuits and has been carried off for a bath. +£40. It will find its own way home after the run.`}},
    {n:'Tear the poster down',d:'Nothing happens.',do(){return 'You tear it down. Nobody is taking my soldiers. Not for forty pounds, anyway.'}}]},
- {id:'sprinkler',n:'The Sprinkler',t:'A lawn sprinkler sweeps back and forth. Beyond it, someone has dropped a shopping bag.',say:'Water. The coward\'s weapon. Somebody fetch me that bag.',
+ {id:'sprinkler',rg:0,n:'The Sprinkler',t:'A lawn sprinkler sweeps back and forth. Beyond it, someone has dropped a shopping bag.',say:'Water. The coward\'s weapon. Somebody fetch me that bag.',
   opts:[{n:'Run through it',d:'Everyone takes 2 damage and you get one free supply.',do(){RUN.squad.forEach(a=>hurtOut(a,2));const it=pick(SUPPLY.filter(x=>x.use!=='revive'||(!RUN.revived&&RUN.team.some(a=>a.dead))));return{text:`Everyone takes 2 damage and is furious about it. In the bag: ${it.n}.`,supply:it}}},
    {n:'Go round',d:'Nothing happens.',do(){return 'You go round. It takes four minutes and nobody gets wet.'}}]}];
 const STOP={fight:{n:'Fight',icon:'⚔',col:'#2e193a'},tough:{n:'Tough fight',icon:'☠',col:'#c8322b'},rest:{n:'Rest stop',icon:'♥',col:'#2f7a3a'},shop:{n:'Shop',icon:'£',col:'#3a6ea5'},event:{n:'Event',icon:'?',col:'#7a4ab0'},boss:{n:'Boss',icon:'♛',col:'#b8860b'}};
@@ -1605,7 +1606,7 @@ function makeRoute(rg){rg=rg||0;const RG=REGIONS[rg];
  /* one shop a run, on a side branch somewhere in the middle */
  {const spots=rows.slice(1,ROUTE.rows-1).flatMap(row=>row.spare||[]).filter(nd=>nd.type!=='rest'&&nd.r>=1);if(spots.length){const nd=pick(spots);nd.type='shop';nd.stock=shuffle(SUPPLY.slice()).slice(0,3).map(x=>x.id);nd.gear=pick(GEAR).id}}
  /* one or two events, also on side branches */
- {const spots=shuffle(rows.slice(1,ROUTE.rows-1).flatMap(row=>row.spare||[]).filter(nd=>nd.type==='fight'||nd.type==='tough'));const evs=shuffle(EVENTS.slice());spots.slice(0,Math.min(spots.length,R(1,2))).forEach((nd,j)=>{nd.type='event';nd.ev=evs[j].id})}
+ {const spots=shuffle(rows.slice(1,ROUTE.rows-1).flatMap(row=>row.spare||[]).filter(nd=>nd.type==='fight'||nd.type==='tough'));const evs=shuffle(EVENTS.filter(e=>e.rg==null||e.rg===rg));spots.slice(0,Math.min(spots.length,R(1,2))).forEach((nd,j)=>{nd.type='event';nd.ev=evs[j].id})}
  /* paths never cross: each stop leads to the one or two stops nearest to it in the next row */
  for(let r=0;r<rows.length-1;r++){const a=rows[r],b=rows[r+1];
   a.forEach(nd=>{const pos=a.length===1?(b.length-1)/2:nd.k*(b.length-1)/(a.length-1);const lo=Math.floor(pos),hi=Math.ceil(pos);nd.next.push(lo);if(hi!==lo)nd.next.push(hi);else if(a.length<b.length){if(lo+1<b.length&&Math.random()<.5)nd.next.push(lo+1);else if(lo>0)nd.next.unshift(lo-1)}});
@@ -1682,19 +1683,57 @@ function useSupply(it,a){
  if(it.use==='heal')a.hpNow=Math.min(baseStats(a).hp,(a.hpNow||0)+it.hp);
  else if(it.use==='boost'){a.boost=a.boost||{};for(const k in it.b)a.boost[k]=(a.boost[k]||0)+it.b[k];a.boostN=(a.boostN||[]).concat(it.n)}
  else if(it.use==='revive'){a.dead=false;a.hpNow=Math.ceil(baseStats(a).hp/2);RUN.squad.push(a);RUN.fallen=RUN.fallen.filter(n=>n!==a.name);RUN.revived=true}}
+/* Field Comms (Marley's Field-Comms-Menu kit, 2026-12-20): the screen for the ? stops. Layout is the kit's START-HERE.txt on a
+   320 x 620 canvas drawn at 2x; art/comms/*.png are the kit's layers snapped to the palette (art-bible/fieldcomms.py), art/comms/pic/<event id>.png
+   the encounter pictures. Hidden buttons (#evopts, #pa, #fight) mirror the controls. A choice is tapped once to select it and again to confirm. */
+const COMMS_ART={},COMMS_FILES=['shell','glass','sweep','signal-strip','dialogue','dialogue-onyx','choices-2','choices-3','choices-4','selected-2','selected-3','selected-4','outcome'];
 function eventScreen(nd){
- score.play('event');const ev=EVENTS.find(e=>e.id===nd.ev);
- scr(`<div class="pad"><h2>${esc(ev.n)}</h2><p>${esc(ev.t)}</p>
- <div class="node" style="border-color:var(--ink);align-items:flex-start"><div id="ro" style="flex:none"></div><div><b class="px">${esc(CAT)}:</b> ${esc(ev.say)}</div></div>
- <div class="route" id="evopts"></div><div id="pickA"></div></div>`);
- $('#ro').appendChild(bigOnyx(1.3));
- const done=text=>{header();$('#evopts').innerHTML=`<div class="node cur" style="align-items:flex-start"><div>${esc(text)}</div></div>`;$('#pickA').innerHTML='<div class="row"><button class="btn" id="fight" type="button">Carry on</button></div>';$('#fight').onclick=()=>advance()};
- ev.opts.forEach((o,k)=>{const ok=!o.need||o.need();const b=document.createElement('button');b.type='button';b.className='card'+(ok?' on':'');b.disabled=!ok;b.dataset.k=k;b.innerHTML=`<div class="nm">${esc(o.n)}</div><div class="sp">${esc(o.d)}${ok?'':' Not possible right now.'}</div>`;
-  b.onclick=()=>{const r=o.do();if(typeof r==='string'){done(r);return}
-   const it=r.supply,list=it.use==='revive'?RUN.team.filter(a=>a.dead):RUN.squad;header();$('#evopts').innerHTML=`<div class="node cur" style="align-items:flex-start"><div>${esc(r.text)} ${esc(it.d)}</div></div>`;
-   $('#pickA').innerHTML=`<h2 style="font-size:11px">Who gets the ${esc(it.n)}?</h2><div class="cards" id="pa"></div>`;
-   list.forEach(a=>{const c=document.createElement('button');c.type='button';c.className='card on';c.appendChild(spriteCanvas(a));c.insertAdjacentHTML('beforeend',animalCard(a));c.onclick=()=>{useSupply(it,a);done(a.name+' gets the '+it.n+'.')};$('#pa').appendChild(c)})};
-  $('#evopts').appendChild(b)})}
+ score.play('event');const ev=EVENTS.find(e=>e.id===nd.ev),N=Math.max(2,Math.min(4,ev.opts.length)),rowH=Math.floor(202/N);
+ let gone=false,raf=0,sel=-1,phase='pick',result=[],supply=null,cands=[],page=0,pageAt=performance.now();
+ const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ scr(`<div id="comms"><canvas id="commscv" width="640" height="1240" role="img" aria-label="${esc(ev.n)}"></canvas><div class="sr"><p>${esc(ev.t)} ${esc(CAT)}: ${esc(ev.say)}</p><div id="evopts"></div><div id="pa"></div><div id="pickA"></div></div></div>`);
+ const cv=$('#commscv'),g=cv.getContext('2d'),A=COMMS_ART,C={paper:'#fff3d8',muted:'#736985',gold:'#ffb632',mint:'#3fb7a9',ink:'#120e21',red:'#ef6a5b'};
+ for(const k of COMMS_FILES)if(!A[k]){const im=new Image();im.src='art/comms/'+k+'.png';A[k]=im}
+ if(!A['pic-'+ev.id]){const im=new Image();im.src='art/comms/pic/'+ev.id+'.png';A['pic-'+ev.id]=im}
+ const pic=(k,x,y)=>{const im=A[k];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y))};
+ const text=(t,x,y,c,size,al)=>{g.font=size+"px 'Press Start 2P'";g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(t,Math.round(x),Math.round(y+size))};
+ const fit=(t,x,y,c,size,max,al)=>{g.font=size+"px 'Press Start 2P'";while(size>5&&g.measureText(t).width>max){size--;g.font=size+"px 'Press Start 2P'"}text(t,x,y,c,size,al)};
+ const wrap=(t,n)=>{const out=[];let cur='';for(const w of String(t).split(' ')){if((cur+' '+w).trim().length>n&&cur){out.push(cur);cur=w}else cur=(cur+' '+w).trim()}if(cur)out.push(cur);return out};
+ /* dialogue pages: the report first (three lines at a time), then Onyx */
+ const pages=[];{const L=wrap(ev.t,32);for(let i=0;i<L.length;i+=3)pages.push({who:'FIELD REPORT',lines:L.slice(i,i+3)});const O=wrap(ev.say,26);for(let i=0;i<O.length;i+=3)pages.push({who:CAT.toUpperCase(),onyx:true,lines:O.slice(i,i+3)})}
+ const ok=ev.opts.map(o=>!o.need||o.need());
+ const leave=()=>{gone=true;cancelAnimationFrame(raf)};
+ const done=t=>{result=wrap(t,34);phase='done';supply=null;header();$('#evopts').innerHTML='';$('#pa').innerHTML='';$('#pickA').innerHTML='<button id="fight" type="button">Carry on</button>';$('#fight').onclick=()=>{leave();advance()}};
+ const choose=k=>{if(phase!=='pick'||!ok[k])return;phase='busy';sel=k;const r=ev.opts[k].do();if(typeof r==='string'){done(r);return}
+  supply=r.supply;cands=(supply.use==='revive'?RUN.team.filter(a=>a.dead):RUN.squad).slice(0,4);result=wrap(r.text+' '+supply.d,34);phase='give';header();$('#evopts').innerHTML='';
+  cands.forEach((a,i)=>{const c=document.createElement('button');c.type='button';c.className='card';c.textContent=a.name;c.onclick=()=>give(i);$('#pa').appendChild(c)})};
+ const give=i=>{if(phase!=='give'||!cands[i])return;const a=cands[i],it=supply;useSupply(it,a);done(a.name+' gets the '+it.n+'.')};
+ ev.opts.forEach((o,k)=>{const b=document.createElement('button');b.type='button';b.disabled=!ok[k];b.textContent=o.n+'. '+o.d;b.onclick=()=>choose(k);$('#evopts').appendChild(b)});
+ const pics=new Map(),sprite=a=>{if(!pics.has(a))pics.set(a,spriteCanvas(a));return pics.get(a)};
+ function paint(){if(gone)return;if(!cv.isConnected){gone=true;return}g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;const now=performance.now();
+  pic('shell',0,0);pic('pic-'+ev.id,16,42);pic('glass',0,0);if(!still)pic('sweep',16,45+(now/1000*53)%135);
+  {const im=A['signal-strip'];if(im.complete&&im.naturalWidth)g.drawImage(im,(still?0:Math.floor(now/6280*32)%32)*176,0,176,16,26,11,176,16)}
+  text('FIELD COMMS',53,16,C.mint,7);text('ENCOUNTER',290,16,C.paper,7,'right');fit(ev.n,160,193,C.gold,11,280,'center');
+  if(!still&&pages.length>1&&now-pageAt>5200){page=(page+1)%pages.length;pageAt=now}
+  {const P=pages[page];pic(P.onyx?'dialogue-onyx':'dialogue',0,0);const x=P.onyx?86:32;if(P.onyx&&SHEETS.Onyx)g.drawImage(SHEETS.Onyx,(still?0:Math.floor(now/160)%6)*48,0,48,48,28,238,54,54);
+   text(P.who,x,232,P.onyx?C.gold:C.mint,8);P.lines.forEach((t,i)=>text(t,x,249+i*16,C.paper,8));if(pages.length>1)text((page+1)+'/'+pages.length,296,285,C.muted,6,'right')}
+  if(phase==='pick'||phase==='busy'){pic('choices-'+N,0,0);text(sel>=0?'TAP AGAIN TO CONFIRM':'YOUR RESPONSE',160,315,C.paper,7,'center');
+   ev.opts.slice(0,N).forEach((o,i)=>{const y=331+i*rowH,h=rowH-4,col=ok[i]?C.paper:C.muted;if(i===sel)pic('selected-'+N,13,y);
+    const lines=wrap(ok[i]?o.d:o.d+' Not possible right now.',31).slice(0,N===2?4:N===3?2:1),top=y+Math.round((h-(12+lines.length*11))/2);
+    text('ABCD'[i],40,y+h/2-5,ok[i]?C.gold:C.muted,9,'center');fit(o.n,61,top,col,9,214);lines.forEach((t,j)=>fit(t,61,top+14+j*11,ok[i]?C.mint:C.muted,7,214))})}
+  else{pic('outcome',0,0);const top=330+Math.max(4,Math.round((128-result.length*12)/2));result.slice(0,10).forEach((t,i)=>text(t,160,top+i*12,C.paper,8,'center'));
+   if(phase==='give')fit('TAP WHO GETS THE '+supply.n.toUpperCase(),160,492,C.ink,9,270,'center');else text('CARRY ON',160,491,C.ink,12,'center')}
+  const row=phase==='give'?cands:RUN.squad;row.slice(0,4).forEach((a,i)=>{const x=25+45*i;g.drawImage(sprite(a),x,550,39,39);const mx=baseStats(a).hp,f=Math.max(0,Math.min(1,(a.hpNow||0)/mx));g.fillStyle=C.ink;g.fillRect(x+4,590,31,2);g.fillStyle=f<.34?C.red:C.mint;g.fillRect(x+4,590,Math.round(31*f),2)
+   if(phase==='give'&&Math.floor(now/400)%2){g.strokeStyle=C.gold;g.lineWidth=1;g.strokeRect(x-1.5,548.5,42,46)}});
+  text('£'+RUN.pounds,221,553,C.gold,10);text(RUN.gm+' GM',221,577,C.mint,10);
+  raf=requestAnimationFrame(paint)}
+ const hit=(x,y,[a,b,w,h])=>x>=a&&y>=b&&x<a+w&&y<b+h;
+ cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*320/r.width,y=(e.clientY-r.top)*620/r.height;
+  if(hit(x,y,[13,222,294,76])&&pages.length>1){page=(page+1)%pages.length;pageAt=performance.now();return}
+  if(phase==='pick'){for(let i=0;i<N&&i<ev.opts.length;i++)if(hit(x,y,[13,331+i*rowH,294,rowH-4])){if(!ok[i])return;if(sel===i)choose(i);else sel=i;return}sel=-1;return}
+  if(phase==='give'){for(let i=0;i<cands.length;i++)if(hit(x,y,[21+45*i,546,44,50])){give(i);return}return}
+  if(phase==='done'&&hit(x,y,[13,471,294,54])){leave();advance()}};
+ paint()}
 /* Sid's Corner Shop. Marley's Sids-Shop kit: the van, Sid and the shelves are one converted picture (art/sid/van.png,
    448 wide); the wares, text and small animations are drawn on top. Positions are the kit's (911 wide) scaled down.
    Stock, prices and what a purchase does are unchanged: tap a ware to read it, CHOOSE ANIMAL, then tap who gets it. */
