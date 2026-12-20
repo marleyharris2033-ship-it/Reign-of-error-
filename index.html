@@ -501,7 +501,7 @@ const AB={
 const LMOVES={brawler:['binlid','suplex','windmill','kneecap','roid','comeat'],slinger:['brick','dogbag','nappy','headshot','bottles','trolley'],stalker:['backstab','hitrun','slit','nutshot','finish','vanish'],quack:['lick','juju','bones','holy','blood','wake'],bouncer:['siton','brace','lastorders','charge','bellybump','toughit']};
 /* Animal levels (Marley 2026-12-20: XP from every battle, the same for every survivor, double for a tough fight or a boss; each level = pick 1 of 3 moves; four learned moves, a fifth swaps).
    The amounts, the curve and the cap are PROVISIONAL (Claude's). */
-const AXP={base:6,act:6,ko:2,koMax:3,hard:2},ALV_CAP=10,MOVE_SLOTS=4,axpNeed=l=>10*l;
+const AXP={base:6,act:6,ko:2,koMax:3,hard:2},ALV_CAP=10,MOVE_SLOTS=4,axpNeed=l=>20*l;
 const alv=a=>a.lv||1;
 /* Learned moves belong to a class. After a change of class at home the old class's moves are kept but can't be used until it changes back (Claude's call, provisional). */
 const myLearn=a=>(a.learn||[]).filter(m=>AB[m]&&(LMOVES[a.cls]||[]).includes(m));
