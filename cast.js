@@ -12,11 +12,17 @@ coats.push(['#9e9297','#5b5265'],['#fff6d9','#bcb2bc'],['#3bb8a6','#19677c'],['#
 // Two more natural coats on the game palette (olive newts, dark brown dogs, rats, cats, geese): coat 10 Moss, 11 Mud
 coats.push(['#4fa04a','#2b6b45'],['#9c6a43','#6b3f2f']);options[7].push('Moss','Mud')
 for(let name of newcomers){presets.push(roster[name]);titles.push(name)}
+
+const sewerNames=['Mole','Bat','Toad','Terrapin']
+const sewerParts=[['Nub','Spade','Tailless','Spike'],['Diggers','Hooks','Haunches','Scutes'],sewerNames,['Shovels','Membrane','Finger pads','Flippers'],['Ear tufts','Sonar','Brow bumps','Red sliders'],sewerNames,['Squint','Dazed','Unimpressed','Disapproving'],['Velvet','Mulberry','Pond','Jade'],['Cream bib','Ruff','Warts','Bands']]
+sewerParts.forEach((row,j)=>options[j].push(...row))
+coats.push(['#53435d','#372943'],['#7d4596','#3b1f5c'],['#4fa04a','#2b6b45'],['#97bb56','#4b784e'])
+sewerNames.forEach((name,j)=>{roster[name]=[9,8,8,9,9,8,7,12,8].map(x=>x+j);presets.push(roster[name]);titles.push(name)})
  const clips=['Idle','Move','Attack','Special','Hurt','Faint'],emotes=['Idle','Plot','Laugh','Order','Shock','Sulking']
 function sprite(g,row=0,t=0,form='',only=-1){
  let data=new Uint32Array(2304),X=0,Y=0,L=0
  const n=(...a)=>a[t], [tail,hind,b,arm,e,h,v,k,m]=g,[f,s]=coats[k]
- const i='301832',w='fff3d8',a='dcb39d',p='ff999c',q='c45169',y='ffb632',hi='ffe593',up=[1,3,4,5].includes(b),base=m?f:w,shade=m?s:a
+ const i='301832',w='fff3d8',a='dcb39d',p='ff999c',q='c45169',y='ffb632',hi='ffe593',up=[1,3,4,5,9].includes(b),base=m?f:w,shade=m?s:a
  function box(x,z,l,r,col){if(only>=0&&only!==L)return
  let value=parseInt(col.replace('#','')+'ff',16)
  for(let j=z+Y;j<z+Y+r;j++)for(let u=x+X;u<x+X+l;u++){if(j<0||u<0||j>=48||u>=48)throw Error(JSON.stringify({g,row,t,form,u,j,L}));data[j*48+u]=value}}
@@ -73,6 +79,7 @@ function sprite(g,row=0,t=0,form='',only=-1){
  const tall=form==='Tall',fat=form==='Round',small=form==='Pip',bird=b===3||b===5
  let hop=bird&&b!==5&&(walk||skill)?n(0,-2,-4,-4,-2,0):0
  let bx=dx+(up?22:19),by=(up?29:28)+bob+hop
+ if([8,10,11].includes(b))by=Math.min(35,by+4)
  if(b===6){by=Math.min(36,by+6);bx+=1}
  if(b===5)by+=1
  if(b===7&&skill){by+=n(0,3,0,-2,2,0);bx+=n(0,-1,1,4,2,0)}
@@ -106,6 +113,9 @@ function sprite(g,row=0,t=0,form='',only=-1){
  P(w,u+1,-5,u+2,-14+z,u+5,-11+z,u+8,-9,u+5,-8,u+6,-6,u+3,-7)
  F(s,1,u+3,-3,u+4,0,tx,3)
  }
+ if(tail===9)path(p,1,-7,0,-12,-1+wind)
+ if(tail===10)P(i,-3,1,-12,-3+wind,-9,3,-14,6,-5,5)
+ if(tail===12){P(i,-5,-3,-15,4+wind,-5,4);P(f,-5,-2,-12,3+wind,-5,3)}
  function leg(x,far,kind,front=false){
  let phase=(t+(far?3:0)+(front?3:0))%6
  let swing=walk?[2,0,-2,-2,0,2][phase]:0
@@ -114,6 +124,15 @@ function sprite(g,row=0,t=0,form='',only=-1){
  if(front&&peak){lift=skill?6:4;swing=skill?-2:3}
  let toe=43+hop-lift,dy=toe-by
  let end=x+swing+(down?(front?3:-3):0),c=far?shade:base
+ if(kind>=8){
+ let knee=front?x+1:x-2,reach=front?2:0;
+ if(kind===10&&!front){orb(knee,3,5,c);path(c,1,knee,4,knee+3,dy-2)}
+ else path(c,kind===9?0:2,x,1,knee,Math.max(1,dy-5),end,dy-3)
+ if(kind===8){orb(end,dy-3,front?4:3,far?q:p);for(let j of [-2,0,2])B(end+j,dy-2,1,2,w)}
+ if(kind===9){path(p,0,end-1,dy-2,end+2,dy-1);B(end+2,dy-2,1,1,w)}
+ if(kind===10){for(let j of [-2,0,2]){F(i,1,end,dy-3,end+j,dy-1);B(end+j,dy-1,1,1,hi)}}
+ if(kind===11){path(c,1,end,dy-3,end+2,dy-2);B(end,dy-4,3,1,hi);B(end+2,dy-2,2,1,w)}
+ return}
  if(kind>=4){
  const col=[ink,amber,f,ink][kind-4]
  let root=kind===6?1:2
@@ -136,11 +155,38 @@ function sprite(g,row=0,t=0,form='',only=-1){
  let foot=kind===1?p:kind===3||!m?w:c
  F(i,1,end-1,dy-1,end+(kind===1?4:2),dy-1);F(far?(kind===1?q:shade):foot,0,end-1,dy-1,end+(kind===1?4:2),dy-1);B(end+1,dy-1,1,1,kind===1?q:a)
  }}
+ L=3
+ if(arm===10){
+ const spread=atk||skill?n(0,1,5,6,3,0):walk?n(0,3,6,5,2,0):0
+ for(let d of [-1,1]){
+ if(!up&&d===-1)X+=6;let e=Math.min(d<0?X-1:46-X,(up?14:15)+spread),k=e-4,z=-10-spread+wind-(up?0:6)
+ if(!up){path(f,1,-2,-4,k*d,z+2)};let wing=(color,...u)=>P(color,...u.map((x,j)=>j%2?x:x*d))
+ wing(i,3,up?-3:-7,k,z,e,z+2,e+1,z+5,e,7-spread,k+2,4-spread,k-1,8-spread,k-4,5,3,6)
+ wing(s,4,-2,k,z+1,e-1,z+3,e, z+5,e-1,5-spread,k+2,2-spread,k-1,6-spread,k-4,3,3,5)
+ F(f,0,5*d,-2,k*d,z+2,(e-1)*d,z+4)
+ F(i,0,k*d,z+2,(k+2)*d,3-spread)
+ F(f,0,k*d,z+2,(k-1)*d,5-spread)
+ path(w,0,k*d,z+1,k*d,z-1,(k+1)*d,z-1);X=bx
+ }}
  L=1
  let two=up||arm===2||arm===6
  leg(two?5:-3,true,hind);leg(two?-4:-8,false,hind)
  L=2
- if(b===4){
+ if(b===8||b===10||b===11){
+ let height=b===11?13:b===10?8:9
+ P(i,-11,2,-10,-5,-6,-height,2,-height,9,-6,13,0,11,5,4,7,-6,7,-11,4)
+ P(base,-10,2,-9,-5,-5,1-height,2,1-height,8,-5,12,0,10,4,4,6,-6,6,-10,4)
+ P(shade,-10,1,-3,3,11,1,9,5,1,6,-6,6)
+ if(b===11){
+ let light='96ae79',mid='496557',dark='2b3940'
+ orb(-2,-4,12,dark);D(-2,-5,10,mid)
+ for(let x of [-12,-5,2]){P(i,x,-5,x+3,-9,x+7,-7,x+7,0,x,1);P(mid,x+1,-5,x+3,-8,x+6,-6,x+6,-1,x+1,0);B(x+2,-5,3,1,light)}
+ F(i,2,-14,1,-9,3,2,3,9,0);F(hi,1,-14,1,-9,3,2,3,9,0)
+ P(i,-10,5,6,5,3,9,-6,9);B(-7,5,11,3,light);B(-1,5,1,3,dark)
+ }
+ }else if(b===9){
+ orb(0,0,9,base);P(shade,-7,3,0,6,7,1,4,8,-2,9,-6,7)
+ }else if(b===4){
  orb(0,0,11,base);orb(1,-5,10,base);D(0,0,9,base)
  P(shade,-9,-2,-7,4,1,8,8,4,5,8,0,10,-7,7)
  P(w,-3,2,2,-9,8,-6,9,3,5,7,1,7)
@@ -175,6 +221,10 @@ function sprite(g,row=0,t=0,form='',only=-1){
  if(!m)B(1,-8,6,6,f)
  if(fat)B(8,-2,3,2,'c8caeb')
  }
+ if(m===8)P(w,3,-4,9,-5,9,3,5,5,1,2)
+ if(m===9)P('d29fc1',-7,-7,7,-8,6,-3,4,-4,1,1,-1,-2,-4,0,-5,-4)
+ if(m===10){for(let [xx,zz] of [[-6,-3],[-3,-6],[0,-3]]){D(xx,zz,1,s);B(xx,zz-1,1,1,hi)}}
+ if(m===11)F(hi,0,-6,1,-2,2,5,1)
  if(m===4){B(-5,1,3,2,ink);B(-5,4,4,1,s)}
  if(m===5){F(shade,0,2,2,4,4,7,2);F(shade,0,-5,1,-3,3,0,1)}
  if(m===6){for(let [x,z] of [[-6,-1],[-2,1],[1,-3],[5,-1],[8,-4]]){D(x,z,1,s);B(x,z-1,2,2,y)}}
@@ -184,7 +234,9 @@ function sprite(g,row=0,t=0,form='',only=-1){
  if(up&&m===2)for(let z of [-3,1,5])B(-3,z,5,1,s)
  if(m===3&&!down){let u=up?0:4;P('46c7ac',u,-8,u+8,-8,u+8,-3,u+6,-5,u+4,-2,u+2,-5,u,-3);B(u,-3,3,2,'9658b9');B(u+5,-3,3,2,'9658b9')}
  L=3
- if(arm===6){
+ if(arm===10){if(!up){leg(11,true,hind,true);leg(5,false,hind,true)}}else if(arm>=9){
+ let z=arm-1;leg(up?7:11,true,z,true);leg(up?-6:5,false,z,true)
+ }else if(arm===6){
  let lift=skill?n(0,3,12,15,5,0):walk?n(0,2,2,0,2,2):atk?n(0,4,9,6,2,0):0
  P(i,-15,-5-lift,-9,-4-lift,-3,-6,2,-5,5,-2,4,3,0,6,-9,6-lift,-14,3-lift,-12,1-lift)
  P(base,-13,-4-lift,-8,-3-lift,-3,-5,2,-4,4,-2,3,3,0,5,-9,5-lift,-12,3-lift,-10,1-lift)
@@ -218,8 +270,18 @@ function sprite(g,row=0,t=0,form='',only=-1){
  if(h===1)X=Math.min(X,31)
  Y=Math.min(Y,34)
  
+ if(h===8||h===10||h===11)Y=Math.min(34,Y+2)
+ if(b===9&&h===9)X-=3; if(h===8||h===11)X=Math.min(31,X)
+ if(e===10)Y=Math.max(Y,14)
  L=4
- if(e===6){B(-3,-7,4,3,base);B(-2,-8,2,2,i);B(-5,-7,3,2,i)}
+ if(e===9){orb(-7,-4,3,f);B(-9,-5,2,2,p)}
+ else if(e===10){for(let d of [-1,1]){
+ let u=d===1?5:-6;P(i,u-4,-2,u+d*4,-13,u+d*7,-13,u+d*6,-5,u+3,0,u-2,0)
+ P(f,u-3,-3,u+d*5,-12,u+d*6,-12,u+d*5,-5,u+2,-1,u-1,-1)
+ P(p,u,-3,u+d*5,-10,u+d*4,-5,u+1,-2)}}
+ else if(e===11){orb(-6,-4,5,base);orb(5,-4,5,base)}
+ else if(e===12){orb(-8,0,4,base);B(-11,-1,4,2,'ea5058')}
+ else if(e===6){B(-3,-7,4,3,base);B(-2,-8,2,2,i);B(-5,-7,3,2,i)}
  else if(e===7){for(let x of [-6,-1,4]){P(i,x-3,-3,x,-9,x+3,-4);P(amber,x-2,-3,x,-7,x+2,-4)}}
  else if(e!==4)for(let d of [-1,1]){
  let x=d===1?5:-6,j=idle&&t===3?1:0
@@ -231,7 +293,30 @@ function sprite(g,row=0,t=0,form='',only=-1){
  else{P(i,x-4,-3,x-2,-13+j,x,-13+j,x+5,-4);P(f,x-3,-4,x-1,-12+j,x+3,-4);P(p,x-2,-4,x-1,-9,x+1,-4)}
  }
  L=5
- if(h===4){
+ if(h===8){
+ orb(-1,0,9,base);P(i,1,-4,13,1,13,6,1,9,-5,7)
+ P(base,0,-4,12,1,12,5,0,8,-5,6);P(a,-5,3,7,1,12,4,6,7,-1,7)
+ orb(11,3,4,p);B(11,1,2,1,w);B(12,4,1,1,q);B(8,3,1,1,q)
+ B(2,6,5,1,i);B(4,7,2,2,w);F(a,0,-7,2,-12,1);F(a,0,-7,4,-11,5)
+ }else if(h===9){
+ P(i,-11,-3,-6,-7,5,-7,10,-3,11,4,4,9,-6,8,-11,4)
+ P(f,-10,-3,-5,-6,5,-6,9,-3,10,4,4,8,-6,7,-10,3)
+ P(s,-10,1,0,3,10,1,5,6,1,8,-6,7)
+ D(1,5,3,i);B(0,6,3,2,p);B(-2,4,2,2,w);B(3,4,2,2,w);B(0,1,3,2,p)
+ }else if(h===10){
+ P(i,-12,0,-7,-6,6,-6,12,0,13,6,6,10,-7,10,-13,6)
+ P(base,-11,0,-7,-5,6,-5,11,0,12,6,6,9,-7,9,-12,6)
+ P(hi,-9,4,10,3,7,8,-6,8)
+ F(i,0,-11,3,-6,4,6,4,11,3);B(0,1,1,1,i);B(4,1,1,1,i)
+ if(action)path(p,1,3,5,Math.min(45-X,6+power*4),4)
+ }else if(h===11){
+ 
+ orb(0,0,10,base);orb(7,3,6,base);B(-6,1,16,6,base)
+ P(hi,-8,3,9,3,12,5,7,8,-4,8)
+ B(-9,0,5,2,'ef6646');B(8,1,1,1,i);B(10,1,1,1,i)
+ {F(i,0,-2,6,3,4,11,4);B(5,5,2,2,w);B(9,4,2,2,w)}
+
+ }else if(h===4){
  P(i,-12,1,-7,-6,6,-6,11,2,8,7,1,10,-7,8,-12,5,-10,4)
  P(base,-11,1,-6,-5,6,-5,10,2,7,6,1,9,-6,7,-10,5,-8,4)
  P(w,-10,0,-6,-4,1,-2,7,-4,9,0,2,5,-8,4)
@@ -289,16 +374,23 @@ function sprite(g,row=0,t=0,form='',only=-1){
  if(h===6){x=j?7:-6;z=-4;r=4}
  if(h===4){x=j?6:-5;z=0}
  if(h===5){x=j?4:-3;z=-1;r=j?3:4}
+ if(h===11){x=j?6:-3;z=j?-3:-4;r=j?4:5}
+ if(h===10){x=j?6:-6;z=-4;r=4}
  if(down){F(i,0,x-2,z-2,x+2,z+2);F(i,0,x-2,z+2,x+2,z-2);continue}
  if(shut){F(i,0,x-2,z,x,z+1,x+2,z);continue}
  orb(x,z,r,tall&&!j?w:y);B(x-1,z-r+1,3,1,hi)
  let look=v===1||v===5?(j?0:-2):v===3?(t<3?-2:0):v===6?-1:j?0:1
  B(x+look,z+(idle&&t===3?-1:0),2,2,i)
  B(x-1,z-2,1,1,w)
+ if(v===7){B(x-r+1,z-r,2*r-1,2,base);B(x-r,z-1,2*r,1,i)}
+ if(v===8){B(x-1,z,3,2,y);B(x+(j?1:-2),z,2,2,i)}
+ if(v===9){B(x-r+1,z-r,2*r-1,r,base);B(x-r,z,2*r+1,1,i)}
+ if(v===10){B(x-r+1,z-r,2*r-1,r,base);F(i,0,x-r,z+(j?1:-2),x+r,z+(j?-2:1))}
  if(v===4){let d=j?1:-1;F(i,0,x+d*3,z-4,x-d*2,z-2);F(i,0,x+d*3,z-3,x-d*2,z-1);B(x,z,1,2,i)}
  if(v===6){B(x-r+1,z-r,2*r-1,r-1,base);B(x-r,z-1,2*r+1,1,i)}
  if(v===2){B(x-r+1,z-r,2*r-1,r,i);B(x-r+1,z-1,2*r-1,1,f)}
  }
  return data
 }
-if(typeof module!=='undefined')module.exports={newcomers,sprite,roster,clips,emotes,parts,options}
+if(typeof module!=='undefined')module.exports={sewerNames,newcomers,sprite,roster,clips,emotes,parts,options}
+

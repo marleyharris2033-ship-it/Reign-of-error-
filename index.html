@@ -377,12 +377,17 @@ const BODY=[
  {sp:'raccoon',n:'Raccoon',wild:'Raccoon',g:'Mammal',size:2,hp:9,def:2,perk:'gut',aff:'slinger',inst:'food'},
  {sp:'goose',n:'Goose',wild:'Goose',g:'Bird',size:3,hp:12,def:3,perk:'furious',aff:'brawler',inst:'chase'},
  {sp:'newt',n:'Newt',wild:'Newt',g:'Amphibian',size:1,hp:6,def:2,perk:'toxic',aff:'quack',inst:'food'},
- {sp:'fox',n:'Fox',wild:'Fox',g:'Mammal',size:3,hp:12,def:3,perk:'cunning',aff:'stalker',inst:'chase'}];
-const HEAD=[{n:'Terrier head',move:'fetch',pred:true,bite:'Bite'},{n:'Rat head',move:'gnaw',bite:'Nibble'},{n:'Tabby head',move:'hiss',pred:true,bite:'Scratch'},{n:'Pigeon head',move:null,bite:'Peck'},{n:'Raccoon head',move:'mug',bite:'Grab'},{n:'Goose head',move:'honk',bite:'Beak'},{n:'Newt head',move:'spit',bite:'Lick'},{n:'Fox head',move:'lunge',pred:true,bite:'Bite'}];
-const ARM=[{n:'Paws',atk:6},{n:'Pink claws',atk:3},{n:'Wings',atk:2,perk:'fly'},{n:'Mittens',atk:6},{n:'Talons',atk:3},{n:'Graspers',atk:4,perk:'pick'},{n:'Goose wings',atk:5,perk:'buffet'},{n:'Splayed arms',atk:3},{n:'Black socks',atk:6}];
-const LEG=[{n:'Paws',mov:3,spd:6},{n:'Pink feet',mov:3,spd:7,perk:'squeeze'},{n:'Talons',mov:4,spd:8},{n:'Socks',mov:3,spd:8},{n:'Dark boots',mov:3,spd:6},{n:'Webbed feet',mov:3,spd:5,perk:'swim'},{n:'Splayed legs',mov:3,spd:6,perk:'swim'},{n:'Black socks',mov:4,spd:7}];
-const TAIL=[{n:'Brush tail',perk:'loyal'},{n:'Pink curl',perk:'scav'},{n:'Bob tail',perk:'loyal'},{n:'Bent tail',perk:'balance'},{n:'Fan tail',move:'payload'},{n:'Ring tail',perk:'slippery'},{n:'Goose plume',perk:'unbothered'},{n:'Paddle tail',perk:'regrow'},{n:'White brush',perk:'feint'}];
-const EAR=[{n:'Lopsided ears',luck:4},{n:'Round ears',luck:6},{n:'Floppy ears',luck:4},{n:'Pointed ears',luck:5},{n:'Smooth head',luck:6},{n:'Cup ears',luck:5},{n:'Crown',luck:3},{n:'Crest',luck:4},{n:'Black-tipped ears',luck:5}];
+ {sp:'fox',n:'Fox',wild:'Fox',g:'Mammal',size:3,hp:12,def:3,perk:'cunning',aff:'stalker',inst:'chase'},
+ /* The Filthy Underground (Marley's kit, 2026-12-20): bodies 8-11. Stats and perks are PROVISIONAL, borrowed from existing rules until Marley approves them. */
+ {sp:'mole',n:'Mole',wild:'Wild mole',g:'Mammal',size:2,hp:10,def:4,perk:'balance',aff:'brawler',inst:'food'},
+ {sp:'bat',n:'Bat',wild:'Wild bat',g:'Mammal',size:1,hp:6,def:2,perk:'flock',aff:'stalker',inst:'shiny'},
+ {sp:'toad',n:'Toad',wild:'Wild toad',g:'Amphibian',size:2,hp:9,def:3,perk:'toxic',aff:'quack',inst:'food'},
+ {sp:'terrapin',n:'Terrapin',wild:'Wild terrapin',g:'Reptile',size:2,hp:11,def:5,perk:'unbothered',aff:'brawler',inst:'food'}];
+const HEAD=[{n:'Terrier head',move:'fetch',pred:true,bite:'Bite'},{n:'Rat head',move:'gnaw',bite:'Nibble'},{n:'Tabby head',move:'hiss',pred:true,bite:'Scratch'},{n:'Pigeon head',move:null,bite:'Peck'},{n:'Raccoon head',move:'mug',bite:'Grab'},{n:'Goose head',move:'honk',bite:'Beak'},{n:'Newt head',move:'spit',bite:'Lick'},{n:'Fox head',move:'lunge',pred:true,bite:'Bite'},{n:'Mole head',move:'gnaw',bite:'Nip'},{n:'Bat head',move:'hiss',pred:true,bite:'Fangs'},{n:'Toad head',move:'spit',bite:'Lick'},{n:'Terrapin head',move:'gnaw',pred:true,bite:'Snap'}];
+const ARM=[{n:'Paws',atk:6},{n:'Pink claws',atk:3},{n:'Wings',atk:2,perk:'fly'},{n:'Mittens',atk:6},{n:'Talons',atk:3},{n:'Graspers',atk:4,perk:'pick'},{n:'Goose wings',atk:5,perk:'buffet'},{n:'Splayed arms',atk:3},{n:'Black socks',atk:6},{n:'Shovels',atk:5},{n:'Membrane wings',atk:2,perk:'fly'},{n:'Finger pads',atk:3},{n:'Flippers',atk:4}];
+const LEG=[{n:'Paws',mov:3,spd:6},{n:'Pink feet',mov:3,spd:7,perk:'squeeze'},{n:'Talons',mov:4,spd:8},{n:'Socks',mov:3,spd:8},{n:'Dark boots',mov:3,spd:6},{n:'Webbed feet',mov:3,spd:5,perk:'swim'},{n:'Splayed legs',mov:3,spd:6,perk:'swim'},{n:'Black socks',mov:4,spd:7},{n:'Diggers',mov:3,spd:5},{n:'Hooks',mov:4,spd:8},{n:'Haunches',mov:4,spd:6,perk:'swim'},{n:'Scutes',mov:2,spd:4,perk:'swim'}];
+const TAIL=[{n:'Brush tail',perk:'loyal'},{n:'Pink curl',perk:'scav'},{n:'Bob tail',perk:'loyal'},{n:'Bent tail',perk:'balance'},{n:'Fan tail',move:'payload'},{n:'Ring tail',perk:'slippery'},{n:'Goose plume',perk:'unbothered'},{n:'Paddle tail',perk:'regrow'},{n:'White brush',perk:'feint'},{n:'Nub',perk:'scav'},{n:'Spade tail',perk:'slippery'},{n:'No tail',perk:'regrow'},{n:'Spike tail',perk:'balance'}];
+const EAR=[{n:'Lopsided ears',luck:4},{n:'Round ears',luck:6},{n:'Floppy ears',luck:4},{n:'Pointed ears',luck:5},{n:'Smooth head',luck:6},{n:'Cup ears',luck:5},{n:'Crown',luck:3},{n:'Crest',luck:4},{n:'Black-tipped ears',luck:5},{n:'Ear tufts',luck:3},{n:'Sonar ears',luck:6},{n:'Brow bumps',luck:4},{n:'Red sliders',luck:5}];
 const PERK={pack:'Pack: +1 Attack for each other dog-bodied ally',swarm:'Swarm: +1 Speed for each other rat-bodied ally',loner:'Loner: +2 to everything if no other cat body is in the squad',flock:'Flock: +20% dodge',gut:'Bin gut: eating heals fully',furious:'Furious: +1 Attack below half HP',toxic:'Toxic skin: anything that hits it in melee is poisoned',cunning:'Cunning: +10% crit chance',
  fly:'Flight: flies over fences, ponds and animals (small bodies only)',pick:'Pickpocket: every hit steals a few £',buffet:'Buffet: basic attacks shove the target 1 tile',squeeze:'Squeeze: slips through fences',swim:'Swimmer: can cross and stand in ponds',
  loyal:'Loyal: +1 Attack while next to an ally',scav:'Scavenger: +1 Attack each time anything dies nearby (max 3)',balance:'Balance: cannot be shoved or flung',slippery:'Slippery: +15% dodge',unbothered:'Unbothered: immune to hisses, honks and stuns',regrow:'Regrow: heals 1 HP every turn',feint:'Feint: the first attack against it each fight misses'};
@@ -397,6 +402,7 @@ const GENES={
  goose:[[6,5,5,6,6,5,4,7,5],[6,5,5,6,6,5,4,6,5],[6,5,5,6,6,5,4,3,5],[6,5,5,6,6,5,4,11,5]],
  newt:[[7,6,6,7,7,6,5,8,6],[7,6,6,7,7,6,5,10,6],[7,6,6,7,7,6,5,11,6],[7,6,6,7,7,6,5,2,6],[7,6,6,7,7,6,5,5,6]],
  fox:[[8,7,7,8,8,7,6,9,7],[8,7,7,8,8,7,6,0,7],[8,7,7,8,8,7,6,1,7],[8,7,7,8,8,7,6,2,7],[8,7,7,8,8,7,6,3,7],[8,7,7,8,8,7,6,7,7]],
+ mole:[[9,8,8,9,9,8,7,12,8]],bat:[[10,9,9,10,10,9,8,13,9]],toad:[[11,10,10,11,11,10,9,14,10]],terrapin:[[12,11,11,12,12,11,10,15,11]],
  landlord:[[3,3,2,3,3,2,2,0,2]]};
 /* Albino rats and raccoons, white foxes and silver foxes are rare: a fifth as likely as the other looks. */
 const RARE_LOOKS=new Set(['1,1,1,1,1,1,1,7,1','5,4,4,5,5,4,3,7,4','8,7,7,8,8,7,6,7,7','8,7,7,8,8,7,6,2,7']);
@@ -411,8 +417,8 @@ const SP={};for(const k in GENES){if(k!=='landlord')SP[k]=traits(GENES[k][0])}
 SP.landlord=Object.assign({},traits(GENES.landlord[0]),{sp:'landlord',n:'The Landlord',wild:'The Landlord',size:4,hp:30,atk:6,def:4,spd:3,mov:2,luck:3,boss:true,bite:'Swat',moves:[],perks:new Set(['balance']),inst:null});
 const TR=x=>x.t||(x.g?traits(x.g):SP[x.sp]);
 const perk=(u,p)=>TR(u).perks.has(p);
-const NEWCOMERS=['raccoon','goose','newt','fox'];
-const WILDCOST={rat:1,pigeon:1,newt:1,cat:2,raccoon:2,dog:3,goose:3,fox:3};
+const NEWCOMERS=['raccoon','goose','newt','fox'],SEWER=['mole','bat','toad','terrapin'];   // SEWER: met only in The Filthy Underground
+const WILDCOST={rat:1,pigeon:1,newt:1,cat:2,raccoon:2,dog:3,goose:3,fox:3},SEWERCOST={rat:1,bat:1,newt:1,toad:2,raccoon:2,mole:3,terrapin:3};
 const CL={
  brawler:{n:'Brawler',role:'Melee',col:'#c8322b',tw:{hp:3,atk:1,def:1},abs:['headbutt'],key:'atk',blurb:'Stands at the front, takes the hits and shoves things about.'},
  slinger:{n:'Slinger',role:'Ranged',col:'#2f7fc2',tw:{atk:1,luck:2,hp:-1},abs:['lob'],key:'luck',blurb:'Throws rubbish from up to 4 tiles away, every turn.'},
@@ -1029,14 +1035,14 @@ function rollFoes(F,i){const out=[];let b=F.budget;const slots=shuffle(F.slots.s
  while(b>0&&slots.length){const opts=Object.keys(WILDCOST).filter(k=>WILDCOST[k]<=b&&(!first||NEWCOMERS.includes(k))&&!(i===0&&WILDCOST[k]>2));if(!opts.length)break;const k=pick(opts);first=false;b-=WILDCOST[k];out.push([k,...slots.pop()])}
  return out}
 /* Stray prices in GM, times stars; hybrids +9. Tripled on Marley's say (2026-12-19): one fight used to pay for almost any stray. */
-const RCOST={dog:6,cat:6,rat:3,pigeon:3,newt:6,raccoon:9,goose:12,fox:12};
+const RCOST={dog:6,cat:6,rat:3,pigeon:3,newt:6,raccoon:9,goose:12,fox:12,bat:6,toad:6,mole:9,terrapin:12};
 const HYBRID_CHANCE=.04;
 function validGenes(g){try{for(let r=0;r<6;r++)for(let t=0;t<6;t++)castSprite(g,r,t,'');return true}catch(e){return false}}
 function spliceGenes(A,B_){for(let tries=0;tries<12;tries++){const g=A.map((v,i)=>Math.random()<.5?v:B_[i]);if(g.slice(0,6).join()!==A.slice(0,6).join()&&g.slice(0,6).join()!==B_.slice(0,6).join()&&validGenes(g))return g}return null}
 function syncNames(){usedNames.clear();(BANK.den||[]).forEach(a=>usedNames.add(a.name));(BANK.retired||[]).forEach(a=>usedNames.add(a.name));if(BANK.offers&&BANK.offers.list)BANK.offers.list.forEach(a=>usedNames.add(a.name))}
 function ensureDen(){if(!BANK.den){usedNames.clear();BANK.den=['dog','cat','rat','pigeon'].map(k=>recruit(k));BANK.retired=[];saveBank(BANK)}BANK.retired=BANK.retired||[];BANK.den.forEach(a=>{if(!CL[a.cls])a.cls=TR(a).aff;a.star=a.star||1;a.bonus=a.bonus||{};a.runs=a.runs||0});syncNames();
  if(!BANK.den.some(a=>a.runs<3)){const r=recruit('rat');r.pity=true;BANK.den.push(r);saveBank(BANK)}}
-function rollOffers(){const pool=['dog','cat','rat','pigeon',...NEWCOMERS.filter(k=>BANK.seen.includes(k))];const out=[];
+function rollOffers(){const pool=['dog','cat','rat','pigeon',...NEWCOMERS.concat(SEWER).filter(k=>BANK.seen.includes(k))];const out=[];
  for(let i=0;i<3;i++){let k=pick(pool),g=pickLook(k),hybrid=false;
   if(Math.random()<HYBRID_CHANCE){const k2=pick(pool.filter(x=>x!==k));const h=spliceGenes(g,pickLook(k2));if(h){g=h;hybrid=true;k=traits(g).sp}}
   const a=recruit(k,g);const r=Math.random();starify(a,hasTech('bait')?(r<.1?3:r<.6?2:1):(r<.05?3:r<.3?2:1));a.cost=Math.max(1,Math.round((RCOST[k]+(hybrid?9:0))*a.star*(hasTech('cheapbait')?2/3:1)));a.hybrid=hybrid;out.push(a)}
@@ -1044,7 +1050,7 @@ function rollOffers(){const pool=['dog','cat','rat','pigeon',...NEWCOMERS.filter
 /* Ages (Marley 2026-12-19). Real lifespans in years, at three game days a year: Onyx's mind control overclocks the
    nervous system. a.bd is the day it was born (strays arrive part-way through life). Animals die overnight at home,
    never on a run or in the kennel, and leave nothing but their gear. A hybrid lives as long as its body's species. */
-const LIFE_YEARS={rat:2,raccoon:3,fox:4,pigeon:6,newt:10,dog:12,cat:14,goose:20},DAYS_PER_YEAR=3;
+const LIFE_YEARS={rat:2,raccoon:3,fox:4,pigeon:6,newt:10,dog:12,cat:14,goose:20,mole:4,bat:5,toad:10,terrapin:30},DAYS_PER_YEAR=3;
 const lifeOf=a=>(LIFE_YEARS[TR(a).sp]||6)*DAYS_PER_YEAR,ageOf=a=>Math.max(0,(BANK.day||1)-(a.bd==null?(BANK.day||1):a.bd));
 const giveAge=(a,newborn)=>{if(a.bd==null)a.bd=(BANK.day||1)-(newborn?0:Math.floor(lifeOf(a)*(.1+.3*Math.random())))};
 function oldAgeDeaths(){const busy=BANK.kennel?BANK.kennel.ids:[],out=[];
@@ -1064,7 +1070,7 @@ function clsPickerHTML(a){return `<div class="clsgrid">${Object.keys(CL).map(k=>
 function backBtn(){return `<button type="button" class="back" id="back">Back to the garden</button>`}
 
 /* ---------------- the back garden (home base) ---------------- */
-const GROUP={dog:'mammal',cat:'mammal',rat:'mammal',raccoon:'mammal',fox:'mammal',pigeon:'bird',goose:'bird',newt:'amphibian'};
+const GROUP={dog:'mammal',cat:'mammal',rat:'mammal',raccoon:'mammal',fox:'mammal',pigeon:'bird',goose:'bird',newt:'amphibian',mole:'mammal',bat:'mammal',toad:'amphibian',terrapin:'reptile'};
 /* Breeding numbers, all provisional and easy to tune. Index 0 = same species, 1 = same group, 2 = cross-group. */
 const BREED={odds:[90,70,40],bad:[5,15,35],cost:[15,15,12],baseMs:30000,starMs:7500,firstFree:true};
 /* Marley 2026-12-19: the garden holds 12 active animals. When it is full nothing new can be recruited or bred. */
