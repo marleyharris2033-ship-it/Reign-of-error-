@@ -1899,6 +1899,11 @@ const CAMP_ART={},CAMP_L={map:[14,61],back:[24,23],prog:{label:[24,286],right:29
  squad:{heading:[160,461],slots:[[23,478],[93,478],[163,478],[233,478]]},button:[17,552,286,52]};
 const CAMP_COL={paper:'#fff3d8',muted:'#c2bbe2',gold:'#ffb632',mint:'#3fb7a9',ink:'#120e21'};
 const CAMP_FILES=['map-world','map-europe','frame-world','frame-europe','back','next','lock','focus','flag','won','active','locked','row','row-selected','row-locked','button','button-pressed','button-locked','slot','progress','progress-empty','path','path-locked','tag-short','tag-medium','tag-long','squad-line','pulse'];
+/* Marley 2026-12-20: a boss stays a blacked-out shape (and unnamed) on the map until you have reached his fight on this save. */
+const bossMet=id=>!!((BANK.met||{})[id]||(BANK.beaten||{})[id]||(id==='landlord'&&hasAlly('landlord')));
+function metBoss(id){if(bossMet(id))return;BANK.met=Object.assign({},BANK.met,{[id]:1});saveBank(BANK)}
+const CAMP_SIL={};
+function bossShape(sh,id){if(CAMP_SIL[id])return CAMP_SIL[id];const c=document.createElement('canvas');c.width=c.height=42;const x=c.getContext('2d');x.drawImage(sh,11,12,42,42,0,0,42,42);x.globalCompositeOperation='source-in';x.fillStyle='#120e21';x.fillRect(0,0,42,42);return CAMP_SIL[id]=c}
 const regionWon=i=>i===0?hasAlly('landlord')||!!(BANK.beaten||{}).landlord:!!(BANK.beaten||{})[REGIONS[i].boss];
 function campaignScreen(sq){
  if(!sq||!sq.length)return;
@@ -1935,8 +1940,8 @@ function campaignScreen(sq){
    progress('EUROPEAN CAMPAIGN',nWon+'/3 WON',nWon/3);
    L.europe.rows.forEach(([x,y],i)=>{const op=open(i);pic(!op?'row-locked':i===sel?'row-selected':'row',x,y);
     if(!op){pic('lock',x+30,y+13);text('Unknown region',x+52,y+10,C.muted,9);text('LOCKED',x+52,y+26,C.muted,7);return}
-    const R=REGIONS[i],sh=R.boss==='keith'?SHEETS.BigKeith:SHEETS.Landlord;if(sh)g.drawImage(sh,11,12,42,42,x+5,y+1,42,42);
-    fit(R.name,x+52,y+10,C.paper,9,208);if(won[i]){text('CONQUERED',x+52,y+26,C.mint,7);pic('won',x+264,y+11)}else{text('BOSS',x+52,y+26,C.gold,7);text(R.boss==='keith'?'BIG KEITH':'THE LANDLORD',x+92,y+26,C.gold,7)}
+    const R=REGIONS[i],sh=R.boss==='keith'?SHEETS.BigKeith:SHEETS.Landlord;const met=bossMet(R.boss);if(sh&&sh.complete){if(met)g.drawImage(sh,11,12,42,42,x+5,y+1,42,42);else{g.drawImage(bossShape(sh,R.boss),x+5,y+1);text('?',x+26,y+16,C.muted,9,'center')}}
+    fit(R.name,x+52,y+10,C.paper,9,208);if(won[i]){text('CONQUERED',x+52,y+26,C.mint,7);pic('won',x+264,y+11)}else{text('BOSS',x+52,y+26,C.gold,7);text(!met?'???':R.boss==='keith'?'BIG KEITH':'THE LANDLORD',x+92,y+26,C.gold,7)}
     if(i===sel&&!won[i])pic('next',x+277,y+16)});
    squad();button(open(sel)?'ENTER '+(REGIONS[sel].short||'Suburbs').toUpperCase():'LOCKED',!open(sel))}
   raf=requestAnimationFrame(paint)}
@@ -2100,6 +2105,7 @@ function mkUnit(sp,side,x,y,a){
  if(a&&a.gear)for(const id of a.gear){if(id==='foil')u.flags.foil=true;if(id==='collar')u.flags.spikes=true;if(id==='skate')u.flags.skate=true;if(id==='wellies')u.flags.wellies=true;if(id==='squeaky')u.flags.squeak=true}
  u.look=lookOf(u);if(a&&a.quirks.includes('Greedy')||t.perks.has('gut'))u.flags.stomach=true;if(t.perks.has('regrow'))u.flags.regen=true;return u}
 function startBattle(nd){
+ if(nd.F.boss)metBoss(regionOf().boss);
  {const ug=RUN.region===1;score.play(nd.F.boss?(ug?'big-keith':'landlord'):nd.type==='tough'?(ug?'sewer-tough':'tough'):ug?'sewer-battle':'battle')}
  const F=nd.F,i=nd.place;
  const variant=nd.variant;
