@@ -501,7 +501,7 @@ const AB={
 const LMOVES={brawler:['binlid','suplex','windmill','kneecap','roid','comeat'],slinger:['brick','dogbag','nappy','headshot','bottles','trolley'],stalker:['backstab','hitrun','slit','nutshot','finish','vanish'],quack:['lick','juju','bones','holy','blood','wake'],bouncer:['siton','brace','lastorders','charge','bellybump','toughit']};
 /* Animal levels (Marley 2026-12-20: XP from every battle, the same for every survivor, double for a tough fight or a boss; each level = pick 1 of 3 moves; four learned moves, a fifth swaps).
    The amounts, the curve and the cap are PROVISIONAL (Claude's). */
-const AXP={win:10,hard:20},ALV_CAP=10,MOVE_SLOTS=4,axpNeed=l=>10*l;
+const AXP={base:6,act:6,ko:2,koMax:3,hard:2},ALV_CAP=10,MOVE_SLOTS=4,axpNeed=l=>10*l;
 const alv=a=>a.lv||1;
 /* Learned moves belong to a class. After a change of class at home the old class's moves are kept but can't be used until it changes back (Claude's call, provisional). */
 const myLearn=a=>(a.learn||[]).filter(m=>AB[m]&&(LMOVES[a.cls]||[]).includes(m));
@@ -2514,6 +2514,7 @@ function faceTo(a,t){const d=(t.x-a.x)-(t.y-a.y);if(d)a.face=d>0?1:-1}
 async function lunge(a,t){faceTo(a,t);setClip(a,2);a.lx=(t.x-a.x)*TS*.35;a.ly=(t.y-a.y)*TS*.35;await wait(110)}
 const SONIC_DMG=2;   // 'damaging' is Marley's word, the 2 is provisional
 async function strike(a,t,o={}){
+ if(a.a)a.a.did=1;
  if(a.pet==='fly'&&o.flat==null)o={...o,flat:2,sure:true,venomTxt:true};
  if(a.st.slip){a.st.slip=0;ftext(a.x,a.y-.3,'slipped','#b08a5a',TS*.26);await wait(200);return false}
  if(a.flags.heads&&!o._h&&o.flat==null){const h={...o,_h:1,mult:(o.mult||1)*.5};const r1=await strike(a,t,h);let r2=false;if(!t.dead&&!a.dead){await wait(160);r2=await strike(a,t,h)}return r1||r2}
@@ -2575,7 +2576,7 @@ async function kill(t,src){
  t.dead=true;t.fade=t.look?1.6:1;t.hp=0;setClip(t,5);
  burst(t.x,t.y,['#b02a2a','#d63c3c','#7a1414','#f2e6d6'],26,4.5);B.shake=Math.max(B.shake,5);
  if(t.side==='e'&&src&&src.side==='p'&&src.a&&t.sp!=='landlord'&&!TR(t).boss&&hasTech('takeover')&&!denFull()&&Math.random()<.06){syncNames();const c=recruit(t.sp,t.g);giveAge(c);BANK.den.push(c);saveBank(BANK);ftext(t.x,t.y-.6,'CONVERTED','#bc81db',TS*.36);B.log=`${t.name} has seen sense. ${c.name} is waiting in the garden.`}
- if(t.side==='e'){B.corpses.push({x:t.x,y:t.y,sp:t.sp,g:t.g,look:t.look,boss:!!TR(t).boss,face:t.face,eaten:false});RUN.kills++;addXP('kill');if(t.sp==='landlord'){}else if(src&&src.side==='p')say('kill')}
+ if(t.side==='e'){B.corpses.push({x:t.x,y:t.y,sp:t.sp,g:t.g,look:t.look,boss:!!TR(t).boss,face:t.face,eaten:false});RUN.kills++;addXP('kill');if(src&&src.a)src.a.kos=(src.a.kos||0)+1;if(t.sp==='landlord'){}else if(src&&src.side==='p')say('kill')}
  else if(!t.a){}
  else{ftext(t.x,t.y,'Retrieved','#9fd0ff',TS*.28);RUN.fallen.push(t.name);RUN.lastFallen=TR(t).n.split(' ').pop();say('allyDown',{n:t.name,s:TR(t).n.split(' ').pop().toLowerCase()},true);t.a.hpNow=0;t.a.dead=true}
  if(!TR(t).boss&&B.units.some(o=>!o.dead&&o.flags.fungal&&o.side!==t.side&&man(o,t)<=FUNGAL_REACH)){const q=tile(t.x,t.y);if(q){q.shroom=true;ftext(t.x,t.y-.5,'sprout','#f2b8c8',TS*.26)}}
@@ -2707,7 +2708,7 @@ function targetsFor(u,ab){
  }return[]}
 function fetchDests(u){const out=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(d<1||d>3)continue;const t=tile(x,y);if(unitAt(x,y))continue;if(t.t==='w'||t.t==='B'||standable(x,y))out.push({x,y})}return out}
 async function doAbility(u,ab,tg){
- const n=u.name;B.log='';
+ const n=u.name;B.log='';if(u.a)u.a.did=1;
  switch(ab){
   case'tongue':{const t=tg.u;faceTo(u,t);setClip(u,3);const self=Math.random()<.2||perk(t,'balance')||!!t.flags.arse,mv=self?u:t,to=self?t:u,dx=Math.sign(to.x-mv.x),dy=Math.sign(to.y-mv.y);
    ftext(u.x,u.y-.4,'THWIP','#f2b8c8',TS*.36);await projectile(u,t,'#f2b8c8');let n3=0;
@@ -2834,7 +2835,7 @@ async function battleLoop(){
  }
  B.cur=null;B.turn=null;renderPanel();await wait(700);finishBattle()}
 function gainXP(a,n){a.xp=(a.xp||0)+n;while(alv(a)<ALV_CAP&&a.xp>=axpNeed(alv(a))){a.xp-=axpNeed(alv(a));a.lv=alv(a)+1;a.pend=(a.pend||0)+1}}
-function animalXP(n){for(const a of RUN.squad)if(!a.dead)gainXP(a,n)}
+function animalXP(m){for(const a of RUN.squad){if(!a.dead)gainXP(a,m*(AXP.base+(a.did?AXP.act:0)+AXP.ko*Math.min(AXP.koMax,a.kos||0)));delete a.did;delete a.kos}}   // m = 2 for a tough fight or boss
 const learnable=a=>(LMOVES[a.cls]||[]).filter(m=>!(a.learn||[]).includes(m)&&!CL[a.cls].abs.includes(m));
 /* Combat Academy (Marley's Combat-Academy kit, 2026-12-20): one screen per pending level, pick 1 of 3 moves from the class; with four
    already learned, a second screen asks which one goes. Layout is the kit's START-HERE.txt on a 340 x 650 canvas at 2x; art/academy/*.png
@@ -2889,7 +2890,7 @@ function finishBattle(){
  const won=B.result==='win'&&RUN.squad.length>0;
  score.play(won?'victory':'defeat');
  if(!won){say('lose',{s:(RUN.lastFallen||'rat').toLowerCase()},true);setTimeout(()=>endScreen(false),2200);return}
- const loot=stopLoot(B.nd),lp=loot.pounds,lg=loot.gm,due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':B.nd.type==='tough'?'hard':'win');animalXP(B.F.boss||B.nd.type==='tough'?AXP.hard:AXP.win);saveBank(BANK);header();
+ const loot=stopLoot(B.nd),lp=loot.pounds,lg=loot.gm,due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':B.nd.type==='tough'?'hard':'win');animalXP(B.F.boss||B.nd.type==='tough'?AXP.hard:1);saveBank(BANK);header();
  let drop=null;if(B.nd.type==='tough'&&Math.random()<toughGear()){drop=pick(GEAR);BANK.gearBox=(BANK.gearBox||[]).concat(drop.id);saveBank(BANK)}
  if(B.F.boss){if(regionOf().boss==='landlord')say('landlordDown',{},true);else say('win',{},true);setTimeout(()=>levelUps(()=>endScreen(true)),2400);return}
  say('win',{},true);
