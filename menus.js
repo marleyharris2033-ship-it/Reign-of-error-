@@ -19,11 +19,11 @@ const XMIN=[49,44,80,92,0,0],XMAX=[98,110,100,104,0,0]
 function spare(){const avW=Math.min(document.documentElement.clientWidth||innerWidth,560),top=cvs?cvs.getBoundingClientRect().top+scrollY:0
  return floor(Math.max(300,innerHeight-top)*W/avW)-BASEH()}
 function extra(){const r=room;if(r===4)return 30;if(r>4)return 0
- if(r===0&&squadPool().length<=4)return 0
+ if(r===0)return 0
  if(r===3)return 0
  const s=spare();if(s<XMIN[r])return 0
  return r===0?Math.min(XMAX[0],floor(s/49)*49):Math.min(s,XMAX[r])}
-const HR=()=>BASEH()+E
+const HR=()=>room===0?424:BASEH()+E
 
 /* Drawing helpers, from the kit's scenes.js */
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h))}
@@ -38,7 +38,7 @@ function fit(str,px){str=String(str);const n=floor(px/8);return str.length<=n?st
 /* Animated rooms: Marley's pre-drawn loops, 12 columns of 224x160 frames. Stills for reduced motion. */
 const ROOMS=[['WAR ROOM','War-room',72],['STRAY TRAP','Gate',120],['RECORDS','Records',144],['GENE LAB','Gene-lab',120]]
 const TABS=['Squad','Gate','Files','Lab']
-const ART=ROOMS.map(([,n,frames])=>{const loop=new Image(),still=new Image();loop.src='art/menus/'+n+'-loop.png';still.src='art/menus/'+n+'-background.png';return{loop,still,frames}})
+const ART=ROOMS.map(([,n,frames])=>{const loop=new Image(),still=new Image();if(n==='War-room')return {loop,still,frames};loop.src='art/menus/'+n+'-loop.png';still.src='art/menus/'+n+'-background.png';return{loop,still,frames}})
 const CLS_COL={brawler:ruby,slinger:ocean,stalker:purple,quack:leaf,bouncer:grey}
 const CLS_KEYS=['brawler','slinger','stalker','quack']
 
@@ -98,33 +98,103 @@ function navigation(){
 
 /* ---- War room: pick the squad ---- */
 function squadPool(){return G.BANK.den.filter(a=>a.runs<3&&!inKennel(a))}
-function squadUI(){
- const pool=squadPool()
- if(!S.on||S.on.some(n=>!pool.find(a=>a.name===n)))S.on=pool.slice(0,4).map(a=>a.name)
- const isOn=a=>S.on.includes(a.name)
- const per=4+2*floor(E/49),pages=Math.max(1,Math.ceil(pool.length/per));S.page=Math.min(S.page,pages-1)
- if(pages>1){arrow(18,194,-1,()=>S.page=(S.page+pages-1)%pages);arrow(130,194,1,()=>S.page=(S.page+1)%pages);txt((S.page*per+1)+'-'+Math.min(pool.length,S.page*per+per)+' OF '+pool.length,74,190,cream,1,1)}
- else txt('FIELD TEAM',10,190,cream)
- txt(S.on.length+' / 4',214,190,teal,1,2)
- pool.slice(S.page*per,S.page*per+per).forEach((a,i)=>{
-  const x=9+i%2*106,y=209+floor(i/2)*49
-  panel(x,y,100,42);rect(x+1,y+1,4,40,CLS_COL[a.cls]||grey)
-  txt(fit(a.name,64),x+11,y+9,cream);txt(fit(CL[a.cls].n,64),x+11,y+25,lilac)
-  box(x+78,y+8,12,12,night,slate,slate)
-  if(isOn(a)){line(x+80,y+13,x+83,y+16,teal,2);line(x+83,y+16,x+88,y+10,teal,2)}
-  if(a.runs)for(let r=0;r<a.runs;r++)rect(x+79+r*4,y+27,3,3,r?danger:orange)
-  hit(x,y,100,42,()=>{if(isOn(a)){if(S.on.length>1)S.on=S.on.filter(n=>n!==a.name)}else if(S.on.length<4)S.on.push(a.name);else S.msg='SQUAD IS FULL'})
+const bunker=new Image()
+bunker.onload=()=>{if(cvs&&room===0)draw()}
+bunker.src='art/menus/war-hq.png'
+let team=null,slot=0,view='',page=0
+function warRoom(){
+ const pool=squadPool(),t=still?0:tick
+ if(!team||team.some(a=>a&&!pool.includes(a))||(!team.some(Boolean)&&pool.length)){
+  team=Array.from({length:4},(_,i)=>pool[i]||null);slot=0;view=''
+ }
+ const a=team[slot],sq=team.filter(Boolean),bench=pool.filter(b=>!sq.includes(b))
+ const mint='#74f9cd',red='#ff999c',steel='#44385f'
+ function key(x,y,w,label,fn,bright=false){
+  box(x,y,w,26,bright?gold:steel,bright?lemon:blue,bright?orange:deep,night)
+  rect(x+1,y+23,w-2,2,bright?ochre:shade)
+  txt(label,x+w/2,y+9,bright?night:fn?cream:grey,1,1)
+  if(fn)hit(x-1,y-1,w+2,28,fn)
+ }
+ rect(0,0,W,424,night)
+ if(bunker.naturalWidth)g.drawImage(bunker,0,24,224,150)
+ const track=[[73,75],[91,65],[109,68],[127,75],[146,67]]
+ for(let i=0;i<4;i++){
+  const [x,y]=track[i],[u,v]=track[i+1]
+  for(let j=0;j<6;j++)rect(x+(u-x)*j/6,y+(v-y)*j/6,2,1,plum)
+ }
+ track.forEach(([x,y],i)=>{
+  if(i===4){g.globalAlpha=.5;ellipse(x,y,5+t%6,5+t%6,wine);g.globalAlpha=1}
+  ellipse(x,y,4,4,night);ellipse(x,y,2,2,i===4?danger:gold);rect(x-1,y-1,2,2,cream)
  })
- if(S.msg)txt(S.msg,112,304+E,danger,1,1)
- button(9,315+E,206,30,'START RUN',()=>{const sq=pool.filter(isOn);if(sq.length){stopMenu();beginRun(sq,false)}})
+ line(31,117,31+3*sin(t*.6),114,ruby)
+ team.forEach((b,i)=>{
+  const x=34+i*52
+  ellipse(x,159,21,4,plum);ellipse(x,158,20,3,i===slot?gold:slate);ellipse(x,157,18,2,night)
+  if(b)drawAnimal(b,x,158,1,t+i*3)
+  else txt('+',x,141,cream,1,1)
+  if(i===slot)for(let j=0;j<5;j++)rect(x-4+j,109+j+round(sin(t*.5)),9-2*j,1,gold)
+  hit(x-25,102,51,71,()=>{slot=i;view=b?'':'bench';page=0})
+ })
+ rect(0,0,W,24,plum);rect(0,23,W,1,trim)
+ txt('< BACK',6,8,cream);hit(0,0,58,24,homeScreen)
+ ptxt('WAR ROOM',112,6,gold,1.5,night);ptxt('DAY '+G.BANK.day,193,9,pale,.75)
+ rect(0,173,W,1,trim);rect(0,174,W,23,deep)
+ txt('FIELD TEAM',8,182,cream);txt(sq.length+'/4',184,182,mint,1,2)
+ for(let i=0;i<4;i++)rect(190+i*7,181,5,9,team[i]?mint:slate)
+ team.forEach((b,i)=>{
+  const x=6+i%2*108,y=199+Math.floor(i/2)*53,on=i===slot
+  box(x,y,104,49,on?gold:slate,on?lemon:mauve, on?orange:metal,night)
+  rect(x+2,y+2,100,45,on?'#48283d':plum)
+  if(b){
+   const risk=G.feralRisk(b.runs)
+   txt(fit(b.name,64),x+6,y+7,on?lemon:cream)
+   ptxt('L'+G.alv(b),x+86,y+7,pale,.75)
+   rect(x+6,y+20,4,8,CLS_COL[b.cls]||blue)
+   ptxt(CL[b.cls].n, x+16+CL[b.cls].n.length*3,y+21,ice,.75)
+   ptxt('FERAL '+risk+'%',x+35,y+35,risk?red:mint,.75)
+   for(let j=0;j<3;j++)rect(x+74+j*8,y+34,6,7,j<b.runs?orange:slate)
+  }else txt('+ ADD',x+52,y+21,lilac,1,1)
+  hit(x,y,104,49,()=>{slot=i;view=b?'':'bench';page=0})
+ })
+ if(a){
+  const c=CL[a.cls],aff=TR(a).aff===a.cls
+  ptxt(fit(a.name,80)+'  /  '+a.runs+' OF 3 RUNS',112,311,cream)
+  ptxt(c.abs.map(k=>G.AB[k].n).join(' + '),112,326,ice,.75)
+  key(6,342,70,'CLASS',()=>view='class')
+  key(80,342,60,'SWAP',bench.length?()=>{page=0;view='bench'}:null)
+  key(144,342,74,'REMOVE',sq.length>1?()=>{team[slot]=null}:null)
+ }else{
+  ptxt(bench.length?'OPEN POSITION':'NO RESERVES',112,317,pale)
+  key(6,342,212,'ADD ANIMAL',bench.length?()=>{page=0;view='bench'}:null)
+ }
+ ptxt(sq.length?(a&&TR(a).aff===a.cls?'CLASS AFFINITY +1 '+CL[a.cls].key.toUpperCase():'Choose your destination next'):'No eligible animals',112,378,lilac,.75)
+ key(6,392,212,'CAMPAIGN MAP  >',sq.length?()=>{stopMenu();beginRun(sq,false)}:null,!!sq.length)
+ if(!view)return
+ buttons=[];rect(0,174,W,250,night)
+ const classes=view==='class',list=classes?G.clsKeys():bench
+ txt(classes?'ASSIGN CLASS':'RESERVES',8,184,gold)
+ key(159,177,59,'CLOSE',()=>view='')
+ const pages=Math.max(1,Math.ceil(list.length/5))
+ list.slice(page*5,page*5+5).forEach((b,i)=>{
+  const y=209+i*36
+  box(7,y,210,32,plum,classes&&a.cls===b?gold:slate,metal)
+  if(classes){
+   const c=CL[b]
+   txt(c.n,13,y+5,a.cls===b?gold:cream)
+   if(TR(a).aff===b)ptxt('AFFINITY +1',173,y+6,mint,.75)
+   const stats=Object.entries(c.tw).map(([n,v])=>n.toUpperCase()+(v>0?'+':'')+v).join(' ')
+   ptxt(stats,112,y+19,ice,.75)
+  }else{
+   drawAnimal(b,28,y+28,.7,t+i)
+   txt(fit(b.name,88),49,y+5,cream)
+   ptxt('LV '+G.alv(b)+'  '+CL[b.cls].n,113,y+20,pale,.75)
+   ptxt(G.feralRisk(b.runs)+'% RISK',181,y+6,red,.75)
+  }
+  hit(7,y,210,33,()=>{if(classes){a.cls=b;saveBank(G.BANK)}else team[slot]=b;view='';page=0})
+ })
+ if(pages>1){arrow(21,404,-1,()=>page=(page+pages-1)%pages);arrow(203,404,1,()=>page=(page+1)%pages);txt((page+1)+'/'+pages,112,400,cream,1,1)}
+ else ptxt(classes?'Choose a class for '+fit(a.name,80):a?'Choose a replacement':'Choose an animal',112,400,pale,.75)
 }
-/* The squad stands in front of the map for the briefing. */
-function squadScene(t){
- const pool=squadPool();if(!S.on)return
- const sq=pool.filter(a=>S.on.includes(a.name));const n=sq.length
- sq.forEach((a,i)=>{const cx=round(112+(i-(n-1)/2)*44);shadow(cx,141,13);drawAnimal(a,cx,142,1,t+i*3)})
-}
-
 /* ---- Stray trap: today's strays (Marley's Stray-Trap kit; replaces the old Gate) ----
    Layout in menu pixels: top bar 0-24, the square backdrop 24-248, the metal panel 248-360.
    Kit coordinates are for a 1254 px backdrop and a 1774 px panel; SC and PC convert them. */
@@ -677,13 +747,14 @@ function dispUI(){
   if(!busy)hit(95,390,125,44,()=>{if(d.arm)d.snack=performance.now();else{d.arm=1;d.page=0;d.pageAt=performance.now()}})}
 }
 
-const UI=[squadUI,gateUI,filesUI,labUI],SCENE=[squadScene,gateScene,filesScene,labScene]
+const UI=[warRoom,gateUI,filesUI,labUI],SCENE=[null,gateScene,filesScene,labScene]
 function draw(){
  if(!cvs)return
  E=extra()
  if(cvs.height!==HR()*K){cvs.width=W*K;cvs.height=HR()*K;size()}
  g.setTransform(K,0,0,K,0,0)
  buttons=[];g.imageSmoothingEnabled=false
+ if(room===0){warRoom();return}
  if(room===1){gateUI();helmBar();return}
  if(room===2){recordsUI();helmBar();return}
  if(room===3){geneUI();return}
@@ -705,7 +776,7 @@ function size(){if(!cvs)return;const d=devicePixelRatio||1,top=cvs.getBoundingCl
 
 return function menuScreen(r=0,o){
  ensureDen();ensureOffers();G.GARDEN=null
- room=r;tick=0;S.report=false;S.msg=null;S.joined=null;if(r===4)openMed(o.a,'garden',o);if(r===5)openDisp(o)
+ room=r;tick=0;if(!r){view='';page=0;team=null;slot=0}S.report=false;S.msg=null;S.joined=null;if(r===4)openMed(o.a,'garden',o);if(r===5)openDisp(o)
  {const pool=labPool(),m=pool.findIndex(a=>a.sex==='M'),f=pool.findIndex(a=>a.sex==='F');const a=pool[S.par[0]],b=pool[S.par[1]];if(m>=0&&f>=0&&!(a&&b&&a.sex!==b.sex))S.par=[f,m]}
  scr(`<div class="menuwrap"><canvas id="menu" width="${W}" height="${H}" aria-label="Lab menus: war room, stray trap, records, gene lab, the medical chamber and the mutation dispenser"></canvas></div><dialog id="petsheet" class="sheet"></dialog>`)
  if(room<4)G.roomMusic(room)   // the chamber and the dispenser keep whatever music was playing
@@ -713,7 +784,7 @@ return function menuScreen(r=0,o){
  cvs=$('#menu');g=cvs.getContext('2d')
  // whole, even number of device pixels per menu pixel: sharp art, and text sizes like 1.5 land on whole pixels
  K=Math.max(2,Math.min(6,2*Math.ceil(Math.min(document.documentElement.clientWidth||innerWidth,560)*(devicePixelRatio||1)/W/2)))
- E=extra();cvs.width=W*K;cvs.height=HR()*K;size();addEventListener('resize',size);trapEnter()
+ if(room===0)K=4; E=extra();cvs.width=W*K;cvs.height=HR()*K;size();addEventListener('resize',size);trapEnter()
  still=matchMedia('(prefers-reduced-motion:reduce)').matches
  cvs.addEventListener('click',e=>{const b0=cvs.getBoundingClientRect(),x=W*(e.clientX-b0.left)/b0.width,y=HR()*(e.clientY-b0.top)/b0.height
   const b=buttons.slice().reverse().find(b=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h);if(!b)return;S.msg=null;const was=room;b.fn();if(cvs&&room!==was&&room<4)G.roomMusic(room);if(cvs&&room===1&&was!==1)trapEnter();if(cvs)draw()})
