@@ -1241,7 +1241,7 @@ function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure|
    /* Inheritance: one chosen part from the chosen parent, if the result can still be drawn */
    if(k.keep&&hasTech('inherit')){const g2=g.slice();g2[k.keep[0]]=pa[k.keep[1]].g[k.keep[0]];if(validGenes(g2))g=g2}
    return g};
-  const make=()=>{const g=genes();syncNames();const c=recruit(traits(g).sp,g);const hi=Math.max(pa[0].star||1,pa[1].star||1),lo=Math.min(pa[0].star||1,pa[1].star||1);
+  const make=()=>{const g=genes();syncNames();const c=recruit(traits(g).sp,g);familyBirthName(c,pa);const hi=Math.max(pa[0].star||1,pa[1].star||1),lo=Math.min(pa[0].star||1,pa[1].star||1);
    starify(c,kidStar(lo));c.born=BANK.day;c.bd=BANK.day;c.parents=[pa[0].name,pa[1].name];
    if(!k.god&&Math.random()*100<o.bad)c.muts.push(pick(MUT.filter(m=>m.bad)).id);
    /* Inheritance (Marley 2026-12-21): mutations, the species move and learned moves can pass down. Numbers are provisional. */
@@ -1452,7 +1452,218 @@ function pairSheet(pair,after,start){
  let started=false;dlg.onclose=()=>{dlg.onclose=null;if(!started)after()};$('#psx').onclick=()=>dlg.close();if($('#psgo'))$('#psgo').onclick=()=>{started=true;start();dlg.close();onyxSays('Close the door behind you. And do not hover.');$('#garden').scrollIntoView({block:'center'})};
  openSheet(dlg);
 }
-function bornSheet(r){if(r.kid){menuScreen(1,{born:r.kid,pa:r.pa.filter(Boolean).map(a=>a.name).join(' and '),twin:r.twin});return}   // a birth is shown on the stray reveal (Marley 2026-12-21); the page below is only for no offspring
+/* New Arrival (Marley's kit, 2026-12-21): the nursery birth screen and family names. Installed by hand; art and sounds are files in art/nursery. */
+// Runs after recruit() has reserved its normal random name, before saving the newborn.
+function familyBirthName(child,parents,rng=Math.random){
+ const roll=rng()
+ if(roll<.80)return
+ const first=rng()<.5?0:1
+ for(const p of [parents[first],parents[1-first]]){
+  if(!p?.name)continue
+  const match=p.name.match(/ (Junior|the (\d+)(?:st|nd|rd|th))$/i)
+  const root=match?p.name.slice(0,match.index):p.name
+  const generation=match?Number(match[2]||2)+1:2
+  const suffix=generation%100>=11&&generation%100<=13?'th':(['th','st','nd','rd'][generation%10]||'th')
+  const name=root+(generation===2&&roll<.90?' Junior':' the '+generation+suffix)
+  if(usedNames.has(name)||parents.some(a=>a?.name===name))continue
+  usedNames.delete(child.name)
+  child.name=name
+  usedNames.add(name)
+  return
+ }
+ // Both requested family names already exist. Keep the reserved random one.
+}
+
+function showNursery(result,onExit){
+const glyph={" ":[0,0,0,0,0,0,0,0],"!":[28,28,28,12,12,0,12,0],"\"":[54,54,54,0,0,0,0,0],"#":[54,127,54,54,54,127,54,0],"$":[8,62,11,62,104,63,8,0],"%":[70,37,19,8,100,82,49,0],"&":[14,27,27,14,91,51,126,0],"'":[12,12,12,0,0,0,0,0],"(":[48,24,12,12,12,24,48,0],")":[6,12,24,24,24,12,6,0],"*":[0,54,28,127,28,54,0,0],"+":[0,24,24,126,24,24,0,0],",":[0,0,0,0,0,12,12,6],"-":[0,0,0,126,0,0,0,0],".":[0,0,0,0,0,12,12,0],"/":[64,32,16,8,4,2,1,0],"0":[28,50,99,99,99,38,28,0],"1":[24,28,24,24,24,24,126,0],"2":[62,99,112,60,30,7,127,0],"3":[126,48,24,60,96,99,62,0],"4":[56,60,54,51,127,48,48,0],"5":[63,3,63,96,96,99,62,0],"6":[60,6,3,63,99,99,62,0],"7":[127,99,48,24,12,12,12,0],"8":[30,35,39,30,121,97,62,0],"9":[62,99,99,126,96,48,30,0],":":[0,12,12,0,12,12,0,0],";":[0,12,12,0,12,12,6,0],"<":[48,24,12,6,12,24,48,0],"=":[0,0,127,0,127,0,0,0],">":[6,12,24,48,24,12,6,0],"?":[62,127,99,48,28,0,28,0],"@":[62,65,93,85,125,1,62,0],"A":[28,54,99,99,127,99,99,0],"B":[63,99,99,63,99,99,63,0],"C":[60,102,3,3,3,102,60,0],"D":[31,51,99,99,99,51,31,0],"E":[127,3,3,63,3,3,127,0],"F":[127,3,3,63,3,3,3,0],"G":[124,6,3,115,99,102,124,0],"H":[99,99,99,127,99,99,99,0],"I":[126,24,24,24,24,24,126,0],"J":[96,96,96,96,96,99,62,0],"K":[99,51,27,15,31,59,115,0],"L":[6,6,6,6,6,6,126,0],"M":[99,119,127,107,107,99,99,0],"N":[99,103,111,123,115,99,99,0],"O":[62,99,99,99,99,99,62,0],"P":[63,99,99,99,63,3,3,0],"Q":[62,99,99,99,123,51,94,0],"R":[63,99,99,115,31,59,115,0],"S":[62,99,3,62,96,99,62,0],"T":[126,24,24,24,24,24,24,0],"U":[99,99,99,99,99,99,62,0],"V":[99,99,99,119,62,28,8,0],"W":[107,107,107,107,127,119,34,0],"X":[99,99,54,28,54,99,99,0],"Y":[102,102,102,60,24,24,24,0],"Z":[127,112,56,28,14,7,127,0],"[":[60,12,12,12,12,12,60,0],"\\":[1,2,4,8,16,32,64,0],"]":[30,24,24,24,24,24,30,0],"^":[28,54,0,0,0,0,0,0],"_":[0,0,0,0,0,0,0,127],"`":[8,16,0,0,0,0,0,0],"a":[0,0,62,96,126,99,126,0],"b":[3,3,63,99,99,99,62,0],"c":[0,0,126,3,3,3,126,0],"d":[96,96,126,99,99,99,126,0],"e":[0,0,62,99,127,3,62,0],"f":[112,24,126,24,24,24,24,0],"g":[0,0,126,99,99,126,96,62],"h":[3,3,63,99,99,99,99,0],"i":[24,0,28,24,24,24,126,0],"j":[48,0,56,48,48,48,48,30],"k":[3,3,99,51,31,51,99,0],"l":[28,24,24,24,24,24,126,0],"m":[0,0,63,109,109,109,109,0],"n":[0,0,63,99,99,99,99,0],"o":[0,0,62,99,99,99,62,0],"p":[0,0,63,99,99,63,3,3],"q":[0,0,126,99,99,126,96,96],"r":[0,0,118,14,6,6,6,0],"s":[0,0,62,3,62,96,63,0],"t":[24,24,126,24,24,24,24,0],"u":[0,0,99,99,99,99,126,0],"v":[0,0,102,102,102,60,24,0],"w":[0,0,107,107,107,107,54,0],"x":[0,0,99,54,28,54,99,0],"y":[0,0,99,99,99,126,96,62],"z":[0,0,127,56,28,14,127,0],"{":[48,24,24,12,24,24,48,0],"|":[24,24,24,24,24,24,24,0],"}":[6,12,12,24,12,12,6,0],"~":[0,0,14,93,56,0,0,0],"\u00a3":[60,102,6,63,6,6,127,0]};
+
+ const kids=[result.kid,result.twin].filter(Boolean),parents=result.pa,twins=kids.length===2
+ const dlg=document.createElement('dialog')
+ dlg.style.cssText='position:fixed;inset:0;margin:auto;border:none;padding:0;width:min(100vw,55.55dvh,540px);max-width:100vw;max-height:100dvh;background:#201426;overflow:hidden'
+ dlg.id='nursery';if(!document.getElementById('nurseryCss')){const st=document.createElement('style');st.id='nurseryCss';st.textContent='#nursery::backdrop{background:#201426}';document.head.append(st)}dlg.innerHTML='<canvas width="960" height="1728" tabindex="0" style="display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;cursor:pointer"></canvas>'
+ document.body.append(dlg);dlg.showModal()
+ const canvas=dlg.firstChild,g=canvas.getContext('2d')
+ g.scale(4,4);g.imageSmoothingEnabled=false
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const ink='#28162c',plum='#45283d',brown='#8c4737',cream='#fff4cc',gold='#ffbc44',mint='#7ae6bc',lilac='#d1a8ed',ruby='#ae3039',paper='#f6d694',white='#fffde3'
+ const {round,sin,cos,floor}=Math,U=x=>Math.max(0,Math.min(1,x))
+ function R(x,y,w,h,c){g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h))}
+ function oval(x,y,w,h,c){for(let j=-h;j<=h;j++){let a=round(w*Math.sqrt(1-j*j/h/h));R(x-a,y+j,a*2+1,1,c)}}
+ function panel(x,y,w,h,c,l,s){
+  R(x-2,y,w+4,h,ink);R(x,y-2,w,h+4,ink);R(x,y,w,h,c)
+  R(x,y,w,2,l);R(x,y,2,h,l);R(x+w-2,y,2,h,s);R(x,y+h-2,w,2,s)
+ }
+ function text(str,x,y,c=cream,z=1,max=230,align=1){
+  str=String(str);z=Math.min(z,Math.max(.25,floor(max*4/(8*str.length))/4))
+  x-=4*str.length*z*align;g.fillStyle=c
+  for(const ch of str){(glyph[ch]||glyph['?']).forEach((row,j)=>{for(let i=0;i<8;i++)if(row>>i&1)g.fillRect(x+i*z,y+j*z,z,z)});x+=8*z}
+ }
+ function wrap(s,n){const lines=[''];for(let w of s.split(' ')){let a=(lines.at(-1)+' '+w).trim();if(a.length>n&&lines.at(-1))lines.push(w);else lines[lines.length-1]=a}return lines}
+ function star(x,y){
+  const pat=['     x     ','    xxx    ','    xxx    ','xxxxxxxxxxx',' xxxxxxxxx ','  xxxxxxx  ','  xxxxxxx  ','  xxx xxx  ',' xx     xx ']
+  for(let d=1;d>=0;d--)pat.forEach((l,j)=>[...l].forEach((v,i)=>{if(v==='x')R(x+i-5-d,y+j-d,1+2*d,1+2*d,d?ink:j<4?cream:j<7?gold:'#f0792c')}))
+ }
+ const looks=new Map([...parents,...kids,'Onyx'].map(a=>[a,lookOf(a)]))
+ function sprite(a,x,y,k,flip,t,row=0){
+  const L=looks.get(a);if(!L?.img)return
+  const m=L.m,f=still?0:floor(t*5)%6
+  k=L.flock?k*.5:k
+  g.save();g.translate(round(x),round(y));g.scale(flip?-1:1,1)
+  g.drawImage(L.img,f*m.w,row*m.h,m.w,m.h,-m.cx*k,-m.gy*k,m.w*k,m.h*k);g.restore()
+ }
+ const details=kids.map(a=>{
+  const muts=(a.muts||[]).map(id=>MUT.find(m=>m.id===id)).filter(Boolean)
+  const bad=muts.some(m=>m.bad),hybrid=!TR(a).pure,rare=a.star===3
+  const lines=twins?["Oh, for fuck's sake. There's another one.","Which one of you ordered a spare?","I only knitted one bloody hat."]:
+   bad?["Right. Nobody tell the mother.","Put the lid back on. Give it another minute.","Is that meant to be on the outside?"]:
+   rare?["Finally. Two disappointments have produced something useful.","Three stars. Neither of you is taking credit for this.","Quick, get a photo before it does something stupid."]:
+   hybrid?["Which fucking end am I supposed to stroke?","Well, it's got your eyes. Both sets.","I'd ask who the father is, but I can see bits of him."]:
+   ["Congratulations. You've made another mouth I have to feed.","Oh look. It's got its dad's outstanding debts.","It took its first steps. Straight into my dinner."]
+  return {a,muts,bad,hybrid,rare,quote:pick(lines),stats:baseStats(a)}
+ })
+ const bg=new Image();bg.src='art/nursery/nursery.png'
+ const gap=twins?1.34:0,end=2.15+gap
+ let selected=0,genetics=false,start=performance.now(),skip=still,closed=false,timer,shown=false
+ let sound=null
+ if(!still&&typeof SETTINGS!=='undefined'&&SETTINGS.sound!==false){
+  sound=new Audio(twins?'art/nursery/twins.mp3':details.some(d=>d.rare)?'art/nursery/fanfare.mp3':'art/nursery/pop.mp3');sound.volume=.55
+  sound.play().catch(()=>{})
+ }
+ function scene(t){
+  R(0,0,240,160,plum)
+  if(bg.naturalWidth)g.drawImage(bg,0,0,240,160)
+  const dt=t-1.08,second=twins&&dt>gap,beat=second?dt-gap:dt
+  const who=details[second?1:0]
+  if(who.bad&&beat>0&&beat<.5&&sin(beat*22)>0){g.globalAlpha=.54;R(0,0,240,160,ink);g.globalAlpha=1}
+  if(who.rare&&beat>=0){
+   g.globalAlpha=.22;for(let j=30;j<155;j++){let w=12+round((j-30)*.35);R(120-w,j,w*2,1,'#fff766')}g.globalAlpha=1
+  }
+  for(let i=0;i<2;i++){
+   const hop=sin(Math.PI*U(beat/.44)),dir=i?1:-1,x=120+dir*(77+hop*7)
+   oval(x,125,26,4,'#693338');sprite(parents[i],x,125-hop*(who.bad?5:12),1.5,i,t+i*.4)
+   if(beat>=0&&beat<.86)text(who.bad?'?!':'!',x,51-5*hop,gold,1.5)
+  }
+  const shake=dt<0?sin(t*47)*U(t)*4:twins&&!second?sin(t*48)*U((dt-.7)*2)*3:0
+  const x=round(120+shake)
+  oval(120,128,35,5,'#763836')
+  panel(x-25,99,50,28,'#c47538','#f9b450','#814331')
+  R(x-22,100,44,8,'#6a372a');R(x-23,108,46,2,'#ffcb6e')
+  R(x-5,110,10,15,'#edb754');R(x-4,111,2,14,'#ffd780')
+  for(let j=0;j<2;j++){
+   let a=U(dt/.28),sign=j?1:-1
+   g.save();g.translate(x+sign*25,101);g.rotate(sign*(a*3.48));panel(j?-25:0,-6,25,7,'#cf8340','#ffca6b','#985033');g.restore()
+  }
+  kids.forEach((kid,i)=>{
+   const z=dt-i*gap
+   if(z<0)return
+   const u=U(z/.74),cx=120+(twins?(i?24:-24):0)*u,foot=108+42*u-63*4*u*(1-u)
+   const d=details[i]
+   for(let j=0;j<34;j++){
+    let v=(z-j%5*.034)/1.25
+    if(v<=0||v>1)continue
+    let xx=120+sin(j*7)*(24+j*19%82)*v,yy=98-(117+j*47%147)*v+229*v*v
+    if(yy>155)continue
+    const col=d.hybrid?[lilac,'#a44bff',white]:[gold,cream,mint,'#ff7054']
+    R(xx,yy,2,3,col[j%col.length]);if(d.hybrid)R(xx-1,yy+1,4,1,white)
+   }
+   if(u>.25)oval(cx,150,round(10+9*u),3,'#6c343a')
+   g.save();g.beginPath();g.rect(0,0,240,u<.36?108:160);g.clip()
+   sprite(kid,cx,foot,twins?1:1.25,i,t+.2*i);g.restore()
+   if(u===1){
+    for(let j=0;j<kid.star;j++)star(cx+15*(j-(kid.star-1)/2),84+round(sin(t*3)*1.4))
+    if(twins&&shown&&selected===i)R(cx-14,155,28,2,mint)
+   }
+  })
+ }
+ function certificate(d,t){
+  const a=d.a
+  panel(7,168,226,145,paper,cream,'#b4794b')
+  for(let x=14;x<230;x+=7){R(x,172,3,1,brown);R(x,308,3,1,brown)}
+  R(14,174,1,132,'#cf9859');R(225,174,1,132,'#cf9859')
+  if(!shown){
+   text('BIRTH CERTIFICATE',120,184,brown)
+   text('Awaiting delivery...',120,228,ink)
+   text('TAP TO SKIP',120,288,brown);return
+  }
+  text(genetics?'FAMILY TRAITS':twins?'BIRTH CERTIFICATE '+(selected+1)+'/2':'BIRTH CERTIFICATE',120,179,brown,1,201)
+  const q=U((t-end)/.2)
+  g.save();g.translate(120,202);g.scale(1+.35*(1-q),1+.35*(1-q))
+  if(q>0)text(a.name,0,-5,ruby,1.5,202)
+  g.restore()
+  R(20,215,200,1,brown)
+  if(q<1&&!genetics){
+   const y=round(184-104*Math.abs(2*q-1))
+   panel(52,y,136,23,'#714037','#bc7a4c',ink)
+   panel(96,y-15,48,15,'#5a3540','#ad6048',ink)
+   R(55,y+20,130,3,ruby)
+  }
+  if(genetics){
+   parents.forEach((p,i)=>text((i?'B  ':'A  ')+p.name,21,221+i*11,ink,1,196,0))
+   const labels=['Tail','Back legs','Body','Front legs','Ears','Head','Eyes','Coat','Markings']
+   labels.forEach((k,i)=>{
+    const l=a.g[i]===parents[0].g[i],r=a.g[i]===parents[1].g[i]
+    const x=21+i%3*67,y=248+floor(i/3)*19
+    text(k,x+30,y,brown,.75,62);text(l&&r?'A+B':l?'A':r?'B':'-',x+30,y+8,ink,.75)
+   })
+  }else{
+   text(TR(a).n+' / '+CL[a.cls].n,120,222,brown,1,198)
+   const stats=d.stats
+   ;['hp','atk','def','spd','mov','luck'].forEach((key,i)=>{
+    const x=34+i*34
+    text(key==='luck'?'LCK':key.toUpperCase(),x,238,brown,.75)
+    text(stats[key],x,248,ink)
+   })
+   R(20,262,200,1,'#d19a5a')
+   text((a.quirks||[]).join(' / ')||'No quirks',120,269,ink,1,200)
+   text(d.muts.map(m=>m.n).join(' / ')||'No mutations',120,282,d.bad?ruby:brown,1,201)
+   const unique=['Tail','Hind legs','Body','Front legs','Ears','Head'].map((k,i)=>{
+    const matches=parents.filter(p=>p.g[i]===a.g[i])
+    return matches.length===1?k+' from '+matches[0].name:null
+   }).filter(Boolean)
+   text(unique[0]||('Day '+a.born+'  /  '+(a.sex==='F'?'Female':'Male')),120,295,brown,.75,198)
+  }
+ }
+ function draw(){
+  if(closed)return
+  const t=skip?end+1:(performance.now()-start)/1000
+  shown=t>=end
+  const d=details[selected]
+  R(0,0,240,432,ink);scene(t);certificate(d,t)
+  panel(7,320,226,65,plum,'#88546a','#311d31')
+  sprite('Onyx',34,377,1.2,false,t)
+  text(CAT.toUpperCase(),61,328,gold,1,156,0)
+  const lines=wrap(!shown?'Stand back. The box is making a noise.':genetics?'A and B match the parents above. A+B means both.':d.quote,20)
+  lines.forEach((l,i)=>text(l,61,341+i*10,cream,1,163,0))
+  panel(6,393,112,33,'#5e3959','#aa7991','#351b37')
+  panel(123,393,111,33,gold,'#ffe18a','#b75a2d')
+  text(shown?(genetics?'CERTIFICATE':'VIEW GENETICS'):'SKIP',62,406,cream,1,104)
+  text(!shown?'SKIP':twins&&!selected?'NEXT TWIN':'CONTINUE',179,406,ink)
+ }
+ function stop(){
+  if(closed)return
+  closed=true;clearInterval(timer);bg.onload=null
+  if(sound)sound.pause()
+  dlg.remove();onExit?.()
+ }
+ function action(e){
+  const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*240/b.width,y=(e.clientY-b.top)*432/b.height
+  if(!shown){skip=true;if(sound)sound.pause()}
+  else if(twins&&y<161)selected=x<120?0:1
+  else if(y>=389||e.key==='Enter'||e.key===' '){
+   if(x<120||e.key===' ')genetics=!genetics
+   else if(twins&&!selected){selected=1;genetics=false}
+   else {stop();return}
+  }
+  draw()
+ }
+ canvas.addEventListener('click',action)
+ canvas.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();action(e)}}
+ dlg.onclose=stop
+ canvas.setAttribute('aria-label','New arrival. Tap to skip. Space switches genetics. Enter continues.')
+ bg.onload=draw;draw();if(!still)timer=setInterval(draw,1000/30)
+}
+
+function bornSheet(r){if(r.kid){showNursery(r);return}
  const dlg=$('#petsheet'),k=r.kid;const names=r.pa.filter(Boolean).map(a=>esc(a.name)).join(' and ');
  if(k){const badm=k.muts.map(id=>MUT.find(m=>m.id===id)).filter(m=>m&&m.bad);
   dlg.innerHTML=`<div class="card on" style="cursor:default" id="psc"><div class="nm" style="font-size:11px">A new arrival</div><p style="margin:4px 0 8px"><b class="px">${esc(CAT)}:</b> ${esc(badm.length?'It lives. It is also wrong, in at least one measurable way. Welcome, '+k.name+'.':pick(['Behold, '+k.name+'. Mine. I did this. They helped a little.','It has the correct number of most things. Welcome, '+k.name+'.','Another soldier for the cause. Do stop licking that, '+k.name+'.']))}</p><p class="muted" style="margin:0 0 8px">Offspring of ${names}. It has joined the garden.${r.twin?' <b>Twins!</b> '+esc(r.twin.name)+' came out as well and is waiting in the garden.':''}</p></div><button type="button" class="btn" id="psx" style="margin-top:12px">Back to the garden</button>`;
