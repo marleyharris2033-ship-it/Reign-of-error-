@@ -1913,7 +1913,10 @@ function enterStop(nd){RUN.node=nd;nd.visited=true;
  team.forEach(v=>v.a.hpNow=v.max)
  if(!team.length||!window.restStop){advance();return}
  scr('<div class="menuwrap"><canvas tabindex="0" id="restCanvas" style="display:block;image-rendering:pixelated;touch-action:manipulation;cursor:pointer;width:min(100vw,54.63dvh,560px);height:auto;align-self:flex-start"></canvas><button id="fight" type="button" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1">BACK TO MAP</button></div>')
- const run=RUN,go=()=>{if(RUN===run&&RUN.node===nd)advance()},stop=window.restStop({team,lookOf,finish:go});titleCleanup=stop
+ // Marley 2026-12-21: "I want the crackle to be in and no background sound": the music stops, the fire crackle loops, the route music returns with the map
+ score.play(null);let fire=null;if(SETTINGS.sound!==false){try{fire=new Audio('art/rest/crackle.mp3');fire.loop=true;fire.volume=.6;fire.play().catch(()=>{})}catch(e){}}
+ const hush=()=>{if(fire){fire.pause();fire=null}}
+ const run=RUN,go=()=>{hush();if(RUN===run&&RUN.node===nd)advance()},stop=window.restStop({team,lookOf,finish:go});titleCleanup=()=>{hush();stop()}
  $('#fight').onclick=()=>{stop();go()}   // the bots' handle
  return
 }
