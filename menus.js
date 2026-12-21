@@ -216,7 +216,7 @@ function trapEnter(){
  T.shut=[17,17,17];T.goal=[open?1:0,open?1:0,open?1:0];T.wait=[300,550,800];T.last=performance.now();T.born=T.last
  if(open)S.gate=Math.min(S.gate,T.show.length-1)
 }
-function trapBusy(){return room===1&&T.shut.some((f,i)=>T.goal[i]?f!==36:f!==17)}
+function trapBusy(){if(room===1&&S.joined&&!still&&performance.now()-T.reveal<2600)return true;return room===1&&T.shut.some((f,i)=>T.goal[i]?f!==36:f!==17)}
 function trapStep(){
  const now=performance.now(),dt=Math.min(200,now-T.last);T.last=now
  for(let i=0;i<3;i++){
@@ -249,12 +249,88 @@ function trapPlate(){
  if(!L.length)L.push(['No quirks',lilac])
  const fitn=floor((y+h-4-ly)/11);L.slice(0,fitn).forEach(([l,c],i)=>txt(fit(l,200),14,ly+i*11,c))
 }
+/* Stray Trap recruit reveal (Marley's Trap-Recruit kit, 2026-12-21): presentation only, the animal is already paid for and saved */
+// Stray Trap, presentation only. S.joined is already paid for and saved.
+function trapReveal(a){
+ const ms=still?4000:performance.now()-T.reveal
+ const unit=x=>Math.max(0,Math.min(1,x)),p=unit((ms-130)/760),ease=p*p*(3-2*p)
+ const x=round(112+(BAYS[S.gate].x+24-112)*(1-ease)),y=round(209+29*ease)
+ g.save()
+ g.globalAlpha=.58*ease;rect(0,124,224,124,night);g.globalAlpha=1
+ shadow(x,y,round(12+16*ease))
+ const L=lookOf(a)
+ if(L&&L.img){
+  const m=L.m,k=(1+round(ease*8)/8)/(L.flock?2:1)
+  const walk=p>0&&p<1&&!L.flock&&L.img.height>=2*m.h
+  const f=walk?floor(ms/75)%6:sheetFrame(a,still?0:tick)
+  g.save();if(S.gate===2&&p>0){g.translate(x*2,0);g.scale(-1,1)}
+  g.drawImage(L.img,f*m.w,walk?m.h:0,m.w,m.h,round(x-m.cx*k),round(y-m.gy*k-5*Math.abs(sin(p*Math.PI*3))),m.w*k,m.h*k)
+  g.restore()
+ }
+ for(let j=0;j<52;j++){
+  const u=(ms-790-(j*73%320))/1290
+  if(u<0||u>1)continue
+  const xx=112+(j%2?1:-1)*(24+u*(24+j*37%65))+4*sin(j+u*13)
+  const yy=206-(200+j*47%136)*u+348*u*u
+  if(yy<126||yy>244)continue
+  rect(round(xx),round(yy),1+round(Math.abs(sin(j+u*15))*2),2,[teal,gold,rose,cream,blue][j%5])
+ }
+ const n=a.star||1
+ for(let j=0;j<n;j++){
+  const u=unit((ms-850-j*135)/230)
+  if(!u)continue
+  const cx=112+22*(j-(n-1)/2),cy=137+round((1-u)*14-4*sin(u*Math.PI))
+  const rows=[1,1,2,2,8,7,6,5,4,4,5,5,5,6,6]
+  for(let d=1;d>=0;d--)rows.forEach((w,r)=>{
+   const hole=Math.max(0,(r-10)*1.5),col=d?ink:r<5?lemon:r<10?gold:orange
+   for(let i=-w-d;i<=w+d;i++)if(Math.abs(i)>=hole-d)rect(cx+i,cy+r-7-d,1,1+2*d,col)
+  })
+  if(u<1)spark(cx+8,cy-6,3,cream)
+ }
+ g.restore()
+ const bottom=HR(),st=baseStats(a),q=(a.quirks||[]),name=a.name.toUpperCase()
+ box(3,249,218,bottom-251,plum,metal,shade)
+ for(const xx of [7,213])for(const yy of [253,bottom-9])box(xx,yy,4,4,metal,lilac,shade)
+ const title=(a.hybrid?'Rare hybrid':TR(a).n)+' / '+CL[a.cls].n
+ const row=281+round(E*.30)
+ ptxt(name,112,254+round(E*.07),cream,name.length<=14?1.5:fitz(name,180),ink)
+ ptxt(title,112,270+round(E*.17),gold,fitz(title,192))
+ const h=24+round(E*.14)
+ box(10,row,204,h,night,shade,metal)
+ ;[['HP',st.hp,teal],['ATK',st.atk,rose],['DEF',st.def,blue],['SPD',st.spd,gold],['MOV',st.mov,grass],['LCK',st.luck,pink]].forEach(([label,v,c],j)=>{
+  const cx=27+34*j
+  if(j)rect(cx-17,row+4,1,h-8,metal)
+  ptxt(label,cx,row+3+round(E*.03),c)
+  if(ms>=300+j*80)ptxt(v,cx,row+h-10-round(E*.03),cream)
+ })
+ const top=row+h+5
+ if(ms>=740){
+  if(E>=80&&q.length&&q.reduce((s,k)=>s+19+10*wrap(G.QK[k]?.d||'',24).length,0)<=bottom-37-top){
+   let yy=top+3
+   for(const k of q){
+    if(yy+9>bottom-37)break
+    ptxt(k,112,yy,gold);yy+=12
+    const lines=wrap(G.QK[k]?.d||'',24)
+    for(const l of lines){
+     if(yy+9>bottom-37)break
+     ptxt(l,112,yy,lilac);yy+=10
+    }
+    yy+=7
+   }
+  }else{
+   const traits=q.join(' / ')||'No quirks'
+   ptxt(fit(traits,376),112,round((top+bottom-44)/2),gold,fitz(traits,192))
+  }
+ }
+ button(19,bottom-33,186,26,'OPEN THEIR FILE',()=>{S.file=Math.max(0,G.BANK.den.indexOf(a));S.joined=null;room=2})
+}
+
 function gateUI(){
  trapStep()
  g.imageSmoothingEnabled=false
  rect(0,0,W,TRAP_H+E,night)
  const PY=248+E
- if(E)trapPlate()
+ if(E&&!S.joined)trapPlate()
  if(TRAP.bg.complete&&TRAP.bg.naturalWidth)g.drawImage(TRAP.bg,0,TY,224,224)
  const offers=T.show||[],open=!G.BANK.offers.taken&&offers.length>0,t=still?0:tick
  /* lights: the sign bulbs chase round the board, the red beacon flashes, and each bay lamp is lit only while its shutter is up.
@@ -264,7 +340,7 @@ function gateUI(){
   BAY_LAMPS.forEach((p,i)=>{if(T.shut[i]===17||(open&&i===S.gate&&!still&&beat%2))off(p[0]-4,p[1]-4,9,9)})
   if(!still&&Math.floor(performance.now()/420)%2)off(156,31,19,16)}
  /* the strays stand in their bays, behind the shutters */
- offers.forEach((a,i)=>{const b=BAYS[i];if(T.shut[i]===17)return
+ offers.forEach((a,i)=>{const b=BAYS[i];if((S.joined&&i===S.gate)||T.shut[i]===17)return
   g.save();g.beginPath();g.rect(b.x,b.y,b.w,b.h);g.clip()
   shadow(round(b.x+b.w/2),209,11);drawAnimal(a,round(b.x+b.w/2),209,1,t+i*4)
   if(open&&i!==S.gate){g.globalAlpha=.42;rect(b.x,b.y,b.w,b.h,night);g.globalAlpha=1}
@@ -277,17 +353,14 @@ function gateUI(){
   for(let k=0;k<3;k++)rect(round(b.x+b.w/2)-2+k*2,round(b.y+b.h)+4+k,6-k*4>0?6-k*4:2,1,gold)}
  if(open)BAYS.forEach((b,i)=>{if(i<offers.length)hit(b.x-4,b.y-14,b.w+8,b.h+40,()=>{S.gate=i})})
  /* the sign: FREE FOOD first, then a new lie every few seconds */
- const sign=SIGNS[still?0:Math.floor((performance.now()-T.born)/4200)%SIGNS.length],sy=TY+438*SC
+ const sign=S.joined?['RECRUITED']:SIGNS[still?0:Math.floor((performance.now()-T.born)/4200)%SIGNS.length],sy=TY+438*SC
  if(sign.length===1)ptxt(sign[0],112,sy-(sign[0].length>11?4:6),lemon,sign[0].length>11?1:1.5,ink)
  else{ptxt(sign[0],112,sy-10,lemon,1,ink);ptxt(sign[1],112,sy+1,cream,1,ink)}
+ if(S.joined){trapReveal(S.joined);return}
  /* the metal panel under the trap, then the live labels on top of it */
  if(TRAP.panel.complete&&TRAP.panel.naturalWidth)g.drawImage(TRAP.panel,0,PY,224,112)
  const at=(v)=>PY+v*PC,nameY=at(155)-4,starY=at(263),lineY=at(357)-4,stripY=at(481)-4,btnY=at(680)-4
  const btn=(label,fn,live=true)=>{ptxt(label,112,btnY,live?plum:shade,fitz(label,170));if(!live){g.globalAlpha=.5;rect(169*PC,at(570),1437*PC,220*PC,night);g.globalAlpha=1}if(fn)hit(169*PC,at(570),1437*PC,220*PC,fn)}
- if(S.joined){const a=S.joined
-  ptxt(a.name,112,nameY,cream,fitz(a.name,138));const n=a.star||1;stars(n,112+(n-1)*4.5,round(starY))
-  ptxt('JOINED THE ARMY',112,lineY,teal,1);ptxt('YOU WORK FOR ME NOW. - '+G.CAT,112,stripY+1,gold,fitz('YOU WORK FOR ME NOW. - '+G.CAT,176))
-  btn('OPEN THEIR FILE',()=>{S.file=Math.max(0,G.BANK.den.indexOf(a));S.joined=null;room=2});return}
  if(!open){
   ptxt('NO STRAYS TODAY',112,nameY,cream,1)
   ptxt("THE TRAP IS SHUT.",112,lineY-8,lilac,1);ptxt('TODAY\'S STRAY IS TAKEN',112,lineY+3,lilac,fitz('TODAY\'S STRAY IS TAKEN',150))
@@ -302,7 +375,7 @@ function gateUI(){
  const full=G.BANK.den.length>=ROE_LIMITS.den,can=G.BANK.gm>=a.cost&&!full
  btn(can?'RECRUIT  '+a.cost+' GM':full?'ARMY FULL '+G.BANK.den.length+'/'+ROE_LIMITS.den:'NEED '+a.cost+' GM',can?()=>{const i=S.gate
    G.BANK.gm-=a.cost;G.BANK.offers.taken=true;G.BANK.offers.list=[];delete a.cost;G.BANK.den.push(a);saveBank(G.BANK);header();S.joined=a
-   T.goal=[0,0,0];T.wait=[700,700,700];T.wait[i]=0;T.last=performance.now()}:null,can)
+   T.goal=[0,0,0];T.wait=[0,0,0];T.wait[i]=780;T.shut[i]=36;T.reveal=T.last=performance.now();if(still){T.shut=[17,17,17];T.wait=[0,0,0]}}:null,can)
 }
 function gateScene(){}
 
