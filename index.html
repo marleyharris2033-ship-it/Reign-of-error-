@@ -2673,8 +2673,116 @@ function defeatScreen(S,done){
  $('#again').onclick=ui.querySelector('button').onclick=()=>{if(closed)return;closed=true;clearInterval(timer);done()}
 }
 
+/* Winning run debrief (Marley's Winning-Debrief kit, 2026-12-21): every won run; lost runs keep defeatScreen. The older canvas debrief below is no longer reached */
+function conquestScreen(S,done){
+ scr('<div id="debrief"><span id="dbc" aria-label="Victory. Run debrief."></span><button id="again" type="button"></button></div>')   // light children are not drawn (shadow root); they are the bots' handles
+ const host=$('#debrief'),ui=host.attachShadow({mode:'open'})
+ const safe=x=>esc(String(x)),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const sewer=S.stamp.startsWith('UNDERGROUND'),ready=S.rows.filter(r=>r.out==='READY').length
+ const pct=x=>Math.round(Math.max(0,Math.min(1,x))*100)
+ ui.innerHTML=`<style>
+ *{box-sizing:border-box}
+ main{width:min(100vw,480px);height:100dvh;background:linear-gradient(#28132f,#130f21);color:#fff3d8;display:flex;flex-direction:column;container-type:inline-size;font:2.3cqw/1.6 'Press Start 2P',monospace;text-align:left}
+ article{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#795576 #1b1227}
+ h1,h2,b,button,.pixel{font:normal 2.8cqw/1.45 'Press Start 2P',monospace;margin:0}
+ h1{background:#220d35;color:#ffe593;font-size:6.35cqw;text-align:center;line-height:1;padding:5cqw 0 2.4cqw;text-shadow:0 1cqw #a54b22,0 1.8cqw #120e21}
+ h1:before,h1:after{content:'';display:inline-block;margin:0 4cqw;width:9cqw;height:5cqw;background:linear-gradient(#ffb632 0 33%,transparent 33% 55%,#ffb632 55%);clip-path:polygon(0 0,100% 0,100% 100%,45% 100%)}
+ h1:after{transform:scaleX(-1)}
+ .stage{position:relative;aspect-ratio:2;background:#220d35}
+ img,canvas{image-rendering:pixelated;display:block}
+ .stage>*{position:absolute;width:100%;height:100%}
+ img{mask-image:linear-gradient(transparent,#000 15%)}
+ aside{font-size:2.5cqw;line-height:1.7;padding:2.4cqw 4cqw;background:#352343;border-block:2px solid #855580;overflow-wrap:anywhere}
+ aside b{color:#ffcc65;margin-right:2.5cqw;text-transform:uppercase}
+ section{padding:0 4cqw}
+ h2,.level,.event{display:flex;justify-content:space-between;align-items:center;gap:2cqw}
+ h2{margin:4cqw 0 2.5cqw;color:#ffcb77;font-size:3cqw}
+ h2 span{color:#c8caeb;font-size:2.4cqw}
+ .money,.team{display:grid;gap:1.5cqw;text-align:center;grid-template-columns:1fr 1.3fr 1fr}
+ .money div{background:#2d203f;padding:2.5cqw 0;font-size:2.1cqw;color:#e0d6f1;border-top:2px solid #68507d}
+ .money b{font-size:4.5cqw;color:#ffce62;display:block;margin-bottom:1cqw}
+ .money div:nth-child(2) b{color:#70e7ef}.money div:last-child b{color:#d8a6ff}
+ .level{font-size:2.5cqw;margin:3cqw 0;color:#e0c9ff}
+ .bar{flex:1;background:#493055;height:2cqw}
+ i{display:block;background:#c48ce0;height:100%;width:var(--end);animation:fill 1s .2s backwards}
+ @keyframes fill{from{width:var(--start)}}
+ .pet{background:#281c37;padding:1.5cqw 0 2cqw;border-bottom:2px solid #69465f;min-width:0}
+ .pet canvas{margin:auto;width:min(100%,16cqw)}
+ .pet strong{display:block;overflow-wrap:anywhere;font-size:2.1cqw;font-weight:normal;line-height:1.5;padding:0 .5cqw}
+ .pet small{color:#ff999c;font-size:2.1cqw}
+ p{font-size:2.3cqw;line-height:1.7;color:#e0cfe8;margin:2.5cqw 0}
+ .event{border-top:1px solid #58415e;padding:1.6cqw 0;font-size:2.3cqw;color:#fff3d8}.event strong{font-weight:normal}
+ .event b{color:#b8b0da;font-size:2.5cqw}
+ .event canvas{width:9cqw;margin-left:auto}
+ footer{padding:3cqw 4cqw max(3cqw,env(safe-area-inset-bottom));background:#20142d;border-top:2px solid #53435d}
+ button{background:#ffb632;color:#20142d;width:100%;height:13cqw;min-height:46px;border:2px solid #120e21;box-shadow:inset 0 4px #ffe593,inset 0 -5px #d77624;font-size:3.65cqw;cursor:pointer;touch-action:manipulation}
+ button:active{transform:translateY(2px)}
+ @media(prefers-reduced-motion:reduce){i{animation:none}}
+
+ .place{text-align:center;font-size:2.6cqw;letter-spacing:.45cqw;padding:1.4cqw 0 2cqw;background:#220d35;color:#ffdfa1}
+ .pet.READY small{color:#74f9cd}.pet.RETIRED small{color:#f6be68}.pet.FERAL small{color:#f694de}
+ .money div{min-width:0;overflow-wrap:anywhere}
+ .event strong{text-align:right;overflow-wrap:anywhere}
+ .event b{color:#a6eacb}.event canvas{width:8cqw}
+ .pet{border-bottom-color:#846283}.pet.READY{border-bottom-color:#46c7ac}
+ .event:last-child{margin-bottom:2cqw}
+ @media(prefers-reduced-motion:no-preference){h1{animation:seal .36s both}.event{animation:arrive .4s .6s backwards}}
+ @keyframes seal{from{transform:scale(1.18);opacity:0}70%{transform:scale(.98)}}
+ @keyframes arrive{from{transform:translateY(6px);opacity:0}}
+ .more{color:#ffcd66;font-size:2.3cqw;text-align:center;padding-bottom:2cqw}
+ </style><main><article><h1>CONQUERED</h1><div class="place">${sewer?'THE FILTHY UNDERGROUND':'OVERGROWN SUBURBS'}</div>
+ <div class="stage"><img alt="" src="${sewer?'art/menus/underground-win.png':'art/menus/suburbs-win.png'}"><canvas width="320" height="160"></canvas></div>
+ <aside><b>${safe(CAT)}</b>“${safe(S.line)}”</aside>
+ <section><h2>RUN TOTALS<span>BANKED</span></h2>
+ <div class="money"><div><b></b>Cash</div><div><b></b>Genetic material</div><div><b></b>XP</div></div>
+ <div class="level pixel">LV ${levelOf(BANK.xp).l}<div class="bar"><i style="--start:${S.levels?0:pct(S.start)}%;--end:${pct(S.fill)}%"></i></div>${pct(S.fill)}%</div>
+ <h2>FIELD TEAM<span>${ready}/${S.rows.length} READY</span></h2>
+ <div class="team" style="grid-template-columns:repeat(${Math.max(1,S.rows.length)},1fr)">${S.rows.map(r=>`<div class="pet ${safe(r.out)}"><strong>${safe(r.name)}</strong><small>${safe(({FELL:'Fell',READY:'Ready',RETIRED:'Retired',FERAL:'Feral'})[r.out]||r.out)}</small></div>`).join('')}</div>
+ ${S.rows.some(r=>r.out==='FELL')?'<p>Fallen animals return to the lab to breed.</p>':''}
+ <h2>HIGHLIGHTS</h2>
+ ${S.hl.map(h=>`<div class="event"><b>${safe(h[0])}</b><strong>${safe(h[1])}</strong></div>`).join('')}
+ </section></article><footer><div class="more" hidden>SCROLL FOR MORE</div><button type="button">${safe(S.button)} &gt;</button></footer></main>`
+ ui.querySelectorAll('.pet').forEach((el,j)=>{if(S.rows[j].pic)el.prepend(S.rows[j].pic)})
+ ui.querySelectorAll('.event').forEach((el,j)=>{if(S.hl[j][2])el.lastChild.before(S.hl[j][2])})
+ const g=ui.querySelector('.stage canvas').getContext('2d'),cat=document.createElement('canvas')
+ cat.width=cat.height=48;g.imageSmoothingEnabled=false
+ let frame=0,closed=false,timer
+
+ const article=ui.querySelector('article'),cue=ui.querySelector('.more')
+ const check=()=>{cue.hidden=article.scrollHeight-article.scrollTop-article.clientHeight<=2}
+ const ro=new ResizeObserver(check)
+ ro.observe(ui.querySelector('section'));ro.observe(ui.querySelector('main'))
+ article.onscroll=check
+ check()
+ const sums=ui.querySelectorAll('.money b'),startTime=performance.now()
+ const vals=[S.cash,S.gm,S.xp],prefix=['£','','+']
+ sums.forEach((b,i)=>b.style.fontSize=Math.min(4.3,24/(String(vals[i]).length+prefix[i].length))+'cqw')
+ function paint(){
+  if(closed||!host.isConnected){clearInterval(timer);return}
+  const progress=still?1:Math.min(1,(performance.now()-startTime)/1050)
+  if(progress<1||!sums[0].dataset.settled){
+   sums.forEach((b,i)=>b.textContent=prefix[i]+Math.round(vals[i]*(1-(1-progress)**3)))
+   if(progress===1)sums[0].dataset.settled='1'
+  }
+  g.clearRect(0,0,320,160)
+  g.fillStyle='#100921aa';g.beginPath();g.ellipse(68,143,44,6,0,0,7);g.fill()
+  portrait(cat,'Onyx',frame<12&&!still?2:0,Math.floor(frame/3)%6)
+  g.drawImage(cat,12,38,112,112)
+  for(let j=0;j<42;j++){
+   const y=(j*51+frame*(1+j%3))%182-14,x=Math.round((j*73+50+Math.sin(j+frame*.09)*10)%320)
+   if(x<122&&y>45)continue
+   g.fillStyle=['#ffb632','#ffe593','#72f3d1','#ff85a3'][j%4]
+   g.fillRect(x,y,1+(j+Math.floor(frame/3))%3,2+j%3)
+  }
+  frame++
+ }
+ paint();if(!still)timer=setInterval(paint,50)
+ titleCleanup=()=>{ro.disconnect();clearInterval(timer)}
+ $('#again').onclick=ui.querySelector('button').onclick=()=>{if(closed)return;closed=true;ro.disconnect();clearInterval(timer);done()}
+}
 function debriefScreen(S,done){
  if(!S.won)return defeatScreen(S,done);
+ if(S.won)return conquestScreen(S,done);
  scr('<div id="debrief"><canvas id="dbc" role="img" aria-label="'+(S.won?'Victory':'Defeat')+'. Run debrief."></canvas><button id="again" type="button">'+esc(S.button)+'</button></div>');
  const cv=$('#dbc'),g=cv.getContext('2d'),F=448/863,PXF='"Press Start 2P",monospace',ink='#301832',cream='#fff3d8',t0=performance.now();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,clamp=x=>Math.max(0,Math.min(1,x));
