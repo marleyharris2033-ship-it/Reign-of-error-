@@ -1186,7 +1186,7 @@ function rollFoes(F,i,rg){const R_=REGIONS[rg||0],COST=R_.cost(),NEW=R_.first();
   const need=F.boss?out.length+1:(ENEMY_MIN[rg||0][i===0?0:late?2:1])+(F.tough?1:0);
   while(out.length<need){const sl=slots.length?slots.pop():extra.pop();if(!sl)break;out.push([pick(pool),...sl])}}
  return out}
-const SEWER_MIN=4,ENEMY_MIN=[[3,3,4],[4,5,6]];   // least enemies in a fight: [first stop, stops 2-4, stops 5 on] for the Suburbs and the Underground
+const ENEMY_TOUGH=1.1,SEWER_MIN=4,ENEMY_MIN=[[3,3,4],[4,5,6]];   // least enemies in a fight: [first stop, stops 2-4, stops 5 on] for the Suburbs and the Underground
 /* Stray prices in GM, times stars; hybrids +9. Tripled on Marley's say (2026-12-19): one fight used to pay for almost any stray. */
 const RCOST={dog:6,cat:6,rat:3,pigeon:3,newt:6,raccoon:9,goose:12,fox:12,bat:6,toad:6,mole:9,terrapin:12};
 const HYBRID_CHANCE=.04;
@@ -3088,6 +3088,7 @@ function mkUnit(sp,side,x,y,a){
  const u={sp,g,t,side,x,y,dx:x,dy:y,z:0,lx:0,ly:0,flash:0,s,hp:a?Math.min(a.hpNow,s.hp):s.hp,cd:{},st:{},scav:0,learn:a?myLearn(a):[],plus:a?plusOf(a):[],face:side==='p'?1:-1,clip:0,clipT:0,a,name:a?a.name:t.wild,flags:a?Object.assign({},a.flags):{},quirks:a?a.quirks:[],cls:a?a.cls:deep&&sp==='terrapin'?'bouncer':null,id:Math.random()};
  if(a&&a.gear)for(const id of a.gear){if(id==='foil')u.flags.foil=true;if(id==='collar')u.flags.spikes=true;if(id==='skate')u.flags.skate=true;if(id==='wellies')u.flags.wellies=true;if(id==='squeaky')u.flags.squeak=true;const G=GEAR.find(x=>x.id===id);if(G&&G.f)u.flags[G.f]=true}
  if(side==='e'&&!a&&!t.boss&&GENES[sp]&&RUN){u.sm=rollSM(g);u.xm=enemyMoves()}
+ if(side==='e'&&!a){u.s.hp=u.hp=Math.ceil(u.s.hp*ENEMY_TOUGH);u.s.atk=Math.round(u.s.atk*ENEMY_TOUGH);u.s.def=Math.round(u.s.def*ENEMY_TOUGH)}   // Marley 2026-12-21: "Make every enemy 10% tougher aswell" (health rounded up, Attack and Defence to the nearest whole number)
  u.look=lookOf(u);if(a&&a.quirks.includes('Greedy')||t.perks.has('gut'))u.flags.stomach=true;if(t.perks.has('regrow'))u.flags.regen=true;return u}
 function startBattle(nd){
  if(nd.F.boss)metBoss(regionOf().boss);
