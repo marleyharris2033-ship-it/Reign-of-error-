@@ -291,7 +291,7 @@ function trapReveal(a){
  const bottom=HR(),st=baseStats(a),q=(a.quirks||[]),name=a.name.toUpperCase()
  box(3,249,218,bottom-251,plum,metal,shade)
  for(const xx of [7,213])for(const yy of [253,bottom-9])box(xx,yy,4,4,metal,lilac,shade)
- const title=(a.hybrid?'Rare hybrid':TR(a).n)+' / '+CL[a.cls].n
+ const title=S.born&&S.born.pa?'Born to '+S.born.pa:(a.hybrid?'Rare hybrid':TR(a).n)+' / '+CL[a.cls].n
  const row=281+round(E*.30)
  ptxt(name,112,254+round(E*.07),cream,name.length<=14?1.5:fitz(name,180),ink)
  ptxt(title,112,270+round(E*.17),gold,fitz(title,192))
@@ -322,7 +322,7 @@ function trapReveal(a){
    ptxt(fit(traits,376),112,round((top+bottom-44)/2),gold,fitz(traits,192))
   }
  }
- button(19,bottom-33,186,26,'OPEN THEIR FILE',()=>{S.file=Math.max(0,G.BANK.den.indexOf(a));S.joined=null;room=2})
+ button(19,bottom-33,186,26,'OPEN THEIR FILE',()=>{S.file=Math.max(0,G.BANK.den.indexOf(a));S.joined=null;S.born=null;room=2})
 }
 
 function gateUI(){
@@ -353,7 +353,7 @@ function gateUI(){
   for(let k=0;k<3;k++)rect(round(b.x+b.w/2)-2+k*2,round(b.y+b.h)+4+k,6-k*4>0?6-k*4:2,1,gold)}
  if(open)BAYS.forEach((b,i)=>{if(i<offers.length)hit(b.x-4,b.y-14,b.w+8,b.h+40,()=>{S.gate=i})})
  /* the sign: FREE FOOD first, then a new lie every few seconds */
- const sign=S.joined?['RECRUITED']:SIGNS[still?0:Math.floor((performance.now()-T.born)/4200)%SIGNS.length],sy=TY+438*SC
+ const sign=S.joined?[S.born?(S.born.twin?'TWINS!':'NEW ARRIVAL'):'RECRUITED']:SIGNS[still?0:Math.floor((performance.now()-T.born)/4200)%SIGNS.length],sy=TY+438*SC
  if(sign.length===1)ptxt(sign[0],112,sy-(sign[0].length>11?4:6),lemon,sign[0].length>11?1:1.5,ink)
  else{ptxt(sign[0],112,sy-10,lemon,1,ink);ptxt(sign[1],112,sy+1,cream,1,ink)}
  if(S.joined){trapReveal(S.joined);return}
@@ -624,7 +624,7 @@ function medPages(a,tab){
   const two=(k1,v1,k2,v2)=>[[k1,head],[String(v1).padStart(9-k1.length),ink],['    '+k2,head],[String(v2).padStart(9-k2.length),ink]]
   add(c.n);para(c.role,soft,0);{const ag=G.ageOf(a),lf=G.lifeOf(a);add('Age '+ag+' of '+lf+' days',lf-ag<=2?danger:ink)}gap()
   add(two('HP',st.hp,'ATK',st.atk));add(two('DEF',st.def,'SPD',st.spd));add(two('MOV',st.mov,'LCK',st.luck));gap()
-  {const lv=G.alv(a);add('Level '+lv+(lv>=G.ALV_CAP?'  MAX':'  XP '+(a.xp||0)+' of '+G.axpNeed(lv)),head);const ms=c.abs.concat(G.myLearn(a));if(ms.length){add('MOVES',head);ms.forEach(m=>{para(G.AB[m].n+((a.plus||[]).includes(m)?' +':''),ink,0);para(G.AB[m].d,soft)})}else para('No class moves yet.',soft,0);gap()}
+  {const lv=G.alv(a);add('Level '+lv+(lv>=G.ALV_CAP?'  MAX':'  XP '+(a.xp||0)+' of '+G.axpNeed(lv)),head);const ms=G.movesOf(a).concat(c.abs,G.myLearn(a));if(ms.length){add('MOVES',head);ms.forEach(m=>{para(G.AB[m].n+((a.plus||[]).includes(m)?' +':''),ink,0);para(G.AB[m].d,soft)})}else para('No class moves yet.',soft,0);gap()}
   if(old)para('Retired. '+(a.why||''),ink,0)
   else{add('Runs '+runs+' of 3 used');add(a.feral?'Already feral':'Feral risk '+G.feralRisk(runs)+'%',a.feral?danger:ink)}
   const grp=G.GROUP[t.sp];para((grp?grp[0].toUpperCase()+grp.slice(1)+'. ':'')+(a.star||1)+((a.star||1)===1?' star.':' stars.'),soft,0)}
@@ -849,7 +849,7 @@ function size(){if(!cvs)return;const d=devicePixelRatio||1,top=cvs.getBoundingCl
 
 return function menuScreen(r=0,o){
  ensureDen();ensureOffers();G.GARDEN=null
- room=r;tick=0;if(!r){view='';page=0;team=null;slot=0}S.report=false;S.msg=null;S.joined=null;if(r===4)openMed(o.a,'garden',o);if(r===5)openDisp(o)
+ room=r;tick=0;if(!r){view='';page=0;team=null;slot=0}S.report=false;S.msg=null;S.joined=null;S.born=null;if(r===4)openMed(o.a,'garden',o);if(r===5)openDisp(o)
  {const pool=labPool(),m=pool.findIndex(a=>a.sex==='M'),f=pool.findIndex(a=>a.sex==='F');const a=pool[S.par[0]],b=pool[S.par[1]];if(m>=0&&f>=0&&!(a&&b&&a.sex!==b.sex))S.par=[f,m]}
  scr(`<div class="menuwrap"><canvas id="menu" width="${W}" height="${H}" aria-label="Lab menus: war room, stray trap, records, gene lab, the medical chamber and the mutation dispenser"></canvas></div><dialog id="petsheet" class="sheet"></dialog>`)
  if(room<4)G.roomMusic(room)   // the chamber and the dispenser keep whatever music was playing
@@ -858,6 +858,8 @@ return function menuScreen(r=0,o){
  // whole, even number of device pixels per menu pixel: sharp art, and text sizes like 1.5 land on whole pixels
  K=Math.max(2,Math.min(6,2*Math.ceil(Math.min(document.documentElement.clientWidth||innerWidth,560)*(devicePixelRatio||1)/W/2)))
  if(room===0)K=4; E=extra();cvs.width=W*K;cvs.height=HR()*K;size();addEventListener('resize',size);trapEnter()
+ if(r===1&&o&&o.born){   // a kennel birth reuses the stray reveal with other writing (Marley 2026-12-21)
+  S.born=o;S.joined=o.born;S.gate=1;T.goal=[0,0,0];T.shut=[17,36,17];T.wait=[0,780,0];T.reveal=T.last=performance.now();if(still){T.shut=[17,17,17];T.wait=[0,0,0]}}
  still=matchMedia('(prefers-reduced-motion:reduce)').matches
  cvs.addEventListener('click',e=>{const b0=cvs.getBoundingClientRect(),x=W*(e.clientX-b0.left)/b0.width,y=HR()*(e.clientY-b0.top)/b0.height
   const b=buttons.slice().reverse().find(b=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h);if(!b)return;S.msg=null;const was=room;b.fn();if(cvs&&room!==was&&room<4)G.roomMusic(room);if(cvs&&room===1&&was!==1)trapEnter();if(cvs)draw()})
