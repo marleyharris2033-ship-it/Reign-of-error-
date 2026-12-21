@@ -1180,11 +1180,13 @@ function animalCard(a,extra=''){const s=baseStats(a);const sx=a.sex==='M'?'♂':
 
 function rollFoes(F,i,rg){const R_=REGIONS[rg||0],COST=R_.cost(),NEW=R_.first();const out=[];let b=F.budget;const slots=shuffle(F.slots.slice());if(F.boss){out.push([R_.boss,...F.bossAt]);if(R_.boss==='keith')out.push(['darren',F.bossAt[0]-1,F.bossAt[1]+1],['darrel',F.bossAt[0]+1,F.bossAt[1]+1])}let first=!F.boss;
  while(b>0&&slots.length){const opts=Object.keys(COST).filter(k=>COST[k]<=b&&(!first||NEW.includes(k))&&!(i===0&&COST[k]>2));if(!opts.length)break;const k=pick(opts);first=false;b-=COST[k];out.push([k,...slots.pop()])}
- /* Marley 2026-12-20: sewer fights felt easy with 2 enemies against 4, so every Underground fight fields at least SEWER_MIN; the extras are the cheap ones */
- if(rg===1&&!F.boss){const cheap=Object.keys(COST).filter(k=>COST[k]===1),extra=shuffle([[3,2],[6,1],[2,1],[5,2]]);while(out.length<SEWER_MIN+(F.tough?1:0)){   // tough sewer fights field five (Marley 2026-12-20 03:49)
-  const sl=slots.length?slots.pop():extra.pop();if(!sl)break;out.push([pick(cheap),...sl])}}
+ /* More enemies (Marley 2026-12-21: "just having more enemies"): every fight fields at least ENEMY_MIN for its region and stop, one more in a tough fight; a boss brings one more.
+    The extras are the cheap ones early and anything up to cost 2 from stop 5. The numbers are provisional. */
+ {const late=i>=4,pool=Object.keys(COST).filter(k=>COST[k]<=(late?2:1)),extra=shuffle([[3,2],[6,1],[2,1],[5,2],[0,1],[8,1],[4,2]]);
+  const need=F.boss?out.length+1:(ENEMY_MIN[rg||0][i===0?0:late?2:1])+(F.tough?1:0);
+  while(out.length<need){const sl=slots.length?slots.pop():extra.pop();if(!sl)break;out.push([pick(pool),...sl])}}
  return out}
-const SEWER_MIN=4;
+const SEWER_MIN=4,ENEMY_MIN=[[3,3,4],[4,5,6]];   // least enemies in a fight: [first stop, stops 2-4, stops 5 on] for the Suburbs and the Underground
 /* Stray prices in GM, times stars; hybrids +9. Tripled on Marley's say (2026-12-19): one fight used to pay for almost any stray. */
 const RCOST={dog:6,cat:6,rat:3,pigeon:3,newt:6,raccoon:9,goose:12,fox:12,bat:6,toad:6,mole:9,terrapin:12};
 const HYBRID_CHANCE=.04;
@@ -3085,6 +3087,7 @@ function mkUnit(sp,side,x,y,a){
  const s=a?baseStats(a):{hp:t.boss?t.hp:deep?t.hp+(sp==='terrapin'?2:0):Math.max(3,Math.round(t.hp*.8)),atk:t.atk,def:t.def,spd:t.spd,mov:t.mov,luck:t.luck};
  const u={sp,g,t,side,x,y,dx:x,dy:y,z:0,lx:0,ly:0,flash:0,s,hp:a?Math.min(a.hpNow,s.hp):s.hp,cd:{},st:{},scav:0,learn:a?myLearn(a):[],plus:a?plusOf(a):[],face:side==='p'?1:-1,clip:0,clipT:0,a,name:a?a.name:t.wild,flags:a?Object.assign({},a.flags):{},quirks:a?a.quirks:[],cls:a?a.cls:deep&&sp==='terrapin'?'bouncer':null,id:Math.random()};
  if(a&&a.gear)for(const id of a.gear){if(id==='foil')u.flags.foil=true;if(id==='collar')u.flags.spikes=true;if(id==='skate')u.flags.skate=true;if(id==='wellies')u.flags.wellies=true;if(id==='squeaky')u.flags.squeak=true;const G=GEAR.find(x=>x.id===id);if(G&&G.f)u.flags[G.f]=true}
+ if(side==='e'&&!a&&!t.boss&&GENES[sp]&&RUN){u.sm=rollSM(g);u.xm=enemyMoves()}
  u.look=lookOf(u);if(a&&a.quirks.includes('Greedy')||t.perks.has('gut'))u.flags.stomach=true;if(t.perks.has('regrow'))u.flags.regen=true;return u}
 function startBattle(nd){
  if(nd.F.boss)metBoss(regionOf().boss);
@@ -3284,7 +3287,7 @@ async function moveToward(u,cells,extra=0,maxDist=null){
  if(u.st.rooted||!cells.length)return false;
  const df=distField(u,cells);const r=reach(u,u.s.mov+extra);
  const curD=df.has(key(u.x,u.y))?df.get(key(u.x,u.y)):999;let best=null,bs=1e9;
- for(const c of r.values()){let d=df.has(key(c.x,c.y))?df.get(key(c.x,c.y)):999;if(maxDist!=null&&d<maxDist)d=maxDist+(maxDist-d)*.5;const t=tile(c.x,c.y);const s=d+(t.fire>0?6:0)+Math.random()*.3+c.d*.01;if(s<bs){bs=s;best=c}}
+ for(const c of r.values()){let d=df.has(key(c.x,c.y))?df.get(key(c.x,c.y)):999;if(maxDist!=null&&d<maxDist)d=maxDist+(maxDist-d)*.5;const t=tile(c.x,c.y);const s=d+(t.fire>0?6:0)+(t.gas?4:0)+(t.layers&&t.t==='w'&&!perk(u,'fly')&&!perk(u,'swim')&&!u.flags.gills?3:0)+Math.random()*.3+c.d*.01;if(s<bs){bs=s;best=c}}
  if(!best||(best.x===u.x&&best.y===u.y)||bs>=curD+.31)return false;
  await moveAlong(u,pathTo(r,best.x,best.y));return true}
 
@@ -3417,9 +3420,9 @@ async function useSewer(a,x,y,kind){const t=tile(x,y),dx=Math.sign(x-a.x),dy=Mat
  if(kind==='bags'){ftext(x,y,'BZZZZ','#120e21',TS*.4);burst(x,y,['#120e21','#301832','#fff3d8'],30,5);B.log='The bin bags burst. Flies everywhere: animals next to them can barely see to hit.';await wait(200);for(const o of vs){o.st.splat=2;ftext(o.x,o.y-.3,'flies','#fff',TS*.24)}return}
  if(kind==='lamp'){ftext(x,y,'CRASH','#ffb632',TS*.4);B.log='The lamp goes over and the oil catches.';const q=tile(x+dx,y+dy);if(q){q.wet=false;if(q.t==='g')await ignite(x+dx,y+dy,2)}return}
  if(kind==='cone'){ftext(x,y,'PUNT','#ffb632',TS*.36);B.log='The cone is punted down the tunnel.';t.spent=false;let cx=x,cy=y;for(let k=0;k<4;k++){const nx=cx+dx,ny=cy+dy,q=tile(nx,ny);if(!q)break;const o=unitAt(nx,ny);if(o){ftext(nx,ny,'DONK','#fff',TS*.36);await hurt(o,2,a);break}if(SOLID.has(q.t)||q.t==='w')break;shiftProp(cx,cy,nx,ny);cx=nx;cy=ny;await wait(80)}tile(cx,cy).spent=true;return}}
-const AI_SCENERY=new Set(['valve','drum','leak','main','loo','bags','lamp','cone']);
+const AI_SCENERY=new Set(['valve','drum','leak','main','loo','bags','lamp','cone','hydrant','car','trolley','mower']);   // Marley 2026-12-21: enemies use the scenery in every region
 /* Enemies use the scenery (Marley 2026-12-20, Underground only for now): an ordinary enemy that can reach a piece this turn and would catch more of your animals than its own does so 3 times in 4. */
-async function aiScenery(e){if(!RUN||RUN.region!==1||e.st.rooted||Math.random()>=.75)return false;
+async function aiScenery(e){if(!RUN||e.st.rooted||Math.random()>=.9)return false;
  const r=reach(e,e.s.mov);let best=null;
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const kind=actOf(tile(x,y));if(!AI_SCENERY.has(kind))continue;
   for(const [j,k] of DIRS){const c=r.get(key(x+j,y+k));if(!c||(unitAt(c.x,c.y)&&unitAt(c.x,c.y)!==e))continue;
@@ -3556,7 +3559,23 @@ const SPX={
 const SPOOL=[['fetch','goodboy','hump'],['gnaw','plague','squeal'],['hiss','knockoff','ninelives'],[null,'wingslap','flockoff'],['mug','bindive','trash'],['honk','necksnap','hissyfit'],['spit','slime','regrowth'],['lunge','foxscream','snatch'],['gnaw','digunder','dirtkick'],['hiss','drain','screech'],['spit','croak','sweat'],['gnaw','shellup','snap']];
 const rollSM=g=>pick(SPOOL[g[5]]||[null]);
 /* the part moves an animal or unit has: its rolled head move (or the classic one) and its tail move */
-function movesOf(x){const unit=x&&'side' in x&&'hp' in x,a=unit?x.a:x,t=TR(x);if(!a||a.sm===undefined)return t.moves;return [...new Set([a.sm,t.tmove].filter(Boolean))]}
+/* Enemy moves (Marley 2026-12-21: "they should be able to have every move in the game at random like we do, just not the + ones"): a wild enemy rolls its species move
+   from its pool of three and one to three more from every class move and any-class move. A few are left out because they only make sense for the player's side. Counts are provisional. */
+const ENEMY_NO=new Set(['comeat','nottonight','vanish','playdead','holy','wake','takeone','seconds','hitrun']);
+const enemyPool=()=>[...new Set([].concat(...Object.values(CL).map(c=>c.abs),...Object.values(LMOVES),WMOVES))].filter(m=>AB[m]&&!ENEMY_NO.has(m));
+function enemyMoves(){const r=RUN.row||0,ug=RUN.region===1,n=Math.min(3,(r>=6?3:r>=3?2:1)+(ug?1:0));return shuffle(enemyPool()).slice(0,n)}
+const AI_BUFF=new Set(['roid','brace','bones','spiky','hissyfit','shellup']);
+function aiWants(e,m,tg){const X=SPX[m],near=d=>foes(e).some(o=>man(o,e)<=d);
+ if(X&&X.tg==='self'){if(X.area)return near(X.area);if(X.allies)return true;if(X.heal&&!X.selfSt)return e.hp<=e.s.hp*.6;if(X.heal)return e.hp<e.s.hp}
+ if(AI_BUFF.has(m))return near(3)&&Math.random()<.5;
+ if(m==='shield')return Math.random()<.4;
+ return true}
+function aiTarget(e,m,tg){if(tg[0].self)return tg[0];
+ const en=tg.filter(t=>t.u&&t.u.side!==e.side);if(en.length)return en.sort((a,b)=>a.u.hp-b.u.hp)[0];
+ const al=tg.filter(t=>t.u&&t.ally);if(al.length){const b=al.sort((a,b)=>a.u.hp/a.u.s.hp-b.u.hp/b.u.s.hp)[0];return m==='blood'&&b.u.hp>b.u.s.hp/2?null:b}
+ if(m==='arson'||m==='digunder'){const f=foes(e),d=q=>Math.min(...f.map(o=>man(o,q))),b=tg.filter(t=>!t.u).sort((a,b)=>d(a)-d(b))[0];return b&&d(b)>=1&&d(b)<=d(e)-2?b:null}
+ return null}
+function movesOf(x){const unit=x&&'side' in x&&'hp' in x,a=unit?x.a:x,t=TR(x);if(unit&&!a&&x.sm!==undefined)return [...new Set([x.sm,t.tmove].filter(Boolean))];if(!a||a.sm===undefined)return t.moves;return [...new Set([a.sm,t.tmove].filter(Boolean))]}
 function spxTargets(u,X){const en=foes(u);
  if(X.once&&u.spxUsed&&u.spxUsed[X.id])return[];
  if(X.tg==='adj')return en.filter(o=>man(o,u)===1).map(o=>({x:o.x,y:o.y,u:o}));
@@ -3966,10 +3985,11 @@ function aiPickDest(e,t){const ds=fetchDests(e);if(!ds.length)return null;const 
 async function aiMove(e){
  if(e.pet)return false;
  const clean=foes(e).some(o=>!o.flags.poo);
- for(const m of TR(e).moves){if(e.cd[m]>0)continue;let tg=targetsFor(e,m).filter(t=>!t.obj&&!(clean&&t.u&&t.u.side!==e.side&&t.u.flags.poo));{const sq=tg.filter(t=>t.u&&t.u.side!==e.side&&t.u.flags.squeak);if(sq.length)tg=sq}if(!tg.length)continue;
+ for(const m of [...shuffle((e.xm||[]).slice()).filter(()=>Math.random()<.75),...(e.xm?movesOf(e):TR(e).moves)]){if(!m||e.cd[m]>0)continue;let tg=targetsFor(e,m).filter(t=>!t.obj&&!t.c&&!(clean&&t.u&&t.u.side!==e.side&&t.u.flags.poo));{const sq=tg.filter(t=>t.u&&t.u.side!==e.side&&t.u.flags.squeak);if(sq.length)tg=sq}if(!tg.length)continue;
   if((m==='hiss'||m==='honk')&&Math.random()<.35)continue;
   if(m==='gnaw'&&Math.random()<.4)continue;
-  const best=tg.slice().sort((a,b)=>(a.u?a.u.hp:0)-(b.u?b.u.hp:0))[0];
+  if(!aiWants(e,m,tg))continue;
+  const best=e.xm?aiTarget(e,m,tg):tg.slice().sort((a,b)=>(a.u?a.u.hp:0)-(b.u?b.u.hp:0))[0];if(!best)continue;
   if(m==='fetch'){const d=aiPickDest(e,best.u);if(!d)continue;await fetchThrow(e,best.u,d);return true}
   await doAbility(e,m,best);return true}
  return false}
@@ -4019,7 +4039,7 @@ function renderPanel(){
  if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.pep)st.push('pepped up +1 ATK');if(u.st.knee)st.push('kneecapped -2 MOV');if(u.st.roid)st.push('roid rage');if(u.st.bleed)st.push('bleeding');if(u.st.burn)st.push('alight');if(u.st.rally)st.push('rallied +1');if(u.st.spiky)st.push('spiky');if(u.possum)st.push('playing dead');if(u.payback)st.push('payback +'+u.payback);if(u.st.juju)st.push('cursed');if(u.st.bones)st.push('+2 ATK from the bones');if(u.hidden)st.push('vanished');if(u.brace)st.push('braced');if(u.shield)st.push('shielded by '+u.shield.name);if(u.taunt)st.push('must go for '+u.taunt.name);if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
   const full=`<canvas width="48" height="48"></canvas><div style="flex:1"><div class="nm">${esc(u.name)}${sx} <span class="sub">${u.side==='e'?'enemy':''}${B.inspect?' (inspecting)':''}</span></div><div class="sub">${TR(u).n}${u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':''}${u.a?' · Lv '+alv(u.a):''}${u.quirks.length?' · '+u.quirks.join(', '):''}${u.a&&u.a.muts.length?' · '+u.a.muts.map(m=>MUT.find(x=>x.id===m).n).join(', '):''}</div>
   <div class="sub">HP ${Math.max(0,u.hp)}/${u.s.hp} · ATK ${atkOf(u)} DEF ${u.s.def} SPD ${u.s.spd} MOV ${u.s.mov} LCK ${u.s.luck}${st.length?' · <span class="warn">'+st.join(', ')+'</span>':''}</div>
-  <div class="sub">${[...TR(u).perks].map(p=>PERK[p].split(':')[0]).join(', ')}</div>
+  <div class="sub">${[...TR(u).perks].map(p=>PERK[p].split(':')[0]).join(', ')}</div>${u.xm?`<div class="sub">Moves: ${esc([...movesOf(u),...u.xm].map(m=>AB[m]?AB[m].n:m).join(', '))}</div>`:''}
   ${u.instinct?`<div class="sub warn">Instinct next turn: ${INST[u.instinct]}</div>`:''}<div class="hp"><i style="width:${Math.max(0,u.hp)/u.s.hp*100}%;background:${u.side==='p'?'#4caf50':'#e0533f'}"></i></div></div>`;
   const pips=Math.max(0,u.hp)/u.s.hp*10,low=u.hp/u.s.hp<.3;
   uc.innerHTML=`<canvas width="48" height="48" class="port"></canvas><div class="nm">${esc(u.name)}</div><div class="cl">${st.length?'<span class="warn">'+esc(st.join(', '))+'</span>':(u.side==='e'?'Enemy ':'')+esc(TR(u).n)+(u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':'')}</div>
