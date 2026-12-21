@@ -1807,6 +1807,104 @@ function beginRun(sq,quick,rg){rg=rg==null?(window.ROE_REGION||0):rg;if(!regionO
 }
 function routeChoices(){return RUN.from?RUN.from.next.map(k=>RUN.map[RUN.row][k]):RUN.map[0]}
 function advance(){RUN.from=RUN.node;RUN.node=null;RUN.row++;routeScreen()}
+/* Best of Three (Marley's kit, 2026-12-21): the 23-second scene when Big Keith is beaten at the end of the Underground */
+const UG_FINALE=[
+ [0,'Onyx',["You've lost, Keith.","It's over."]],
+ [2.55,'Big Keith',['Best of three.']],
+ [4.35,'Onyx',['What?']],
+ [5.45,'Big Keith',['Best of three.']],
+ [7.25,'Onyx',["I've slaughtered your","entire fucking army."]],
+ [10.15,'Big Keith',["Yeah, you've done well.","One-nil."]],
+ [13.65,'Big Keith',['Where the fuck are you','two going?']],
+ [16.45,'Darren',['Come on.','This is embarrassing.']],
+ [19.45,'Big Keith',['Fuck sake, alright.']]
+]
+function ugDraw(canvas,art,time,still){
+ const g=canvas.getContext('2d'),t=still?0:time,cream='#fff3d8',gold='#ffbe48',mint='#76efc6',plum='#120e21'
+ const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)}
+ const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+ const text=(s,x,y,z,c=cream,align='left',max=218)=>{g.fillStyle=c;g.font=z+'px "Press Start 2P",monospace';g.textAlign=align;g.textBaseline='top';g.fillText(String(s),x,y,max)}
+ const shadow=(x,y,w)=>{g.fillStyle='#120e218c';g.beginPath();g.ellipse(x,y,w,w*.19,0,0,7);g.fill()}
+ const draw=(pic,x,y,w,h)=>g.drawImage(pic,Math.round(x),Math.round(y),w,h)
+ const cast=(pic,size,row,f,x,y,flip=false)=>{g.save();g.translate(Math.round(x),Math.round(y));if(flip)g.scale(-1,1);g.drawImage(pic,f*size,row*size,size,size,-size/2,-size,size,size);g.restore()}
+ g.setTransform(canvas.width/240,0,0,canvas.height/332,0,0);g.imageSmoothingEnabled=false
+ rect(0,0,240,332,plum)
+ draw(art.hall,0,0,240,240)
+ const frame=Math.floor(5*t)%6
+ const idx=UG_FINALE.reduce((n,c,i)=>time>=c[0]?i:n,0)
+ const [at,who,lines]=UG_FINALE[idx],dt=time-at
+ const move=still?(time<13?0:time<19?.62:1):.62*ease((time-12.9)/3.55)+.38*ease((time-18.5)/2.4),x=120+222*move
+ const fall=still?Number(time>=13):ease((time-13.05)/.55)
+ const rolling=move>0&&move<1&&!(time>=16.45&&time<18.5)
+ const y=96+(rolling?Math.floor(t*10)%2:0)
+ const talk=n=>who===n&&dt<.72&&!still
+ const speechFrame=Math.min(5,Math.floor(dt*7))
+ const run=still?Number(time>=22.8):clamp((time-21.2)/1.68)
+ const kx=120-16*fall+179*Math.pow(run,1.45)
+ const ky=176+35*fall-14*Math.sin(Math.PI*fall)-5*Math.abs(Math.sin(run*9*Math.PI))
+ shadow(x,187,46);draw(art.wheels,x-48,y,96,96);draw(art.rear,x-48,y,96,96)
+ function king(){
+  const hurt=time>=13.05&&time<13.65&&!still
+  const row=run>0?1:hurt?4:talk('Big Keith')?2:0
+  const f=run>0?Math.floor(run*27)%6:hurt?Math.min(5,Math.floor((time-13.05)*10)):talk('Big Keith')?speechFrame:frame
+  cast(SHEETS.BigKeith,64,row,f,kx,ky,time<13.45)
+ }
+ if(!fall)king()
+ draw(art.front,x-48,y,96,96)
+ if(fall){shadow(kx,203,25);king()}
+ const dx=56+move*222,dy=201+Math.min(1,move*7,Math.max(0,(.61-move)*6))*35
+ for(const [name,u,v] of [['Darren',dx,dy],['Darrel',x+60,198]]){
+  shadow(u,v-5,14)
+  cast(SHEETS.Darren,48,rolling?1:talk(name)?2:0,rolling?Math.floor(t*10)%6:talk(name)?speechFrame:frame,u,v,!rolling&&(name==='Darrel'||time>=16.45))
+  if(who===name&&u<230)for(let j=0;j<4;j++)rect(u-3+j,v-49+j,7-2*j,1,gold)
+ }
+ shadow(31,224,15);cast(SHEETS.Onyx,48,0,frame,31,228)
+ if(!still&&time>13.6&&time<14.1)for(let j=0;j<8;j++)rect(104+(j-4)*(time-13.6)*16,203-(j%3)*6*Math.sin((time-13.6)*6),3,2,'#efb770')
+ if(!still&&run>0)for(let j=0;j<5;j++){
+  const p=(run*5+j/5)%1
+  g.globalAlpha=1-p;rect(kx-16-p*22,201-p*9,3,2,'#f6c77e');g.globalAlpha=1
+ }
+ rect(5,244,230,83,'#ad7751');rect(6,245,228,81,'#281832')
+ text((who==='Onyx'?CAT:who).toUpperCase(),14,257,8,who==='Darren'?mint:gold)
+ lines.forEach((s,j)=>text(s,14,278+j*14,7,cream,'left',211))
+ rect(14,316,211,2,'#533751');rect(14,316,211*clamp(time/23),2,gold)
+}
+function ugScreen(done){
+ let over=false,raf,timer,noise
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ function clear(){cancelAnimationFrame(raf);clearTimeout(timer);if(noise)noise.pause()}
+ function go(){if(over)return;over=true;clear();done()}
+ scr('<div id="keithin"><canvas id="keithcv" width="480" height="664" role="img"></canvas><button id="fight" type="button" class="btn alt"></button></div>')
+ const cv=$('#keithcv'),btn=$('#fight')
+ btn.textContent='SKIP'
+ cv.setAttribute('aria-label','Big Keith demands a rematch, then runs after the trolley.')
+ btn.onclick=go;titleCleanup=clear
+ const art={},paths={hall:'art/keith/hall.png',front:'art/keith/front.png',rear:'art/keith/rear.png',wheels:'art/keith/wheels.png'}
+ fitCanvas(cv,240,332);const g=cv.getContext('2d');g.fillStyle='#120e21';g.fillRect(0,0,cv.width,cv.height)   // sharp at the phone's own pixels
+ let left=Object.keys(paths).length
+ timer=setTimeout(go,6000)
+ function start(){
+  if(over||!cv.isConnected)return
+  clearTimeout(timer)
+  let time=0,prev=performance.now(),painted=-1
+  function step(now){
+   if(over||!cv.isConnected)return
+   if(time>=20.9&&noise)noise.pause()
+   if(!document.hidden)time+=Math.min(.12,(now-prev)/1000)
+   prev=now
+   if(time>=23){go();return}
+   if(time>=12.9&&!noise&&SETTINGS.sound!==false&&!still){noise=new Audio('art/keith/trolley.mp3');noise.volume=.5;noise.play().catch(()=>{})}
+   if(time-painted>=1/30){try{ugDraw(cv,art,time,still);painted=time}catch(e){console.warn(e);go();return}}
+   raf=requestAnimationFrame(step)
+  }
+  step(prev)
+ }
+ for(const [key,url] of Object.entries(paths)){
+  const im=art[key]=new Image()
+  im.onerror=go;im.onload=()=>{if(!--left)start()};im.src=url
+ }
+}
+
 function enterStop(nd){RUN.node=nd;nd.visited=true;
  if((nd.type==='shop'||nd.type==='event')&&hasTech('urn'))RUN.squad.forEach(a=>a.hpNow=Math.min(baseStats(a).hp,a.hpNow+3));
  if(nd.type==='rest'){RUN.squad.forEach(a=>a.hpNow=baseStats(a).hp);advance();return}
@@ -3383,6 +3481,10 @@ function finishBattle(){
  if(!won){say('lose',{s:(RUN.lastFallen||'rat').toLowerCase()},true);setTimeout(()=>endScreen(false),2200);return}
  const loot=stopLoot(B.nd),lp=loot.pounds+3*RUN.squad.filter(a=>(a.gear||[]).includes('bumbag')).length,lg=loot.gm,due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':B.nd.type==='tough'?'hard':'win');animalXP(B.F.boss||B.nd.type==='tough'?AXP.hard:1);saveBank(BANK);header();
  let drop=null;if(B.nd.type==='tough'&&Math.random()<toughGear()){drop=pick(GEAR);BANK.gearBox=(BANK.gearBox||[]).concat(drop.id);saveBank(BANK)}
+ if(B.F.boss&&regionOf().boss==='keith'){   // Best of Three: Big Keith's defeat scene, then the usual level-ups and debrief
+  const run=RUN
+  setTimeout(()=>{if(RUN===run)ugScreen(()=>{if(RUN===run)levelUps(()=>endScreen(true))})},900);return
+ }
  if(B.F.boss){if(regionOf().boss==='landlord')say('landlordDown',{},true);else say('win',{},true);setTimeout(()=>levelUps(()=>endScreen(true)),2400);return}
  say('win',{},true);
  RUN.squad.forEach(a=>{const mx=baseStats(a).hp;a.hpNow=Math.min(mx,a.hpNow+Math.ceil(mx*(a.flags.worms?.25:hasTech('sickbay')?.75:.5)))});
