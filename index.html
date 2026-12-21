@@ -354,6 +354,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
 <script src="menus.js?v=trap2"></script>
+<script src="rest.js?v=1"></script>
 <script src="garden-console.js?v=sharp2"></script>
 <script>
 {
@@ -1793,7 +1794,7 @@ function makeRoute(rg){rg=rg||0;const RG=REGIONS[rg];
   b.forEach(nb=>{if(!a.some(nd=>nd.next.includes(nb.k))){const pa=a[Math.min(a.length-1,Math.round(nb.k*(a.length-1)/Math.max(1,b.length-1)))];pa.next.push(nb.k);pa.next.sort((x,y)=>x-y)}});
   if(a.length===1)a[0].next=b.map(x=>x.k)}
  rows.forEach((row,r)=>row.forEach(nd=>{
-  if(nd.type==='rest'){nd.title='A quiet shed';return}
+  if(nd.type==='rest'){nd.title='Rest stop';return}
   if(nd.type==='shop'){nd.title='The corner shop';return}
   if(nd.type==='event'){nd.title='Something odd';return}
   const boss=nd.type==='boss';nd.place=boss?RG.bossPlace:r===0?RG.places[0]:pick(RG.places);nd.variant=rg?0:R(0,2);
@@ -1907,7 +1908,15 @@ function ugScreen(done){
 
 function enterStop(nd){RUN.node=nd;nd.visited=true;
  if((nd.type==='shop'||nd.type==='event')&&hasTech('urn'))RUN.squad.forEach(a=>a.hpNow=Math.min(baseStats(a).hp,a.hpNow+3));
- if(nd.type==='rest'){RUN.squad.forEach(a=>a.hpNow=baseStats(a).hp);advance();return}
+ if(nd.type==='rest'){   // Rest stop screen (Marley's Rest-Stop kit, 2026-12-21): heal first, then the campfire scene, then on along the route
+ const team=RUN.squad.map(a=>({a,before:a.hpNow,max:baseStats(a).hp}))
+ team.forEach(v=>v.a.hpNow=v.max)
+ if(!team.length||!window.restStop){advance();return}
+ scr('<div class="menuwrap"><canvas tabindex="0" id="restCanvas" style="display:block;image-rendering:pixelated;touch-action:manipulation;cursor:pointer;width:min(100vw,54.63dvh,560px);height:auto;align-self:flex-start"></canvas><button id="fight" type="button" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1">BACK TO MAP</button></div>')
+ const run=RUN,go=()=>{if(RUN===run&&RUN.node===nd)advance()},stop=window.restStop({team,lookOf,finish:go});titleCleanup=stop
+ $('#fight').onclick=()=>{stop();go()}   // the bots' handle
+ return
+}
  if(nd.type==='shop'){shopScreen(nd);return}
  if(nd.type==='event'){eventScreen(nd);return}
  if(nd.F.boss&&regionOf().boss==='landlord'&&!nd.met){nd.met=true;nd.llIntro=true;landlordIntro(()=>startBattle(nd));return}
@@ -2245,7 +2254,7 @@ function routeScreen(){
  const info=nd=>{const st=STOP[nd.type];
   const hid=nd.F&&nd.F.boss&&!nd.visited&&!bossMet(REGIONS[RUN.region||0].boss);   // Marley 2026-12-20: an unmet boss stays secret here too
   const body=hid?'Unknown. Whatever runs this place.':nd.type==='event'?'No telling what is here until you arrive. Could be good. Could be damp.':nd.type==='shop'?'No fight. Spend the £ from this run: '+nd.stock.map(id=>SUPPLY.find(x=>x.id===id).n).join(', ')+', and one piece of gear.':nd.type==='rest'?'No fight. The whole squad heals to full, and nobody learns anything.':nd.visited?'Conquered.':`${nd.foes.map(z=>SP[z[0]]?SP[z[0]].wild:z[0][0].toUpperCase()+z[0].slice(1)).join(', ')}.`;
-  const line=hid?(nd.hidLine||(nd.hidLine=pick(BOSS_UNKNOWN))):nd.type==='event'?'I detect an opportunity. Or a smell. The two are often related.':nd.type==='shop'?'Commerce. The lowest form of conquest, but it has snacks.':nd.type==='rest'?'A shed with a biscuit tin in it. Five minutes. I am timing you.':nd.type==='tough'?'They have dug in here. More of them, and more for me when they lose.':nd.F.intro;
+  const line=hid?(nd.hidLine||(nd.hidLine=pick(BOSS_UNKNOWN))):nd.type==='event'?'I detect an opportunity. Or a smell. The two are often related.':nd.type==='shop'?'Commerce. The lowest form of conquest, but it has snacks.':nd.type==='rest'?'A fire and five minutes off. I am timing you.':nd.type==='tough'?'They have dug in here. More of them, and more for me when they lose.':nd.F.intro;
   const prize=nd.visited?'':stopReward(nd);
   $('#rtHead').innerHTML=`<b style="color:${nd.type==='tough'?'#ea5058':nd.type==='boss'?'#ffb632':'#9bd34e'}">${esc(st.n.toUpperCase())}</b><span>${esc(hid?'???':nd.title)}</span>`;
   $('#stopinfo').innerHTML=`<div>${esc(body)}</div>${prize?`<div class="prize">PRIZE: ${esc(prize)}</div>`:''}<div class="say"><b>${esc(CAT)}:</b> ${esc(line)}</div>`;$('#stopinfo').scrollTop=0;
