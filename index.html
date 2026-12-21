@@ -934,7 +934,10 @@ function recruit(sp,g){
  return{id:Math.random().toString(36).slice(2),sp,g:g.slice(),name:newName(),sex:Math.random()<.5?'M':'F',cls,quirks,muts:[],flags:{},star:1,bonus:{},runs:0,feral:false,on:true}}
 /* Offspring stars (Marley 2026-12-21: 3 stars came too often): 70% one star below the weaker parent, 25% the same, 5% one above; Strong Genes makes it 50 / 40 / 10 */
 function kidStar(lo){const r=Math.random(),g=hasTech('genes'),d=r<(g?.1:.05)?1:r<(g?.5:.3)?0:-1;return Math.max(1,Math.min(3,lo+d))}
-function starify(a,star){a.star=star;a.bonus={};if(star>=2){a.bonus.hp=star===3?4:2;const ks=shuffle(['atk','def','spd','luck']).slice(0,star===3?4:2);ks.forEach(k=>a.bonus[k]=1)}return a}
+/* Star bonus (Marley 2026-12-21, card "A big step up", because stars are rarer now): 2 stars +4 health and +1 Attack, Defence, Speed and Luck; 3 stars +8 health, +2 to all four and +1 Move. `sb` marks an animal that has this version */
+function starify(a,star){a.star=star;a.bonus={};a.sb=2;if(star>=2){a.bonus.hp=star===3?8:4;for(const k of['atk','def','spd','luck'])a.bonus[k]=star===3?2:1;if(star===3)a.bonus.mov=1}return a}
+function starUp(a){if(!a||a.sb===2)return;a.sb=2;const st=a.star||1;if(st<2)return;const b=a.bonus=a.bonus||{};   // animals from before: old bonus was +2 health and two +1s, or +4 health and four +1s
+ b.hp=(b.hp||0)+(st===3?4:2);for(const k of['atk','def','spd','luck'])b[k]=st===3?(b[k]||0)+1:Math.max(1,b[k]||0);if(st===3)b.mov=(b.mov||0)+1}
 const starStr=a=>'★'.repeat(a.star||1);
 const FERAL_RISK=[0,15,35],feralRisk=n=>Math.round((FERAL_RISK[n]||0)*(hasTech('obey')?.5:1));
 function baseStats(a){const s=traits(a.g);const o={hp:s.hp,atk:s.atk,def:s.def,spd:s.spd,mov:s.mov,luck:s.luck};
@@ -1162,7 +1165,7 @@ const HYBRID_CHANCE=.04;
 function validGenes(g){try{for(let r=0;r<6;r++)for(let t=0;t<6;t++)castSprite(g,r,t,'');return true}catch(e){return false}}
 function spliceGenes(A,B_){for(let tries=0;tries<12;tries++){const g=A.map((v,i)=>Math.random()<.5?v:B_[i]);if(g.slice(0,6).join()!==A.slice(0,6).join()&&g.slice(0,6).join()!==B_.slice(0,6).join()&&validGenes(g))return g}return null}
 function syncNames(){usedNames.clear();(BANK.den||[]).forEach(a=>usedNames.add(a.name));(BANK.retired||[]).forEach(a=>usedNames.add(a.name));if(BANK.offers&&BANK.offers.list)BANK.offers.list.forEach(a=>usedNames.add(a.name))}
-function ensureDen(){if(!BANK.den){usedNames.clear();BANK.den=['dog','cat','rat','pigeon'].map(k=>recruit(k));BANK.retired=[];saveBank(BANK)}BANK.retired=BANK.retired||[];BANK.den.forEach(a=>{if(!CL[a.cls])a.cls=TR(a).aff;a.star=a.star||1;a.bonus=a.bonus||{};a.runs=a.runs||0});syncNames();
+function ensureDen(){if(!BANK.den){usedNames.clear();BANK.den=['dog','cat','rat','pigeon'].map(k=>recruit(k));BANK.retired=[];saveBank(BANK)}BANK.retired=BANK.retired||[];BANK.den.forEach(a=>{if(!CL[a.cls])a.cls=TR(a).aff;a.star=a.star||1;a.bonus=a.bonus||{};a.runs=a.runs||0});BANK.den.concat(BANK.retired,BANK.offers&&BANK.offers.list||[]).forEach(starUp);syncNames();
  if(!BANK.den.some(a=>a.runs<3)){const r=recruit('rat');r.pity=true;BANK.den.push(r);saveBank(BANK)}}
 function rollOffers(){const pool=['dog','cat','rat','pigeon',...NEWCOMERS.concat(SEWER).filter(k=>BANK.seen.includes(k))];const out=[];
  for(let i=0;i<3;i++){let k=pick(pool),g=pickLook(k),hybrid=false;
