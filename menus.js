@@ -146,7 +146,7 @@ function warRoom(){
   box(x,y,104,49,on?gold:slate,on?lemon:mauve, on?orange:metal,night)
   rect(x+2,y+2,100,45,on?'#48283d':plum)
   if(b){
-   const risk=G.feralRisk(b.runs)
+   const risk=G.feralRisk(b.runs,b)
    txt(fit(b.name,64),x+6,y+7,on?lemon:cream)
    ptxt('L'+G.alv(b),x+86,y+7,pale,.75)
    rect(x+6,y+20,4,8,CLS_COL[b.cls]||blue)
@@ -188,7 +188,7 @@ function warRoom(){
    drawAnimal(b,28,y+28,.7,t+i)
    txt(fit(b.name,88),49,y+5,cream)
    ptxt('LV '+G.alv(b)+'  '+CL[b.cls].n,113,y+20,pale,.75)
-   ptxt(G.feralRisk(b.runs)+'% RISK',181,y+6,red,.75)
+   ptxt(G.feralRisk(b.runs,b)+'% RISK',181,y+6,red,.75)
   }
   hit(7,y,210,33,()=>{if(classes){a.cls=b;saveBank(G.BANK)}else team[slot]=b;view='';page=0})
  })
@@ -475,7 +475,7 @@ function recordsUI(){
  const old=(G.BANK.retired||[]).includes(a),runs=a.runs||0
  ;[151,214,277].forEach((x,i)=>{const [u,v]=at(x,1023);if(old||i<runs)ellipse(round(u),round(v),2,2,old?grey:teal)})
  {const [x,y,w,h]=[352,1008,543,29].map(n=>n/RS),risk=a.feral?100:old?0:FERAL[runs]||0;if(risk)rect(round(x)+1,round(RY+y)+1,round((w-2)*risk/100),round(h)-2,a.feral?danger:orange)}
- {const [u,v]=at(512,1124),risk=a.feral?'ALREADY FERAL':old?'RETIRED':'FERAL RISK '+G.feralRisk(runs)+'%'
+ {const [u,v]=at(512,1124),risk=a.feral?'ALREADY FERAL':old?'RETIRED':'FERAL RISK '+G.feralRisk(runs,a)+'%'
   const t=!still&&floor(now/3000)%2?risk:TR(a).n+' '+a.sex+' / '+CL[a.cls].n;ptxt(t,u,v-4,a.feral&&t===risk?danger:grass,fitz(t,170))}
  const pay=payOf(a),busy=inKennel(a),sure=S.kill===a&&now-S.killAt<4000
  const key=(i,label,col,fn)=>{const [x,y,w,h]=[[141,1211,742,84],[141,1314,742,84],[141,1416,742,84]][i].map(n=>n/RS);ptxt(label,112,RY+y+h/2-4,col,fitz(label,140));if(fn)hit(x,RY+y,w,h,fn)}
@@ -626,7 +626,7 @@ function medPages(a,tab){
   add(two('HP',st.hp,'ATK',st.atk));add(two('DEF',st.def,'SPD',st.spd));add(two('MOV',st.mov,'LCK',st.luck));gap()
   {const lv=G.alv(a);add('Level '+lv+(lv>=G.ALV_CAP?'  MAX':'  XP '+(a.xp||0)+' of '+G.axpNeed(lv)),head);const ms=G.movesOf(a).concat(c.abs,G.myLearn(a));if(ms.length){add('MOVES',head);ms.forEach(m=>{para(G.AB[m].n+((a.plus||[]).includes(m)?' +':''),ink,0);para(G.AB[m].d,soft)})}else para('No class moves yet.',soft,0);gap()}
   if(old)para('Retired. '+(a.why||''),ink,0)
-  else{add('Runs '+runs+' of 3 used');add(a.feral?'Already feral':'Feral risk '+G.feralRisk(runs)+'%',a.feral?danger:ink)}
+  else{add('Runs '+runs+' of 3 used');add(a.feral?'Already feral':'Feral risk '+G.feralRisk(runs,a)+'%',a.feral?danger:ink)}
   const grp=G.GROUP[t.sp];para((grp?grp[0].toUpperCase()+grp.slice(1)+'. ':'')+(a.star||1)+((a.star||1)===1?' star.':' stars.'),soft,0)}
  if(tab===1){add('PARTS',head)
   G.partsOf(a).forEach(([slot,n,e])=>{para(slot+': '+n,ink,0);if(e)para(e,soft)})
