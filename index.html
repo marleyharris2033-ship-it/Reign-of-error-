@@ -349,7 +349,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 <script src="sewerkit.js"></script>
 <script src="sewermaps.js"></script>
 <script src="forestkit.js?v=bf1"></script>
-<script src="forestmaps.js?v=bf1"></script>
+<script src="forestmaps.js?v=bf2"></script>
 <script src="gardenkit.js"></script>
 <script src="cast.js"></script>
 <script src="title.js"></script>
@@ -1407,7 +1407,7 @@ function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure|
 const inKennel=a=>!!(BANK.kennel&&BANK.kennel.until>Date.now()&&BANK.kennel.ids.includes(a.name));
 const PERV=['They are busy. So, apparently, are you. Pervert.','Stop tapping the kennel, you absolute creep.','I am conducting science in there. You are conducting yourself like a weirdo.','No, you may not watch. What is wrong with you?','Every tap is logged. The file is labelled "Deviant".','It is two animals in a shed, not a matinee. Move along, pervert.','Knock again and I shall have you neutered.','I have seen things through that door I cannot unsee. You want to see them on purpose. Creep.','Privacy is a basic right. Not theirs, obviously. But you are still a weirdo.','Do you press your face against other people\'s windows as well? Do not answer that.','Hands where I can see them, you grubby little voyeur.','I would say get a hobby, but I fear this is the hobby.'];
 let GARDEN=null;
-const MUSEUM=new Image();MUSEUM.src='art/museum/garden-building.png';   // the Baron's museum (kit): 4 frames of 224x224, 180 ms a frame; in the garden once he has joined
+const MUSEUM=new Image();MUSEUM.src='art/museum/garden-building.png?v=2';   // the Baron's museum (kit): 4 frames of 224x224, 180 ms a frame; in the garden once he has joined
 const TOWER=new Image();TOWER.src='art/garden/ivory-tower.png';   // Marley's Ivory Tower: 8x4 frames of 224x240, anchor (112,186), 100 ms a frame
 function gardenScene(cv,pick){
  /* Marley's garden kit: a blank 20x20 isometric lawn, 1280x864 at native size, with only the boundary, the intake gate, the rest home, Onyx's house
@@ -1501,7 +1501,7 @@ function gardenScene(cv,pick){
   const items=props.map(p=>({d:p.d,p}));actors.forEach(o=>{if(!o.inside)items.push({d:o===drag?99:o.x+o.y,o})});
   items.sort((p,q)=>p.d-q.d).forEach(it=>{if(it.o)return drawActor(it.o,now);const p=it.p,[u,v]=iso(p.x,p.y);
    if(p.k==='gene-kennel0')return drawKennel(now);
-   if(p.k==='museum'){if(MUSEUM.complete&&MUSEUM.naturalWidth)g.drawImage(MUSEUM,Math.floor(now/180)%4*224,0,224,224,Math.round(u)-112,Math.round(v)-170,224,224);
+   if(p.k==='museum'){if(MUSEUM.complete&&MUSEUM.naturalWidth)g.drawImage(MUSEUM,Math.floor(now/1550)%4*224,0,224,224,Math.round(u)-112,Math.round(v)-170,224,224);
     if(SHEETS.Baron){const ph=(now/9000)%1,tri=ph<.5?ph*2:2-ph*2,bx=Math.round(u)-58+Math.round(tri*116),left=ph>=.5;g.save();g.translate(bx,Math.round(v)+36);if(left)g.scale(-1,1);g.drawImage(SHEETS.Baron,Math.floor(now/160)%6*64,0,64,64,-24,-42,48,48);g.restore()}return}   // the Baron paces up and down outside his museum
    if(p.k==='potting-shed'){   // a padlocked shed until The Landlord joins, then his Ivory Tower with him on the throne
     if(!hasAlly('landlord')||!TOWER.complete||!TOWER.naturalWidth){st(g,p.k,u,v);return}
