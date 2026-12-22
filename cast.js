@@ -23,6 +23,12 @@ const forestParts=[['Bristle','Viper tip','White flag','Fan feathers'],['Earth p
 forestParts.forEach((a,j)=>options[j].push(...a))
 coats.push(['#838393','#414054'],['#899b5c','#415749'],['#d18347','#894537'],['#996048','#573645'])
 forestNames.forEach((n,j)=>roster[n]=[13,12,12,13,13,12,11,16,12].map(v=>v+j))
+// Natural colours for the sewer and forest animals. Coats 21 up also recolour a part that is otherwise fixed
+// (badger stripes and legs, terrapin shell, adder zigzag), so they have their own numbers and older animals never change.
+coats.push(['#bd5135','#784344'],['#d18347','#894537'],['#fff6d9','#bcb2bc'],['#899b5c','#415749'],['#9c6a43','#6b3f2f'],['#53435d','#372943'],['#eeba62','#b77b44'],['#9e9297','#5b5265'],['#969acc','#565689'])
+options[7].push('Brick','Ginger badger','White badger','Olive shell','Brown shell','Black shell','Golden shell','Silver adder','Blue adder')
+const badgerStripe={21:'bd5135',22:'dcd3cf'},badgerLeg={21:'894537',22:'bcb2bc'},adderZigzag={27:'372943',28:'372943'}
+const shells={23:['c9b06a','573645','372943'],24:['d18347','6b3f2f','372943'],25:['ffe593','372943','20142d'],26:['fff3d8','eeba62','b77b44']} // light, mid, dark
 const clips=['Idle','Move','Attack','Special','Hurt','Faint'],emotes=['Idle','Plot','Laugh','Order','Shock','Sulking']
 function sprite(g,row=0,t=0,form='',only=-1){
  let data=new Uint32Array(2304),X=0,Y=0,L=0
@@ -141,7 +147,7 @@ function sprite(g,row=0,t=0,form='',only=-1){
  if(kind===13){if(!far){let u=front?6:-6;orb(u,dy-4,4,s);B(u-3,dy-4,7,2,f);B(u-1,dy-4,3,1,hi)};return}
  if(kind===14){path(c,0,x,0,x+(front?0:-2),dy-6,end,dy-2);B(end-1,dy-3,3,3,i);B(end,dy-4,1,1,w);return}
  if(kind===15){path(y,0,x,3,end,dy-2);for(let j of [-2,1,4]){path(y,0,end,dy-2,end+j,dy-1)};return}
- path('3e3447',2,x,1,end,dy-3);B(end-2,dy-3,7,3,i);for(let j=0;j<3;j++)B(end+j*2,dy-2,1,2,a);return
+ path(badgerLeg[k]||'3e3447',2,x,1,end,dy-3);B(end-2,dy-3,7,3,i);for(let j=0;j<3;j++)B(end+j*2,dy-2,1,2,a);return
  }
  if(kind>=8){
  let knee=front?x+1:x-2,reach=front?2:0;
@@ -193,7 +199,7 @@ function sprite(g,row=0,t=0,form='',only=-1){
  L=2
  if(b===13){
  path(f,4,-8,2,1,1,6,-7,9,-13);path(f,3,-7,3,9,3);F(a,1,7,-1,10,-10)
- F(s,1,-8,0,-5,2,-1,-1,3,1,6,-3,3,-7,8,-8,6,-12)
+ F(adderZigzag[k]||s,1,-8,0,-5,2,-1,-1,3,1,6,-3,3,-7,8,-8,6,-12)
  }else if(b===15){
  orb(0,-1,12,s);orb(2,0,10,f);D(4,2,7,a)
  for(let j=0;j<3;j++)F(s,0,2,j*3-2,4,j*3,6,j*3-2)
@@ -206,7 +212,7 @@ function sprite(g,row=0,t=0,form='',only=-1){
  P(base,-10,2,-9,-5,-5,1-height,2,1-height,8,-5,12,0,10,4,4,6,-6,6,-10,4)
  P(shade,-10,1,-3,3,11,1,9,5,1,6,-6,6)
  if(b===11){
- let light='96ae79',mid='496557',dark='2b3940'
+ let [light,mid,dark]=shells[k]||['96ae79','496557','2b3940']
  orb(-2,-4,12,dark);D(-2,-5,10,mid)
  for(let x of [-12,-5,2]){P(i,x,-5,x+3,-9,x+7,-7,x+7,0,x,1);P(mid,x+1,-5,x+3,-8,x+6,-6,x+6,-1,x+1,0);B(x+2,-5,3,1,light)}
  F(i,2,-14,1,-9,3,2,3,9,0);F(hi,1,-14,1,-9,3,2,3,9,0)
@@ -338,7 +344,7 @@ function sprite(g,row=0,t=0,form='',only=-1){
  L=5
  if(h===12){
  orb(0,0,10,w);P(i,1,-5,14,3,13,8,3,10,-6,7);P(w,1,-4,13,4,12,7,2,9,-6,6)
- F('383345',2,-7,-6,-5,0,2,6,8,6);F('383345',2,5,-6,7,0,10,3);orb(12,4,2,i);B(6,7,6,1,i)
+ let stripe=badgerStripe[k]||'383345';F(stripe,2,-7,-6,-5,0,2,6,8,6);F(stripe,2,5,-6,7,0,10,3);orb(12,4,2,i);B(6,7,6,1,i)
  }else if(h===13){
  P(i,-12,-4,-5,-8,5,-8,13,-2,12,6,4,8,-6,6,-12,1)
  P(f,-11,-4,-5,-7,5,-7,12,-1,11,5,4,7,-6,5,-11,1)
