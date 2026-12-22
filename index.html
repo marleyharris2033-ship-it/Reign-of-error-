@@ -943,7 +943,7 @@ if(window.ISOKIT&&window.FORESTKIT&&!window.ISOKIT._forest){const off=ISOKIT.she
 /* places 4-7 are the sewer layouts, 8-11 the forest ones: [layout, the prefix its tile names carry] */
 const kitMap=i=>i>=8?[window.FORESTMAPS[i-8],'forest-']:[window.SEWERMAPS[i-4],'sewer-'];
 const ISO=[];let KIT=null;
-function loadSheets(){const kit=window.ISOKIT;return Promise.all(['Flock','Onyx','Landlord','BigKeith','Baron','Boar','Mouse','Roach','Moths','Darren','Tapeworm','Botfly','Suburbs',...(kit?kit.sheets.map(n=>'iso/'+n):[])].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{if(n==='Suburbs')ATLAS=i;else if(n.startsWith('iso/'))ISO[kit.sheets.indexOf(n.slice(4))]=i;else SHEETS[n]=i;r()};i.onerror=()=>r();i.src='sprites/'+n+'.png'}))).then(()=>{if(kit&&kit.sheets.every((_,k)=>ISO[k]))KIT=kit.assets})}
+function loadSheets(){const kit=window.ISOKIT;return Promise.all(['Flock','Onyx','Landlord','BigKeith','Baron','Boar','Mouse','Roach','Moths','Darren','Tapeworm','Botfly','Suburbs',...(kit?kit.sheets.map(n=>'iso/'+n):[])].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{if(n==='Suburbs')ATLAS=i;else if(n.startsWith('iso/'))ISO[kit.sheets.indexOf(n.slice(4))]=i;else SHEETS[n]=i;r()};i.onerror=()=>r();i.src='sprites/'+n+'.png'+(n==='iso/forest-scenery'?'?v=2':'')}))).then(()=>{if(kit&&kit.sheets.every((_,k)=>ISO[k]))KIT=kit.assets})}
 function kstamp(g,name,x,y){const a=KIT[name];if(!a)return;g.drawImage(ISO[a[0]],a[1],a[2],a[3],a[4],Math.round(x)-a[5],Math.round(y)-a[6],a[3],a[4])}
 const M48={w:48,h:48,cx:24,gy:43},MFLOCK={w:96,h:64,cx:48,gy:56},M64={w:64,h:64,cx:32,gy:56};
 /* The Landlord has his own 64x64 sheet (Marley's): six frames a row, feet at (32,56), his size drawn in, and his own frame timings. */
@@ -3423,7 +3423,7 @@ function paintGroundLayer(now){const k=Math.floor(now/230);if(GROUND&&groundKey=
 /* with the kit: ground diamonds, edges and the scenic border are stamped into a hidden canvas a few times a second */
 const GOX=800,GOY=120;let GISO=null,gisoKey=-1;
 function sceneryFor(i,v){const k=i,floor=[],stand=[];
- if(i>=4){const [M,pre]=kitMap(i);for(const [key,x,y] of M.props)if(x<0||y<0)stand.push({k:pre+key,x,y});return{floor,stand}}
+ if(i>=4){const [M,pre]=kitMap(i);for(const [key,x,y] of M.props)if(x<0||y<0)stand.push({k:pre+key,x,y,d:i>=8?(/^(west|east)\d+$/.test(key)?-200:-100)+x+y:x+y});return{floor,stand}}   // forest: the wall first, then what hangs on it, so the next wall piece cannot cover half a banner
  for(let x=-3;x<COLS;x++)for(let y=-3;y<ROWS;y++)if(x<0||y<0)floor.push([k===1?'brick1':k===2?'asphalt0':k===3?'terrace2':'lawn'+((x*x+2*y*y+x*y+150)%5),x,y]);
  for(let j=0;j<COLS;j++)for(let side=0;side<2;side++){const put=(name,d=-1)=>stand.push(side?{k:name,x:d,y:j}:{k:name,x:j,y:d});
   if(j!==9&&j!==10)put((k===3?'fence-white':k===1?'fence-red':'fence-oak')+(side?'-y':''));
@@ -3497,7 +3497,7 @@ function draw(now){
   else if(t.shiny)items.push({d:x+y+.1,f:()=>{const tw=Math.sin(now/200+x)*.5+.5,by=py-4-Math.abs(Math.sin(now/300+x))*4;ctx.fillStyle='#f2c230';ctx.beginPath();ctx.arc(px,by,TS*.13,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle=`rgba(255,255,255,${tw})`;ctx.fillRect(px+2,by-5,3,3)}});
   if(t.fire>0&&KIT)items.push({d:x+y+.3,f:()=>kstamp(ctx,'fire'+(Math.floor(now/120)+x+y)%4,px,py)});
   else if(t.fire>0)items.push({d:x+y+.3,f:()=>{for(let k=0;k<3;k++){const fx=px+TS*(-.3+k*.3),base=py+TS*(.12-Math.abs(k-1)*.1),h=TS*(.4+.22*Math.sin(now/90+k*2+x*3+y));ctx.fillStyle='rgba(255,110,20,.9)';ctx.beginPath();ctx.moveTo(fx-TS*.14,base);ctx.quadraticCurveTo(fx,base-h*1.6,fx+TS*.14,base);ctx.fill();ctx.fillStyle='rgba(255,220,60,.95)';ctx.beginPath();ctx.moveTo(fx-TS*.07,base);ctx.quadraticCurveTo(fx,base-h,fx+TS*.07,base);ctx.fill()}}})}
- if(KIT)for(const o of B.scenery.stand){const [px,py]=isoMid(o.x,o.y);const fr=Math.floor(now/230)%4;items.push({d:o.x+o.y,f:()=>kstamp(ctx,o.k==='laundry0'?'laundry'+fr:/^sewer-outlet\d-0$/.test(o.k)?o.k.slice(0,-1)+fr:o.k,px,py)})}
+ if(KIT)for(const o of B.scenery.stand){const [px,py]=isoMid(o.x,o.y);const fr=Math.floor(now/230)%4;items.push({d:o.d!=null?o.d:o.x+o.y,f:()=>kstamp(ctx,o.k==='laundry0'?'laundry'+fr:/^sewer-outlet\d-0$/.test(o.k)?o.k.slice(0,-1)+fr:o.k,px,py)})}
  for(const k of B.corpses){const [px,py]=isoMid(k.x,k.y);items.push({d:k.x+k.y+.05,f:()=>{
   if(k.eaten){ctx.fillStyle='#f4efe2';ctx.fillRect(px-TS*.2,py-TS*.04,TS*.4,TS*.07);ctx.fillRect(px-TS*.24,py-TS*.08,TS*.08,TS*.15);ctx.fillRect(px+TS*.16,py-TS*.08,TS*.08,TS*.15)}
   else if(k.look){const m=k.look.m;const s=(k.look.flock?TS*1.28/72:TS*1.3/46)*(k.boss&&!k.look.own?1.5:1);ctx.save();ctx.translate(px,py+TS*.14);ctx.scale(k.face,1);ctx.filter='saturate(.6) brightness(.85)';ctx.drawImage(k.look.img,5*m.w,5*m.h,m.w,m.h,-m.cx*s,-(m.gy+1)*s,m.w*s,m.h*s);ctx.restore();ctx.filter='none'}}})}
