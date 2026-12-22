@@ -355,7 +355,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
-<script src="menus.js?v=qk1"></script>
+<script src="menus.js?v=bf2"></script>
 <script src="rest.js?v=1"></script>
 <script src="garden-console.js?v=sharp2"></script>
 <script>
@@ -1501,7 +1501,8 @@ function gardenScene(cv,pick){
   const items=props.map(p=>({d:p.d,p}));actors.forEach(o=>{if(!o.inside)items.push({d:o===drag?99:o.x+o.y,o})});
   items.sort((p,q)=>p.d-q.d).forEach(it=>{if(it.o)return drawActor(it.o,now);const p=it.p,[u,v]=iso(p.x,p.y);
    if(p.k==='gene-kennel0')return drawKennel(now);
-   if(p.k==='museum'){if(MUSEUM.complete&&MUSEUM.naturalWidth)g.drawImage(MUSEUM,Math.floor(now/180)%4*224,0,224,224,Math.round(u)-112,Math.round(v)-170,224,224);return}
+   if(p.k==='museum'){if(MUSEUM.complete&&MUSEUM.naturalWidth)g.drawImage(MUSEUM,Math.floor(now/180)%4*224,0,224,224,Math.round(u)-112,Math.round(v)-170,224,224);
+    if(SHEETS.Baron){const ph=(now/9000)%1,tri=ph<.5?ph*2:2-ph*2,bx=Math.round(u)-58+Math.round(tri*116),left=ph>=.5;g.save();g.translate(bx,Math.round(v)+36);if(left)g.scale(-1,1);g.drawImage(SHEETS.Baron,Math.floor(now/160)%6*64,0,64,64,-24,-42,48,48);g.restore()}return}   // the Baron paces up and down outside his museum
    if(p.k==='potting-shed'){   // a padlocked shed until The Landlord joins, then his Ivory Tower with him on the throne
     if(!hasAlly('landlord')||!TOWER.complete||!TOWER.naturalWidth){st(g,p.k,u,v);return}
     const i=Math.floor(now/100)%32;g.drawImage(TOWER,i%8*224,(i>>3)*240,224,240,Math.round(u)-112,Math.round(v)-186,224,240);
@@ -3788,7 +3789,7 @@ const HIVE_DMG=2,TREE_DMG=4,TREE_LEN=3,TRAP_DMG=3,BRAMBLE_DMG=1;
 function clearBramble(t){if(!t||!t.bramble)return;t.bramble=false;t.ownBr=false;if(t.layers)t.layers=t.layers.map(n=>n.startsWith('bramble')?'moss'+n.slice(-1):n)}
 async function useForest(a,x,y,kind){const t=tile(x,y),dx=Math.sign(x-a.x),dy=Math.sign(y-a.y),vs=sceneryVictims(kind,x,y,a,a.x,a.y);t.spent=true;
  if(kind==='hive'){ftext(x,y,'BZZZZZ','#ffd23a',TS*.44);B.shake=6;burst(x,y,['#ffd23a','#120e21','#ffb632'],34,5);B.log='The hive splits. The swarm stings everything near it.';await wait(200);for(const o of vs){ftext(o.x,o.y-.4,'stung','#ffd23a',TS*.24);await hurt(o,HIVE_DMG,a)}return}
- if(kind==='campfire'){ftext(x,y,'FWOOSH','#ff8a3a',TS*.45);B.shake=8;burst(x,y,['#ff8a3a','#ffd23a','#ff4a1a','#555'],30,5);B.log='The campfire goes over. Anything that burns, burns.';for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)if(j||k)await ignite(x+k,y+j,2);return}
+ if(kind==='campfire'){ftext(x,y,'FWOOSH','#ff8a3a',TS*.45);B.shake=8;burst(x,y,['#ff8a3a','#ffd23a','#ff4a1a','#555'],30,5);B.log='The campfire goes over. Anything that burns, burns.';for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)if((j||k)&&!(x+k===a.x&&y+j===a.y))await ignite(x+k,y+j,2);return}   // it is tipped away from whoever tips it
  if(kind==='deadtree'){ftext(x,y,'TIMBER','#e0c080',TS*.46);B.shake=10;B.log='The dead tree comes down.';for(let k=1;k<=TREE_LEN;k++){const nx=x+dx*k,ny=y+dy*k,q=tile(nx,ny);if(!q)break;burst(nx,ny,['#6b3f2f','#8a6a3a','#e0c080'],10,3);clearBramble(q);if(q.t==='T')q.t='g';await wait(70)}
   for(const o of vs)if(!o.dead){ftext(o.x,o.y,'FLATTENED','#fff',TS*.3);await hurt(o,TREE_DMG,a)}return}
  if(kind==='ring'){const r=R(0,3);burst(x,y,['#c8322b','#fff3d8','#bc81db'],16,3);
