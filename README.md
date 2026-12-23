@@ -22,6 +22,7 @@ The title screen has **Start** and **Settings**. Start opens the save screen (th
 - `title.js` and `title.css` draw and lay out the animated lab menu.
 - The home screen is the back garden: your animals wander in it and can be tapped to inspect them and change class; the back door leads to the war room and the gate to the daily strays. A step-by-step tutorial runs the first time each screen is seen and can be replayed from the garden.
 - `cinematic.js`: the opening cinematic (Marley's script), shown when a new save is created and replayable from the lab. Tap to advance, hold to skip. Animated pixel art, dynamic score, optional device narration and a jingle finale.
+- `music/player.js` and `sfx/`: music for every screen, and the 22 fight sounds. The words that make a noise in a fight are listed in `SHOUT` in `index.html`.
 - `cast.js`: the sprite generator. It draws any animal from nine genes (tail, hind legs, body, front legs, ears, head, eyes, coat, markings), so hybrids are drawn live.
 - `sprites/Flock.png`, `sprites/Onyx.png`: sheets for the pigeon flock and Onyx.
 - `sprites/Suburbs.png`: the Suburbs tile atlas (32 px cells). Tile names and the three battlefield layouts per fight are embedded in `index.html`.
@@ -36,6 +37,6 @@ The title screen has **Start** and **Settings**. Start opens the save screen (th
 
 ## Not in yet
 
-Breeding, veterans and going feral, the lab tech tree, gear, sound, later biomes.
+Breeding, veterans and going feral, the lab tech tree, gear, later biomes.
 
 The opening uses `Onyxs-Overture.mp3` for nine timed cues. The score follows scene changes and lowers under speech. The finale uses `Onyx-Royal-Blunder.mp3`.
