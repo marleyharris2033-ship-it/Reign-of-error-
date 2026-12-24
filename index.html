@@ -387,24 +387,24 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------------- data ---------------- */
 /* PARTS: every animal is six working parts. Gene order (from the sprite generator): tail, hind legs, body, front legs, ears, head, eyes, coat, markings */
 const BODY=[
- {sp:'dog',n:'Stray dog',wild:'Wild dog',g:'Mammal',size:3,hp:11,def:3,perk:'pack',aff:'brawler',inst:'chase'},
- {sp:'rat',n:'Rat',wild:'Wild rat',g:'Mammal',size:1,hp:7,def:2,perk:'swarm',aff:'quack',inst:'food'},
- {sp:'cat',n:'Alley cat',wild:'Wild cat',g:'Mammal',size:2,hp:9,def:2,perk:'loner',aff:'stalker',inst:'knock'},
- {sp:'pigeon',n:'Pigeon flock',wild:'Wild pigeons',g:'Bird',size:1,hp:6,def:2,perk:'flock',aff:'slinger',inst:'shiny'},
- {sp:'raccoon',n:'Raccoon',wild:'Raccoon',g:'Mammal',size:2,hp:9,def:2,perk:'gut',aff:'slinger',inst:'food'},
- {sp:'goose',n:'Goose',wild:'Goose',g:'Bird',size:3,hp:12,def:3,perk:'furious',aff:'brawler',inst:'chase'},
- {sp:'newt',n:'Newt',wild:'Newt',g:'Amphibian',size:1,hp:6,def:2,perk:'toxic',aff:'quack',inst:'food'},
- {sp:'fox',n:'Fox',wild:'Fox',g:'Mammal',size:3,hp:12,def:3,perk:'cunning',aff:'stalker',inst:'chase'},
+ {sp:'dog',n:'Stray dog',wild:'Wild dog',g:'Mammal',size:3,hp:11,def:3,perk:'pack',aff:'brawler'},
+ {sp:'rat',n:'Rat',wild:'Wild rat',g:'Mammal',size:1,hp:7,def:2,perk:'swarm',aff:'quack'},
+ {sp:'cat',n:'Alley cat',wild:'Wild cat',g:'Mammal',size:2,hp:9,def:2,perk:'loner',aff:'stalker'},
+ {sp:'pigeon',n:'Pigeon flock',wild:'Wild pigeons',g:'Bird',size:1,hp:6,def:2,perk:'flock',aff:'slinger'},
+ {sp:'raccoon',n:'Raccoon',wild:'Raccoon',g:'Mammal',size:2,hp:9,def:2,perk:'gut',aff:'slinger'},
+ {sp:'goose',n:'Goose',wild:'Goose',g:'Bird',size:3,hp:12,def:3,perk:'furious',aff:'brawler'},
+ {sp:'newt',n:'Newt',wild:'Newt',g:'Amphibian',size:1,hp:6,def:2,perk:'toxic',aff:'quack'},
+ {sp:'fox',n:'Fox',wild:'Fox',g:'Mammal',size:3,hp:12,def:3,perk:'cunning',aff:'stalker'},
  /* The Filthy Underground (Marley's kit, 2026-12-20): bodies 8-11. Stats and perks are PROVISIONAL, borrowed from existing rules until Marley approves them. */
- {sp:'mole',n:'Mole',wild:'Wild mole',g:'Mammal',size:2,hp:10,def:4,perk:'balance',aff:'brawler',inst:'food'},
- {sp:'bat',n:'Bat',wild:'Wild bat',g:'Mammal',size:1,hp:6,def:2,perk:'flock',aff:'stalker',inst:'shiny'},
- {sp:'toad',n:'Toad',wild:'Wild toad',g:'Amphibian',size:2,hp:9,def:3,perk:'toxic',aff:'quack',inst:'food'},
- {sp:'terrapin',n:'Terrapin',wild:'Wild terrapin',g:'Reptile',size:2,hp:11,def:5,perk:'unbothered',aff:'bouncer',inst:'food'},
- /* The Black Forest (Marley's kit, 2026-12-22): bodies 12-15. Health, Attack, Defence, Move, Speed and Luck are the numbers Marley approved 2026-12-22 09:53. Sizes, class leanings and instincts are Claude's. */
- {sp:'badger',n:'Badger',wild:'Wild badger',g:'Mammal',size:3,hp:14,def:5,perk:'balance',aff:'brawler',inst:'food'},
- {sp:'adder',n:'Adder',wild:'Wild adder',g:'Reptile',size:1,hp:7,def:2,perk:'venom',aff:'stalker',inst:'chase'},
- {sp:'deer',n:'Red deer',wild:'Wild stag',g:'Mammal',size:3,hp:13,def:3,aff:'brawler',inst:'food'},
- {sp:'owl',n:'Eagle owl',wild:'Wild eagle owl',g:'Bird',size:2,hp:10,def:2,perk:'hunter',aff:'stalker',inst:'chase'}];
+ {sp:'mole',n:'Mole',wild:'Wild mole',g:'Mammal',size:2,hp:10,def:4,perk:'balance',aff:'brawler'},
+ {sp:'bat',n:'Bat',wild:'Wild bat',g:'Mammal',size:1,hp:6,def:2,perk:'flock',aff:'stalker'},
+ {sp:'toad',n:'Toad',wild:'Wild toad',g:'Amphibian',size:2,hp:9,def:3,perk:'toxic',aff:'quack'},
+ {sp:'terrapin',n:'Terrapin',wild:'Wild terrapin',g:'Reptile',size:2,hp:11,def:5,perk:'unbothered',aff:'bouncer'},
+ /* The Black Forest (Marley's kit, 2026-12-22): bodies 12-15. Health, Attack, Defence, Move, Speed and Luck are the numbers Marley approved 2026-12-22 09:53. Sizes and class leanings are Claude's. */
+ {sp:'badger',n:'Badger',wild:'Wild badger',g:'Mammal',size:3,hp:14,def:5,perk:'balance',aff:'brawler'},
+ {sp:'adder',n:'Adder',wild:'Wild adder',g:'Reptile',size:1,hp:7,def:2,perk:'venom',aff:'stalker'},
+ {sp:'deer',n:'Red deer',wild:'Wild stag',g:'Mammal',size:3,hp:13,def:3,aff:'brawler'},
+ {sp:'owl',n:'Eagle owl',wild:'Wild eagle owl',g:'Bird',size:2,hp:10,def:2,perk:'hunter',aff:'stalker'}];
 const HEAD=[{n:'Terrier head',move:'fetch',pred:true,bite:'Bite'},{n:'Rat head',move:'gnaw',bite:'Nibble'},{n:'Tabby head',move:'hiss',pred:true,bite:'Scratch'},{n:'Pigeon head',move:null,bite:'Peck'},{n:'Raccoon head',move:'mug',bite:'Grab'},{n:'Goose head',move:'honk',bite:'Beak'},{n:'Newt head',move:'spit',bite:'Lick'},{n:'Fox head',move:'lunge',pred:true,bite:'Bite'},{n:'Mole head',move:'gnaw',bite:'Nip'},{n:'Bat head',move:'hiss',pred:true,bite:'Fangs'},{n:'Toad head',move:'spit',bite:'Lick'},{n:'Terrapin head',move:'gnaw',pred:true,bite:'Snap'},{n:'Badger head',move:'maul',pred:true,bite:'Bite'},{n:'Adder head',move:'adderstrike',pred:true,bite:'Fangs'},{n:'Stag head',move:'stagcharge',bite:'Butt'},{n:'Eagle owl head',move:'swoop',pred:true,bite:'Beak'}];
 const ARM=[{n:'Paws',atk:6},{n:'Pink claws',atk:3},{n:'Wings',atk:2,perk:'fly'},{n:'Mittens',atk:6},{n:'Talons',atk:3},{n:'Graspers',atk:4,perk:'pick'},{n:'Goose wings',atk:5,perk:'buffet'},{n:'Splayed arms',atk:3},{n:'Black socks',atk:6},{n:'Shovels',atk:5},{n:'Membrane wings',atk:2,perk:'fly'},{n:'Finger pads',atk:3},{n:'Flippers',atk:4},{n:'Badger claws',atk:6},{n:'Fore coil',atk:4},{n:'Fore hooves',atk:6},{n:'Barred wings',atk:6,perk:'fly'}];
 const LEG=[{n:'Paws',mov:3,spd:6},{n:'Pink feet',mov:3,spd:7,perk:'squeeze'},{n:'Talons',mov:4,spd:8},{n:'Socks',mov:3,spd:8},{n:'Dark boots',mov:3,spd:6},{n:'Webbed feet',mov:3,spd:5,perk:'swim'},{n:'Splayed legs',mov:3,spd:6,perk:'swim'},{n:'Black socks',mov:4,spd:7},{n:'Diggers',mov:3,spd:5},{n:'Hooks',mov:4,spd:8},{n:'Haunches',mov:4,spd:6,perk:'swim'},{n:'Scutes',mov:2,spd:4,perk:'swim'},{n:'Earth paws',mov:3,spd:4},{n:'Rear coil',mov:3,spd:9},{n:'Hooves',mov:5,spd:7},{n:'Owl talons',mov:4,spd:7}];
@@ -446,12 +446,12 @@ function traits(g){const k=g.join(',');if(traitCache[k])return traitCache[k];con
  return traitCache[k]={sp:B_.sp,n:pure?B_.n:B_.n.replace('Stray ','').replace('Alley ','').replace(' flock','')+' hybrid',wild:B_.wild,g:B_.g,size:B_.size,hp:B_.hp,def:B_.def,atk:A.atk,mov:L.mov+(perks.has('fly')?0:0),spd:L.spd,luck:E.luck,pred:!!H.pred,bite:H.bite,fly:perks.has('fly'),moves:[H.move,T_.move].filter(Boolean),tmove:T_.move||null,perks,aff:B_.aff,inst:B_.inst,pure,
   parts:[['Head',H.n,H.move?('Move: '+H.move):'No head move'],['Body',B_.n+' body',PERK[B_.perk]||'Nothing special'],['Front legs',A.n,'Attack '+A.atk+(A.perk?'. '+PERK[A.perk]:'')],['Hind legs',L.n,'Move '+L.mov+', Speed '+L.spd+(L.perk?'. '+PERK[L.perk]:'')],['Tail',T_.n,T_.move?('Move: '+T_.move):PERK[T_.perk]||'Just a tail'],['Ears',E.n,'Luck '+E.luck]]}}
 const SP={};for(const k in GENES){if(k!=='landlord')SP[k]=traits(GENES[k][0])}
-SP.landlord=Object.assign({},traits(GENES.landlord[0]),{sp:'landlord',n:'The Landlord',wild:'The Landlord',size:4,hp:30,atk:6,def:4,spd:3,mov:2,luck:3,boss:true,bite:'Swat',moves:[],perks:new Set(['balance']),inst:null});
+SP.landlord=Object.assign({},traits(GENES.landlord[0]),{sp:'landlord',n:'The Landlord',wild:'The Landlord',size:4,hp:30,atk:6,def:4,spd:3,mov:2,luck:3,boss:true,bite:'Swat',moves:[],perks:new Set(['balance'])});
 /* Big Keith, the Sewer Rat King (Marley's kit). His numbers are PROVISIONAL until Marley sets them. */
-SP.keith=Object.assign({},traits(GENES.rat[0]),{sp:'keith',n:'Big Keith',wild:'Big Keith',size:4,hp:24,atk:5,def:3,spd:4,mov:2,luck:3,boss:true,bite:'Slap',moves:[],perks:new Set(['balance']),inst:null});
+SP.keith=Object.assign({},traits(GENES.rat[0]),{sp:'keith',n:'Big Keith',wild:'Big Keith',size:4,hp:24,atk:5,def:3,spd:4,mov:2,luck:3,boss:true,bite:'Slap',moves:[],perks:new Set(['balance'])});
 /* Baron von Bastard, the trophy hunter necromancer crow (Marley 2026-12-21), and the hunting boar that guards him (Marley 2026-12-22: "Baron's fight only"). All their numbers are PROVISIONAL (Claude's). */
-SP.baron=Object.assign({},traits(GENES.pigeon[0]),{sp:'baron',n:'Baron von Bastard',wild:'Baron von Bastard',g:'Bird',size:4,hp:28,atk:6,def:3,spd:6,mov:3,luck:5,boss:true,fly:true,pred:true,bite:'Peck',moves:[],tmove:null,perks:new Set(['balance']),inst:null});
-SP.boar=Object.assign({},traits(GENES.dog[0]),{sp:'boar',n:'Hunting boar',wild:'The hunting boar',g:'Mammal',size:3,hp:16,atk:6,def:4,spd:5,mov:4,luck:3,pred:true,bite:'Tusk',moves:[],tmove:null,perks:new Set(['balance']),inst:null});
+SP.baron=Object.assign({},traits(GENES.pigeon[0]),{sp:'baron',n:'Baron von Bastard',wild:'Baron von Bastard',g:'Bird',size:4,hp:28,atk:6,def:3,spd:6,mov:3,luck:5,boss:true,fly:true,pred:true,bite:'Peck',moves:[],tmove:null,perks:new Set(['balance'])});
+SP.boar=Object.assign({},traits(GENES.dog[0]),{sp:'boar',n:'Hunting boar',wild:'The hunting boar',g:'Mammal',size:3,hp:16,atk:6,def:4,spd:5,mov:4,luck:3,pred:true,bite:'Tusk',moves:[],tmove:null,perks:new Set(['balance'])});
 /* Regions. Each has its own battlefields, boss and wildlife; a run stays in one region. */
 const REGIONS=[{name:'Overgrown Suburbs',places:[0,1,2],bossPlace:3,boss:'landlord',cost:()=>WILDCOST,first:()=>NEWCOMERS,stamp:'SUBURBS|CONQUERED'},
  {name:'The Filthy Underground',short:'Underground',places:[4,5,6],bossPlace:7,boss:'keith',cost:()=>SEWERCOST,first:()=>SEWER,stamp:'UNDERGROUND|CONQUERED'},
@@ -628,7 +628,7 @@ const QK={
  Vicious:{d:'+1 Attack, -1 Defence',tw:{atk:1,def:-1}},
  Smug:{d:'+2 Luck',tw:{luck:2}},
  Flatulent:{d:'When hit, gasses adjacent enemies for 1',tw:{}},
- Twitchy:{d:'+2 Speed, instincts fire twice as often',tw:{spd:2}},
+ Twitchy:{d:'+2 Speed',tw:{spd:2}},
  'Thick-skulled':{d:'+1 Defence, -1 Speed',tw:{def:1,spd:-1}},
  /* 54 more (Marley 2026-12-21: "I want at least 30 more", then "All go in" on the two drafted lists). Stat parts are in tw; the rest is hooked where qk() is used. */
  'Hard as Nails':{d:'+3 health, -1 Move',tw:{hp:3,mov:-1}},
@@ -814,7 +814,6 @@ const LINES={
  fire:['FIRE! Wonderful. I definitely meant to do that.','Ah. The smell of barbecue and victory.','Everything is going exactly to plan. Especially the screaming.'],
  crit:['MAGNIFICENT. That was my idea.','Precisely as {c} calculated.','Exquisite. I trained them so well.'],
  miss:['Pathetic. Aim with your face, {n}.','I engineered you with eyes, {n}. USE them.'],
- instinct:['{n} is acting on instinct. How embarrassingly animal.','Hm. {n} appears to be thinking for itself. Disgusting.','{n} smells something. Of course they do.'],
  win:['Another flawless victory for the greatest mind of this or any species.','As expected. {c} is never wrong.','Victory! I shall commission a portrait. Of me.'],
  lose:['The {s} failed me. Note to self: make a better {s}.','This loss belongs to the animals. The wins belong to {c}.','Regrettable. Mostly for them.'],
  poop:['Bombs away. Science is beautiful.','Biological warfare, {c} style.','I did not breed them for this. But I approve.'],
@@ -1123,7 +1122,7 @@ let sayT=0,lastSay=0;
 function say(kind,vars={},force=false){
  const now=Date.now();if(!force&&now-lastSay<2200)return;lastSay=now;
  let line=pick(LINES[kind]);line=line.replace(/\{c\}/g,CAT).replace(/\{n\}/g,vars.n||'that one').replace(/\{s\}/g,vars.s||'animal');
- const o=$('#onyx');if(!o)return;if(B){B.onyxRow=({start:3,kill:2,crit:2,win:2,poop:2,pond:2,eat:1,shiny:1,landlordDown:2,allyDown:4,fire:4,boom:4,stolen:4,fart:4,lose:5,miss:5,instinct:5})[kind]||1;B.onyxT=performance.now()}o.querySelector('.say').innerHTML='<b>'+esc(vars.who||CAT)+':</b> '+esc(line);o.classList.add('show');
+ const o=$('#onyx');if(!o)return;if(B){B.onyxRow=({start:3,kill:2,crit:2,win:2,poop:2,pond:2,eat:1,shiny:1,landlordDown:2,allyDown:4,fire:4,boom:4,stolen:4,fart:4,lose:5,miss:5})[kind]||1;B.onyxT=performance.now()}o.querySelector('.say').innerHTML='<b>'+esc(vars.who||CAT)+':</b> '+esc(line);o.classList.add('show');
  clearTimeout(sayT);sayT=setTimeout(()=>o.classList.remove('show'),3800*Math.max(.6,SPEEDF));
 }
 function sayRaw(who,text){lastSay=Date.now();const o=$('#onyx');if(!o)return;o.querySelector('.say').innerHTML='<b>'+esc(who)+':</b> '+esc(text);o.classList.add('show');clearTimeout(sayT);sayT=setTimeout(()=>o.classList.remove('show'),4200*Math.max(.6,SPEEDF))}
@@ -2827,11 +2826,9 @@ const TECH=[
  {id:'obey',branch:'Mind Control',n:'Obedience I',d:'Halves the risk of an animal going feral after a run.',tp:1,cost:0,icon:2,req:[]},
  {id:'leash',branch:'Mind Control',n:'Short Leash',d:'Feral animals ignore orders 1 time in 10, down from 1 in 4.',tp:2,cost:0,icon:1,req:['obey']},
  {id:'bait',branch:'Mind Control',n:'Better Bait',d:'Strays at the gate are twice as likely to have 2 or 3 stars.',tp:1,cost:0,icon:8,req:['obey']},
- {id:'stern',branch:'Mind Control',n:'Stern Voice',d:'Instincts take over your animals half as often.',tp:2,cost:0,icon:14,req:['obey']},
  {id:'cure',branch:'Mind Control',n:'The Cure',d:'A feral animal is cured once it comes home from its next run.',tp:3,cost:0,icon:4,req:['leash']},
  {id:'takeover',branch:'Mind Control',n:'Hostile Takeover',d:'6% chance that an enemy your animals kill joins your garden instead, if there is room.',tp:2,cost:0,icon:6,req:['bait']},
- {id:'eyes',branch:'Mind Control',n:'Eyes Front',d:'Animals above half health never give in to instinct.',tp:3,cost:0,icon:12,req:['stern']},
- {id:'freewill',branch:'Mind Control',n:'Free Will Is Overrated',d:'Once a run, at the first tough fight or the boss, the strongest ordinary enemy fights for you for that battle.',tp:5,cost:0,icon:2,req:['cure','takeover','eyes'],ult:1},
+ {id:'freewill',branch:'Mind Control',n:'Free Will Is Overrated',d:'Once a run, at the first tough fight or the boss, the strongest ordinary enemy fights for you for that battle.',tp:5,cost:0,icon:2,req:['cure','takeover'],ult:1},
  {id:'rent',branch:'Economics & Exploitation',n:'Protection Money',d:'+25% money from every fight.',tp:1,cost:0,icon:3,req:[]},
  {id:'harvest',branch:'Economics & Exploitation',n:'Organ Harvest',d:'+1 Genetic Material from every fight won.',tp:2,cost:0,icon:0,req:['rent']},
  {id:'haggle',branch:'Economics & Exploitation',n:'Haggling',d:'Everything in the corner shop costs 20% less.',tp:1,cost:0,icon:13,req:['rent']},
@@ -3469,7 +3466,7 @@ function startBattle(nd){
  units.filter(u=>u.side==='p'&&u.a).forEach(u=>{const f=u.flags,a=u.a;
   if(f.ticks)a.tickN=(a.tickN||0)+1;
   if(f.twin&&!a.twin)a.twin=newName();u.twin=a.twin;
-  if(f.botfly){a.flyN=(a.flyN||0)+1;if(a.flyN>=3){if(a.flyN===3){u.hp=Math.max(1,u.hp-2);B.log+=` A botfly bursts out of ${u.name}. It seems loyal.`}const q=nearestFree(u.x,u.y);const w=mkUnit('pigeon','p',q.x,q.y);w.name=u.name+"'s botfly";w.auto=true;w.worm=true;w.pet='fly';w.look=lookOf(w);w.t=Object.assign({},w.t,{n:'Botfly'});w.s={hp:3,atk:2,def:0,spd:8,mov:4,luck:0};w.hp=3;w.instinct=null;B.units.push(w)}}});
+  if(f.botfly){a.flyN=(a.flyN||0)+1;if(a.flyN>=3){if(a.flyN===3){u.hp=Math.max(1,u.hp-2);B.log+=` A botfly bursts out of ${u.name}. It seems loyal.`}const q=nearestFree(u.x,u.y);const w=mkUnit('pigeon','p',q.x,q.y);w.name=u.name+"'s botfly";w.auto=true;w.worm=true;w.pet='fly';w.look=lookOf(w);w.t=Object.assign({},w.t,{n:'Botfly'});w.s={hp:3,atk:2,def:0,spd:8,mov:4,luck:0};w.hp=3;B.units.push(w)}}});
  /* Battle HUD (Marley's Battle-HUD kit, 2026-12-19): art/hud/*.png is the kit at 224 game pixels wide on the palette.
     The rail holds the turn queue, the radio strip slides up over the board with Onyx's lines and the log, the console holds the card and six keys. 1u = one art pixel. */
  scr(`<div id="bhud"><div id="hudTop"><i class="tube"></i><i id="qarrow"></i><div id="queue"></div></div>
@@ -3617,7 +3614,6 @@ function drawUnit(u,now){
  let ix=cx-TS*.45;const icons=[];if(u.st.hiss)icons.push(['#b65ae0','H']);if(u.st.stink)icons.push(['#7ab33a','S']);if(u.st.splat)icons.push(['#e8e2d0','P']);if(u.st.moths)icons.push(['#e8e2d0','M']);if(u.st.rooted)icons.push(['#e0a020','R']);if(u.st.poison)icons.push(['#5ac04a','V']);if(u.st.trophy)icons.push(['#ff5a46','!']);if(u.st.mark)icons.push(['#ffb632','+']);if(u.st.pep)icons.push(['#7dff8a','↑']);if(u.scav)icons.push(['#ff9a3a','+'+u.scav]);
  ctx.font=`${Math.round(TS*.16)}px 'Press Start 2P',monospace`;ctx.textAlign='center';ctx.textBaseline='middle';
  for(const [col,tx] of icons){ctx.fillStyle=col;ctx.fillRect(ix,top,TS*.24,TS*.24);ctx.fillStyle=INK;ctx.fillText(tx,ix+TS*.12,top+TS*.13);ix+=TS*.26}
- if(u.instinct){const bx=cx+TS*.32,byy=top+TS*.1+Math.sin(now/120)*2;ctx.fillStyle='#ffd23a';ctx.beginPath();ctx.arc(bx,byy,TS*.15,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=INK;ctx.fillText('!',bx,byy+1)}
  if(cur){ctx.fillStyle='#ffd23a';const ty=top-TS*.05+Math.sin(now/150)*3;ctx.beginPath();ctx.moveTo(cx-7,ty-9);ctx.lineTo(cx+7,ty-9);ctx.lineTo(cx,ty);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.stroke()}
  ctx.textBaseline='alphabetic';
  if(B.goal)goalHeld(u,cx,top,now)}
@@ -3791,7 +3787,7 @@ function greenLook(L){if(!L||!L.img)return L;const im=L.img;if(!im._green){const
 async function raiseCorpse(c,side,by){const i=B.corpses.indexOf(c);if(i<0||c.eaten||c.boss)return null;B.corpses.splice(i,1);
  const q=unitAt(c.x,c.y)?nearestFree(c.x,c.y):{x:c.x,y:c.y},w=mkUnit(c.sp,side,q.x,q.y);
  if(c.g&&GENES[c.sp]&&!w.lad){w.g=c.g;w.t=traits(c.g)}w.look=greenLook(c.look||w.look);
- w.s.hp=Math.max(1,Math.ceil(w.s.hp/2));w.hp=w.s.hp;w.raised=true;w.worm=true;w.auto=true;w.instinct=null;w.xm=[];w.sm=null;w.cls=null;w.by=by;w.face=side==='p'?1:-1;
+ w.s.hp=Math.max(1,Math.ceil(w.s.hp/2));w.hp=w.s.hp;w.raised=true;w.worm=true;w.auto=true;w.xm=[];w.sm=null;w.cls=null;w.by=by;w.face=side==='p'?1:-1;
  w.name=c.own?c.own+' (raised)':'Raised '+TR(w).wild.replace(/^(Wild|The) /,'').toLowerCase();
  B.units.push(w);burst(q.x,q.y,['#4fa04a','#9bd34e','#173d33','#fff3d8'],22,4,-.06);ftext(q.x,q.y-.5,'GET UP','#9bd34e',TS*.36);await wait(260);return w}
 /* Necromancer minions: raised bodies and vermin. Two at once per Necromancer; they act on their own and leave no body. */
@@ -3799,7 +3795,7 @@ const minionsOf=u=>B.units.filter(o=>!o.dead&&o.by===u&&(o.minion||o.raised)),mi
 function vermin(u,kind){const q=nearestFree(u.x,u.y),w=mkUnit('rat',u.side,q.x,q.y),roach=kind==='Roach';
  w.vermin=kind;w.look=lookOf(w);w.name=roach?'Cockroach':'Dead mouse';w.t=Object.assign({},w.t,{n:w.name,wild:w.name,bite:'Bite',size:1,perks:new Set(),moves:[],tmove:null});
  w.s=roach?{hp:1,atk:1,def:0,spd:7,mov:4,luck:0}:{hp:3+(B.plusU?1:0),atk:2,def:0,spd:6,mov:4,luck:0};w.hp=w.s.hp;w.roach=roach;
- w.minion=true;w.worm=true;w.auto=true;w.instinct=null;w.xm=null;w.sm=null;w.cls=null;w.quirks=[];w.flags={};w.by=u;w.face=u.face;
+ w.minion=true;w.worm=true;w.auto=true;w.xm=null;w.sm=null;w.cls=null;w.quirks=[];w.flags={};w.by=u;w.face=u.face;
  B.units.push(w);burst(q.x,q.y,['#4fa04a','#9bd34e','#173d33'],12,3,-.05);ftext(q.x,q.y-.3,roach?'SKITTER':'SQUEAK','#9bd34e',TS*.28);return w}
 async function minionGo(m){const f=()=>foes(m).filter(o=>man(o,m)===1).sort((a,b)=>a.hp-b.hp);if(!foes(m).length)return;if(!f().length&&!m.st.rooted)await moveToward(m,foes(m));if(!m.dead&&f().length)await strike(m,f()[0])}
 function lineBlocked(a,b){let x=a.x,y=a.y;const dx=Math.abs(b.x-x),dy=Math.abs(b.y-y),sx=x<b.x?1:-1,sy=y<b.y?1:-1;let err=dx-dy;
@@ -3843,8 +3839,8 @@ async function kill(t,src){
  if(!TR(t).boss&&B.units.some(o=>!o.dead&&o.flags.fungal&&o.side!==t.side&&man(o,t)<=FUNGAL_REACH)){const q=tile(t.x,t.y);if(q){q.shroom=true;ftext(t.x,t.y-.5,'sprout','#f2b8c8',TS*.26)}}
  for(const o of B.units){if(!o.dead&&perk(o,'scav')&&o!==t&&man(o,t)<=3&&o.scav<3){o.scav++;ftext(o.x,o.y,'+1 ATK','#ff9a3a',TS*.26)}}
  if(t.flags.blessing&&t.a){B.sulk=(B.sulk||0)+1;sayRaw(CAT,'My favourite. MY FAVOURITE. You are all dead to me.');B.log='Onyx is sulking. The whole squad gets -1 Attack.'}
- if(t.side!=='p'&&src&&src.flags.stockholm&&!src.stock&&!TR(t).boss){src.stock=true;if(!t.raised&&!t.minion)B.corpses.pop();const w=mkUnit(t.sp,'p',t.x,t.y);w.g=t.g;w.t=t.t;w.look=t.look;w.s=Object.assign({},t.s);w.hp=1;w.name=t.name+' (confused)';w.auto=true;w.worm=true;w.instinct=null;B.units.push(w);ftext(t.x,t.y-.4,'loves you now','#f2b8c8',TS*.3);B.log=`${t.name} gets back up and decides ${src.name} was right all along.`;await wait(300)}
- if(t.flags.tapeworm&&t.a){const w=mkUnit('rat','p',t.x,t.y);w.name=t.name+"'s tapeworm";w.auto=true;w.worm=true;w.pet='worm';w.look=lookOf(w);w.t=Object.assign({},w.t,{n:'Tapeworm'});w.s={hp:4,atk:3,def:0,spd:7,mov:3,luck:2};w.hp=4;w.instinct=null;B.units.push(w);ftext(t.x,t.y-.4,'WORM!','#f2b8c8',TS*.4);B.log=`${t.name} is down. The tapeworm crawls out, furious.`;await wait(300)}
+ if(t.side!=='p'&&src&&src.flags.stockholm&&!src.stock&&!TR(t).boss){src.stock=true;if(!t.raised&&!t.minion)B.corpses.pop();const w=mkUnit(t.sp,'p',t.x,t.y);w.g=t.g;w.t=t.t;w.look=t.look;w.s=Object.assign({},t.s);w.hp=1;w.name=t.name+' (confused)';w.auto=true;w.worm=true;B.units.push(w);ftext(t.x,t.y-.4,'loves you now','#f2b8c8',TS*.3);B.log=`${t.name} gets back up and decides ${src.name} was right all along.`;await wait(300)}
+ if(t.flags.tapeworm&&t.a){const w=mkUnit('rat','p',t.x,t.y);w.name=t.name+"'s tapeworm";w.auto=true;w.worm=true;w.pet='worm';w.look=lookOf(w);w.t=Object.assign({},w.t,{n:'Tapeworm'});w.s={hp:4,atk:3,def:0,spd:7,mov:3,luck:2};w.hp=4;B.units.push(w);ftext(t.x,t.y-.4,'WORM!','#f2b8c8',TS*.4);B.log=`${t.name} is down. The tapeworm crawls out, furious.`;await wait(300)}
  if(t.flags.boom){ftext(t.x,t.y,'KABOOM','#ff8a3a',TS*.5);B.shake=12;burst(t.x,t.y,['#ff8a3a','#ffd23a','#b02a2a'],30,6);if(t.side==='p')say('boom',{n:t.name},true);for(const o of B.units.filter(o=>!o.dead&&Math.abs(o.x-t.x)<=1&&Math.abs(o.y-t.y)<=1))await hurt(o,4,null)}
  await wait(200)}
 async function heal(u,n,label){if(u.flags.stuffed&&!label){ftext(u.x,u.y-.3,'sawdust','#e0c080',TS*.22);return}if(B&&B.plusU)n+=1;if(u.flags.worms)n=Math.ceil(n/2);const h=Math.min(n,u.s.hp-u.hp);if(h<=0)return;u.hp+=h;if(performance.now()-ateAt>300)score.effect('heal',{gain:h>2?.8:.4});ftext(u.x,u.y,'+'+h,'#7dff8a');burst(u.x,u.y,['#7dff8a','#c8ffd0'],8,1.5,-.05)}
@@ -4181,7 +4177,7 @@ async function doAbility0(u,ab,tg){
   case'grandad':{setClip(u,3);const x=tg.x,y=tg.y;if(tg.c){const i=B.corpses.indexOf(tg.c);if(i>=0)B.corpses.splice(i,1)}else if(tg.u){tg.u.roach=false;tg.u.hp=0;await kill(tg.u,null)}
    burst(x,y,['#4fa04a','#9bd34e','#b02a2a','#f2e6d6'],34,5);B.shake=Math.max(B.shake,8);ftext(x,y-.4,'POP','#9bd34e',TS*.44);B.log=`${n} pops ${tg.c?'the body':'a minion'}. Everything beside it takes 3.`;
    for(const o of B.units.filter(o=>!o.dead&&Math.abs(o.x-x)+Math.abs(o.y-y)===1))await hurt(o,3,u);break}
-  case'lads':{u.ladsUsed=true;setClip(u,3);ftext(u.x,u.y-.4,'LADS!','#ffd23a',TS*.34);for(let i=0;i<(u.flags.whistle?2:1);i++){const q=nearestFree(u.x,u.y),w=mkUnit('rat',u.side,q.x,q.y);w.name='One of the lads';w.auto=true;w.worm=true;w.instinct=null;w.s=Object.assign({},w.s,{hp:3+(B.plusU?1:0)});w.hp=w.s.hp;B.units.push(w);ftext(q.x,q.y,'!','#ffd23a',TS*.4)}B.log=u.flags.whistle?`${n} blows the dog whistle. Two of the lads turn up.`:`${n} whistles. One of the lads turns up.`;await wait(300);break}
+  case'lads':{u.ladsUsed=true;setClip(u,3);ftext(u.x,u.y-.4,'LADS!','#ffd23a',TS*.34);for(let i=0;i<(u.flags.whistle?2:1);i++){const q=nearestFree(u.x,u.y),w=mkUnit('rat',u.side,q.x,q.y);w.name='One of the lads';w.auto=true;w.worm=true;w.s=Object.assign({},w.s,{hp:3+(B.plusU?1:0)});w.hp=w.s.hp;B.units.push(w);ftext(q.x,q.y,'!','#ffd23a',TS*.4)}B.log=u.flags.whistle?`${n} blows the dog whistle. Two of the lads turn up.`:`${n} whistles. One of the lads turns up.`;await wait(300);break}
   case'pileon':{const t=tg.u,k=B.units.filter(o=>!o.dead&&o.side===u.side&&o!==u&&man(o,t)===1).length;if(k)ftext(u.x,u.y-.4,'pile on +'+k,'#ffd23a',TS*.26);await strike(u,t,{plus:k});B.log=`${n} piles on ${t.name}${k?' with '+k+' of its mates watching':''}.`;break}
   case'forgary':{const t=tg.u;ftext(u.x,u.y-.4,'FOR GARY','#ffd23a',TS*.32);await strike(u,t,{mult:2});B.log=`${n} hits ${t.name} for the fallen. Nobody here was called Gary.`;break}
   case'rally':{setClip(u,3);ftext(u.x,u.y-.4,'RALLY','#ffd23a',TS*.34);for(const o of friends(u).filter(o=>o!==u&&!o.flags.poo&&man(o,u)<=2)){o.st.rally=1;ftext(o.x,o.y-.3,'+1','#7dff8a',TS*.28)}B.log=`${n} gives a speech. It is mostly swearing, but it works.`;await wait(300);break}
@@ -4237,20 +4233,6 @@ async function fetchThrow(u,t,dest){
  else if(dt.t==='B'){await hurt(t,3,u);await tipBBQ(dest.x,dest.y);if(!t.dead){const s=nearestFree(dest.x,dest.y);t.x=s.x;t.y=s.y}}
  else{ftext(dest.x,dest.y,'THUD','#fff',TS*.3);B.shake=4;await hurt(t,2,u);if(!t.dead)await arrive(t)}
  u.cd.fetch=AB.fetch.cd;B.log=`${u.name} fetches ${t.name} and flings it.`}
-
-/* ---------------- instincts ---------------- */
-const INST={chase:'will chase the nearest small animal',knock:'will shove the nearest enemy',food:'will run for food',shiny:'will fly at something shiny'};
-function instinctPossible(u){const k=TR(u).inst;if(k==='chase'||k==='knock')return foes(u).length>0;if(k==='food')return !u.flags.cone&&B.corpses.some(c=>!c.eaten)||B.map.some(r=>r.some(t=>t.t==='b'&&!t.used));if(k==='shiny')return B.map.some(r=>r.some(t=>t.shiny));return false}
-function rollInstinct(u){if(u.dead||u.side!=='p'||!instinctPossible(u))return;let p=hasTech('eyes')?0:.13;if(u.hp<u.s.hp/2)p+=.15;if(u.quirks.includes('Twitchy'))p*=2;if(hasTech('stern'))p*=.5;if(Math.random()<p){u.instinct=TR(u).inst;ftext(u.x,u.y,'!','#ffd23a',TS*.5)}}
-async function runInstinct(u){const k=u.instinct;u.instinct=null;if(!instinctPossible(u))return false;
- ftext(u.x,u.y,'INSTINCT','#ffd23a',TS*.3);say('instinct',{n:u.name});await wait(350);let moved=false;
- if(k==='chase'){const en=foes(u);const small=en.filter(o=>TR(o).size<=2);const pool=small.length?small:en;pool.sort((a,b)=>man(a,u)-man(b,u));const t=pool[0];moved=await moveToward(u,[t],1);if(!u.dead&&man(u,t)===1&&!t.dead){await strike(u,t);B.log=`${u.name} chased ${t.name} on instinct and bit it.`}else B.log=`${u.name} chased after ${t.name} on instinct.`}
- else if(k==='knock'){const en=foes(u).sort((a,b)=>man(a,u)-man(b,u));const t=en[0];moved=await moveToward(u,[t]);if(!u.dead&&!t.dead&&man(u,t)===1){await lunge(u,t);ftext(t.x,t.y,'shove','#fff',TS*.26);await push(t,t.x-u.x,t.y-u.y,u);B.log=`${u.name} knocked ${t.name} over on instinct.`}else B.log=`${u.name} stalked toward ${t.name} on instinct.`}
- else if(k==='food'){const cs=u.flags.cone?[]:B.corpses.filter(c=>!c.eaten);const bins=[];B.map.forEach((r,y)=>r.forEach((t,x)=>{if(t.t==='b'&&!t.used)bins.push({x,y,bin:true})}));const all=[...cs,...bins].sort((a,b)=>man(a,u)-man(b,u));const t=all[0];
-  const cells=t.bin?adj(t).filter(p=>standable(p.x,p.y)):[t,...adj(t).filter(p=>standable(p.x,p.y))];moved=await moveToward(u,cells,1);
-  if(!u.dead&&man(u,t)<=1){if(t.bin){tile(t.x,t.y).used=true;ftext(t.x,t.y,'rummage','#c8e07a',TS*.28);await heal(u,3);B.log=`${u.name} dived into a bin on instinct. Heals 3.`}else{t.eaten=true;RUN.eaten++;RUN.gm+=eatPay();header();ftext(t.x,t.y,'CHOMP','#ff5a5a',TS*.4);burst(t.x,t.y,['#b02a2a','#d63c3c'],20,3);await heal(u,u.flags.stomach?u.s.hp:Math.ceil(u.s.hp/2));B.log=`${u.name} ate a corpse on instinct.`}}else B.log=`${u.name} ran for food on instinct.`}
- else if(k==='shiny'){const sh=[];B.map.forEach((r,y)=>r.forEach((t,x)=>{if(t.shiny&&!unitAt(x,y))sh.push({x,y})}));if(sh.length){moved=await moveToward(u,sh,2);B.log=`${u.name} flew at something shiny on instinct.`}}
- return moved}
 
 /* ---------------- special fights ----------------
    B.goal is the kind (see GOALS) and B.G its state. ok = every floor tile that can be walked to from where the squad starts. */
@@ -4409,7 +4391,6 @@ async function battleLoop(){
   if(B.qi>=B.queue.length){await newRound();if(checkEnd())break;continue}
   const u=B.queue[B.qi++];if(u.dead)continue;
   if(B.goal==='bomb'){await bombTick();if(checkEnd())break;if(u.dead)continue}
-  if(u.carry)u.instinct=null;
   B.cur=u;B.inspect=null;renderQueue();renderPanel();
   for(const k in u.cd)if(u.cd[k]>0)u.cd[k]--;
   u.brace=false;u.wall=false;u.taunting=false;u.hidden=false;u.bonusMov=null;u.npm=null;
@@ -4447,14 +4428,12 @@ async function battleLoop(){
   if(u.flags.heads&&Math.random()<1/6){ftext(u.x,u.y-.3,'arguing','#fff',TS*.3);B.log=`${u.name}'s heads are arguing. Nothing gets done.`;renderPanel();await wait(500);await spent();if(checkEnd())break;continue}
   if(u.flags.rabies&&Math.random()<.2){const v=B.units.filter(o=>!o.dead&&o!==u).sort((a,b)=>man(a,u)-man(b,u))[0];if(v){ftext(u.x,u.y-.3,'RABID','#ff5a5a',TS*.36);B.log=`${u.name} foams at the mouth and goes for ${v.name}.`;renderPanel();await wait(350);if(man(u,v)>1)await moveToward(u,adj(v).filter(q=>canEnd(q.x,q.y,u)));if(!u.dead&&!v.dead&&man(u,v)===1)await strike(u,v);await spent();if(checkEnd())break;u.st.slip=0;continue}}
   u.struck=false;
-  let preMoved=false;
-  if(u.instinct&&u.side==='p'){preMoved=await runInstinct(u);if(checkEnd())break;if(u.dead)continue}
-  if(u.side==='p'&&u.a&&u.a.feral&&Math.random()<(hasTech('leash')?.1:.25)){ftext(u.x,u.y,'FERAL','#ff5a5a',TS*.4);B.log=`${u.name} is feral and ignores you.`;renderPanel();await wait(500);if(!preMoved&&instinctPossible(u)){u.instinct=TR(u).inst;await runInstinct(u)}}
-  else if(u.side==='p'&&!u.auto){if(wolfOn(u)){ftext(u.x,u.y-.5,'WEREWOLF','#c2bbe2',TS*.34);B.log=`${u.name} is a werewolf this round. +3 Attack and +1 Move, but only its basic attack.`}await playerTurn(u,preMoved)}else await aiTurn(u);
+  if(u.side==='p'&&u.a&&u.a.feral&&Math.random()<(hasTech('leash')?.1:.25)){ftext(u.x,u.y,'FERAL','#ff5a5a',TS*.4);B.log=`${u.name} is feral and ignores you.`;renderPanel();await wait(500)}
+  else if(u.side==='p'&&!u.auto){if(wolfOn(u)){ftext(u.x,u.y-.5,'WEREWOLF','#c2bbe2',TS*.34);B.log=`${u.name} is a werewolf this round. +3 Attack and +1 Move, but only its basic attack.`}await playerTurn(u)}else await aiTurn(u);
   if(!u.dead&&u.lastTurn===2){u.lastTurn=0;u.hp=0;ftext(u.x,u.y-.5,'DONE NOW','#9bd34e',TS*.28);await kill(u,null);if(checkEnd())break;continue}
   if(!u.dead&&u.flags.brpubes&&u.startAt&&(u.startAt[0]!==u.x||u.startAt[1]!==u.y)){const q=tile(u.startAt[0],u.startAt[1]);if(q&&q.t==='g'&&!q.bramble&&!q.trap&&!(q.fire>0)){q.bramble=true;q.ownBr=true}}
   if(!u.dead&&u.flags.retract&&!u.struck){u.shell=true;u.weakNext=true;ftext(u.x,u.y-.4,'retracted','#9bd34e',TS*.26)}
-  if(!u.dead){if(u.st.hiss)u.st.hiss--;if(u.st.stink)u.st.stink--;if(u.st.splat)u.st.splat--;if(u.st.pep)u.st.pep--;for(const k of['knee','door','roid','juju','bones','rally','spiky','burn'])if(u.st[k])u.st[k]--;u.hitsTaken=0;u.taunt=null;u.st.rooted=u.st.rooted>1?1:0;if([[1,0],[-1,0],[0,1],[0,-1]].some(([j,k])=>actOf(tile(u.x+j,u.y+k))==='fountain')&&(u.hp<u.s.hp||u.st.poison)){u.st.poison=0;ftext(u.x,u.y-.3,'refreshed','#8cc6ea',TS*.26);await heal(u,1)}u.st.slip=0;if(u.flags.squits){const q=tile(u.x,u.y);if(q&&standable(u.x,u.y))q.slick=true}if(u.side==='p'&&!u.auto)rollInstinct(u)}
+  if(!u.dead){if(u.st.hiss)u.st.hiss--;if(u.st.stink)u.st.stink--;if(u.st.splat)u.st.splat--;if(u.st.pep)u.st.pep--;for(const k of['knee','door','roid','juju','bones','rally','spiky','burn'])if(u.st[k])u.st[k]--;u.hitsTaken=0;u.taunt=null;u.st.rooted=u.st.rooted>1?1:0;if([[1,0],[-1,0],[0,1],[0,-1]].some(([j,k])=>actOf(tile(u.x+j,u.y+k))==='fountain')&&(u.hp<u.s.hp||u.st.poison)){u.st.poison=0;ftext(u.x,u.y-.3,'refreshed','#8cc6ea',TS*.26);await heal(u,1)}u.st.slip=0;if(u.flags.squits){const q=tile(u.x,u.y);if(q&&standable(u.x,u.y))q.slick=true}}
   if(checkEnd())break;
  }
  B.cur=null;B.turn=null;renderPanel();await wait(700);finishBattle()}
@@ -4631,7 +4610,7 @@ function finishBattle(){
  const battle=B;
  setTimeout(()=>{if(B===battle&&$('#panel'))window.showBattleSpoils(victoryData,()=>levelUps(()=>rewardScreen()))},1400)}
 
-function playerTurn(u,preMoved){return new Promise(res=>{B.turn={u,moved:preMoved,acted:false,mode:'idle',ab:null,targets:[],prev:null,busy:false,res};B.turn.reach=u.st.rooted?new Map():reach(u,movOf(u));renderPanel()})}
+function playerTurn(u){return new Promise(res=>{B.turn={u,moved:false,acted:false,mode:'idle',ab:null,targets:[],prev:null,busy:false,res};B.turn.reach=u.st.rooted?new Map():reach(u,movOf(u));renderPanel()})}
 function endPlayerTurn(){const T=B.turn;if(!T)return;T.u.went=true;B.turn=null;renderPanel();T.res()}
 function afterStep(){const T=B.turn;if(!T)return;checkEnd();if(B.over||T.u.dead||(T.moved&&T.acted)){endPlayerTurn();return}T.mode='idle';T.ab=null;T.targets=[];T.reach=(!T.moved&&!T.u.st.rooted)?reach(T.u,movOf(T.u)):null;renderPanel()}
 /* board input: drag to look around, pinch or the +/- buttons to zoom, tap to act */
@@ -4742,7 +4721,7 @@ function renderPanel(){
   const full=`<canvas width="48" height="48"></canvas><div style="flex:1"><div class="nm">${esc(u.name)}${sx} <span class="sub">${u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'orange gang':'red gang'):'enemy'}${B.inspect?' (inspecting)':''}</span></div><div class="sub">${TR(u).n}${u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':''}${u.a?' · Lv '+alv(u.a):''}${u.quirks.length?' · '+u.quirks.join(', '):''}${u.a&&u.a.muts.length?' · '+u.a.muts.map(m=>MUT.find(x=>x.id===m).n).join(', '):''}</div>
   <div class="sub">HP ${Math.max(0,u.hp)}/${u.s.hp} · ATK ${atkOf(u)} DEF ${defOf(u)} SPD ${u.s.spd} MOV ${movOf(u)} LCK ${u.s.luck}${st.length?' · <span class="warn">'+st.join(', ')+'</span>':''}</div>
   <div class="sub">${[...TR(u).perks].map(p=>PERK[p].split(':')[0]).join(', ')}</div>${u.xm?`<div class="sub">Moves: ${B.units.some(o=>!o.dead&&o.side==='p'&&qk(o,'Nosy'))?esc([...movesOf(u),...u.xm].map(m=>AB[m]?AB[m].n:m).join(', ')):'unknown. A Nosy animal would find out.'}</div>`:''}
-  ${u.instinct?`<div class="sub warn">Instinct next turn: ${INST[u.instinct]}</div>`:''}<div class="hp"><i style="width:${Math.max(0,u.hp)/u.s.hp*100}%;background:${u.side==='p'?'#4caf50':'#e0533f'}"></i></div></div>`;
+  <div class="hp"><i style="width:${Math.max(0,u.hp)/u.s.hp*100}%;background:${u.side==='p'?'#4caf50':'#e0533f'}"></i></div></div>`;
   const pips=Math.max(0,u.hp)/u.s.hp*10,low=u.hp/u.s.hp<.3;
   uc.innerHTML=`<canvas width="48" height="48" class="port"></canvas><div class="nm">${esc(u.name)}</div><div class="cl">${st.length?'<span class="warn">'+esc(st.join(', '))+'</span>':(u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'Orange gang ':'Red gang '):'Enemy ')+esc(TR(u).n)+(u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':'')}</div>
   <div class="pips">${Array.from({length:10},(_,j)=>`<i><b style="width:${Math.round(Math.max(0,Math.min(1,pips-j))*100)}%;background:${u.side==='r'?'#ef843e':u.side!=='p'?'#ea5058':low?'#ef843e':'#9bd34e'}"></b></i>`).join('')}</div><div class="hpt">HP ${Math.max(0,u.hp)}/${u.s.hp} <span style="color:#9bd34e">INFO</span></div>`;
