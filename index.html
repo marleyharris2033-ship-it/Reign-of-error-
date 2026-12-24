@@ -405,7 +405,7 @@ const BODY=[
  {sp:'adder',n:'Adder',wild:'Wild adder',g:'Reptile',size:1,hp:7,def:2,perk:'venom',aff:'stalker',inst:'chase'},
  {sp:'deer',n:'Red deer',wild:'Wild stag',g:'Mammal',size:3,hp:13,def:3,aff:'brawler',inst:'food'},
  {sp:'owl',n:'Eagle owl',wild:'Wild eagle owl',g:'Bird',size:2,hp:10,def:2,perk:'hunter',aff:'stalker',inst:'chase'}];
-const HEAD=[{n:'Terrier head',move:'fetch',pred:true,bite:'Bite'},{n:'Rat head',move:'gnaw',bite:'Nibble'},{n:'Tabby head',move:'hiss',pred:true,bite:'Scratch'},{n:'Pigeon head',move:null,bite:'Peck'},{n:'Raccoon head',move:'mug',bite:'Grab'},{n:'Goose head',move:'honk',bite:'Beak'},{n:'Newt head',move:'spit',bite:'Lick'},{n:'Fox head',move:'lunge',pred:true,bite:'Bite'},{n:'Mole head',move:'gnaw',bite:'Nip'},{n:'Bat head',move:'hiss',pred:true,bite:'Fangs'},{n:'Toad head',move:'spit',bite:'Lick'},{n:'Terrapin head',move:'gnaw',pred:true,bite:'Snap'},{n:'Badger head',move:'maul',pred:true,bite:'Bite'},{n:'Adder head',move:'adderstrike',pred:true,bite:'Fangs'},{n:'Stag head',move:'charge',bite:'Butt'},{n:'Eagle owl head',move:'swoop',pred:true,bite:'Beak'}];
+const HEAD=[{n:'Terrier head',move:'fetch',pred:true,bite:'Bite'},{n:'Rat head',move:'gnaw',bite:'Nibble'},{n:'Tabby head',move:'hiss',pred:true,bite:'Scratch'},{n:'Pigeon head',move:null,bite:'Peck'},{n:'Raccoon head',move:'mug',bite:'Grab'},{n:'Goose head',move:'honk',bite:'Beak'},{n:'Newt head',move:'spit',bite:'Lick'},{n:'Fox head',move:'lunge',pred:true,bite:'Bite'},{n:'Mole head',move:'gnaw',bite:'Nip'},{n:'Bat head',move:'hiss',pred:true,bite:'Fangs'},{n:'Toad head',move:'spit',bite:'Lick'},{n:'Terrapin head',move:'gnaw',pred:true,bite:'Snap'},{n:'Badger head',move:'maul',pred:true,bite:'Bite'},{n:'Adder head',move:'adderstrike',pred:true,bite:'Fangs'},{n:'Stag head',move:'stagcharge',bite:'Butt'},{n:'Eagle owl head',move:'swoop',pred:true,bite:'Beak'}];
 const ARM=[{n:'Paws',atk:6},{n:'Pink claws',atk:3},{n:'Wings',atk:2,perk:'fly'},{n:'Mittens',atk:6},{n:'Talons',atk:3},{n:'Graspers',atk:4,perk:'pick'},{n:'Goose wings',atk:5,perk:'buffet'},{n:'Splayed arms',atk:3},{n:'Black socks',atk:6},{n:'Shovels',atk:5},{n:'Membrane wings',atk:2,perk:'fly'},{n:'Finger pads',atk:3},{n:'Flippers',atk:4},{n:'Badger claws',atk:6},{n:'Fore coil',atk:4},{n:'Fore hooves',atk:6},{n:'Barred wings',atk:6,perk:'fly'}];
 const LEG=[{n:'Paws',mov:3,spd:6},{n:'Pink feet',mov:3,spd:7,perk:'squeeze'},{n:'Talons',mov:4,spd:8},{n:'Socks',mov:3,spd:8},{n:'Dark boots',mov:3,spd:6},{n:'Webbed feet',mov:3,spd:5,perk:'swim'},{n:'Splayed legs',mov:3,spd:6,perk:'swim'},{n:'Black socks',mov:4,spd:7},{n:'Diggers',mov:3,spd:5},{n:'Hooks',mov:4,spd:8},{n:'Haunches',mov:4,spd:6,perk:'swim'},{n:'Scutes',mov:2,spd:4,perk:'swim'},{n:'Earth paws',mov:3,spd:4},{n:'Rear coil',mov:3,spd:9},{n:'Hooves',mov:5,spd:7},{n:'Owl talons',mov:4,spd:7}];
 const TAIL=[{n:'Brush tail',perk:'loyal'},{n:'Pink curl',perk:'scav'},{n:'Bob tail',perk:'loyal'},{n:'Bent tail',perk:'balance'},{n:'Fan tail',move:'payload'},{n:'Ring tail',perk:'slippery'},{n:'Goose plume',perk:'unbothered'},{n:'Paddle tail',perk:'regrow'},{n:'White brush',perk:'feint'},{n:'Nub',perk:'scav'},{n:'Spade tail',perk:'slippery'},{n:'No tail',perk:'regrow'},{n:'Spike tail',perk:'balance'},{n:'Bristle tail'},{n:'Viper tip'},{n:'White flag'},{n:'Fan feathers'}];
@@ -467,8 +467,8 @@ const CL={
  slinger:{n:'Slinger',role:'Ranged',col:'#2f7fc2',tw:{atk:1,luck:2,hp:-1},abs:['lob'],key:'luck',blurb:'Throws rubbish from up to 4 tiles away, every turn.'},
  stalker:{n:'Stalker',role:'Fast assassin',col:'#8a4fc8',tw:{spd:2,mov:1,luck:1},abs:['pounce'],key:'spd',blurb:'Acts first, gets anywhere, and pounces for big damage.'},
  quack:{n:'Witch Doctor',role:'Healer, buffs and debuffs',col:'#2f9e5a',tw:{hp:2,def:1,luck:1},abs:['regurg','shriek'],key:'def',blurb:'Heals and pumps up allies, stuns and weakens enemies.'},
- /* Class 5 (Marley 2026-12-20: "introduce the tank in here with the terrapin"). Unlocked the first time one is met; see clsKeys. Numbers and the Bodyguard rule are PROVISIONAL. */
- bouncer:{n:'Bouncer',role:'Tank',col:'#736985',tw:{hp:4,def:2,spd:-1},abs:['shield','nottonight'],key:'def',locked:true,blurb:'Bodyguard: allies standing next to a Bouncer take 1 less damage from every hit.'},
+ /* Class 5 (Marley 2026-12-20: "introduce the tank in here with the terrapin"), called Bouncer until Marley renamed it Tank 2026-12-24; the key stays 'bouncer' so saves keep working. Unlocked the first time one is met; see clsKeys. Numbers and the Bodyguard rule are PROVISIONAL. */
+ bouncer:{n:'Tank',role:'Takes the hits',col:'#736985',tw:{hp:4,def:2,spd:-1},abs:['shield','nottonight'],key:'def',locked:true,blurb:'Bodyguard: allies standing next to a Tank take 1 less damage from every hit.'},
  /* Class 6 (Marley 2026-12-22 10:12: "I want the class to actually be necromancer, and to be able to re animate dead bodies.. including spawning your own minions and doing a light health siphon attack"; design approved 10:19 "Yes, all of it"). Met through wild deer in The Black Forest. Cooldowns not in the plan are Claude's. */
  necro:{n:'Necromancer',role:'Summoner',col:'#9bd34e',tw:{hp:1,luck:2,atk:-1},abs:['siphon','getup','deadmouse'],key:'luck',locked:true,blurb:'Never Alone: starts every fight with a dead mouse beside it. Up to two minions at once.'},
 };
@@ -504,7 +504,7 @@ const AB={
  adderstrike:{n:'Strike',cd:2,d:'Bites an enemy up to 2 tiles away and poisons it for 2 turns.'},
  trouserleg:{n:'Trouser Leg',cd:2,d:'Slithers up an enemy next to it for three-quarters damage and swaps places with it.'},
  sloughoff:{n:'Slough Off',cd:3,d:'Sheds its skin. Heals 3 and cures poison and bleeding.'},
- charge:{n:'Charge',cd:3,d:'Runs up to 4 tiles in a straight line, hits for 1.25x damage and shoves the target 1 tile.'},
+ stagcharge:{n:'Charge',cd:3,d:'Runs up to 4 tiles in a straight line, hits for 1.25x damage and shoves the target 1 tile.'},
  headlights:{n:'Headlights',cd:3,d:'Stares at an enemy within 3 tiles. Neither of them can move next turn.'},
  backkick:{n:'Back Kick',cd:2,d:'Three-quarters damage to an enemy next to it, and the target flies 3 tiles.'},
  swoop:{n:'Swoop',cd:2,d:'Hits an enemy up to 4 tiles away, then lands back where it started.'},
@@ -3620,7 +3620,7 @@ const SHOUT={SPLAT:'splat',SLIME:'splat',POP:'splat',CHUNK:'splat',SPLURT:'splat
  HURK:'burp',HHHURK:'burp',BLEURGH:'burp',SPLOOSH:'splash',SPLOSH:'splash',FLUSH:'splash',GLUG:'splash',FWOOSH:'boom',KABOOM:'boom',BANG:'boom',WHOOMPH:'fire',
  BONK:'bonk',CRUNCH:'bonk',DONK:'bonk',thunk:'bonk',SMASH:'smash',CRACK:'smash',CRASH:'smash',TIMBER:'smash',CLANG:'trap',clang:'trap',DONG:'trap',STOMP:'hit',FLOP:'hit',THUD:'hit',
  HSSSS:'lizard',HSSSSS:'lizard',HONK:'bird',SKREEE:'bird','TWIT TWOO':'bird',SCREEEAM:'dog',SQUEEE:'rat',SQUEAK:'rat',SCREECH:'rat',CROAK:'frog'};
-const BLUNT=new Set(['headbutt','backkick','knockoff','binlid','suplex','windmill','kneecap','nutshot','bellybump','wingslap','flockoff','siton','nottonight','charge','lastorders','brick','headshot','bottles']);
+const BLUNT=new Set(['headbutt','backkick','knockoff','binlid','suplex','windmill','kneecap','nutshot','bellybump','wingslap','flockoff','siton','nottonight','charge','stagcharge','lastorders','brick','headshot','bottles']);
 const CRY={cat:'cat',landlord:'cat',rat:'rat',keith:'rat',mole:'rat',bat:'rat',pigeon:'bird',goose:'bird',owl:'bird',baron:'bird',newt:'frog',toad:'frog',terrapin:'lizard',adder:'lizard'};   // every other mammal yelps like a dog
 let shoutAt=0,ateAt=0;   // eating has its own noise, so its healing is quiet
 function impactOf(a,o){const ab=B.actU===a?B.actAb:null;if(BLUNT.has(ab))return'hit';if(o.ranged&&a.sp!=='baron')return'splat';return !ab&&(o.ranged||/Swat|Slap|Butt|Grab|Tusk/.test(TR(a).bite))?'hit':'bite'}
@@ -4043,14 +4043,14 @@ const SPX={
  adderstrike:{tg:'rng',r:2,mult:1,ranged:1,noproj:1,st:{poison:2},txt:'STRIKE',log:(n,t)=>`${n} strikes ${t} from further away than looks fair.`},
  trouserleg:{tg:'adj',mult:.75,swap:1,txt:'TROUSER LEG',log:(n,t)=>`${n} goes up ${t}'s leg and comes out the other side.`},
  sloughoff:{tg:'self',heal:3,cure:1,txt:'SLOUGH',log:n=>`${n} steps out of its old skin. Good as new.`},
- charge:{tg:'line',r:4,mult:1.25,push:1,dash:1,txt:'CHARGE',log:(n,t)=>`${n} charges ${t}, antlers first.`},
+ stagcharge:{tg:'line',r:4,mult:1.25,push:1,dash:1,txt:'CHARGE',log:(n,t)=>`${n} charges ${t}, antlers first.`},
  headlights:{tg:'rng',r:3,root:1,nodmg:1,selfRoot:1,col:'#ffe593',txt:'HEADLIGHTS',log:(n,t)=>`${n} and ${t} stare at each other. Neither can look away.`},
  backkick:{tg:'adj',mult:.75,push:3,txt:'BACK KICK',log:(n,t)=>`${n} kicks ${t} into next week.`},
  swoop:{tg:'rng',r:4,mult:1,ranged:1,noproj:1,swoop:1,txt:'SWOOP',log:(n,t)=>`${n} swoops on ${t} and is back before it lands.`},
  carryoff:{tg:'adj',small:1,carry:3,flat:3,txt:'CARRY OFF',log:(n,t)=>`${n} carries ${t} off and drops it from a height.`},
  twittwoo:{tg:'rng',r:4,nodmg:1,st:{mark:1},col:'#ffb632',txt:'TWIT TWOO',log:(n,t)=>`${n} points out ${t}. Everyone looks.`}};
 /* Each head's pool of three: the classic move and two more. A new animal rolls one (Marley 2026-12-21); `a.sm` holds it. Animals from before keep the classic move. Enemies always use the classic one. */
-const SPOOL=[['fetch','goodboy','hump'],['gnaw','plague','squeal'],['hiss','knockoff','ninelives'],[null,'wingslap','flockoff'],['mug','bindive','trash'],['honk','necksnap','hissyfit'],['spit','slime','regrowth'],['lunge','foxscream','snatch'],['gnaw','digunder','dirtkick'],['hiss','drain','screech'],['spit','croak','sweat'],['gnaw','shellup','snap'],['maul','dirtyprotest','setttrap'],['adderstrike','trouserleg','sloughoff'],['charge','headlights','backkick'],['swoop','carryoff','twittwoo']];
+const SPOOL=[['fetch','goodboy','hump'],['gnaw','plague','squeal'],['hiss','knockoff','ninelives'],[null,'wingslap','flockoff'],['mug','bindive','trash'],['honk','necksnap','hissyfit'],['spit','slime','regrowth'],['lunge','foxscream','snatch'],['gnaw','digunder','dirtkick'],['hiss','drain','screech'],['spit','croak','sweat'],['gnaw','shellup','snap'],['maul','dirtyprotest','setttrap'],['adderstrike','trouserleg','sloughoff'],['stagcharge','headlights','backkick'],['swoop','carryoff','twittwoo']];
 const rollSM=g=>pick(SPOOL[g[5]]||[null]);
 /* the part moves an animal or unit has: its rolled head move (or the classic one) and its tail move */
 /* Enemy moves (Marley 2026-12-21: "they should be able to have every move in the game at random like we do, just not the + ones"): a wild enemy rolls its species move
@@ -4070,7 +4070,7 @@ function aiTarget(e,m,tg){if(tg[0].self)return tg[0];if(m==='getup')return tg[0]
  if(m==='setttrap'){const f=foes(e),d=q=>Math.min(...f.map(o=>man(o,q)));return tg.filter(t=>!t.u).sort((a,b)=>d(a)-d(b))[0]||null}
  if(m==='arson'||m==='digunder'){const f=foes(e),d=q=>Math.min(...f.map(o=>man(o,q))),b=tg.filter(t=>!t.u).sort((a,b)=>d(a)-d(b))[0];return b&&d(b)>=1&&d(b)<=d(e)-2?b:null}
  return null}
-function movesOf(x){const unit=x&&'side' in x&&'hp' in x,a=unit?x.a:x,t=TR(x);if(unit&&!a&&x.sm!==undefined)return [...new Set([x.sm,t.tmove].filter(Boolean))];if(!a||a.sm===undefined)return t.moves;return [...new Set([a.sm,t.tmove].filter(Boolean))]}
+function movesOf(x){const unit=x&&'side' in x&&'hp' in x,a=unit?x.a:x,t=TR(x);if(unit&&!a&&x.sm!==undefined)return [...new Set([x.sm,t.tmove].filter(Boolean))];if(!a||a.sm===undefined)return t.moves;return [...new Set([a.sm==='charge'?'stagcharge':a.sm,t.tmove].filter(Boolean))]}   // 'charge' is the Tank's; deer saved before 2026-12-24 hold the old id
 function spxTargets(u,X){const en=foes(u);
  if(X.once&&u.spxUsed&&u.spxUsed[X.id])return[];
  if(X.tg==='adj')return en.filter(o=>man(o,u)===1&&(!X.small||TR(o).size<=2&&!perk(o,'balance')&&!TR(o).boss)).map(o=>({x:o.x,y:o.y,u:o}));
