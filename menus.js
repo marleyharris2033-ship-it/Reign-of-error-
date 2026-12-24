@@ -637,7 +637,7 @@ function medPages(a,tab){
   if(t.pure===false){add('Hybrid');para('Parts spliced from more than one species.',soft)}
   const b=a.bonus||{},keys=Object.keys(b)
   if(keys.length){add((a.star||1)+' star genes');para(keys.map(k=>'+'+b[k]+' '+G.STATN[k]).join(', ')+'. Already counted in the stats.',soft)}
-  if(a.feral){add('Feral',danger);para('Sometimes ignores orders in battle.',soft)}
+  if(a.feral){add('Feral',danger);para('Sometimes attacks the closest animal, friend or foe.',soft)}
   if(L.length===at)para('None yet. Disappointingly normal.',soft,0)}
  if(tab===2){const worn=a.gear||[],slots=G.gearSlots(a),bx=G.BANK.gearBox||[]
   if(old)para('Retired. Its gear went back in the gear box.',soft,0)

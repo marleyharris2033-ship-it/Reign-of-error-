@@ -362,7 +362,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
-<script src="menus.js?v=bf2"></script>
+<script src="menus.js?v=fr1"></script>
 <script src="rest.js?v=1"></script>
 <script src="garden-console.js?v=sharp2"></script>
 <script>
@@ -1598,7 +1598,7 @@ function geneticsHTML(a){const t=TR(a);const b=a.bonus||{};
  (a.muts||[]).forEach(id=>{const m=MUT.find(x=>x.id===id);if(m)ab.push(`<b>${esc(m.n)}</b> (${m.bad?'bad mutation':'mutation'}): ${esc(m.d)}`)});
  if(t.pure===false)ab.push('<b>Hybrid</b>: body parts spliced from more than one species. See Parts for what each one does.');
  if(Object.keys(b).length)ab.push(`<b>${a.star} star genes</b>: ${Object.keys(b).map(k=>'+'+b[k]+' '+STATN[k]).join(', ')} (already counted in the stats).`);
- if(a.feral)ab.push('<b>Feral</b>: sometimes ignores orders in battle.');
+ if(a.feral)ab.push('<b>Feral</b>: sometimes ignores orders and attacks the closest animal, friend or foe.');
  const li=x=>`<div style="margin:3px 0">${x}</div>`;
  return `<div class="gen"><h3>Perks</h3>${perks.length?perks.map(p=>li(esc(p).replace(/^([^:]+):/,'<b>$1</b>:'))).join(''):li('None.')}
  <h3>Genetic abnormalities</h3>${ab.length?ab.map(li).join(''):li('None yet. Disappointingly normal.')}
@@ -1935,7 +1935,7 @@ const TUT={
  squad:[['#cards .card','Choose up to four animals for this run. Use the button on each card to put it in the squad or leave it at home.'],
   ['#cards .clsgrid','Every animal needs a class. Brawler is melee, Slinger is ranged, Stalker is a fast assassin and Witch Doctor heals, buffs and debuffs. A class boosts certain stats and adds its own moves. A ★ marks the class a species is naturally good at, worth one extra point.'],
   ['#cards details','Parts lists what each body part does. Heads, legs, tails and the rest each give stats or a move.'],
-  [null,'An animal can go on three runs in its life. After its first, every further run risks it turning feral, and a feral animal sometimes ignores orders. After its third run, or if it falls in battle, it retires to the garden.'],
+  [null,'An animal can go on three runs in its life. After its first, every further run risks it turning feral, and a feral animal sometimes ignores orders and attacks whoever is closest, friend or foe. After its third run, or if it falls in battle, it retires to the garden.'],
   ['#start','Then send them out.']],
  route:[['#routemap','A run is six stops, and the last one is a boss. The route forks: tap a stop to see what is waiting there, then choose. You can only go forward, never back.'],
   ['#routemap','A skull is a tough fight: more enemies, but extra Genetic Material, four bonuses to pick from instead of three, and a chance of gear. A heart is a rest stop: no fight, and the whole squad heals to full. A £ is a shop, where the money from this run buys supplies. A question mark is an event: a small gamble with two choices.'],
@@ -2824,7 +2824,7 @@ const TECH=[
  {id:'frenzy',branch:'Military Science',n:'War Frenzy',d:'The whole squad has +2 Attack on its first turn of a fight.',tp:5,cost:0,icon:15,req:['last','first','heavy'],ult:1},
  /* the four other branches (Marley 2026-12-19 23:09: "do all of these as well"), built on the families in the campaign document */
  {id:'obey',branch:'Mind Control',n:'Obedience I',d:'Halves the risk of an animal going feral after a run.',tp:1,cost:0,icon:2,req:[]},
- {id:'leash',branch:'Mind Control',n:'Short Leash',d:'Feral animals ignore orders 1 time in 10, down from 1 in 4.',tp:2,cost:0,icon:1,req:['obey']},
+ {id:'leash',branch:'Mind Control',n:'Short Leash',d:'Feral animals lose control 1 turn in 10, down from 1 in 4.',tp:2,cost:0,icon:1,req:['obey']},
  {id:'bait',branch:'Mind Control',n:'Better Bait',d:'Strays at the gate are twice as likely to have 2 or 3 stars.',tp:1,cost:0,icon:8,req:['obey']},
  {id:'cure',branch:'Mind Control',n:'The Cure',d:'A feral animal is cured once it comes home from its next run.',tp:3,cost:0,icon:4,req:['leash']},
  {id:'takeover',branch:'Mind Control',n:'Hostile Takeover',d:'6% chance that an enemy your animals kill joins your garden instead, if there is room.',tp:2,cost:0,icon:6,req:['bait']},
@@ -3168,7 +3168,7 @@ function endScreen(won){
   if(a.dead){gone('Fell in the '+(RG.short||'Suburbs')+' on day '+(BANK.day-1));notes.push(`<b>${esc(a.name)}</b> fell and was carried home. Retired to breed.`)}
   else if(a.runs>=3){gone('Retired after three runs');notes.push(`<b>${esc(a.name)}</b> finished a third run and retires to breed.`)}
   else if(a.feral&&hasTech('cure')){a.feral=false;notes.push(`<b>${esc(a.name)}</b> has been cured of being feral.`)}
-  else{const risk=feralRisk(a.runs-1,a);if(!a.feral&&Math.random()*100<risk){a.feral=true;notes.push(`<b>${esc(a.name)}</b> came back <span class="warn">feral</span>. It will sometimes ignore orders.`)}else notes.push(`<b>${esc(a.name)}</b> survived and is now a veteran (${a.runs} of 3 runs used).`)}
+  else{const risk=feralRisk(a.runs-1,a);if(!a.feral&&Math.random()*100<risk){a.feral=true;notes.push(`<b>${esc(a.name)}</b> came back <span class="warn">feral</span>. It will sometimes attack whoever is closest, friend or foe.`)}else notes.push(`<b>${esc(a.name)}</b> survived and is now a veteran (${a.runs} of 3 runs used).`)}
   rows.push({name:a.name,pic:spriteCanvas(a),out:a.dead?'FELL':a.runs>=3?'RETIRED':a.feral&&/feral/.test(notes[notes.length-1])?'FERAL':'READY',col:a.dead?'#c8322b':a.runs>=3?'#a62a4f':a.feral&&/feral/.test(notes[notes.length-1])?'#c8322b':'#2b6b45'});
   delete a.hpNow;delete a.on;delete a.dead;delete a.boost;delete a.boostN;delete a.queasy;delete a.rb;delete a.dazed;delete a.reek});
  notes.push(...gearNotes);if(gearNotes.length)notes.push('Tap an animal in the garden to put gear from the box on it.');
@@ -4385,6 +4385,8 @@ function goalHeld(u,cx,top,now){const b=B.G&&B.G.bomb;if(u.carry)goalThing('bag'
 function aliveSorted(){return B.units.filter(u=>!u.dead).map(u=>[u,u.s.spd-(u.flags.gills&&tile(u.x,u.y).t!=='w'?2:0)+(perk(u,'swarm')?friends(u).filter(o=>perk(o,'swarm')&&o!==u).length:0)+Math.random()*.5]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 async function newRound(){B.round++;for(const row of B.map)for(const q of row){if(q.gas>0)q.gas--;if(q.holy>0)q.holy--}if(B.round>1)await fireTick();if(B.goal)await goalRound();B.queue=aliveSorted();if(B.round===1){const w=u=>(u.flags.alarm||qk(u,'Early Riser')?1:0)-(qk(u,'Bone Idle')?1:0);B.queue.sort((a,b)=>w(b)-w(a))}B.qi=0}
 function checkEnd(){if(B.over)return true;const pe=B.units.some(u=>!u.dead&&u.side==='p'&&!u.worm),ee=B.units.some(u=>!u.dead&&u.side!=='p');if(B.goal==='bins'||B.goal==='orders'||B.goal==='piss')return goalEnd(pe);if(!ee){B.over=true;B.result='win'}else if(!pe){B.over=true;B.result='lose'}return B.over}
+/* out of control: runs at one animal, friend or foe, and hits it if it gets there */
+async function goFor(u,v){if(man(u,v)>1)await moveToward(u,adj(v).filter(q=>canEnd(q.x,q.y,u)));if(!u.dead&&!v.dead&&man(u,v)===1)await strike(u,v)}
 async function battleLoop(){
  await wait(300);if(B.goal)await goalIntro();
  while(!B.over){
@@ -4401,7 +4403,7 @@ async function battleLoop(){
   const spent=async()=>{if(!u.dead&&u.lastTurn===2){u.lastTurn=0;u.hp=0;ftext(u.x,u.y-.5,'DONE NOW','#9bd34e',TS*.28);await kill(u,null)}};   // Unfinished Business: a turn lost to anything still counts as the last one
   if(u.skip){u.skip=0;ftext(u.x,u.y-.3,u.skipWhy||(u.flags.scream?'AAAAAA':'stunned'),'#fff',TS*.3);u.skipWhy=null;await wait(350);if(u.asleep){u.asleep=false;u.flags.stuffed?0:await heal(u,6,'sleep')}if(u.lastTurn===2){u.lastTurn=0;u.hp=0;await kill(u,null);if(checkEnd())break}continue}
   u.weak=!!u.weakNext;u.weakNext=false;u.shell=false;   // Retractable Everything
-  if(u.tripping){u.tripping=0;const v=B.units.filter(o=>!o.dead&&o!==u).sort((a,b)=>man(a,u)-man(b,u))[0];if(v){ftext(u.x,u.y-.3,'TRIPPING','#bc81db',TS*.34);B.log=`${u.name} is having a bad trip and goes for ${v.name}.`;renderPanel();await wait(350);if(man(u,v)>1)await moveToward(u,adj(v).filter(q=>canEnd(q.x,q.y,u)));if(!u.dead&&!v.dead&&man(u,v)===1)await strike(u,v);await spent();if(checkEnd())break;u.st.slip=0;continue}}
+  if(u.tripping){u.tripping=0;const v=B.units.filter(o=>!o.dead&&o!==u).sort((a,b)=>man(a,u)-man(b,u))[0];if(v){ftext(u.x,u.y-.3,'TRIPPING','#bc81db',TS*.34);B.log=`${u.name} is having a bad trip and goes for ${v.name}.`;renderPanel();await wait(350);await goFor(u,v);await spent();if(checkEnd())break;u.st.slip=0;continue}}
   if(u.flags.wood&&B.round<=1)u.st.rooted=Math.max(u.st.rooted||0,1);
   u.ticking=true;gearClean();if(u.flags.cone||qk(u,'Germ-Ridden'))u.st.poison=0;
   if(u.st.sweat)u.st.sweat--;
@@ -4426,9 +4428,9 @@ async function battleLoop(){
   u.ticking=false;   // poison, fire and the rest are done: from here on it is acting
   if(u.flags.sneeze&&Math.random()<.25){const near=B.units.filter(o=>!o.dead&&o!==u&&man(o,u)===1);if(near.length){ftext(u.x,u.y-.4,'ACHOO','#fff',TS*.44);B.shake=8;B.log=`${u.name} sneezes hard enough to move furniture.`;for(const o of near)await push(o,o.x-u.x,o.y-u.y,u);if(checkEnd())break;if(u.dead)continue}}
   if(u.flags.heads&&Math.random()<1/6){ftext(u.x,u.y-.3,'arguing','#fff',TS*.3);B.log=`${u.name}'s heads are arguing. Nothing gets done.`;renderPanel();await wait(500);await spent();if(checkEnd())break;continue}
-  if(u.flags.rabies&&Math.random()<.2){const v=B.units.filter(o=>!o.dead&&o!==u).sort((a,b)=>man(a,u)-man(b,u))[0];if(v){ftext(u.x,u.y-.3,'RABID','#ff5a5a',TS*.36);B.log=`${u.name} foams at the mouth and goes for ${v.name}.`;renderPanel();await wait(350);if(man(u,v)>1)await moveToward(u,adj(v).filter(q=>canEnd(q.x,q.y,u)));if(!u.dead&&!v.dead&&man(u,v)===1)await strike(u,v);await spent();if(checkEnd())break;u.st.slip=0;continue}}
+  if(u.flags.rabies&&Math.random()<.2){const v=B.units.filter(o=>!o.dead&&o!==u).sort((a,b)=>man(a,u)-man(b,u))[0];if(v){ftext(u.x,u.y-.3,'RABID','#ff5a5a',TS*.36);B.log=`${u.name} foams at the mouth and goes for ${v.name}.`;renderPanel();await wait(350);await goFor(u,v);await spent();if(checkEnd())break;u.st.slip=0;continue}}
   u.struck=false;
-  if(u.side==='p'&&u.a&&u.a.feral&&Math.random()<(hasTech('leash')?.1:.25)){ftext(u.x,u.y,'FERAL','#ff5a5a',TS*.4);B.log=`${u.name} is feral and ignores you.`;renderPanel();await wait(500)}
+  if(u.side==='p'&&u.a&&u.a.feral&&Math.random()<(hasTech('leash')?.1:.25)){ftext(u.x,u.y,'FERAL','#ff5a5a',TS*.4);const v=shuffle(B.units.filter(o=>!o.dead&&o!==u)).sort((a,b)=>man(a,u)-man(b,u))[0];B.log=`${u.name} is feral and goes for ${v?v.name:'nobody'}.`;renderPanel();await wait(500);if(v)await goFor(u,v)}   // Marley 2026-12-24: the closest animal, friend or foe; a tie is a coin toss
   else if(u.side==='p'&&!u.auto){if(wolfOn(u)){ftext(u.x,u.y-.5,'WEREWOLF','#c2bbe2',TS*.34);B.log=`${u.name} is a werewolf this round. +3 Attack and +1 Move, but only its basic attack.`}await playerTurn(u)}else await aiTurn(u);
   if(!u.dead&&u.lastTurn===2){u.lastTurn=0;u.hp=0;ftext(u.x,u.y-.5,'DONE NOW','#9bd34e',TS*.28);await kill(u,null);if(checkEnd())break;continue}
   if(!u.dead&&u.flags.brpubes&&u.startAt&&(u.startAt[0]!==u.x||u.startAt[1]!==u.y)){const q=tile(u.startAt[0],u.startAt[1]);if(q&&q.t==='g'&&!q.bramble&&!q.trap&&!(q.fire>0)){q.bramble=true;q.ownBr=true}}
