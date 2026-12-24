@@ -23,8 +23,10 @@ The title screen has **Start** and **Settings**. Start opens the save screen (th
 - The home screen is the back garden: your animals wander in it and can be tapped to inspect them and change class; the back door leads to the war room and the gate to the daily strays. A step-by-step tutorial runs the first time each screen is seen and can be replayed from the garden.
 - `cinematic.js`: the opening cinematic (Marley's script), shown when a new save is created and replayable from the lab. Tap to advance, hold to skip. Animated pixel art, dynamic score, optional device narration and a jingle finale.
 - `music/player.js` and `sfx/`: music for every screen, and the 22 fight sounds. The words that make a noise in a fight are listed in `SHOUT` in `index.html`.
+- `cabinet.js`: the Elite Collection in Records and the first-win reveal. Pictures in `art/cabinet/` and `art/victory/`.
 - `cast.js`: the sprite generator. It draws any animal from nine genes (tail, hind legs, body, front legs, ears, head, eyes, coat, markings), so hybrids are drawn live.
 - `sprites/Flock.png`, `sprites/Onyx.png`: sheets for the pigeon flock and Onyx.
+- `sprites/BigGaz.png`, `sprites/DraineRooney.png`, `sprites/Shweinstein.png`: the three elites.
 - `sprites/Suburbs.png`: the Suburbs tile atlas (32 px cells). Tile names and the three battlefield layouts per fight are embedded in `index.html`.
 
 ## What is in
@@ -32,6 +34,8 @@ The title screen has **Start** and **Settings**. Start opens the save screen (th
 - Squad of up to four, random names, sexes and quirks, a class chosen per animal (Brawler, Slinger, Stalker or Quack).
 - Grid fights with a shared Speed turn queue, terrain that burns and breaks, eating downed enemies.
 - Special fights with another way to win, about one ordinary fight in three and marked on the route map: Bin Raid, Last Orders, Mark Your Territory, Hot Potato and Three-Way Scrap. They pay 25% more £ than an ordinary fight (`GOAL_PAY`, `GOALS` and "special fights" in `index.html`).
+- Every route ends elite (stop 7) then boss (stop 8). Beating an elite for the first time gives one permanent heirloom and puts an ordinary species in the Stray Trap: Big Gaz (chain, bulldog), Draine Rooney (hair transplant, crocodile), Shweinstein (hat, wild boar). See `ELITES` and `HEIRLOOM` in `index.html`.
+- Secret regional animals (red squirrel, fen raft spider, lynx) turn up in 5% of ordinary fights and 10% of elite fights and join for good when beaten (`SECRET`).
 - Body parts decide stats, moves and perks. Eight Suburbs species: dog, cat, rat, pigeon, raccoon, goose, newt, fox.
 - Daily recruits: three random animals from species already met, pick one, hybrids very rare.
 - A permanent mutation after each win. £ and Genetic Material bank between runs.
