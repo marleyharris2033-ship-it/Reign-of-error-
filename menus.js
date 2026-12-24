@@ -738,7 +738,8 @@ function medUI(){
  const old=(G.BANK.retired||[]).includes(a),down=k=>m.press===k&&now-m.pressAt<160?1:0
  const key=(k,label,y,col,dim,fn)=>{const d=down(k);if(d)rect(21,y-6,182,1,k==='class'?leaf:orange)
   ptxt(label,111,y+d,fn?col:dim,fitz(label,172));if(fn)hit(18,y-10,188,30,()=>{m.press=k;m.pressAt=performance.now();fn()})}
- key('class',old?'RETIRED':'CLASS: '+CL[a.cls].n.toUpperCase(),367,pine,leaf,old?null:()=>{a.cls=G.clsKeys()[(G.clsKeys().indexOf(a.cls)+1)%G.clsKeys().length];saveBank(G.BANK)})
+ const stuff=S.stuff===a&&now-S.stuffAt<4000,mus=old&&G.canMount(a)
+ key('class',mus?stuff?'SURE? IT IS FOR GOOD':'PUT IN THE MUSEUM':old?'RETIRED':'CLASS: '+CL[a.cls].n.toUpperCase(),367,pine,leaf,mus?()=>{if(S.stuff===a&&performance.now()-S.stuffAt<4000){S.stuff=null;G.immortalise(a)}else{S.stuff=a;S.stuffAt=performance.now()}}:old?null:()=>{a.cls=G.clsKeys()[(G.clsKeys().indexOf(a.cls)+1)%G.clsKeys().length];saveBank(G.BANK)})
  {const kb=G.BANK.kennel,busy=!!(kb&&kb.until>Date.now()),label=inKennel(a)?'BUSY IN THE KENNEL':busy?'KENNEL IS BUSY':m.can===false?'WAITING IN THE KENNEL':m.waiting?'KENNEL WITH '+m.waiting.name.toUpperCase():'SEND TO THE KENNEL'
   key('kennel',label,399,ink,oak,busy||m.can===false?null:()=>G.toGarden(m.waiting,a))}
  hit(0,0,34,32,()=>{if(m.from==='records')room=2;else G.toGarden(m.waiting,null)})
