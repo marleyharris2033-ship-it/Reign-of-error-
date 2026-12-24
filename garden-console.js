@@ -172,7 +172,7 @@ let open=!!data.open,down=-1,offset=open?0:80,start=0,from=offset,id,previous=-2
 const root=document.createElement('div');root.className='roeHUD';host.append(root)
 function layer(h,edge){
  // Draw at the phone's real pixel count so the Press Start 2P labels come out sharp instead of being blown up from 7px.
- const k=Math.max(3,Math.min(8,Math.ceil((host.clientWidth||390)*(window.devicePixelRatio||1)/256)))
+ const k=Math.max(3,Math.min(8,Math.ceil((window.Wide&&Wide.roomy?Math.min(innerWidth,innerHeight*.95,600):host.clientWidth||390)*(window.devicePixelRatio||1)/256)))
  const c=document.createElement('canvas');c.width=256*k;c.height=h*k;c.style.cssText='width:100%;position:absolute;image-rendering:pixelated;left:0;'+edge+':0;'
  root.append(c);const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.imageSmoothingEnabled=false;return x
 }

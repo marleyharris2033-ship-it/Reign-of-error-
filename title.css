@@ -20,7 +20,7 @@ body.reign{background:#110e22}
 body.cinema{background:#100c1c;color:#fff2ce}
 .cinema #top{display:none}
 .cinema #app{max-width:none;min-height:0}
-#film{position:relative;width:min(100%,580px);margin:auto;height:100vh;height:100dvh;overflow:hidden;font-family:'Press Start 2P',monospace}
+#film{position:relative;width:min(100%,max(580px,75vh));margin:auto;height:100vh;height:100dvh;overflow:hidden;font-family:'Press Start 2P',monospace}
 #film button{border:none;background:none;cursor:pointer;touch-action:manipulation;-webkit-touch-callout:none;color:inherit;font-family:inherit}
 #film button:focus-visible{outline:2px solid #72fbd2;outline-offset:-3px}
 #film header,#film footer{position:absolute;left:0;right:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:0 10px;gap:5px;color:#fff3d8;font-size:9px;pointer-events:none}
@@ -43,7 +43,11 @@ body.cinema{background:#100c1c;color:#fff2ce}
 #film #marks{display:flex;gap:4px}
 #marks i{background:#301832;width:clamp(6px,2.4vw,13px);height:6px;box-shadow:0 0 0 1px #fff3d8}
 #marks i.lit{background:#ffb632}
-@media(max-height:540px) and (orientation:landscape){
- #film{width:min(100%,940px)}
- #film #dialogue{left:auto;width:52%;bottom:50px}
+@media(min-aspect-ratio:23/20){
+ #film{width:100%}
+ #film #dialogue{left:auto;width:min(52%,620px);bottom:50px}
+}
+@media(min-width:700px) and (min-height:700px){
+ #film header,#film footer,#film header button,#film footer button{font-size:13px}#film header button,#film footer button{min-height:48px;padding:0 16px}
+ #film #dialogue{padding:20px 20px 36px;bottom:80px}#speaker{font-size:15px}#words{font-size:17px}#film #cue{font-size:11px}
 }

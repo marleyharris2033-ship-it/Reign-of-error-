@@ -12,7 +12,7 @@ It is a plain web page with no build step. Serve the folder and open `index.html
 python3 -m http.server 8000
 ```
 
-Then visit http://localhost:8000. It is laid out for a phone screen.
+Then visit http://localhost:8000. It is laid out for a phone held upright, a phone on its side, and tablets both ways (`wide.js`, `wide.css`).
 
 The title screen has **Start** and **Settings**. Start opens the save screen (three save slots, each with its own cat, den and bank), and a save opens the lab (home base): the garden where your animals live between runs, and four animated menus drawn from Marley's menu kit (`menus.js`, art in `art/menus/`): the War room to pick a squad, the Gate for the daily recruits (pick one of three, rated 1 to 3 stars), Records for every animal's file and class, and the Gene lab to pick parents and breed them. Animals can go on three runs, with a rising risk of turning feral, and then retire.
 
@@ -25,6 +25,7 @@ The title screen has **Start** and **Settings**. Start opens the save screen (th
 - `cinematic.js`: the opening cinematic (Marley's script), shown when a new save is created and replayable from the lab. Tap to advance, hold to skip. Animated pixel art, dynamic score, optional device narration and a jingle finale.
 - `music/player.js` and `sfx/`: music for every screen, and the 22 fight sounds. The words that make a noise in a fight are listed in `SHOUT` in `index.html`.
 - `cabinet.js`: the Elite Collection in Records and the first-win reveal. Pictures in `art/cabinet/` and `art/victory/`.
+- `wide.js`, `wide.css`: layouts for iPads and sideways screens. An upright picture opens like a book: `Wide.spread(canvas,{w,h,cut})` shows its top half on the left and its bottom half on the right and passes taps back, so a new canvas screen needs one line with the row to cut at. Fights and the garden fill the screen instead.
 - `cast.js`: the sprite generator. It draws any animal from nine genes (tail, hind legs, body, front legs, ears, head, eyes, coat, markings), so hybrids are drawn live.
 - `sprites/Flock.png`, `sprites/Onyx.png`: sheets for the pigeon flock and Onyx.
 - `sprites/BigGaz.png`, `sprites/DraineRooney.png`, `sprites/Shweinstein.png`: the three elites.
