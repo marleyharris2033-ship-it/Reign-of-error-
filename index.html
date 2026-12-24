@@ -294,7 +294,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 @media (prefers-reduced-motion:reduce){#onyx{transition:none}}
 
 .inGarden #app{min-height:0;color-scheme:dark}
-.inGarden #coach{color-scheme:dark}
+body #coach{color-scheme:dark}
 .inGarden #top,.inGarden:has(#coach) #gQuip{display:none}
 #gardenHome{position:relative;container-type:inline-size;margin:auto;width:min(100%,95vh);height:100vh;width:min(100%,95dvh);height:100dvh;overflow:hidden;background:#120e21}
 #gardenViewport{position:absolute;inset:calc(var(--q)*12.5) 0 calc(var(--q)*40.625);transition:bottom .34s ease-out}
@@ -303,28 +303,28 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 #gQuip{position:absolute;top:14cqw;left:3%;right:3%;z-index:2;pointer-events:none;opacity:0}
 #gQuip.jolt{animation:gardenSay 4.5s both}
 @keyframes gardenSay{0%,100%{opacity:0;transform:translateY(-6px)}6%,90%{opacity:1;transform:none}}
-.gardenDialog,.inGarden #coachbox{background:var(--card);color:var(--ink);border:3px solid #eeba62;padding:14px;box-shadow:0 5px #120e21}
+.gardenDialog,body #coachbox{background:var(--card);color:var(--ink);border:3px solid #eeba62;padding:14px;box-shadow:0 5px #120e21}
 .gardenDialog{width:min(90%,340px)}
 .gardenDialog::backdrop{background:#120e21b8}
 .gardenDialog form{display:grid;gap:8px;text-align:center}
-.inGarden #coach{position:fixed;inset:0;z-index:10}
-.inGarden #coachring{position:absolute;border:2px solid #ffe593;box-shadow:0 0 0 200vmax #120e2177}
-.inGarden #coachbox{position:absolute;width:min(96%,520px);left:50%;transform:translateX(-50%);display:flex;gap:7px;max-height:90%;overflow:auto}
-.inGarden #coachcat{flex:none}
-.inGarden #coachbox.low{bottom:2%}
-.inGarden #coachbox.high{top:2%}
-.inGarden .coachrow{display:flex;align-items:center;justify-content:space-between;gap:4px}
+body #coach{position:fixed;inset:0;z-index:10}
+body #coachring{position:absolute;border:2px solid #ffe593;box-shadow:0 0 0 200vmax #120e2177}
+body #coachbox{position:absolute;width:min(96%,520px);left:50%;transform:translateX(-50%);display:flex;gap:7px;max-height:90%;overflow:auto}
+body #coachcat{flex:none}
+body #coachbox.low{bottom:2%}
+body #coachbox.high{top:2%}
+body .coachrow{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .inGarden #gQuip{background:#301832;color:#fff3d8;border:2px solid #120e21;border-radius:0;box-shadow:inset 0 0 0 2px #eeba62,0 4px 0 #120e21;padding:10px;font:9px/1.7 'Press Start 2P',monospace;align-items:flex-start;gap:8px}
 .inGarden #gQuip b{color:#ffe593;font-family:inherit}
 .inGarden #gQuip #hosay{color:#fff3d8}
-.gardenDialog,.inGarden #coachbox{background:#301832;color:#fff3d8;border:2px solid #120e21;border-radius:0;box-shadow:inset 0 0 0 2px #eeba62,inset 0 0 0 4px #20142d,0 6px 0 #120e21;padding:16px;font:9px/1.7 'Press Start 2P',monospace}
+.gardenDialog,body #coachbox{background:#301832;color:#fff3d8;border:2px solid #120e21;border-radius:0;box-shadow:inset 0 0 0 2px #eeba62,inset 0 0 0 4px #20142d,0 6px 0 #120e21;padding:16px;font:9px/1.7 'Press Start 2P',monospace}
 .gardenDialog strong{color:#ffe593;font-weight:400}
 .gardenDialog p{color:#c2bbe2;margin:2px 0 6px}
-.gardenDialog .ab,.inGarden #coachbox .ab,.inGarden #coachbox button{border-radius:0;border:2px solid #120e21;background:#493055;color:#fff3d8;box-shadow:inset 0 2px 0 #736985,inset 0 -3px 0 #372943;font:9px/1.4 'Press Start 2P',monospace;min-height:44px;padding:6px 10px}
-.gardenDialog .ab:active,.inGarden #coachbox button:active{background:#372943;box-shadow:inset 0 3px 0 #20142d}
+.gardenDialog .ab,body #coachbox .ab,body #coachbox button{border-radius:0;border:2px solid #120e21;background:#493055;color:#fff3d8;box-shadow:inset 0 2px 0 #736985,inset 0 -3px 0 #372943;font:9px/1.4 'Press Start 2P',monospace;min-height:44px;padding:6px 10px}
+.gardenDialog .ab:active,body #coachbox button:active{background:#372943;box-shadow:inset 0 3px 0 #20142d}
 .gardenDialog .ab.tog,.gardenDialog form>.ab:last-child:not(.no){background:#a62a4f;box-shadow:inset 0 2px 0 #c45169,inset 0 -3px 0 #6e203e}
 .gardenDialog .ab:focus-visible{outline:2px solid #ffe593;outline-offset:2px}
-.inGarden #coachbox b{color:#ffe593}
+body #coachbox b{color:#ffe593}
 .gardenDialog label{color:#c2bbe2}
 .gardenDialog input[type=text]{background:#120e21;color:#fff3d8;border:2px solid #eeba62;border-radius:0;box-shadow:inset 0 3px 0 #20142d;text-align:center}
 /* Sid's Garden Clearance (shed.js) and the strip shown while arranging the garden */
@@ -374,7 +374,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 #archive strong,#archive p{overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="title.css?v=wide1">
-<link rel="stylesheet" href="wide.css?v=1">
+<link rel="stylesheet" href="wide.css?v=2">
 </head>
 <body>
 <div id="edgebar" aria-hidden="true"></div>
@@ -385,7 +385,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
   <div id="screen"></div>
 </div>
 <div id="err"></div>
-<script src="wide.js?v=1"></script>
+<script src="wide.js?v=2"></script>
 <script src="isokit.js"></script>
 <script src="sewerkit.js"></script>
 <script src="sewermaps.js"></script>
@@ -399,7 +399,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="menus.js?v=wide1"></script>
 <script src="rest.js?v=wide1"></script>
 <script src="cabinet.js?v=wide1"></script>
-<script src="garden-console.js?v=wide1"></script>
+<script src="garden-console.js?v=wide2"></script>
 <script src="shed.js?v=1"></script>
 <script>
 {
@@ -1553,7 +1553,7 @@ function gardenScene(cv,pick){
     and may be dragged past the lawn's edges by what the bars cover (padT, padB). */
  let VW0=576,VH0=640,padT=0,padB=0,Z=GVW.z||1,VW=VW0/Z,VH=VH0/Z;
  const viewW=()=>Wide.roomy?Math.round(cv.clientWidth/Math.max(.72,Math.min(1.25,Math.min(innerWidth,innerHeight)/750))):576;
- const bars=()=>{const home=$('#gardenHome'),q=Wide.roomy&&home?Math.min(innerWidth,innerHeight*.95,600)/100*VW0/(cv.clientWidth||1):0;return[q*12.5,q*(home&&home.dataset.open==='false'&&!home.classList.contains('arranging')?9.4:40.7)]};
+ const bars=()=>{const home=$('#gardenHome'),q=Wide.roomy&&home?Wide.dock*VW0/(cv.clientWidth||1):0;return[q*32,q*(home&&home.classList.contains('arranging')?80:home&&home.dataset.open==='false'?26:62)]};
  cv.width=VW0*S;cv.height=VH0*S;const g=cv.getContext('2d');
  const iso=(x,y)=>[OX+32*(x-y),185+16*(x+y)],cell=(u,v)=>{const a=(u-OX)/32,b=(v-185)/16;return[(a+b)/2,(b-a)/2]};
  const st=(c,n,u,v)=>{if(KIT&&KIT[n])kstamp(c,n,u,v)};
@@ -1566,11 +1566,11 @@ function gardenScene(cv,pick){
  /* Arranging (Sid's Garden Clearance): ghost = the piece in hand, was = the placed piece it came from, paint = 50 or 51 to lay a path, 0 to rub out */
  const ED={ghost:null,was:null,paint:null};let gr=null,brush=null,said='',wall=new Set();
  const BL=()=>Object.assign({house:GK.house},P);
- const cam={x:GVW.cx!=null?GVW.cx-VW/2:(W-VW)/2,y:GVW.cy!=null?GVW.cy-VH/2:TOP};const clampCam=()=>{const t=TOP-padT/Z,b=BOT+padB/Z;cam.x=VW>W?(W-VW)/2:Math.max(0,Math.min(W-VW,cam.x));cam.y=VH>b-t?(t+b-VH)/2:Math.max(t,Math.min(b-VH,cam.y));GVW.z=Z;GVW.cx=cam.x+VW/2;GVW.cy=cam.y+VH/2};
+ const cam={x:GVW.cx!=null?GVW.cx-VW/2:(W-VW)/2,y:GVW.cy!=null?GVW.cy-VH/2:TOP+(Wide.roomy?75:0)};const clampCam=()=>{const t=TOP-padT/Z,b=BOT+padB/Z;cam.x=VW>W?(W-VW)/2:Math.max(0,Math.min(W-VW,cam.x));cam.y=VH>b-t?(t+b-VH)/2:Math.max(t,Math.min(b-VH,cam.y));GVW.z=Z;GVW.cx=cam.x+VW/2;GVW.cy=cam.y+VH/2};
  /* zoomTo keeps the garden point under (sx,sy), given as a fraction of the view, where it is */
  const zoomTo=(z,fx=.5,fy=.5)=>{z=Math.max(ZOOMS[0],Math.min(3,z));const wx=cam.x+VW*fx,wy=cam.y+VH*fy;Z=z;VW=VW0/Z;VH=VH0/Z;cam.x=wx-VW*fx;cam.y=wy-VH*fy;clampCam()};
  const zoomStep=d=>{const i=ZOOMS.reduce((b,z,k)=>Math.abs(z-Z)<Math.abs(ZOOMS[b]-Z)?k:b,0);zoomTo(ZOOMS[Math.max(0,Math.min(ZOOMS.length-1,i+d))])};
- const ZB={w:44,x:()=>VW0-52,y:k=>Math.round(Math.max(VH0*.2,padT+8))+k*52};   // the + and - buttons, in canvas units
+ const ZB={get w(){return Wide.roomy?Math.round(44*Math.max(1,VW0/(cv.clientWidth||VW0))):44},x:()=>VW0-ZB.w-8,y:k=>Math.round(Wide.roomy?8:Math.max(VH0*.2,padT+8))+k*(ZB.w+8)};   // the + and - buttons, in canvas units
  cv._zoom=()=>Z;cv._zoomTo=zoomTo;
  cv._view=()=>({x:cam.x,y:cam.y,w:VW,h:VH});cv._pan=(x,y)=>{cam.x=x;cam.y=y;clampCam()};
  const bg=document.createElement('canvas');bg.width=W;bg.height=H;const b=bg.getContext('2d');b.imageSmoothingEnabled=false;
@@ -1704,7 +1704,7 @@ function gardenScene(cv,pick){
   // zoom buttons: plum squares with a gold line, like the other menus
   [['+',Z<3],['-',Z>ZOOMS[0]]].forEach(([c,live],k)=>{const x=ZB.x(),y=ZB.y(k),w=ZB.w;g.globalAlpha=live?1:.45;g.fillStyle='#301832';g.fillRect(x,y,w,w);g.fillStyle='#ffb632';g.fillRect(x+2,y+2,w-4,2);g.fillRect(x+2,y+w-4,w-4,2);g.fillRect(x+2,y+2,2,w-4);g.fillRect(x+w-4,y+2,2,w-4);
    g.fillStyle='#fff3d8';g.fillRect(x+12,y+w/2-3,w-24,6);if(c==='+')g.fillRect(x+w/2-3,y+12,6,w-24);g.globalAlpha=1});
-  if(busy&&!moving&&gOn(12)){const n=Math.max(0,Math.ceil((busy.until-Date.now())/1000)),l='KENNEL '+(n/60|0)+':'+String(n%60).padStart(2,'0');g.fillStyle='#301832';g.fillRect(VW0/2-78,8,156,30);g.fillStyle='#46c7ac';g.fillRect(VW0/2-76,10,152,2);g.fillRect(VW0/2-76,34,152,2);g.font='12px '+PX;g.textAlign='center';g.fillStyle='#fff3d8';g.fillText(l,VW0/2,30)}   // Baby Monitor
+  if(busy&&!moving&&gOn(12)){const n=Math.max(0,Math.ceil((busy.until-Date.now())/1000)),l='KENNEL '+(n/60|0)+':'+String(n%60).padStart(2,'0');const y=8+padT;g.fillStyle='#301832';g.fillRect(VW0/2-78,y,156,30);g.fillStyle='#46c7ac';g.fillRect(VW0/2-76,y+2,152,2);g.fillRect(VW0/2-76,y+26,152,2);g.font='12px '+PX;g.textAlign='center';g.fillStyle='#fff3d8';g.fillText(l,VW0/2,y+22)}   // Baby Monitor
 
   raf2=requestAnimationFrame(frame)}
  /* Where an animal goes next: often to look at a decoration, its favourite if there is one, and round the furniture to get there. */
@@ -2135,8 +2135,8 @@ const TUT={
  battle:[['#queue','The turn queue. Everyone acts in order of Speed, yours and theirs mixed together. The animal on the left goes now.'],
   ['#board','On your animal\'s turn, blue squares show where it can walk. Tap one to move. You can also tap any animal on the board to inspect it.'],
   ['#board','The battlefield is bigger than the screen. Drag to look around, pinch or use the + and - buttons to zoom, and tap the round button to jump back to whoever\'s turn it is.'],
-  ['#btns','Tap a move to read what it does in the strip above. Then tap a highlighted target to use it, or tap the move again if it has no target. Each animal has a basic attack, moves from its body parts and a move from its class. Some moves need a few turns to recharge.'],
-  ['#btns','Eat lets an animal standing next to a downed enemy eat it to heal. Undo move takes back a step. End turn passes to the next in the queue.'],
+  ['#panel','Tap a move to read what it does in the strip above. Then tap a highlighted target to use it, or tap the move again if it has no target. Each animal has a basic attack, moves from its body parts and a move from its class. Some moves need a few turns to recharge.'],
+  ['#panel','Eat lets an animal standing next to a downed enemy eat it to heal. Undo move takes back a step. End turn passes to the next in the queue.'],
   ['#board','Use the ground. Fences and crates block the way, barbecues can be tipped to set dry grass on fire, and things flung into the pond regret it.'],
   ['#board','Some scenery can be used. Attack a parked car, a hydrant, a shopping trolley or a lawn mower and see what happens. Stand under a washing line to be safe from ranged attacks, and end a turn by a fountain to heal. Tap any object to read what it does.'],
   ['#ucard','This card shows whose turn it is, with its health, stats and class.'],
@@ -3732,10 +3732,11 @@ function setupCanvas(){cv=$('#board');ctx=cv.getContext('2d');resize();window.on
  const z0=Math.max(.6,Math.min(Wide.tab?1.5:1.1,(FREE.r-FREE.l)/(2*KX*TS*8)));const s=B.units.find(u=>u.side==='p')||B.units[0];const [cx,cy]=isoMid(s.x,s.y-2);
  B.cam={x:cx,y:cy,z:z0,free:false,last:null}}
 function resize(){if(!cv)return;const h=$('#bhud'),iw=window.innerWidth,ih=window.innerHeight;
- if(Wide.roomy){   // the board is the whole screen; the controls (224u wide, 62u + 158u tall) lie on it, at the side or above and below
+ if(Wide.roomy){   // the board is the whole screen; the turn queue (43ru tall) lies along its top and the controls are one bar along its bottom, sized in wide.css
   VW=h.clientWidth||iw;VH=h.clientHeight||ih;
-  const u=Wide.on?Math.min(VH/222,VW*.45/224,2.3):Math.min(VW/224,VH*.46/220);h.style.setProperty('--u',u+'px');
-  FREE=Wide.on?{l:0,t:0,r:VW-224*u,b:VH}:{l:0,t:62*u,r:VW,b:VH-158*u}}
+  const short=Math.min(VW,VH),f=Math.max(VW<700?7:8,Math.min(13,Math.round(short/68))),ru=Math.max(1.1,Math.min(1.9,short/440)),bar=Math.round(Wide.on?Math.max(58,Math.min(104,VH*.13)):Math.min(184,VH*.16));
+  for(const [k,v] of [['--u',f/4.6],['--f',f],['--ru',ru],['--bar',bar]])h.style.setProperty(k,v+'px');
+  FREE={l:0,t:43*ru,r:VW,b:VH-bar}}
  else{VW=Math.min(h.clientWidth||360,900);const u=VW/224;h.style.setProperty('--u',u+'px');VH=Math.round(Math.max(200,Math.min(700,ih-Math.ceil(220*u))));FREE={l:0,t:0,r:VW,b:VH}}
  VCX=(FREE.l+FREE.r)/2;VCY=(FREE.t+FREE.b)/2;
  DPR=Math.min(2,window.devicePixelRatio||1);cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px'}

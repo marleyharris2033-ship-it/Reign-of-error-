@@ -25,7 +25,7 @@ The title screen has **Start** and **Settings**. Start opens the save screen (th
 - `cinematic.js`: the opening cinematic (Marley's script), shown when a new save is created and replayable from the lab. Tap to advance, hold to skip. Animated pixel art, dynamic score, optional device narration and a jingle finale.
 - `music/player.js` and `sfx/`: music for every screen, and the 22 fight sounds. The words that make a noise in a fight are listed in `SHOUT` in `index.html`.
 - `cabinet.js`: the Elite Collection in Records and the first-win reveal. Pictures in `art/cabinet/` and `art/victory/`.
-- `wide.js`, `wide.css`: layouts for iPads and sideways screens. An upright picture opens like a book: `Wide.spread(canvas,{w,h,cut})` shows its top half on the left and its bottom half on the right and passes taps back, so a new canvas screen needs one line with the row to cut at. Fights and the garden fill the screen instead.
+- `wide.js`, `wide.css`: layouts for iPads and sideways screens. An upright picture opens like a book: `Wide.spread(canvas,{w,h,cut})` shows its top half on the left and its bottom half on the right and passes taps back, so a new canvas screen needs one line with the row to cut at. Fights and the garden fill the screen instead, with their controls in one slim bar along the bottom (`resize()` sets the fight bar's sizes, `Wide.dock` the garden's).
 - `cast.js`: the sprite generator. It draws any animal from nine genes (tail, hind legs, body, front legs, ears, head, eyes, coat, markings), so hybrids are drawn live.
 - `sprites/Flock.png`, `sprites/Onyx.png`: sheets for the pigeon flock and Onyx.
 - `sprites/BigGaz.png`, `sprites/DraineRooney.png`, `sprites/Shweinstein.png`: the three elites.
