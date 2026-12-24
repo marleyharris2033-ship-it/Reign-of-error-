@@ -35,7 +35,7 @@ The title screen has **Start** and **Settings**. Start opens the save screen (th
 - Grid fights with a shared Speed turn queue, terrain that burns and breaks, eating downed enemies.
 - Special fights with another way to win, about one ordinary fight in three and marked on the route map: Bin Raid, Last Orders, Mark Your Territory, Hot Potato and Three-Way Scrap. They pay 25% more £ than an ordinary fight (`GOAL_PAY`, `GOALS` and "special fights" in `index.html`).
 - Every route ends elite (stop 7) then boss (stop 8). Beating an elite for the first time gives one permanent heirloom and puts an ordinary species in the Stray Trap: Big Gaz (chain, bulldog), Draine Rooney (hair transplant, crocodile), Shweinstein (hat, wild boar). See `ELITES` and `HEIRLOOM` in `index.html`.
-- Secret regional animals (red squirrel, fen raft spider, lynx) turn up in 5% of ordinary fights and 10% of elite fights and join for good when beaten (`SECRET`).
+- Secret regional animals (red squirrel, fen raft spider, lynx) turn up in 5% of ordinary fights and 10% of tough and elite fights and join for good when beaten (`SECRET`).
 - Body parts decide stats, moves and perks. Eight Suburbs species: dog, cat, rat, pigeon, raccoon, goose, newt, fox.
 - Daily recruits: three random animals from species already met, pick one, hybrids very rare.
 - A permanent mutation after each win. £ and Genetic Material bank between runs.
