@@ -14,10 +14,12 @@ const Wide=window.Wide={
  get on(){return WIDE.matches},
  get tab(){return Math.min(innerWidth,innerHeight)>=700},
  get roomy(){return Wide.on||Wide.tab},
+ /* the size, in CSS pixels, of one art pixel of the garden's top bar and dock when roomy (the dock is 444 of them wide) */
+ get dock(){return Math.min(innerWidth/460,Math.max(1.15,Math.min(1.8,Math.min(innerWidth,innerHeight)/490)))},
  /* the widest an upright screen may be: phones keep the old limits, tablets are only held back by their height */
  cap:n=>Wide.roomy?innerWidth:n
 }
-function mark(){for(const k of ['wide','tab','roomy'])root.classList.toggle(k,Wide[k==='wide'?'on':k])}
+function mark(){for(const k of ['wide','tab','roomy'])root.classList.toggle(k,Wide[k==='wide'?'on':k]);root.style.setProperty('--d',Wide.dock+'px')}
 mark();addEventListener('resize',mark)
 
 Wide.spread=function(cv,o){

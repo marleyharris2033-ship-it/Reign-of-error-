@@ -85,6 +85,23 @@ function panel(ctx,t,open=true,pressed=-1,alert=true){
  }
  r(11,97,234,1,5)
 }
+// The dock on tablets and sideways screens: the same six keys in one slim row, each with its name on one line, and the fold-away key at the end.
+const DOCK={w:444,h:62,key:i=>8+i*66,shut:36}
+function dock(ctx,t,open=true,pressed=-1,folded=false){
+ g=ctx;const f=Math.floor(t/100)%16,{w,h}=DOCK;g.clearRect(0,0,w,h)
+ const arrows=(c,v,up)=>{for(let j=0;j<2;j++,v+=5){l(c-6,v+(up?4:0),c-1,v+(up?0:4),21,2);l(c-1,v+(up?0:4),c+4,v+(up?4:0),23,2)}}
+ // folded away, only the key that brings it back is left
+ if(folded){const x=386;cut(x,0,54,h,6,0);cut(x+1,1,52,h,5,11);cut(x+2,1,50,h,5,13);cut(x+5,4,44,h,3,pressed===7?22:1);arrows(x+27,9+(f<4?1:0),true);return}
+ plate(0,2,w,h+4,7,3,6);cut(4,7,400,h,4,1)
+ for(let i=0;i<6;i++){
+ const x=Math.round(DOCK.key(i)),down=i===pressed,y=9+(down?2:0)
+ cut(x-1,8,65,h-10,5,0);plate(x,y,63,h-13-(down?2:0),4,down?22:i===0?17:3,down?21:i===0?20:8)
+ g.save();g.translate(x+31,y+16);if(i===3)g.scale(.9,.9);icon(i,f);g.restore()
+ label(names[i],x+31,y+36,55,down?23:10)
+ }
+ const x=410,y=10,lit=pressed===7;cut(x-1,y-1,30,h-14,5,0);cut(x,y,28,h-16,4,11);cut(x+1,y,26,h-19,4,13);cut(x+3,y+3,22,h-25,3,lit?22:1)
+ arrows(x+14,y+14+(f<4?1:0),!open)
+}
 // Experiment Archives shares the garden's hardware, palette and pixel grid.
 const resources=document.createElement('canvas')
 resources.width=256;resources.height=32
@@ -163,34 +180,48 @@ function archives(canvas,slots,cat,t,loading,progress,elapsed){
  for(const x of [81,167]){cut(x-10,473,27,13,3,0);for(let j=0;j<2;j++)for(let y=0;y<20;y++)r(x+8*j+Math.round((x<128?-1:1)*y*y/34),478+y,5,1,j?21:17)}
  key(111,457,34,30,13,15,11);paw(128,471,0)
 }
-window.OnyxConsole={archives,top,panel,names,events}
+window.OnyxConsole={archives,top,panel,dock,DOCK,names,events}
 })();
 
 window.mountOnyxConsole=function(host,onAction,initial={}){
 const api=OnyxConsole,data={day:1,pounds:0,gm:0,alert:true,...initial}
-let open=!!data.open,down=-1,offset=open?0:80,start=0,from=offset,id,previous=-200
+let open=!!data.open,down=-1,offset=0,start=0,from=0,id,previous=-200
 const root=document.createElement('div');root.className='roeHUD';host.append(root)
-function layer(h,edge){
- // Draw at the phone's real pixel count so the Press Start 2P labels come out sharp instead of being blown up from 7px.
- const k=Math.max(3,Math.min(8,Math.ceil((window.Wide&&Wide.roomy?Math.min(innerWidth,innerHeight*.95,600):host.clientWidth||390)*(window.devicePixelRatio||1)/256)))
- const c=document.createElement('canvas');c.width=256*k;c.height=h*k;c.style.cssText='width:100%;position:absolute;image-rendering:pixelated;left:0;'+edge+':0;'
- root.append(c);const x=c.getContext('2d');x.setTransform(k,0,0,k,0,0);x.imageSmoothingEnabled=false;return x
+const roomy=()=>!!(window.Wide&&Wide.roomy),D=api.DOCK
+let slim=roomy(),W=slim?D.w:256
+function layer(edge){
+ const c=document.createElement('canvas');c.style.cssText='position:absolute;image-rendering:pixelated;'+edge+':0;';root.append(c);return c.getContext('2d')
+}
+function size(x,w,h){
+ // Draw at the screen's real pixel count so the Press Start 2P labels come out sharp instead of being blown up from 7px.
+ const k=Math.max(3,Math.min(8,Math.ceil((slim?Wide.dock:(host.clientWidth||390)/256)*(window.devicePixelRatio||1))))
+ x.canvas.width=w*k;x.canvas.height=h*k;x.canvas.style.width=w/W*100+'%';x.canvas.style.left=(W-w)/2/W*100+'%';x.setTransform(k,0,0,k,0,0);x.imageSmoothingEnabled=false
 }
 root.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:4'
-const bar=layer(32,'top'),dock=layer(104,'bottom')
+const bar=layer('top'),dock=layer('bottom')
 const controls=[]
-function control(n,x,y,w,h,i){
+function control(n,i){
  const b=document.createElement('button');b.type='button';if(i===5)b.id='r-sleep';if(i===4)b.id='r-shed';b.setAttribute('aria-label',n)
- b.style.cssText='position:absolute;pointer-events:auto;cursor:pointer;background:transparent;border:0;padding:0;touch-action:manipulation;left:'+x/2.56+'%;width:'+w/2.56+'%;height:max(44px,'+h/2.56+'cqw);'+(i===6?'top:0':'bottom:'+y/2.56+'cqw')
  b.onpointerdown=()=>{down=i;previous=-200};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{down=-1;previous=-200}
  b.onclick=()=>{if(i===7)toggle();else onAction(i===6?'settings':api.events[i])}
  root.append(b);controls.push(b);return b
 }
+// a key's touch area, in art pixels of whichever console is showing; y counts from the bottom
+function spot(i,x,y,w,h){const u=100/W;controls[i].style.cssText='position:absolute;pointer-events:auto;cursor:pointer;background:transparent;border:0;padding:0;touch-action:manipulation;left:'+x*u+'%;width:'+w*u+'%;height:max(44px,'+h*u+'cqw);'+(i===6?'top:0':'bottom:'+y*u+'cqw')}
+function fit(){
+ slim=roomy();W=slim?D.w:256
+ size(bar,256,32);if(slim)size(dock,D.w,D.h);else size(dock,256,104)
+ for(let i=0;i<6;i++)slim?spot(i,D.key(i),0,64,D.h-6):spot(i,7+i*40.4,4,40,74)
+ spot(6,218+(W-256)/2,0,38,32);slim?spot(7,388,0,56,D.h):spot(7,82,78,92,26)
+ offset=from=open?0:shut();previous=-200
+}
+const shut=()=>slim?D.shut:80
 root.style.containerType='inline-size'
-api.names.forEach((n,i)=>control(n,7+i*40.4,4,40,74,i))
-control('Settings',218,0,38,32,6)
-const handle=control('Toggle console',82,78,92,26,7)
+api.names.forEach((n,i)=>control(n,i))
+control('Settings',6)
+const handle=control('Toggle console',7)
 function sync(){
+ if(slim)open?spot(7,405,0,39,D.h):spot(7,380,0,64,D.h)
  host.dataset.open=String(open);initial.onOpen?.(open)
  handle.setAttribute('aria-expanded',open)
  for(let i=0;i<6;i++)controls[i].hidden=!open
@@ -200,17 +231,17 @@ const motion=matchMedia('(prefers-reduced-motion: reduce)')
 function paint(t){
  let u=motion.matches?1:Math.min(1,Math.max(0,(t-start)/340))
  let q=1-(1-u)**3
- offset=from+((open?0:80)-from)*q
+ offset=from+((open?0:shut())-from)*q
  if(u<1||t-previous>=80){
  previous=t;let z=motion.matches?0:t
- api.panel(dock,z,open,down,data.alert);api.top(bar,z,{...data,pressed:down})
+ if(slim)api.dock(dock,z,open,down,!open&&u>=1);else api.panel(dock,z,open,down,data.alert);api.top(bar,z,{...data,pressed:down})
  }
- dock.canvas.style.transform='translateY('+offset/1.04+'%)'
- for(let i of [0,1,2,3,4,5,7])controls[i].style.transform='translateY('+(i===7?Math.min(76,offset):offset)/2.56+'cqw)'
+ dock.canvas.style.transform='translateY('+offset/(slim?D.h:104)*100+'%)'
+ for(let i of [0,1,2,3,4,5,7])controls[i].style.transform='translateY('+(i===7?Math.min(slim?20:76,offset):offset)*100/W+'cqw)'
  id=requestAnimationFrame(paint)
 }
 bar.canvas.id='gardenFunds'
 function describe(){bar.canvas.setAttribute('aria-label','Day '+data.day+', £'+data.pounds+', '+data.gm+' Genetic Material')}
-describe();sync();paint(performance.now())
-return {toggle,update(v){Object.assign(data,v);describe();previous=-200},destroy(){cancelAnimationFrame(id);root.remove()}}
+describe();fit();sync();addEventListener('resize',fit);paint(performance.now())
+return {toggle,update(v){Object.assign(data,v);describe();previous=-200},destroy(){cancelAnimationFrame(id);removeEventListener('resize',fit);root.remove()}}
 }
