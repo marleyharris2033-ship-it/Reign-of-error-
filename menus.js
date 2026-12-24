@@ -808,7 +808,8 @@ function dispUI(){
   if(i===d.pad)dispCorners(x,313,48,57)
   if(!busy)hit(x-26,285,52,60,()=>{d.pad=i;d.arm=0})})
  /* inject */
- {const ready=d.choice>=0&&d.pad>=0&&d.squad[d.pad],there=Math.abs(d.rail-dest)<1,label=d.shot?'INJECTING':d.choice<0?'PICK A MUTATION':!ready?'PICK AN ANIMAL':'INJECT'
+ {const who=d.squad[d.pad],mu=d.opts[d.choice],dup=!!(who&&mu&&mu.flag&&(who.muts||[]).includes(mu.id)),   // a second dose of a mutation with an effect does nothing
+   ready=mu&&who&&!dup,there=Math.abs(d.rail-dest)<1,label=d.shot?'INJECTING':d.choice<0?'PICK A MUTATION':dup?'HAS IT ALREADY':!ready?'PICK AN ANIMAL':'INJECT'
   txt(label,112,362,ready?pine:leaf,1,1)
   if(ready&&there&&!busy)hit(36,346,152,39,()=>{d.shot=performance.now()})}
  /* snacks: the tray slides out of the hatch; needs a second tap, because it gives up the mutation */
