@@ -468,7 +468,7 @@ const CL={
  stalker:{n:'Stalker',role:'Fast assassin',col:'#8a4fc8',tw:{spd:2,mov:1,luck:1},abs:['pounce'],key:'spd',blurb:'Acts first, gets anywhere, and pounces for big damage.'},
  quack:{n:'Witch Doctor',role:'Healer, buffs and debuffs',col:'#2f9e5a',tw:{hp:2,def:1,luck:1},abs:['regurg','shriek'],key:'def',blurb:'Heals and pumps up allies, stuns and weakens enemies.'},
  /* Class 5 (Marley 2026-12-20: "introduce the tank in here with the terrapin"), called Bouncer until Marley renamed it Tank 2026-12-24; the key stays 'bouncer' so saves keep working. Unlocked the first time one is met; see clsKeys. Numbers and the Bodyguard rule are PROVISIONAL. */
- bouncer:{n:'Tank',role:'Takes the hits',col:'#736985',tw:{hp:4,def:4,spd:-1},abs:['shield','nottonight'],key:'def',locked:true,blurb:'Bodyguard: allies standing next to a Tank take 1 less damage from every hit.'},
+ bouncer:{n:'Tank',role:'Takes the hits',col:'#736985',tw:{hp:4,def:4,spd:-1},abs:['comeon','shield'],key:'def',locked:true,blurb:'Bodyguard: allies standing next to a Tank take 1 less damage from every hit.'},
  /* Class 6 (Marley 2026-12-22 10:12: "I want the class to actually be necromancer, and to be able to re animate dead bodies.. including spawning your own minions and doing a light health siphon attack"; design approved 10:19 "Yes, all of it"). Met through wild deer in The Black Forest. Cooldowns not in the plan are Claude's. */
  necro:{n:'Necromancer',role:'Summoner',col:'#9bd34e',tw:{hp:1,luck:2,atk:-1},abs:['siphon','getup','deadmouse'],key:'luck',locked:true,blurb:'Never Alone: starts every fight with a dead mouse beside it. Up to two minions at once.'},
 };
@@ -559,8 +559,13 @@ const AB={
  holy:{n:'Holy Piss',cd:4,d:'A puddle on 3 by 3 tiles, up to 3 tiles away. Your animals standing in it heal 2 a turn for 3 rounds.'},
  blood:{n:'Bloodletting',cd:5,d:'Lose 3 health to give an ally next to you another turn straight away.'},
  wake:{n:'Wake Up, Dickhead',cd:0,d:'Once a fight. Bring a downed ally next to you back on 3 health.'},
- nottonight:{n:'Not Tonight, Mate',cd:2,d:'Shove an enemy next to you 3 tiles. It only hurts if it hits something.'},
- shield:{n:'Human Shield',cd:3,d:'Pick an ally within 2 tiles. This animal takes all its damage until its next turn.'},
+ nottonight:{n:'Not Tonight, Mate',cd:2,d:'Hit an enemy next to you and shove it 3 tiles.'},
+ shield:{n:'Human Shield',cd:3,d:'Free to use. Take the damage for an ally within 2 tiles until your next turn, cut 5% per point of Defence (75% at most).'},
+ /* The Tank's conventional moves (Marley 2026-12-24 00:31 and 00:38). Come On Then and Human Shield are its starting moves. The 5% and 75% are Claude's. */
+ comeon:{n:'Come On Then',cd:2,d:'Every enemy within 3 tiles has to attack this animal on its next turn.'},
+ meatwall:{n:'Meat Wall',cd:3,d:'This animal and allies next to it take half damage until its next turn.'},
+ doorface:{n:'Door in the Face',cd:2,d:'A normal hit, and the target loses 2 Attack for 2 turns.'},
+ getbehind:{n:'Get Behind Me',cd:3,d:'Run to an ally up to 4 tiles away and take the next hit meant for it.'},
  siton:{n:'Sit On It',cd:3,d:'A light hit, and the target cannot move for 2 turns.'},
  brace:{n:'Brace',cd:3,d:'+4 Defence until its next turn, and anything that hits it takes 1.'},
  lastorders:{n:'Last Orders',cd:3,d:'Damage equal to its own Defence, ignoring the target\'s Defence.'},
@@ -605,7 +610,7 @@ const AB={
  playdead:{n:'Play Dead',cd:4,d:'Enemies ignore it this round and its next hit does double.'},
 };
 const WMOVES=['papercut','scab','bloodwater','lickclean','juice','needle','septic','germs','fagend','arson','petrol','hotfoot','starter','seconds','leftovers','chunder','lads','pileon','forgary','rally','spiky','isthatall','takeone','playdead'];
-const LMOVES={brawler:['binlid','suplex','windmill','kneecap','roid','comeat'],slinger:['brick','dogbag','nappy','headshot','bottles','trolley'],stalker:['backstab','hitrun','slit','nutshot','finish','vanish'],quack:['lick','juju','bones','holy','blood','wake'],bouncer:['siton','brace','lastorders','charge','bellybump','toughit'],necro:['bigsuck','grandad','getem','cockroach','moths','notmyproblem']};
+const LMOVES={brawler:['binlid','suplex','windmill','kneecap','roid','comeat'],slinger:['brick','dogbag','nappy','headshot','bottles','trolley'],stalker:['backstab','hitrun','slit','nutshot','finish','vanish'],quack:['lick','juju','bones','holy','blood','wake'],bouncer:['nottonight','meatwall','doorface','getbehind','siton','brace','lastorders','charge','bellybump','toughit'],necro:['bigsuck','grandad','getem','cockroach','moths','notmyproblem']};
 /* Animal levels (Marley 2026-12-20: XP from every battle, the same for every survivor, double for a tough fight or a boss; each level = pick 1 of 3 moves; four learned moves, a fifth swaps).
    The amounts, the curve and the cap are PROVISIONAL (Claude's). */
 const AXP={base:6,act:6,ko:2,koMax:3,hard:2,region:1.1},ALV_CAP=10,MOVE_SLOTS=4,axpNeed=l=>20*l;
@@ -614,7 +619,7 @@ const alv=a=>a.lv||1;
 const myLearn=a=>(a.learn||[]).filter(m=>AB[m]&&((LMOVES[a.cls]||[]).includes(m)||WMOVES.includes(m)));
 /* + versions (Marley 2026-12-20 22:20, one rule for every move): the same move, +1 to its damage, healing or effect, ready 1 turn sooner.
    a.plus lists the upgraded moves; a pick id ending in '+' is the upgrade of that move. Got from level-up picks only. */
-const PLUS_D='The same move but stronger: +1 to its damage, healing or effect, and it is ready 1 turn sooner.',PLUS_ST=['bleed','poison','stink','knee','roid','juju','bones','rally','spiky','burn','hiss','pep'];
+const PLUS_D='The same move but stronger: +1 to its damage, healing or effect, and it is ready 1 turn sooner.',PLUS_ST=['bleed','poison','stink','knee','door','roid','juju','bones','rally','spiky','burn','hiss','pep'];
 const knownMoves=a=>CL[a.cls].abs.concat(myLearn(a)),plusOf=a=>(a.plus||[]).filter(m=>knownMoves(a).includes(m)),upgradable=a=>knownMoves(a).filter(m=>!(a.plus||[]).includes(m));
 const MV=id=>{if(!id.endsWith('+'))return AB[id];const b=AB[id.slice(0,-1)];return{n:b.n+' +',d:PLUS_D,cd:b.cd?Math.max(1,b.cd-1):0}};
 const QK={
@@ -3620,7 +3625,7 @@ const SHOUT={SPLAT:'splat',SLIME:'splat',POP:'splat',CHUNK:'splat',SPLURT:'splat
  HURK:'burp',HHHURK:'burp',BLEURGH:'burp',SPLOOSH:'splash',SPLOSH:'splash',FLUSH:'splash',GLUG:'splash',FWOOSH:'boom',KABOOM:'boom',BANG:'boom',WHOOMPH:'fire',
  BONK:'bonk',CRUNCH:'bonk',DONK:'bonk',thunk:'bonk',SMASH:'smash',CRACK:'smash',CRASH:'smash',TIMBER:'smash',CLANG:'trap',clang:'trap',DONG:'trap',STOMP:'hit',FLOP:'hit',THUD:'hit',
  HSSSS:'lizard',HSSSSS:'lizard',HONK:'bird',SKREEE:'bird','TWIT TWOO':'bird',SCREEEAM:'dog',SQUEEE:'rat',SQUEAK:'rat',SCREECH:'rat',CROAK:'frog'};
-const BLUNT=new Set(['headbutt','backkick','knockoff','binlid','suplex','windmill','kneecap','nutshot','bellybump','wingslap','flockoff','siton','nottonight','charge','stagcharge','lastorders','brick','headshot','bottles']);
+const BLUNT=new Set(['headbutt','doorface','backkick','knockoff','binlid','suplex','windmill','kneecap','nutshot','bellybump','wingslap','flockoff','siton','nottonight','charge','stagcharge','lastorders','brick','headshot','bottles']);
 const CRY={cat:'cat',landlord:'cat',rat:'rat',keith:'rat',mole:'rat',bat:'rat',pigeon:'bird',goose:'bird',owl:'bird',baron:'bird',newt:'frog',toad:'frog',terrapin:'lizard',adder:'lizard'};   // every other mammal yelps like a dog
 let shoutAt=0,ateAt=0;   // eating has its own noise, so its healing is quiet
 function impactOf(a,o){const ab=B.actU===a?B.actAb:null;if(BLUNT.has(ab))return'hit';if(o.ranged&&a.sp!=='baron')return'splat';return !ab&&(o.ranged||/Swat|Slap|Butt|Grab|Tusk/.test(TR(a).bite))?'hit':'bite'}
@@ -3672,7 +3677,7 @@ function quirkAtk(u){if(!u.quirks||!u.quirks.length)return 0;let v=0;const ad=al
  if(qk(u,"Mummy's Boy")&&kinAdj(u))v+=1;if(qk(u,'Jealous')&&u.a&&friends(u).some(o=>o!==u&&o.a&&(o.a.star||1)>(u.a.star||1)))v+=2;return v}
 const luckOf=u=>u.s.luck-(foes(u).some(o=>qk(o,'Loud')&&man(o,u)<=2)?1:0)-(foes(u).some(o=>qk(o,'Cursed')&&man(o,u)===1)?2:0);
 const wolfOn=u=>!!u.flags.wolf&&B.round>0&&B.round%3===0,rutOf=u=>u.flags.rut?Math.min(4,B.round||0):0;
-const atkOf=u=>Math.max(0,rutOf(u)+(wolfOn(u)?3:0)+quirkAtk(u)-(foes(u).some(o=>qk(o,'Gobby')&&man(o,u)===1)?1:0)+u.s.atk+(fresh(u)&&hasTech('frenzy')?2:0)-(u.side==='p'&&B.sulk?B.sulk:0)+(u.st.pep?1:0)+u.scav-(u.st.hiss?1:0)-(u.st.stink?2:0)+(perk(u,'furious')&&u.hp<u.s.hp/2?1:0)+(perk(u,'loyal')&&friends(u).some(o=>o!==u&&man(o,u)===1)?1:0)+(perk(u,'pack')?friends(u).filter(o=>o!==u&&perk(o,'pack')).length:0)+(friends(u).some(o=>o!==u&&o.flags.crime&&man(o,u)===1)?2:0)-(u.weak?2:0)+(u.st.roid?3:0)+(u.st.bones?2:0)+(u.st.rally?1:0)+(u.flags.scarf?Math.min(2,friends(u).filter(o=>o!==u&&!o.dead&&man(o,u)===1).length):0));
+const atkOf=u=>Math.max(0,rutOf(u)+(wolfOn(u)?3:0)+quirkAtk(u)-(foes(u).some(o=>qk(o,'Gobby')&&man(o,u)===1)?1:0)+u.s.atk+(fresh(u)&&hasTech('frenzy')?2:0)-(u.side==='p'&&B.sulk?B.sulk:0)+(u.st.pep?1:0)+u.scav-(u.st.hiss?1:0)-(u.st.stink?2:0)-(u.st.door?2:0)+(perk(u,'furious')&&u.hp<u.s.hp/2?1:0)+(perk(u,'loyal')&&friends(u).some(o=>o!==u&&man(o,u)===1)?1:0)+(perk(u,'pack')?friends(u).filter(o=>o!==u&&perk(o,'pack')).length:0)+(friends(u).some(o=>o!==u&&o.flags.crime&&man(o,u)===1)?2:0)-(u.weak?2:0)+(u.st.roid?3:0)+(u.st.bones?2:0)+(u.st.rally?1:0)+(u.flags.scarf?Math.min(2,friends(u).filter(o=>o!==u&&!o.dead&&man(o,u)===1).length):0));
 function addSt(t,k,v){if(t.flags.foil&&(k==='hiss'||k==='rooted')){ftext(t.x,t.y,'foil hat','#cfd3dc',TS*.24);return}if(perk(t,'unbothered')&&(k==='hiss'||k==='rooted'||k==='stink')){ftext(t.x,t.y,'unbothered','#fff',TS*.24);return}t.st[k]=v}
 const defOf=u=>Math.max(0,(u.flags.wood&&B.round<=1?4:0)-rutOf(u)+(qk(u,'Pack Animal')&&allyAdj(u)?1:0)+(qk(u,"Mummy's Boy")&&kinAdj(u)?1:0)+u.s.def+(u.shell?5:0)+(u.brace?4:0)+(u.taunting?2:0)-(u.st.roid?2:0)+(u.flags.hotwater&&u.hp<u.s.hp/2?2:0));
 function dodgeOf(t,a){let d=luckOf(t)*.02;const tt=tile(t.x,t.y);if(tt&&tt.t==='T')d+=.2;if(perk(t,'flock'))d+=.2;if(perk(t,'slippery'))d+=.15;if(a&&TR(a).pred&&!TR(t).pred&&TR(t).size<TR(a).size)d+=.1;return d}
@@ -3728,10 +3733,11 @@ async function strike(a,t,o={}){
  if(perk(a,'buffet')&&!t.dead&&!a.dead&&o.flat==null&&!o.mult&&!o.ignoreDef&&man(a,t)===1)await push(t,t.x-a.x,t.y-a.y,a);
  if(t.flags.spikes&&!a.dead&&man(a,t)===1){ftext(a.x,a.y,'spikes','#ccc',TS*.25);await hurt(a,1,t)}
  return true}
+const shieldCut=u=>Math.min(.75,defOf(u)*.05);   // Human Shield (Marley 2026-12-24: "it should reduce the damage by a percentage depending on defence")
 async function hurt(t,dmg,src,tag){
  if(t.dead||dmg<=0)return;
  if(t.npm&&!t.npm.dead&&src){ftext(t.x,t.y-.5,'not my problem','#9bd34e',TS*.22);return hurt(t.npm,dmg,src,tag)}   // Necromancer: a minion takes the hit
- if(t.shield&&!t.shield.dead&&t.shield!==t&&!t.shield.shield){ftext(t.x,t.y-.5,'shielded','#c2bbe2',TS*.24);const sh=t.shield;if(t.shieldOnce){t.shield=null;t.shieldOnce=false}return hurt(sh,dmg,src,tag)}   // Human Shield
+ if(t.shield&&!t.shield.dead&&t.shield!==t&&!t.shield.shield){ftext(t.x,t.y-.5,'shielded','#c2bbe2',TS*.24);const sh=t.shield;if(t.shieldOnce){t.shield=null;t.shieldOnce=false}else dmg=Math.max(1,Math.round(dmg*(1-shieldCut(sh))));return hurt(sh,dmg,src,tag)}   // Human Shield
  if(B.plusU&&src===B.plusU&&t.side!==src.side)dmg+=1;   // a + move
  if(src&&src.side!==t.side&&t.flags.bubble&&!t.wrapPopped){t.wrapPopped=true;ftext(t.x,t.y-.4,'POP','#c2bbe2',TS*.36);B.log=`${t.name}'s padded envelope takes the hit.`;await wait(150);return}
  if(t.lastTurn)return;   // Unfinished Business: already downed, nothing more can hurt it
@@ -3750,6 +3756,7 @@ async function hurt(t,dmg,src,tag){
  if(src&&t.flags.lid&&!t.lidUsed){t.lidUsed=true;ftext(t.x,t.y-.4,'CLANG','#cfd3dc',TS*.4);B.log=`${t.name} blocks it with the bin lid, then drops the lid on its own foot.`;dmg=1;src=null;tag=null}
  if(src&&t.flags.prolapse)dmg+=1;
  if(src&&dmg>1&&B.units.some(o=>!o.dead&&o!==t&&o.side===t.side&&o.cls==='bouncer'&&man(o,t)===1)){dmg-=1;ftext(t.x,t.y-.5,'guarded','#c2bbe2',TS*.24)}
+ if(src&&dmg>1&&B.units.some(o=>!o.dead&&o.wall&&o.side===t.side&&man(o,t)<=1)){dmg=Math.ceil(dmg/2);ftext(t.x,t.y-.6,'meat wall','#c2bbe2',TS*.24)}
  if(t.flags.loose&&!t.loosed&&dmg>=t.hp){t.loosed=true;t.s.hp=Math.max(1,t.s.hp-1);if(t.a){t.a.bonus=t.a.bonus||{};t.a.bonus.hp=(t.a.bonus.hp||0)-1}t.hp=Math.min(3,t.s.hp);t.flash=4;ftext(t.x,t.y-.5,'LOOSE SKIN','#ffd23a',TS*.34);B.log=`${t.name} slips out of its own skin and survives on ${t.hp}. It has lost 1 maximum health for good.`;await wait(200);return}
  if(src&&src.side!==t.side&&t.flags.shin&&dmg>1)dmg-=1;
  if(t.flags.pants&&!t.pantsUsed&&dmg>=t.hp){t.pantsUsed=true;dmg=t.hp-1;t.flash=4;ftext(t.x,t.y-.5,'LUCKY PANTS','#ffd23a',TS*.34);B.log=`${t.name} should be dead. The lucky pants disagree.`}
@@ -3963,18 +3970,20 @@ function targetsFor(u,ab){
   case'regurg':return al.filter(o=>man(o,u)===1).map(o=>({x:o.x,y:o.y,u:o,ally:true}));
   case'shriek':return en.some(o=>man(o,u)<=2)?[{x:u.x,y:u.y,self:true}]:[];
   case'lob':return en.filter(o=>man(o,u)<=4&&!tile(o.x,o.y).line).map(o=>({x:o.x,y:o.y,u:o}));
-  case'binlid':case'kneecap':case'backstab':case'hitrun':case'slit':case'nutshot':case'finish':case'siton':case'lastorders':case'nottonight':return adjE.map(o=>({x:o.x,y:o.y,u:o}));
+  case'binlid':case'kneecap':case'backstab':case'hitrun':case'slit':case'nutshot':case'finish':case'siton':case'lastorders':case'nottonight':case'doorface':return adjE.map(o=>({x:o.x,y:o.y,u:o}));
   case'suplex':return adjE.filter(o=>!perk(o,'balance')&&!o.flags.arse&&!TR(o).boss&&canEnd(2*u.x-o.x,2*u.y-o.y,o)&&!unitAt(2*u.x-o.x,2*u.y-o.y)).map(o=>({x:o.x,y:o.y,u:o}));
   case'windmill':case'bellybump':return adjE.length?[{x:u.x,y:u.y,self:true}]:[];
   case'toughit':return u.hp<u.s.hp||u.st.poison||u.st.bleed?[{x:u.x,y:u.y,self:true}]:[];
   case'roid':case'brace':case'vanish':case'bones':return[{x:u.x,y:u.y,self:true}];
-  case'comeat':return en.some(o=>man(o,u)<=3)?[{x:u.x,y:u.y,self:true}]:[];
+  case'comeon':case'comeat':return en.some(o=>man(o,u)<=3)?[{x:u.x,y:u.y,self:true}]:[];
   case'bottles':return en.some(o=>man(o,u)<=4)?[{x:u.x,y:u.y,self:true}]:[];
   case'brick':return en.filter(o=>man(o,u)>=2&&man(o,u)<=5&&!tile(o.x,o.y).line).map(o=>({x:o.x,y:o.y,u:o}));
   case'dogbag':case'nappy':case'headshot':case'juju':return en.filter(o=>man(o,u)<=4&&!tile(o.x,o.y).line).map(o=>({x:o.x,y:o.y,u:o}));
   case'trolley':return en.filter(o=>(o.x===u.x||o.y===u.y)&&man(o,u)<=4).map(o=>({x:o.x,y:o.y,u:o}));
   case'charge':return en.filter(o=>{const dx=o.x-u.x,dy=o.y-u.y,d=Math.abs(dx)+Math.abs(dy);if((dx&&dy)||d<1||d>5)return false;for(let k=1;k<d;k++){const x=u.x+Math.sign(dx)*k,y=u.y+Math.sign(dy)*k;if(unitAt(x,y)||!canEnd(x,y,u))return false}return true}).map(o=>({x:o.x,y:o.y,u:o}));
   case'lick':return al.filter(o=>man(o,u)<=3&&o.hp<o.s.hp).map(o=>({x:o.x,y:o.y,u:o,ally:true}));
+  case'meatwall':return[{x:u.x,y:u.y,self:true}];
+  case'getbehind':return al.filter(o=>man(o,u)<=4&&(man(o,u)===1||!u.st.rooted&&adj(o).some(p=>canEnd(p.x,p.y,u)))).map(o=>({x:o.x,y:o.y,u:o,ally:true}));
   case'shield':return al.filter(o=>man(o,u)<=2).map(o=>({x:o.x,y:o.y,u:o,ally:true}));
   case'blood':return u.hp>3?al.filter(o=>man(o,u)===1).map(o=>({x:o.x,y:o.y,u:o,ally:true})):[];
   case'holy':{const out=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(Math.abs(x-u.x)+Math.abs(y-u.y)<=3)out.push({x,y});return out}
@@ -4055,14 +4064,14 @@ const rollSM=g=>pick(SPOOL[g[5]]||[null]);
 /* the part moves an animal or unit has: its rolled head move (or the classic one) and its tail move */
 /* Enemy moves (Marley 2026-12-21: "they should be able to have every move in the game at random like we do, just not the + ones"): a wild enemy rolls its species move
    from its pool of three and one to three more from every class move and any-class move. A few are left out because they only make sense for the player's side. Counts are provisional. */
-const ENEMY_NO=new Set(['siphon','getup','deadmouse','comeat','nottonight','vanish','playdead','holy','wake','takeone','seconds','hitrun']);
+const ENEMY_NO=new Set(['siphon','getup','deadmouse','comeat','comeon','nottonight','vanish','playdead','holy','wake','takeone','seconds','hitrun']);
 const enemyPool=()=>[...new Set([].concat(...Object.values(CL).map(c=>c.abs),...Object.values(LMOVES),WMOVES))].filter(m=>AB[m]&&!ENEMY_NO.has(m));
 function enemyMoves(){const r=RUN.row||0,ug=RUN.region>=1,n=Math.min(3,(r>=6?3:r>=3?2:1)+(ug?1:0));return shuffle(enemyPool()).slice(0,n)}
-const AI_BUFF=new Set(['roid','brace','bones','spiky','hissyfit','shellup']);
+const AI_BUFF=new Set(['roid','brace','meatwall','bones','spiky','hissyfit','shellup']);
 function aiWants(e,m,tg){const X=SPX[m],near=d=>foes(e).some(o=>man(o,e)<=d);
  if(X&&X.tg==='self'){if(X.area)return near(X.area);if(X.allies)return true;if(X.heal&&!X.selfSt)return e.hp<=e.s.hp*.6;if(X.heal)return e.hp<e.s.hp}
  if(AI_BUFF.has(m))return near(3)&&Math.random()<.5;
- if(m==='shield')return Math.random()<.4;
+ if(m==='shield'||m==='getbehind')return Math.random()<.4;
  return true}
 function aiTarget(e,m,tg){if(tg[0].self)return tg[0];if(m==='getup')return tg[0];
  const en=tg.filter(t=>t.u&&t.u.side!==e.side);if(en.length)return en.sort((a,b)=>a.u.hp-b.u.hp)[0];
@@ -4204,8 +4213,12 @@ async function doAbility0(u,ab,tg){
   case'holy':{faceTo(u,tg);setClip(u,3);await projectile(u,tg,'#e0c23a');ftext(tg.x,tg.y-.3,'HOLY PISS','#e0c23a',TS*.3);for(let y=tg.y-1;y<=tg.y+1;y++)for(let x=tg.x-1;x<=tg.x+1;x++){const q=tile(x,y);if(q&&!SOLID.has(q.t)){q.holy=3;q.holySide=u.side}}B.log=`${n} blesses the ground the only way it knows how.`;await wait(250);break}
   case'blood':{const t=tg.u;faceTo(u,t);setClip(u,3);ftext(u.x,u.y-.4,'bloodletting','#ff5a5a',TS*.28);await hurt(u,3,null);if(!t.dead){ftext(t.x,t.y-.4,'GO AGAIN','#7dff8a',TS*.3);B.queue.splice(B.qi,0,t)}B.log=`${n} opens a vein for ${t.name}, who goes again straight away.`;break}
   case'wake':{const t=tg.u;u.woke=true;faceTo(u,t);await lunge(u,t);ftext(t.x,t.y-.5,'WAKE UP','#7dff8a',TS*.36);t.dead=false;t.fade=0;t.hp=Math.min(3,t.s.hp);t.st={};t.skip=0;setClip(t,0);if(t.a){t.a.dead=false;t.a.hpNow=t.hp;const k=RUN.fallen.lastIndexOf(t.name);if(k>=0)RUN.fallen.splice(k,1)}burst(t.x,t.y,['#7dff8a','#c8ffd0'],16,3);B.log=`${n} slaps ${t.name} awake. It is back on ${t.hp} health.`;await wait(250);break}
-  case'nottonight':{const t=tg.u,dx=t.x-u.x,dy=t.y-u.y;await lunge(u,t);ftext(t.x,t.y-.4,'OUT','#fff',TS*.34);for(let k=0;k<3&&!t.dead;k++){const ox=t.x,oy=t.y;await push(t,dx,dy,u);if(t.x===ox&&t.y===oy)break}B.log=`${n} shows ${t.name} the door.`;break}
-  case'shield':{const t=tg.u;faceTo(u,t);setClip(u,3);t.shield=u;ftext(t.x,t.y-.4,'shielded','#c2bbe2',TS*.28);B.log=`${n} will take every hit meant for ${t.name} until its next turn.`;await wait(250);break}
+  case'nottonight':{const t=tg.u,dx=t.x-u.x,dy=t.y-u.y;const hit=await strike(u,t);if(hit&&!t.dead)ftext(t.x,t.y-.4,'OUT','#fff',TS*.34);for(let k=0;hit&&k<3&&!t.dead&&!u.dead;k++){const ox=t.x,oy=t.y;await push(t,dx,dy,u);if(t.x===ox&&t.y===oy)break}B.log=hit?`${n} shows ${t.name} the door.`:`${n} misses ${t.name}.`;break}
+  case'shield':{const t=tg.u;faceTo(u,t);setClip(u,3);t.shield=u;t.shieldOnce=false;ftext(t.x,t.y-.4,'shielded','#c2bbe2',TS*.28);B.log=`${n} will take every hit meant for ${t.name} until its next turn, cut by ${Math.round(shieldCut(u)*100)}%.`;await wait(250);break}
+  case'comeon':{setClip(u,3);ftext(u.x,u.y-.4,'COME ON THEN','#ffd23a',TS*.32);for(const o of foes(u).filter(o=>man(o,u)<=3)){o.taunt=u;ftext(o.x,o.y-.3,'!','#ff5a5a',TS*.4)}B.log=`${n} offers everyone nearby a fight. They have to take it.`;await wait(300);break}
+  case'meatwall':{setClip(u,3);u.wall=true;ftext(u.x,u.y-.4,'MEAT WALL','#c2bbe2',TS*.32);B.log=`${n} makes itself wide. It and anyone next to it take half damage.`;await wait(250);break}
+  case'doorface':{const t=tg.u;const hit=await strike(u,t);if(hit&&!t.dead){t.st.door=2;ftext(t.x,t.y-.4,'-2 ATK','#ff9a3a',TS*.26)}B.log=hit?`${n} shuts the door on ${t.name}'s face.`:`${n} misses ${t.name}.`;break}
+  case'getbehind':{const t=tg.u;if(man(u,t)>1){const q=adj(t).filter(p=>canEnd(p.x,p.y,u)).sort((a,b)=>man(a,u)-man(b,u))[0];if(!q)break;faceTo(u,t);setClip(u,1);u.x=q.x;u.y=q.y;await wait(200);await arrive(u)}if(!u.dead&&!t.dead){faceTo(u,t);t.shield=u;t.shieldOnce=true;ftext(t.x,t.y-.4,'covered','#c2bbe2',TS*.26);B.log=`${n} gets in front of ${t.name} and will take its next hit.`}await wait(200);break}
   case'siton':{const t=tg.u;const hit=await strike(u,t,{mult:.5});if(hit&&!t.dead){addSt(t,'rooted',2);ftext(t.x,t.y-.4,'sat on','#fff',TS*.28)}B.log=`${n} sits on ${t.name}. It can't move for 2 turns.`;break}
   case'brace':{setClip(u,3);u.brace=true;ftext(u.x,u.y-.4,'BRACED','#c2bbe2',TS*.32);B.log=`${n} braces. +4 Defence, and anything that hits it takes 1.`;await wait(250);break}
   case'lastorders':{const t=tg.u;ftext(u.x,u.y-.5,'LAST ORDERS','#ffd23a',TS*.3);await strike(u,t,{flat:Math.max(1,defOf(u))});B.log=`${n} calls last orders on ${t.name}.`;break}
@@ -4397,7 +4410,7 @@ async function battleLoop(){
   if(u.carry)u.instinct=null;
   B.cur=u;B.inspect=null;renderQueue();renderPanel();
   for(const k in u.cd)if(u.cd[k]>0)u.cd[k]--;
-  u.brace=false;u.taunting=false;u.hidden=false;u.bonusMov=null;u.npm=null;
+  u.brace=false;u.wall=false;u.taunting=false;u.hidden=false;u.bonusMov=null;u.npm=null;
   if(u.st.moths>0){u.st.moths--;ftext(u.x,u.y-.4,'moths','#e8e2d0',TS*.24);await hurt(u,1,null);if(u.dead){if(checkEnd())break;continue}}for(const o of B.units){if(o.shield===u){o.shield=null;o.shieldOnce=false}if(o.taunt===u)o.taunt=null}
   const t=tile(u.x,u.y);
   if(u.skip&&u.flags.foil&&!u.skipWhy&&!u.flags.scream){u.skip=0;ftext(u.x,u.y-.3,'foil hat','#cfd3dc',TS*.26)}
@@ -4436,7 +4449,7 @@ async function battleLoop(){
   if(!u.dead&&u.lastTurn===2){u.lastTurn=0;u.hp=0;ftext(u.x,u.y-.5,'DONE NOW','#9bd34e',TS*.28);await kill(u,null);if(checkEnd())break;continue}
   if(!u.dead&&u.flags.brpubes&&u.startAt&&(u.startAt[0]!==u.x||u.startAt[1]!==u.y)){const q=tile(u.startAt[0],u.startAt[1]);if(q&&q.t==='g'&&!q.bramble&&!q.trap&&!(q.fire>0)){q.bramble=true;q.ownBr=true}}
   if(!u.dead&&u.flags.retract&&!u.struck){u.shell=true;u.weakNext=true;ftext(u.x,u.y-.4,'retracted','#9bd34e',TS*.26)}
-  if(!u.dead){if(u.st.hiss)u.st.hiss--;if(u.st.stink)u.st.stink--;if(u.st.splat)u.st.splat--;if(u.st.pep)u.st.pep--;for(const k of['knee','roid','juju','bones','rally','spiky','burn'])if(u.st[k])u.st[k]--;u.hitsTaken=0;u.taunt=null;u.st.rooted=u.st.rooted>1?1:0;if([[1,0],[-1,0],[0,1],[0,-1]].some(([j,k])=>actOf(tile(u.x+j,u.y+k))==='fountain')&&(u.hp<u.s.hp||u.st.poison)){u.st.poison=0;ftext(u.x,u.y-.3,'refreshed','#8cc6ea',TS*.26);await heal(u,1)}u.st.slip=0;if(u.flags.squits){const q=tile(u.x,u.y);if(q&&standable(u.x,u.y))q.slick=true}if(u.side==='p'&&!u.auto)rollInstinct(u)}
+  if(!u.dead){if(u.st.hiss)u.st.hiss--;if(u.st.stink)u.st.stink--;if(u.st.splat)u.st.splat--;if(u.st.pep)u.st.pep--;for(const k of['knee','door','roid','juju','bones','rally','spiky','burn'])if(u.st[k])u.st[k]--;u.hitsTaken=0;u.taunt=null;u.st.rooted=u.st.rooted>1?1:0;if([[1,0],[-1,0],[0,1],[0,-1]].some(([j,k])=>actOf(tile(u.x+j,u.y+k))==='fountain')&&(u.hp<u.s.hp||u.st.poison)){u.st.poison=0;ftext(u.x,u.y-.3,'refreshed','#8cc6ea',TS*.26);await heal(u,1)}u.st.slip=0;if(u.flags.squits){const q=tile(u.x,u.y);if(q&&standable(u.x,u.y))q.slick=true}if(u.side==='p'&&!u.auto)rollInstinct(u)}
   if(checkEnd())break;
  }
  B.cur=null;B.turn=null;renderPanel();await wait(700);finishBattle()}
@@ -4645,7 +4658,7 @@ async function tap(x,y){
  if(T.mode==='confirm'){T.mode='idle';T.ab=null;T.targets=[];B.log='';renderPanel()}
  if(T.mode==='target'){const tg=T.targets.find(t=>t.x===x&&t.y===y);if(!tg){T.mode='idle';T.ab=null;T.targets=[];renderPanel();inspectAt(x,y);return}
   if(T.ab==='fetch'){T.fetchT=tg.u;T.mode='fetch2';T.targets=fetchDests(T.u);B.log='Now tap where to fling it. Ponds and BBQs are encouraged.';renderPanel();return}
-  T.busy=true;renderPanel();await doAbility(T.u,T.ab,tg);T.busy=false;T.acted=true;afterStep();return}
+  const free=T.ab==='shield';T.busy=true;renderPanel();await doAbility(T.u,T.ab,tg);T.busy=false;if(free)T.prev=null;else T.acted=true;afterStep();return}
  if(T.mode==='fetch2'){const tg=T.targets.find(t=>t.x===x&&t.y===y);if(!tg){T.mode='idle';T.ab=null;T.targets=[];renderPanel();return}T.busy=true;renderPanel();await fetchThrow(T.u,T.fetchT,tg);T.busy=false;T.acted=true;afterStep();return}
  if(!T.moved&&T.reach){const r=T.reach.get(key(x,y));if(r&&!(x===T.u.x&&y===T.u.y)){T.busy=true;T.prev={x:T.u.x,y:T.u.y,hp:T.u.hp};renderPanel();const hadShiny=tile(x,y).shiny||tile(x,y).fire>0,g0=B.G&&B.G.touched;await moveAlong(T.u,pathTo(T.reach,x,y));T.busy=false;T.moved=true;if(hadShiny||(B.G&&B.G.touched!==g0))T.prev=null;afterStep();return}}
  inspectAt(x,y)}
@@ -4663,13 +4676,13 @@ function aiPickDest(e,t){const ds=fetchDests(e);if(!ds.length)return null;const 
 async function aiMove(e){
  if(e.pet)return false;
  const clean=foes(e).some(o=>!o.flags.poo);
- for(const m of [...shuffle((e.xm||[]).slice()).filter(()=>Math.random()<.75),...(e.xm?movesOf(e):TR(e).moves)]){if(!m||e.cd[m]>0)continue;let tg=targetsFor(e,m).filter(t=>!t.obj&&(!t.c||t.raise)&&!(clean&&t.u&&t.u.side!==e.side&&t.u.flags.poo));{const sq=tg.filter(t=>t.u&&t.u.side!==e.side&&t.u.flags.squeak);if(sq.length)tg=sq}if(!tg.length)continue;
+ for(const m of [...shuffle((e.xm||[]).slice()).filter(()=>Math.random()<.75),...(e.xm?movesOf(e):TR(e).moves)]){if(!m||e.cd[m]>0)continue;let tg=targetsFor(e,m).filter(t=>!t.obj&&(!t.c||t.raise)&&!(clean&&t.u&&t.u.side!==e.side&&t.u.flags.poo));{const sq=tg.filter(t=>t.u&&t.u.side!==e.side&&t.u.flags.squeak);if(sq.length)tg=sq}if(e.taunt&&!e.taunt.dead)tg=tg.filter(t=>t.u===e.taunt);if(!tg.length)continue;
   if((m==='hiss'||m==='honk')&&Math.random()<.35)continue;
   if(m==='gnaw'&&Math.random()<.4)continue;
   if(!aiWants(e,m,tg))continue;
   const best=e.xm?aiTarget(e,m,tg):tg.slice().sort((a,b)=>(a.u?a.u.hp:0)-(b.u?b.u.hp:0))[0];if(!best)continue;
   if(m==='fetch'){const d=aiPickDest(e,best.u);if(!d)continue;await fetchThrow(e,best.u,d);return true}
-  await doAbility(e,m,best);return true}
+  await doAbility(e,m,best);if(m==='shield')continue;return true}
  return false}
 async function aiTurn(e){
  await wait(280);
@@ -4677,7 +4690,8 @@ async function aiTurn(e){
  const adjP=()=>ps().filter(p=>man(p,e)===1).sort((a,b)=>a.hp-b.hp);
  if(e.sp==='baron'){await baronTurn(e,ps,adjP);return}
  if(e.sp==='boar'){await boarTurn(e,ps,adjP);return}
- if(B.goal&&await goalAI(e))return;
+ const taunted=e.taunt&&!e.taunt.dead;   // Come On Then, Come At Me: it goes for the taunter and nothing else
+ if(B.goal&&!taunted&&await goalAI(e))return;
  if(e.raised||e.minion){if(!adjP().length)await moveToward(e,ps());if(!e.dead&&adjP().length)await strike(e,adjP()[0]);return}
  if(e.sp==='keith'){ /* Big Keith (kit): row 2 "Get Him, Lads!" calls rats out of the drains, row 3 "The Royal Flush" floods the board. Timings and numbers provisional. */
   e.kt=(e.kt||0)+1;const lads=B.units.filter(o=>!o.dead&&o.side==='e'&&o!==e).length;
@@ -4697,7 +4711,7 @@ async function aiTurn(e){
    return}
   if(!adjP().length)await moveToward(e,ps());if(adjP().length)await strike(e,adjP()[0]);
   if(Math.random()<.6)bicker();return}
- if(await aiScenery(e))return;
+ if(!taunted&&await aiScenery(e))return;
  if(e.dead)return;
  if(await aiMove(e))return;
  const ranged=TR(e).moves.some(m=>m==='spit'||m==='payload');
@@ -4718,7 +4732,7 @@ function renderPanel(){
  if(!B||!$('#ucard'))return;
  const T=B.turn;const u=B.inspect||B.cur;
  const uc=$('#ucard');
- if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.moths)st.push('covered in moths');if(u.npm)st.push('hiding behind '+u.npm.name);if(u.st.pep)st.push('pepped up +1 ATK');if(u.st.knee)st.push('kneecapped -2 MOV');if(u.st.roid)st.push('roid rage');if(u.st.bleed)st.push('bleeding');if(u.st.burn)st.push('alight');if(u.st.rally)st.push('rallied +1');if(u.st.spiky)st.push('spiky');if(u.possum)st.push('playing dead');if(u.payback)st.push('payback +'+u.payback);if(u.st.juju)st.push('cursed');if(u.st.bones)st.push('+2 ATK from the bones');if(u.hidden)st.push('vanished');if(u.brace)st.push('braced');if(u.shield)st.push('shielded by '+u.shield.name);if(u.taunt)st.push('must go for '+u.taunt.name);if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
+ if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.moths)st.push('covered in moths');if(u.npm)st.push('hiding behind '+u.npm.name);if(u.st.pep)st.push('pepped up +1 ATK');if(u.st.knee)st.push('kneecapped -2 MOV');if(u.st.door)st.push('door in the face -2 ATK');if(u.taunt&&!u.taunt.dead)st.push('must attack '+u.taunt.name);if(u.wall)st.push('meat wall');if(u.st.roid)st.push('roid rage');if(u.st.bleed)st.push('bleeding');if(u.st.burn)st.push('alight');if(u.st.rally)st.push('rallied +1');if(u.st.spiky)st.push('spiky');if(u.possum)st.push('playing dead');if(u.payback)st.push('payback +'+u.payback);if(u.st.juju)st.push('cursed');if(u.st.bones)st.push('+2 ATK from the bones');if(u.hidden)st.push('vanished');if(u.brace)st.push('braced');if(u.shield)st.push('shielded by '+u.shield.name);if(u.taunt)st.push('must go for '+u.taunt.name);if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
   const full=`<canvas width="48" height="48"></canvas><div style="flex:1"><div class="nm">${esc(u.name)}${sx} <span class="sub">${u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'orange gang':'red gang'):'enemy'}${B.inspect?' (inspecting)':''}</span></div><div class="sub">${TR(u).n}${u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':''}${u.a?' · Lv '+alv(u.a):''}${u.quirks.length?' · '+u.quirks.join(', '):''}${u.a&&u.a.muts.length?' · '+u.a.muts.map(m=>MUT.find(x=>x.id===m).n).join(', '):''}</div>
   <div class="sub">HP ${Math.max(0,u.hp)}/${u.s.hp} · ATK ${atkOf(u)} DEF ${u.s.def} SPD ${u.s.spd} MOV ${u.s.mov} LCK ${u.s.luck}${st.length?' · <span class="warn">'+st.join(', ')+'</span>':''}</div>
   <div class="sub">${[...TR(u).perks].map(p=>PERK[p].split(':')[0]).join(', ')}</div>${u.xm?`<div class="sub">Moves: ${B.units.some(o=>!o.dead&&o.side==='p'&&qk(o,'Nosy'))?esc([...movesOf(u),...u.xm].map(m=>AB[m]?AB[m].n:m).join(', ')):'unknown. A Nosy animal would find out.'}</div>`:''}
@@ -4749,7 +4763,7 @@ function renderPanel(){
  if(!B.log&&!T.moved&&!T.acted)$('#log').textContent=me.st.rooted?`${me.name} is stunned and can't move this turn.`:`${me.name}'s turn. Tap a blue tile to move, or tap a move to read what it does.`;
 }
 /* Every move is tap to read, then confirm: a move with a target is confirmed by tapping the target, a move without one by tapping its key again. */
-const NOTARGET=id=>(SPX[id]&&SPX[id].tg==='self')||['hiss','shriek','honk','windmill','roid','comeat','bottles','vanish','bones','brace','bellybump','toughit','lads','deadmouse','cockroach','getem','notmyproblem','rally','spiky','isthatall','playdead'].includes(id);
+const NOTARGET=id=>(SPX[id]&&SPX[id].tg==='self')||['hiss','shriek','honk','windmill','roid','comeat','comeon','meatwall','bottles','vanish','bones','brace','bellybump','toughit','lads','deadmouse','cockroach','getem','notmyproblem','rally','spiky','isthatall','playdead'].includes(id);
 function btn(id){const T=B.turn;if(!T||T.busy)return;
  if(id==='more'){B.hudPage=(B.hudPage||0)+1;renderPanel();return}
  if(id==='cancel'){T.mode='idle';T.ab=null;T.targets=[];B.log='';renderPanel();return}
