@@ -83,13 +83,14 @@ const count=(g,id)=>g.things.filter(t=>t.id===id).length;
 /* why a perk can't be switched on, or '' */
 function blocked(g,id){if(id>=50||g.active.includes(id))return'';if(!count(g,id))return'PLACE IT FIRST';if(g.active.length>=MAX)return'ALL SIX PERKS IN USE';
  return g.active.filter(i=>ITEMS[i].cat===ITEMS[id].cat).length>=MAXCAT?'BOTH '+CATS[ITEMS[id].cat].toUpperCase()+' PERKS IN USE':''}
-/* ---- the lawn grid: whole tiles 1 to 18, 0 and 19 are the fence and hedge ---- */
+/* ---- the lawn grid: whole tiles 1 to LAST, 0 and LAST+1 are the fence and hedge ---- */
+const LAST=28,SIDE=LAST+2;
 const dims=o=>{const q=ITEMS[o.id];return o.r?[q.h,q.w]:[q.w,q.h]};
 const cells=o=>{const [w,h]=dims(o),out=[];for(let j=0;j<h;j++)for(let i=0;i<w;i++)out.push([o.x+i-(w>>1),o.y+j-(h>>1)]);return out};
 const middle=o=>{const [w,h]=dims(o);return[o.x-(w%2?0:.5),o.y-(h%2?0:.5)]};
 /* A building stands on three tiles by three round its middle, which can sit on a half tile. */
 const underBuilding=([bx,by],x,y)=>Math.abs(bx-x)<2&&Math.abs(by-y)<2;
-const inside=(x,y)=>x>=1&&x<=18&&y>=1&&y<=18;
+const inside=(x,y)=>x>=1&&x<=LAST&&y>=1&&y<=LAST;
 /* The tile in front of each building's door that can be walked to from the gate. */
 function openDoors(buildings,things){const wall=new Set();things.filter(t=>!PATHS.includes(t.id)).forEach(t=>cells(t).forEach(c=>wall.add(c.join())));
  const shut=(x,y)=>!inside(x,y)||wall.has(x+','+y)||Object.values(buildings).some(b=>underBuilding(b,x,y));
@@ -105,10 +106,10 @@ function placeError(o,buildings,things,was){const rest=things.filter(t=>t!==was)
 /* Switches a newly placed perk on if there is a slot, and off again once its last copy is stored. */
 function settle(g,id){if(id>=50)return;if(!count(g,id))g.active=g.active.filter(i=>i!==id);else if(!blocked(g,id)&&!g.active.includes(id))g.active.push(id)}
 /* Shortest walk between two tiles, round furniture and buildings. Returns [] if there is none. */
-function walk(from,to,shut){const K=(x,y)=>x+y*20,start=K(...from),goal=K(...to),prev=new Map([[start,-1]]),q=[start];
- for(let i=0;i<q.length&&!prev.has(goal);i++){const c=q[i],x=c%20,y=(c-x)/20;
+function walk(from,to,shut){const K=(x,y)=>x+y*SIDE,start=K(...from),goal=K(...to),prev=new Map([[start,-1]]),q=[start];
+ for(let i=0;i<q.length&&!prev.has(goal);i++){const c=q[i],x=c%SIDE,y=(c-x)/SIDE;
   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const X=x+a,Y=y+b,k=K(X,Y);if(!inside(X,Y)||prev.has(k)||shut(X,Y)||(a&&b&&(shut(X,y)||shut(x,Y))))continue;prev.set(k,c);q.push(k)}}
- if(!prev.has(goal))return[];const out=[];for(let c=goal;c!==start&&c!==-1;c=prev.get(c))out.unshift([c%20,(c-c%20)/20]);return out}
+ if(!prev.has(goal))return[];const out=[];for(let c=goal;c!==start&&c!==-1;c=prev.get(c))out.unshift([c%SIDE,(c-c%SIDE)/SIDE]);return out}
 
 const ART={shop:'art/shed/catalogue.png',lawn:new Image(),sid:new Image()};ART.lawn.src='art/shed/lawn.png';ART.sid.src='art/shed/sid.png';
 const lawnSize=id=>id===20?27:id===23?76:{2:53,3:85,4:111,5:135}[ITEMS[id].w+ITEMS[id].h];
@@ -143,7 +144,7 @@ function drawThing(g,o,u,v,t){const id=o.id,s=lawnSize(id),img=ART.lawn;if(!img.
   case 56:[.24,.37,.5,.63,.76].forEach((x,j)=>blink(x,.42+.05*(2-Math.abs(j-2)),'#ffe593',1+j*.17));break}
  g.restore();function cosr(a){return Math.cos(a)}}
 
-window.SHED={CATS,ITEMS,OWNER,PATHS,TARGETED,MAX,perks,snapshot,count,blocked,dims,cells,middle,underBuilding,inside,openDoors,placeError,settle,walk,lawnSize,drawThing,
+window.SHED={LAST,CATS,ITEMS,OWNER,PATHS,TARGETED,MAX,perks,snapshot,count,blocked,dims,cells,middle,underBuilding,inside,openDoors,placeError,settle,walk,lawnSize,drawThing,
  of(bank){/* always the same object: the garden scene holds on to it */const g=bank.garden=bank.garden||{},d=DEFAULT();for(const k in d)if(g[k]===undefined)g[k]=d[k];return g}};
 
 /* ---------------- the screens ---------------- */
