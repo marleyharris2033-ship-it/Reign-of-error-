@@ -186,7 +186,7 @@ function perkList(){const d=g(),ids=[...new Set(d.things.map(t=>t.id))].filter(i
   return `<div class="sh-line"><button type="button" data-k="item${i}">${pic(i,.5)}<span><b>${esc(P[i].n)}</b><small>${CATS[P[i].cat]}${TARGETED.includes(i)?', '+(target(i)?esc(target(i).name):'nobody yet'):''}</small></span></button>${btn('tog'+i,on?'ON':'OFF',on?'g':'',!on&&!!blocked(d,i))}</div>`}).join('')||'<p class="sh-none">Buy a design and place it on the lawn to use its perk.</p>'}</div>
  <div class="sh-box"><small>OFFSPRING: SAME / MIXED / CROSS</small><b>${oddsOf(d.active).join(' ')}</b><small>TIME -${p.time}%, BAD MUTATIONS -${p.bad}%, START £${p.cash}</small></div>`}
 function buy(id){const d=g(),q=P[id];if(d.owned.includes(id)||locked(id)||G.BANK.pounds<q.price)return;   // checked again against the live save before paying
- G.BANK.pounds-=q.price;d.owned.push(id);G.saveBank(G.BANK);G.arrange(id)}
+ G.BANK.pounds-=q.price;d.owned.push(id);G.spentAt(q.price,G.BANK.pounds);G.saveBank(G.BANK);G.arrange(id)}
 function toggle(id){const d=g();if(d.active.includes(id))d.active=d.active.filter(i=>i!==id);else if(!blocked(d,id))d.active.push(id);G.saveBank(G.BANK)}
 function act(k){const m=/^(\D+)(\d*)$/.exec(k),n=+m[2],d=g();switch(m[1]){
  case'back':if(S.mode==='shop'){G.homeScreen();return}S.mode='shop';break;
