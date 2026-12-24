@@ -401,7 +401,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="menus.js?v=faces1"></script>
 <script src="rest.js?v=wide1"></script>
 <script src="cabinet.js?v=wide1"></script>
-<script src="faces.js?v=1"></script>
+<script src="faces.js?v=2"></script>
 <script src="garden-console.js?v=faces1"></script>
 <script src="shed.js?v=2"></script>
 <script>
@@ -2541,8 +2541,10 @@ function firstLook(nd,go){const seen=BANK.places=BANK.places||[],art=PLACE_ART[n
  if(!art||nd.F.boss||nd.F.elite||seen.includes(nd.place)){go();return}
  seen.push(nd.place);saveBank(BANK);const F=FIGHTS[nd.place];talkScreen(story({place:F.name,background:art,lines:[['O',F.intro]],last:'FIGHT'}),go)}
 const eliteIntro=(k,done)=>{const E=ELITES[k];talkScreen(story({place:E.n,background:E.scene,lines:[['O',E.intro],[E.n,E.open]],last:'FIGHT'}),done)};
-/* A ? stop: what is there and what Onyx makes of it, then the choices (eventScreen). */
-function eventIntro(nd){score.play('event');const ev=EVENTS.find(e=>e.id===nd.ev);talkScreen(story({place:ev.n,background:ev.id,lines:[['*',ev.t],['O',ev.say]],voices:{'*':'Field report'},last:'CHOOSE'}),()=>eventScreen(nd))}
+/* A ? stop: what is there and what Onyx makes of it, then the choices (eventScreen). Whoever or whatever is there stands opposite him
+   (art/encounters, Marley's Encounter-Chat-Kit, 2026-12-24); these ones are things, shown in a frame. */
+const EVENT_THINGS=['picnic','puddle','poster','sprinkler','piggy-bank','last-kebab','palm-reader','first-aid','sock-cup','hotline','red-button'];
+function eventIntro(nd){score.play('event');const ev=EVENTS.find(e=>e.id===nd.ev);talkScreen(story({place:ev.n,background:ev.id,meet:{id:ev.id,item:EVENT_THINGS.includes(ev.id),size:ev.id==='rat-wedding'?181:0},lines:[['*',ev.t],['O',ev.say]],voices:{'*':'Field report'},last:'CHOOSE'}),()=>eventScreen(nd))}
 const keithIntro=done=>{score.play('big-keith');talkScreen('keith-arrives',done)};
 /* Big Keith beaten, at the end of the Underground */
 const ugScreen=done=>talkScreen('best-of-three',done);

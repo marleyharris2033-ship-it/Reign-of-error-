@@ -121,6 +121,8 @@ function open({rec,facts,cat,save,done}){
    {c} in the words is the cat's name. A speech longer than four rows of 24 letters is split over several taps, at a full stop if it can be.
    A scene: place (the title), background, last (what the final tap is called) and lines. Whoever last spoke, other than Onyx, stands on
    the right; a scene can fix that with right. A speaker who is not in CAST is a caption: nobody is drawn for them.
+   meet: {id, item} is for a stop where Onyx comes across someone (or, with item, some thing in a gold frame): art/encounters/<id>.png stands on
+   the right, captions are told from that side, and a small head goes beside the name.
    A sheet is square cells, first row, `frames` of them; Onyx is whichever look is on. A background is art/places/<name>.png, a square
    that fills the picture above the words, except the court, which is 360 x 540. */
 const boss=(asset,more)=>({asset,cell:64,size:176,frames:6,baseline:393,shadow:-16,flip:true,...more}),lad={asset:'Darren',cell:48,size:138,frames:6,baseline:382}
@@ -172,10 +174,12 @@ const ink='#120e21',gold='#ffb632',cream='#fff3d8',teal='#46c7ac',plum='#493055'
 /* canvas: drawn at the phone's own pixels by fit(). sheets: the game's sprite sheets. Returns stop(); done() runs exactly once, for the
    last tap, SKIP, or a picture that will not load. */
 function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
- const S=typeof scene==='string'?SCENES[scene]:scene,lines=script(S,cat),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const S=typeof scene==='string'?SCENES[scene]:scene,lines=script(S.meet?{...S,right:'(met)'}:S,cat),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const meet=S.meet&&'art/encounters/'+S.meet.id+'.png',meetHead=S.meet&&'art/encounters/icons/'+S.meet.id+'.png',MET='(met)'
+ const cast=meet?{...CAST,[MET]:{size:S.meet.size||(S.meet.item?110:158),baseline:S.meet.item?375:382}}:CAST
  const art={},shade={},t0=performance.now()
  let index=0,start=0,t=0,shown=0,finished=false,asking=false,buttons=[],told='',over=false,raf=0,ready=false,k=1
- const picOf=name=>name==='Onyx'?art.Onyx:sheets[CAST[name].asset],backOf=name=>name==='court'?pic(name):file('art/places/'+name+'.png')
+ const picOf=name=>name==='Onyx'?art.Onyx:name===MET?file(meet):sheets[cast[name].asset],backOf=name=>name==='court'?pic(name):file('art/places/'+name+'.png')
  function end(){if(over)return;over=true;cancelAnimationFrame(raf);done()}
  const stop=()=>{over=true;cancelAnimationFrame(raf)}
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;const a=Math.round(x*k),b=Math.round(y*k);g.fillRect(a,b,Math.round((x+w)*k)-a,Math.round((y+h)*k)-b)}
@@ -187,11 +191,11 @@ function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
  function advance(){if(!ready||asking||over)return;if(shown<lines[index].text.length)finished=true;else if(index+1<lines.length)enter(index+1);else end()}
  function back(){if(over)return;if(asking)asking=false;else if(index)enter(index-1,true)}
  /* whoever is listening is drawn darker: the same picture with a plum wash, made once */
- function washed(name){const key=CAST[name].asset||name
+ function washed(name){const key=cast[name].asset||name
   if(!shade[key]){const p=picOf(name),c=shade[key]=document.createElement('canvas');c.width=p.width;c.height=p.height;const x=c.getContext('2d');x.drawImage(p,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='#20142d88';x.fillRect(0,0,c.width,c.height)}
   return shade[key]}
  function actor(name,x,talking,mark){
-  const a=CAST[name],p=talking?picOf(name):washed(name),cell=a.cell||p.width,size=a.size
+  const a=cast[name],p=talking?picOf(name):washed(name),cell=a.cell||p.width,size=a.size
   const f=still?0:Math.floor(t/170)%(a.frames||1),hop=!still&&talking&&t-start<240?Math.round(4*Math.sin((t-start)*Math.PI/240)):0
   g.save();g.scale(k,k);g.translate(x,a.baseline);if(a.flip)g.scale(-1,1)
   g.fillStyle='#120e21d9';g.beginPath();g.ellipse(0,a.shadow||-4,size*.42,10,0,0,7);g.fill()
@@ -204,7 +208,7 @@ function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
   for(const x of [66,300])rect(x-4,104,8,11,Math.sin(t*.013+x)>.2?'#ffe59356':'#ee9b3030')
  }
  function draw(){
-  buttons=[];const {who,text:words,mark,pause,listener,background,right,banner,props}=lines[index],there=!!CAST[who],left=who!==right,col=who==='Onyx'?teal:!there?pale:left?rose:gold
+  buttons=[];const {who,text:words,mark,pause,listener,background,right,banner,props}=lines[index],there=!!cast[who],left=there?who!==right:!meet,col=who==='Onyx'?teal:!there&&!meet?pale:left?rose:gold
   let ms=t-start;shown=0
   for(const ch of words){if(ms<0)break;shown++;if(shown===pause)ms-=390;ms-='.?!'.includes(ch)?335:',;'.includes(ch)?175:33}
   if(instant||finished)shown=words.length
@@ -213,13 +217,14 @@ function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
   g.save();if(!still&&mark==='!'&&t-start<180)g.translate(Math.round(Math.sin(t*.16)*2)*k,0)
   if(background==='court')g.drawImage(backOf(background),0,Math.round(31*k),W*k,540*k);else g.drawImage(backOf(background),0,Math.round(37*k),W*k,W*k)
   if(!still&&background==='court')water()
-  actor(left&&there?who:listener||'Onyx',87,left&&there,mark);if(right)actor(right,265,!left,mark)
+  actor(left&&there?who:listener||'Onyx',87,left&&there,mark);if(meet&&S.meet.item){box(217,257,126,123,'#301832');actor(right,280,!left,mark)}else if(right)actor(right,265,!left,mark)
   for(const p of props){const f=still?0:Math.floor(t/170)%(p.frames||1);g.drawImage(file(p.src),f*p.cell,0,p.cell,p.cell,Math.round((p.x-p.size/2)*k),Math.round((p.y-p.size)*k),p.size*k,p.size*k)}
   g.restore();if(banner){box(32,58,296,50,'#301832');text(banner,180,76,15,gold,false,268)}
   rect(0,0,W,39,ink);rect(0,38,W,2,'#9c6a43');text(S.place.toUpperCase(),132,16,8,cream,false,250);key(267,1,90,36,'SKIP',()=>{asking=true})
   if(window.Wide&&Wide.on)rect(0,CUT,W,H-CUT,ink)   // sideways the words are a page of their own, without a strip of the picture
   box(5,396,350,218,'#301832','#af7557');box(10,401,340,208,'#20142d','#736985');for(const x of [22,338])for(const y of [415,595])bolt(x,y)
-  const mid=left?100:260;box(mid-74,382,148,41,ink,col);text((who==='Onyx'?cat:who).toUpperCase(),mid,396,12,col,false,126)
+  const mid=left?100:260;box(mid-74,382,148,41,ink,col);const name=(who==='Onyx'?cat:who).toUpperCase()
+  if(meet){g.drawImage(who==='Onyx'?art.head:file(meetHead),Math.round((mid-67)*k),Math.round(386*k),32*k,32*k);text(name,mid+17,396,12,col,false,94)}else text(name,mid,396,12,col,false,126)
   const step=Math.min(13,121/lines.length);lines.forEach((_,j)=>rect((left?199:43)+j*step,411,Math.max(1,step-3),4,j<=index?col:'#53435d'))
   let row=0,x=0,pos=0   // letter by letter, because the font squeezes "fi" into one letter
   for(const w of words.split(' ')){if(x&&(x+w.length>24||pos===pause)){row++;x=0}[...w.slice(0,Math.max(0,shown-pos))].forEach((ch,j)=>text(ch,34+(x+j)*12,449+row*25,12,cream,true));pos+=w.length+1;x+=w.length+1}
@@ -237,7 +242,7 @@ function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
  cv.onkeydown=e=>{if(e.repeat)return;if(asking&&e.key==='Enter'){e.preventDefault();end()}else if([' ','Enter','ArrowRight'].includes(e.key)){e.preventDefault();advance()}
   else if(e.key==='ArrowLeft'){e.preventDefault();back()}else if(e.key==='Escape'){e.preventDefault();asking=!asking}}
  const loaded=p=>p.decode().then(()=>p)
- Promise.all([...new Set(lines.flatMap(l=>[backOf(l.background),...l.props.map(p=>file(p.src))]))].map(loaded).concat([loaded(face(look)).catch(()=>loaded(face('original'))).then(p=>art.Onyx=p),
+ Promise.all([...new Set(lines.flatMap(l=>[backOf(l.background),...l.props.map(p=>file(p.src))]))].map(loaded).concat(meet?[loaded(file(meet)),loaded(file(meetHead)),loaded(icon(look)).catch(()=>loaded(icon('original'))).then(p=>art.head=p)]:[],[loaded(face(look)).catch(()=>loaded(face('original'))).then(p=>art.Onyx=p),
   document.fonts&&document.fonts.load?document.fonts.load('8px "Press Start 2P"').catch(()=>{}):0]))
   .then(()=>{if(over)return;ready=true;t=start=performance.now()-t0;frame();cv.focus({preventScroll:true})},end)
  return{stop,end}
