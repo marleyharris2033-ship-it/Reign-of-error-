@@ -476,8 +476,8 @@ const ELITES={
 const HEIRLOOM=[{id:'chain',n:"Bailiff's Gold Chain",f:'debt',ab:'Debt Collection',d:'Earn £3 for each enemy killed by the wearer.',say:'Everything you own is technically mine.'},
  {id:'transplant',n:'Questionable Hair Transplant',f:'injury',ab:'Injury Time',d:'Survive a lethal hit with 1 HP once per battle.',say:"Cost him twelve grand and it's still fucking receding."},
  {id:'hat',n:'Alpine Hunting Hat',f:'biggame',ab:'Big Game Hunter',d:'Deal 25% extra damage to enemies with higher maximum HP than the wearer.',say:'The bigger they are, the more impressive they look above the fireplace.'}];
-/* Secret animals: one roll per battle, made when the map is made. Tough fights, special fights and bosses roll nothing until Marley decides. */
-const SECRET={fight:.05,elite:.10};
+/* Secret animals: one roll per battle, made when the map is made. The chances are Marley's (2026-12-24). Special fights and bosses roll nothing. */
+const SECRET={fight:.05,tough:.10,elite:.10};
 /* Regions. Each has its own battlefields, boss and wildlife; a run stays in one region. */
 const REGIONS=[{name:'Overgrown Suburbs',places:[0,1,2],bossPlace:3,boss:'landlord',elite:'biggaz',secret:'redsquirrel',cost:()=>WILDCOST,first:()=>NEWCOMERS,stamp:'SUBURBS|CONQUERED'},
  {name:'The Filthy Underground',short:'Underground',places:[4,5,6],bossPlace:7,boss:'keith',elite:'draine',secret:'fenraftspider',cost:()=>SEWERCOST,first:()=>SEWER,stamp:'UNDERGROUND|CONQUERED'},
