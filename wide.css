@@ -62,13 +62,6 @@ canvas.spreadsrc{position:fixed!important;left:0!important;top:0!important;margi
 .tab #rtLegend{font-size:11px;padding-top:14px}.tab #rterm h2{font-size:15px!important}
 .wide #sq{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wide #sq>*{margin:0}
 
-/* Museum sideways: the hall on the left, the labels on the right */
-.wide .menuwrap.mus{position:fixed;inset:0;min-height:0;justify-content:center;gap:12px;padding:0 16px 0 calc(50% + 16px);align-items:flex-start!important}
-.wide .mus #mus{position:absolute;top:0;right:calc(50% + 8px);width:auto!important;height:100vh!important;height:100dvh!important}
-.wide .mus>:not(#mus){flex:none;width:min(100%,420px)!important}
-.roomy.tab:not(.wide) .mus #mus{width:min(100vw,calc((100dvh - 210px)*.6667))!important}
-.tab .mus #musinfo{font-size:13px!important}
-
 /* Boss arrivals */
 
 /* Screens made of text: scaled up on a tablet, laid out in two columns sideways */

@@ -108,6 +108,9 @@ html.homeapp #research .iv-head{height:66px;padding-top:6px}
 #resthome .rh-row strong{font-weight:400;color:#6fe0c0;white-space:nowrap}#resthome .rh-row i{font-style:normal;color:#ffb632}
 #resthome .rh-go{flex:none;margin:12px;min-height:50px;font-size:10px;color:#fff3d8;background:#a62a4f;border:3px solid #ff8a75;box-shadow:inset 0 -5px #6e203e,0 3px #0d0718}
 #resthome .rh-go:disabled{background:#4a3257;color:#c8b3d5;border-color:#76517e;box-shadow:inset 0 -4px #36213d;cursor:default}
+#resthome .rh-alt{margin-top:0;background:#173d33;border-color:#46c7ac;box-shadow:inset 0 -5px #120e21,0 3px #0d0718}#resthome .rh-row:disabled{opacity:.55;cursor:default}
+#museum{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#120e21}
+#museum canvas{display:block;outline:0;image-rendering:pixelated;touch-action:none;cursor:pointer;width:min(100vw,calc(100dvh*360/656));aspect-ratio:360/656}
 #resthome .rh-say{margin:auto 14px;padding:14px;background:#ffefcb;color:#301832;font-size:9px;line-height:1.8;box-shadow:0 4px #ba8160}#resthome .rh-say b{display:block;color:#a62a4f;font-weight:400;margin-bottom:8px}
 /* Sid's Corner Shop (Marley's Sids-Shop kit) */
 #sidshop{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center}
@@ -375,7 +378,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 #archive strong,#archive p{overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="title.css?v=wide1">
-<link rel="stylesheet" href="wide.css?v=2">
+<link rel="stylesheet" href="wide.css?v=3">
 <link rel="stylesheet" href="faces.css?v=1">
 </head>
 <body>
@@ -398,9 +401,10 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
-<script src="menus.js?v=faces1"></script>
+<script src="menus.js?v=mus1"></script>
 <script src="rest.js?v=wide1"></script>
 <script src="cabinet.js?v=wide1"></script>
+<script src="museum.js"></script>
 <script src="faces.js?v=3"></script>
 <script src="garden-console.js?v=faces1"></script>
 <script src="shed.js?v=2"></script>
@@ -1490,35 +1494,44 @@ function oldAgeSheet(list){const dlg=$('#oldage');if(!dlg||!list.length)return;
  ${list.map((d,i)=>`<p class="muted" style="margin:4px 0"><b>${esc(d.a.name)}</b>, ${esc(TR(d.a).n.toLowerCase())}, ${d.age} days old.</p>${hasAlly('baron')?`<button type="button" class="btn small" data-mount="${i}" style="margin:2px 0 8px">${d.mounted?'MOUNTED':'MOUNT IN THE MUSEUM'}</button>`:''}`).join('')}
  <p class="muted" style="margin:8px 0 0">Any gear they wore is back in the gear box.</p></div><button type="button" class="btn" id="oax" style="margin-top:12px">Back to the garden</button>`;
  dlg.querySelectorAll('[data-mount]').forEach(b=>{const d=list[+b.dataset.mount];if(d.mounted)b.disabled=true;b.onclick=()=>{if(d.mounted)return;
-  if((BANK.museum||[]).length<MUSEUM_MAX){mount(d);oldAgeSheet(list);return}
-  dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm" style="font-size:11px">The museum is full</div><p style="margin:4px 0 8px"><b class="px">Baron von Bastard:</b> Twelve plinths, twelve occupants. Somebody comes down, or ${esc(d.a.name)} goes in the bin.</p>
-   ${BANK.museum.map((m,k)=>`<button type="button" class="btn small" data-down="${k}" style="margin:3px 0;display:block;width:100%">TAKE DOWN ${esc(m.name.toUpperCase())}</button>`).join('')}</div><button type="button" class="btn" id="oab" style="margin-top:12px">Leave them all up</button>`;
-  dlg.querySelectorAll('[data-down]').forEach(x=>x.onclick=()=>{BANK.museum.splice(+x.dataset.down,1);mount(d);oldAgeSheet(list)});$('#oab').onclick=()=>oldAgeSheet(list)}});
+  plinthFor(d,()=>oldAgeSheet(list),'goes in the bin')}});
  $('#oax').onclick=()=>dlg.close();if(!dlg.open)openSheet(dlg)}
 /* The Baron's museum (Marley 2026-12-21: "he establishes a museum for trophies with spaces for dead animals so we can immortalise them after runs", "Memorial").
-   Only animals that die of old age can be mounted, 12 spaces, and when it is full the player picks one to take down (cards, 2026-12-22). No bonus of any kind. */
-const MUSEUM_MAX=12,MUSEUM_SLOTS=[[40,109],[128,109],[216,109],[40,183],[128,183],[216,183],[40,257],[128,257],[216,257],[40,331],[128,331],[216,331]];
-function mount(d){const a=d.a;(BANK.museum=BANK.museum||[]).push({name:a.name,sp:a.sp,g:a.g,sex:a.sex,cls:a.cls,star:a.star||1,age:d.age,runs:a.runs||0,kos:a.kos||0,day:BANK.day||1});d.mounted=true;saveBank(BANK)}
-function museumScreen(){const A={};for(const [k,f] of [['hall','gallery'],['landlord','landlord'],['keith','big-keith'],['baron','baron']]){A[k]=new Image();A[k].src='art/museum/'+f+'.png'}
- const M=BANK.museum||[],T=[];if(hasAlly('landlord'))T.push(['landlord','The Landlord','Beaten in the Overgrown Suburbs. He works for Onyx now, and hates the likeness.']);if((BANK.beaten||{}).keith)T.push(['keith','Big Keith','Beaten in the Filthy Underground. Best of three. He lost all three.']);if(hasAlly('baron'))T.push(['baron','Baron von Bastard','Beaten in the Black Forest. He made this one himself. It is the biggest.']);
- let sel=null;
- scr(`<div class="menuwrap mus" style="flex-direction:column;align-items:center"><canvas id="mus" width="512" height="768" style="display:block;image-rendering:pixelated;touch-action:manipulation;cursor:pointer;width:min(100vw,calc((100dvh - 210px)*.6667),560px);height:auto"></canvas>
-  <div id="mustro" style="display:flex;gap:14px;justify-content:center;padding-top:6px">${T.map((t,k)=>`<img src="art/museum/${t[0]==='keith'?'big-keith':t[0]}.png" data-t="${k}" alt="${esc(t[1])}" style="width:44px;height:44px;image-rendering:pixelated;cursor:pointer">`).join('')}</div>
-  <div id="musinfo" class="px" style="box-sizing:border-box;width:min(100vw,560px);font-size:9px;line-height:1.7;color:#fff3d8;padding:6px 12px;text-align:center;min-height:70px"></div>
-  <button type="button" class="btn" id="musback" style="width:min(92vw,520px);margin-bottom:10px">BACK</button></div>`);
- const cv=$('#mus'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
- const info=()=>{const el=$('#musinfo');if(!el)return;
-  if(sel&&sel.t){el.innerHTML=`<b style="color:#ffd23a">${esc(sel.t[1])}</b><br>${esc(sel.t[2])}`;return}
-  if(sel&&sel.m){const m=sel.m;el.innerHTML=`<b style="color:#ffd23a">${esc(m.name)}</b><br>${esc(traits(m.g).n)}${m.cls&&CL[m.cls]?' · '+CL[m.cls].n:''} · ${'★'.repeat(m.star||1)}<br>Died of old age at ${m.age} days. ${m.runs} ${m.runs===1?'run':'runs'}, ${m.kos} ${m.kos===1?'kill':'kills'}.`;return}
-  if(sel&&sel.empty){el.innerHTML='An empty plinth.<br>Reserved for something that makes it to old age.';return}
-  el.innerHTML=`<b style="color:#ffd23a">THE MUSEUM</b><br>${M.length} of ${MUSEUM_MAX} plinths taken. Only the ones that die of old age get in.<br>Tap a plinth${T.length?' or a trophy':''}.`};
- let raf=0;const draw=()=>{if(!document.body.contains(cv))return;g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,256,384);if(A.hall.naturalWidth)g.drawImage(A.hall,0,0);
-  M.forEach((m,k)=>{const [x,y]=MUSEUM_SLOTS[k],L=lookOf(m);if(L&&L.img)g.drawImage(L.img,0,0,L.m.w,L.m.h,x-L.m.cx,y+5-L.m.gy,L.m.w,L.m.h);if(sel&&sel.m===m){g.strokeStyle='#ffd23a';g.lineWidth=1;g.strokeRect(x-23.5,y-12.5,47,32)}});
-  raf=requestAnimationFrame(draw)};
- cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*256,y=(e.clientY-r.top)/r.height*384;sel=null;
-  MUSEUM_SLOTS.forEach(([sx,sy],k)=>{if(Math.abs(x-sx)<30&&y>sy-50&&y<sy+24)sel=M[k]?{m:M[k]}:{empty:true}});info()};
- document.querySelectorAll('#mustro img').forEach(im=>im.onclick=()=>{sel={t:T[+im.dataset.t]};info()});
- titleCleanup=()=>cancelAnimationFrame(raf);$('#musback').onclick=homeScreen;info();draw()}
+   A boss's trophy takes five wins against it (Marley 2026-12-24). Plinths are for animals the player picks: anyone in the Rest Home, or one that has just died
+   of old age (card, 2026-12-24). 12 spaces, and when it is full the player picks one to take down (card, 2026-12-22). No bonus of any kind. Drawn by museum.js. */
+const MUSEUM_MAX=12,TROPHY_WINS=5,TROPHY_ART=[0,1,2].map(i=>{const im=new Image();im.src='art/museum/v2/gold'+i+'.png';return im});
+/* wins per boss were not counted before 2026-12-20, when every run ended in the Landlord, so whatever the total has left over is his */
+function bossWins(k){const b=BANK.beaten||{},n=b[k]||0;return k==='landlord'?Math.max(n,(BANK.wins||0)-(b.keith||0)-(b.baron||0)):n}
+/* d = {a, age} and, for one from the Rest Home, why it retired. Returns the plinth's number; down = the plinth it takes over. */
+function mount(d,down){const a=d.a,M=BANK.museum=BANK.museum||[],k=down==null?M.length:down;
+ M.splice(k,down==null?0:1,{name:a.name,sp:a.sp,g:a.g,sex:a.sex,cls:a.cls,star:a.star||1,age:d.age,runs:a.runs||0,kos:a.kos||0,day:BANK.day||1,...(d.why?{why:d.why}:{})});d.mounted=true;return k}
+/* Finds d a plinth, asking who comes down when all are taken. done(k) runs once it is up; nothing happens if the player backs out. */
+function plinthFor(d,done,orElse){const M=BANK.museum||[],up=k=>{const at=mount(d,k);if(d.taken)d.taken();saveBank(BANK);done(at)};if(M.length<MUSEUM_MAX){up();return}
+ const dlg=document.createElement('dialog');dlg.className='sheet';dlg.id='plinths';
+ dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm" style="font-size:11px">The museum is full</div><p style="margin:4px 0 8px"><b class="px">Baron von Bastard:</b> Twelve plinths, twelve occupants. Somebody comes down, or ${esc(d.a.name)} ${orElse}.</p>
+  ${M.map((m,k)=>`<button type="button" class="btn small" data-down="${k}" style="margin:3px 0;display:block;width:100%">TAKE DOWN ${esc(m.name.toUpperCase())}</button>`).join('')}</div><button type="button" class="btn" id="plx" style="margin-top:12px">Leave them all up</button>`;
+ document.body.append(dlg);dlg.onclose=()=>dlg.remove();$('#plx').onclick=()=>dlg.close();
+ dlg.querySelectorAll('[data-down]').forEach(x=>x.onclick=()=>{dlg.close();up(+x.dataset.down)});openSheet(dlg)}
+/* From the Rest Home to a plinth, for good. An animal in the kennel has to come out first, or its litter would lose a parent. */
+const canMount=a=>hasAlly('baron')&&(BANK.retired||[]).includes(a)&&!(BANK.kennel&&BANK.kennel.ids.includes(a.name));
+function immortalise(a,done){if(!canMount(a))return;
+ plinthFor({a,age:ageOf(a),why:a.why||'Retired',taken(){BANK.retired=BANK.retired.filter(x=>x!==a);if(a.gear&&a.gear.length){BANK.gearBox=(BANK.gearBox||[]).concat(a.gear);a.gear=[]}}},done,'stays in the Rest Home')}
+/* One animal as a row in the Rest Home lists: extra is added after its age, end goes on the right. */
+function restRow(a,extra,end){const b=document.createElement('button');b.type='button';b.className='rh-row';b.appendChild(spriteCanvas(a));
+ b.insertAdjacentHTML('beforeend',`<span><b>${esc(a.name)}</b><em>${esc(TR(a).n)} ${a.sex==='M'?'M':'F'} · ${'★'.repeat(a.star||1)} · age ${ageOf(a)}/${lifeOf(a)}${extra}</em><em>${esc(a.why||'Retired')}</em></span>${end}`);return b}
+/* The list behind an empty plinth: who in the Rest Home goes up. */
+function museumPick(){let sel=null;
+ scr(`<div id="resthome"><h1>CHOOSE WHO TO IMMORTALISE</h1><p>They leave the Rest Home for a plinth and <b>never come back</b>. No more breeding.</p><div class="rh-list" id="rhl"></div><button class="rh-go" id="rhgo" type="button" disabled>CHOOSE AN ANIMAL</button><button class="rh-go rh-alt" id="rhback" type="button">BACK</button></div>`);
+ BANK.retired.slice().reverse().forEach(a=>{const ok=canMount(a),b=restRow(a,ok?'':' · <i>IN THE KENNEL</i>','');b.disabled=!ok;
+  b.onclick=()=>{sel=a;document.querySelectorAll('#resthome .rh-row').forEach(x=>x.classList.toggle('on',x===b));const g=$('#rhgo');g.disabled=false;g.textContent='PUT IN THE MUSEUM'};$('#rhl').appendChild(b)});
+ $('#rhgo').onclick=()=>{if(sel)immortalise(sel,museumScreen)};$('#rhback').onclick=()=>museumScreen((BANK.museum||[]).length)}
+/* at = the plinth to open on; left out, it opens on the trophies */
+function museumScreen(at=-1){
+ scr('<div id="museum"><canvas id="mus" width="360" height="656" tabindex="0" aria-label="The Baron\'s museum: boss trophies and memorials"></canvas></div>');
+ const lines=[['He asked for his good side.','I did the back first.'],['He wanted a life-size statue.','We\'d have had to knock','through into next door.'],['Yes, mine\'s slightly bigger.','If you\'ve got a problem with','that, build your own museum.']];
+ titleCleanup=window.baronMuseum($('#mus'),{fit:fitCanvas,back:homeScreen,max:MUSEUM_MAX,start:Math.min(at,MUSEUM_MAX-1),choose:(BANK.retired||[]).some(canMount)?museumPick:null,
+  trophies:REGIONS.map((R,i)=>({n:BOSSN[R.boss],place:R.name.replace(/^The /,''),wins:Math.min(TROPHY_WINS,bossWins(R.boss)),need:TROPHY_WINS,known:bossWins(R.boss)>0,lines:lines[i]})),
+  animals:(BANK.museum||[]).map(a=>({name:a.name,type:[traits(a.g).n,a.cls&&CL[a.cls]&&CL[a.cls].n].filter(Boolean).join(' / '),age:a.age,runs:a.runs,kos:a.kos,cause:a.why||'Died of old age',day:a.day,star:a.star||1,look:()=>lookOf(a)}))})}
 function ensureOffers(){if(!BANK.offers||BANK.offers.day!==BANK.day||(BANK.offers.list||[]).some(a=>!CL[a.cls]||!a.star)){syncNames();BANK.offers={day:BANK.day,list:rollOffers(),v:2};saveBank(BANK)}
  if(BANK.offers.v!==2){(BANK.offers.list||[]).forEach(a=>{if(a.cost)a.cost*=3});BANK.offers.v=2;saveBank(BANK)}
  (BANK.offers.list||[]).forEach(a=>giveAge(a))}
@@ -2065,15 +2078,16 @@ function toGarden(w,a){homeScreen();if(GARDEN){if(w)GARDEN.send(w);if(a)GARDEN.s
    animal or the new arrival) before going home. Pay and Onyx's lines are the same as destroying in Records. */
 function restHomeFull(next){
  const over=()=>BANK.retired.length-ROE_LIMITS.retired,pay=a=>((window.ROE_DESTROY_GM||{})[a.star||1]||3*(a.star||1))*(hasTech('glue')?2:1);let sel=null,last='';
+ const onward=()=>{sel=null;if(over()>0)paint();else{BANK.retired.forEach(x=>x.rhSeen=1);saveBank(BANK);next()}};
  const paint=()=>{const n=over();
-  scr(`<div id="resthome"><h1>THE REST HOME IS FULL</h1><p>It holds ${ROE_LIMITS.retired} retired animals and ${BANK.retired.length} have retired. Choose <b>${n===1?'one':n}</b> to destroy for Genetic Material.</p><div class="rh-list" id="rhl"></div><button class="rh-go" id="rhgo" type="button" disabled>CHOOSE AN ANIMAL</button></div>`);
-  BANK.retired.slice().reverse().forEach((a,i)=>{const b=document.createElement('button');b.type='button';b.className='rh-row';b.appendChild(spriteCanvas(a));
-   b.insertAdjacentHTML('beforeend',`<span><b>${esc(a.name)}</b><em>${esc(TR(a).n)} ${a.sex==='M'?'M':'F'} · ${'★'.repeat(a.star||1)} · age ${ageOf(a)}/${lifeOf(a)}${i<n&&!a.rhSeen?' · <i>NEW ARRIVAL</i>':''}</em><em>${esc(a.why||'Retired')}</em></span><strong>+${pay(a)} GM</strong>`);
-   b.onclick=()=>{sel=a;document.querySelectorAll('#resthome .rh-row').forEach(x=>x.classList.toggle('on',x===b));const g=$('#rhgo');g.disabled=false;g.textContent='DESTROY +'+pay(a)+' GM'};$('#rhl').appendChild(b)});
+  scr(`<div id="resthome"><h1>THE REST HOME IS FULL</h1><p>It holds ${ROE_LIMITS.retired} retired animals and ${BANK.retired.length} have retired. Choose <b>${n===1?'one':n}</b> to destroy for Genetic Material${hasAlly('baron')?', or to stand in the museum for good':''}.</p><div class="rh-list" id="rhl"></div><button class="rh-go" id="rhgo" type="button" disabled>CHOOSE AN ANIMAL</button>${hasAlly('baron')?'<button class="rh-go rh-alt" id="rhmus" type="button" disabled>PUT IN THE MUSEUM</button>':''}</div>`);
+  BANK.retired.slice().reverse().forEach((a,i)=>{const b=restRow(a,i<n&&!a.rhSeen?' · <i>NEW ARRIVAL</i>':'',`<strong>+${pay(a)} GM</strong>`);
+   b.onclick=()=>{sel=a;document.querySelectorAll('#resthome .rh-row').forEach(x=>x.classList.toggle('on',x===b));const g=$('#rhgo');g.disabled=false;g.textContent='DESTROY +'+pay(a)+' GM';if($('#rhmus'))$('#rhmus').disabled=!canMount(a)};$('#rhl').appendChild(b)});
   $('#rhgo').onclick=()=>{if(!sel||!BANK.retired.includes(sel))return;const a=sel;sel=null;BANK.retired=BANK.retired.filter(x=>x!==a);if(a.gear&&a.gear.length){BANK.gearBox=(BANK.gearBox||[]).concat(a.gear);a.gear=[]}
    BANK.gm+=pay(a);saveBank(BANK);header();const pool=(window.ROE_EULOGY||[]).filter(t=>t!==last);last=pool.length?pick(pool):'';
    scr(`<div id="resthome"><h1>THE REST HOME IS FULL</h1><div class="rh-say"><b>${esc(CAT.toUpperCase())}</b>${esc(last.replace('{n}',a.name))}<br><br>+${pay(a)} Genetic Material</div><button class="rh-go" id="rhgo" type="button">CARRY ON</button></div>`);
-   $('#rhgo').onclick=()=>{if(over()>0)paint();else{BANK.retired.forEach(x=>x.rhSeen=1);saveBank(BANK);next()}}}};
+   $('#rhgo').onclick=onward};
+  if($('#rhmus'))$('#rhmus').onclick=()=>{if(sel)immortalise(sel,onward)}};
  paint()}
 /* The strip that replaces the console while the garden is being arranged. s = what gardenScene says is in hand. */
 function arrangePanel(s){const el=$('#arrange'),home=$('#gardenHome');if(!el||!home)return;el.hidden=!s.on;home.classList.toggle('arranging',s.on);if(!s.on)return;const E=$('#garden')._ed,own=GD().owned;
@@ -3085,6 +3099,7 @@ function endScreen(won){
  const hl=newSeen.filter(k=>SP[k]).map(k=>{let pic=null;try{pic=spriteCanvas(recruit(k))}catch(_){}return['NEW SPECIES',SP[k].n,pic]});
  if(joined){const c=document.createElement('canvas');c.width=c.height=64;if(SHEETS.Landlord)c.getContext('2d').drawImage(SHEETS.Landlord,0,0,64,64,0,0,64,64);hl.push(['NEW ALLY','The Landlord',c])}
  if(joinedB){const c=document.createElement('canvas');c.width=c.height=64;if(SHEETS.Baron)c.getContext('2d').drawImage(SHEETS.Baron,0,0,64,64,0,0,64,64);hl.push(['NEW ALLY','Baron von Bastard',c]);hl.push(['EUROPE','CONQUERED',null])}
+ if(won&&hasAlly('baron')&&bossWins(RG.boss)===TROPHY_WINS){const c=document.createElement('canvas'),im=TROPHY_ART[REGIONS.indexOf(RG)];c.width=c.height=180;if(im.naturalWidth)c.getContext('2d').drawImage(im,Math.round((180-im.naturalWidth)/2),0);hl.unshift(['MUSEUM TROPHY',BOSSN[RG.boss],c])}
  (pRUN.joined||[]).forEach(j=>{let pic=null;try{pic=spriteCanvas(j.a)}catch(_){}hl.unshift([j.wait?'WAITING AT GATE':'SECRET RECRUIT',j.a.name,pic])});
  if(lvUp)hl.push(['LEVEL '+L1.l,'+'+tpGot+' Tech Point'+(tpGot===1?'':'s'),null]);
  if(gearN)hl.push(['GEAR BOX','+'+gearN+' item'+(gearN===1?'':'s'),null]);
@@ -4773,7 +4788,7 @@ function btn(id){const T=B.turn;if(!T||T.busy)return;
 /* The lab menus (menus.js): War room, Gate, Records and Gene lab, drawn with Marley's menu kit. */
 const menuScreen=window.reignMenus({roomMusic:r=>score.play(['war','trap','records','lab'][r]),get BANK(){return BANK},get CAT(){return CAT},set GARDEN(v){GARDEN=v},set titleCleanup(v){titleCleanup=v},
  CL,TR,baseStats,lookOf,inKennel,breedOdds,ensureDen,ensureOffers,saveBank,header,scr,homeScreen,animalSheet,beginRun:sq=>campaignScreen(sq),onyxSays,$,
- movesOf,MUT,QK,PERK,GEAR:ALL_GEAR,openCabinet,facesScreen,facesOwned:()=>[faceRec().unlocked.length,Faces.LOOKS.length],gearSlots,gearFree,AB,alv,axpNeed,ALV_CAP,myLearn,GROUP,STATN,toGarden,ageOf,lifeOf,hasTech,strayDish:()=>gOn(48)&&!BANK.offers.dish,strayAgain:i=>{const l=BANK.offers.list;if(!gOn(48)||BANK.offers.dish||BANK.offers.taken||!l[i])return;const a=rollOffers()[0];giveAge(a);l[i]=a;BANK.offers.dish=true;saveBank(BANK)},GOD_GM,PART_SLOT,feralRisk,clsKeys,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
+ movesOf,MUT,QK,PERK,GEAR:ALL_GEAR,canMount,immortalise:a=>immortalise(a,museumScreen),openCabinet,facesScreen,facesOwned:()=>[faceRec().unlocked.length,Faces.LOOKS.length],gearSlots,gearFree,AB,alv,axpNeed,ALV_CAP,myLearn,GROUP,STATN,toGarden,ageOf,lifeOf,hasTech,strayDish:()=>gOn(48)&&!BANK.offers.dish,strayAgain:i=>{const l=BANK.offers.list;if(!gOn(48)||BANK.offers.dish||BANK.offers.taken||!l[i])return;const a=rollOffers()[0];giveAge(a);l[i]=a;BANK.offers.dish=true;saveBank(BANK)},GOD_GM,PART_SLOT,feralRisk,clsKeys,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
 
 /* Sid's Garden Clearance. arrange(id) goes to the lawn holding that design, or just into arranging. */
 const shedScreen=window.gardenShed({get BANK(){return BANK},$,esc,scr,score,homeScreen,saveBank,spentAt,hasTech,BREED,hasBoss:k=>k==='keith'?!!(BANK.beaten||{}).keith:hasAlly(k),
