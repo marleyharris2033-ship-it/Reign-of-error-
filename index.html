@@ -2011,7 +2011,7 @@ function squadScreen(){
 /* ---------------- the route: six stops, forward only, with forks ----------------
    ROUTE holds every tunable number. Rows 1 and 6 are fixed (first fight, boss); rows 2 to 5 fork. */
 /* Marley 2026-12-19 22:23: runs slightly longer (8 stops, was 6) and Genetic Material rewards down a quarter */
-const ROUTE={rows:8,budget:[4,4,4,5,5,5,6],toughBudget:3,toughGM:2,toughPicks:4,toughGear:.25,maxRests:3,width:[1,2,3,3,3,3,2,1],gmCut:.6,eatGM:1};
+const ROUTE={rows:8,budget:[4,4,4,5,5,5,6],toughBudget:3,toughGM:2,toughPicks:4,toughGear:.25,mix:{rest:[2,3],shop:[2,2],event:[2,3],tough:[3,3],special:[2,3]},from:{rest:2,shop:3},quiet:[1,3],width:[1,2,3,3,3,3,2,1],gmCut:.6,eatGM:1};
 /* Shop supplies, approved by Marley 2026-12-19. use: 'heal' works at once, 'boost' lasts one fight, 'revive' gets a fallen animal up. */
 const GEAR=[{id:'foil',n:'Tin Foil Hat',price:35,d:'The wearer cannot be startled, stunned or hissed at.'},
  {id:'collar',n:'Spiked Collar',price:35,d:'Anything that hits the wearer up close takes 1 damage.'},
@@ -2228,13 +2228,7 @@ const GOALS={
   how:['Last side standing wins, and there is a lit bomb about.','Walk onto the bomb to pick it up, then chuck it up to 4 tiles, at an animal or the ground. They will chuck it back.','The number on it drops by one every turn anybody takes. At nought it flattens whoever has it and hurts everyone around them.']},
  gang:{n:'Three-Way Scrap',col:'#ffa63a',map:'#6a4a8a',d:'Two gangs who hate each other as much as they hate you.',
   how:['Two gangs, red and orange. They hate each other as much as they hate you.','Down everyone who is not yours. Hang back and let them batter each other, or get stuck in and eat the leftovers.']}};
-const GOAL_SHARE=1/3,GOAL_PAY=.25,BAG_MOVE=2,BAG_THROW=3,BAGS=3,ORDERS_ROUNDS=5,PISS_ROUNDS=6,BOMB_FUSE=8,BOMB_THROW=4,BOMB_HIT=12,BOMB_NEAR=5,GOAL_CROWD=7;
-/* About one ordinary fight in three becomes a special one, never the first stop and never two of a kind in a run.
-   There is always at least one way through the map with no special fight on it. */
-function setGoals(rows,rg){
- const plain=shuffle(rows.slice(1,-1).flat().filter(nd=>nd.type==='fight')),kinds=shuffle(Object.keys(GOALS)),want=Math.min(kinds.length,Math.max(1,Math.round(plain.length*GOAL_SHARE)));
- const avoidable=()=>{let at=[rows[0][0]];for(let r=1;r<rows.length;r++){at=rows[r].filter(nd=>!nd.goal&&at.some(p=>p.next.includes(nd.k)));if(!at.length)return false}return true};
- let n=0;for(const nd of plain){if(n>=want)break;nd.goal=kinds[n];if(avoidable()){n++;goalFoes(nd,rg)}else delete nd.goal}}
+const GOAL_PAY=.25,BAG_MOVE=2,BAG_THROW=3,BAGS=3,ORDERS_ROUNDS=5,PISS_ROUNDS=6,BOMB_FUSE=8,BOMB_THROW=4,BOMB_HIT=12,BOMB_NEAR=5,GOAL_CROWD=7;
 /* Who is there at the start. Loot stays what the ordinary fight would have paid. */
 function goalFoes(nd,rg){const n=nd.lootN=nd.foes.length;
  if(nd.goal==='orders'||nd.goal==='bins')nd.foes=shuffle(nd.foes).slice(0,Math.max(2,n-2));
@@ -2242,31 +2236,60 @@ function goalFoes(nd,rg){const n=nd.lootN=nd.foes.length;
  if(nd.goal==='piss'){nd.foes=shuffle(nd.foes).slice(0,4);while(nd.foes.length<4)nd.foes.push(nd.foes[0].slice())}   // always four a side: fewer cannot keep up
  if(nd.goal==='gang'){const m=Math.min(4,Math.max(3,n-2));nd.foes=nd.foes.slice(0,m);nd.foes2=rollFoes(nd.F,nd.r,rg).slice(0,m)}}
 const STOP={fight:{n:'Fight',icon:'⚔',col:'#2e193a'},tough:{n:'Tough fight',icon:'☠',col:'#c8322b'},rest:{n:'Rest stop',icon:'♥',col:'#2f7a3a'},shop:{n:'Shop',icon:'£',col:'#3a6ea5'},event:{n:'Event',icon:'?',col:'#7a4ab0'},boss:{n:'Boss',icon:'♛',col:'#b8860b'}};
+/* The mix of stops on a route map. Marley, 2026-12-24: "The composition of the runs need to be better I got 3 in a row healing".
+   The rules and numbers are Claude's and PROVISIONAL. ROUTE.mix = how many of each a map holds [least, most], the rest are ordinary
+   fights; ROUTE.from = the first row a kind may stand on; ROUTE.quiet = stops without a fight on any one route [least, most].
+   routeFaults counts broken rules over every route through the map:
+   - never the same kind twice running (ordinary fights: never three running), never three stops running without a fight
+   - at most two rests on a route; every fork offers at least two different kinds
+   - whichever way you go at the first fork, a rest and a shop can still be reached
+   - one route has no tough fight on it and one has no special fight */
+const QUIET=['rest','shop','event'];
+function routeFaults(rows){
+ let bad=0,calm=false,plain=false;const last=rows.length-1;
+ rows.flat().forEach(nd=>{if(nd.r<(ROUTE.from[nd.type]||0))bad++;if(nd.next.length>1&&new Set(nd.next.map(k=>rows[nd.r+1][k].type)).size<2)bad++});
+ const walk=(nd,path)=>{path=path.concat(nd.type);
+  if(nd.r<last){nd.next.forEach(k=>walk(rows[nd.r+1][k],path));return}
+  const quiet=path.filter(t=>QUIET.includes(t)).length;
+  if(quiet<ROUTE.quiet[0]||quiet>ROUTE.quiet[1])bad++;
+  if(path.filter(t=>t==='rest').length>2)bad++;
+  path.forEach((t,i)=>{if(i&&t===path[i-1]&&(t!=='fight'||t===path[i-2]))bad++;if(i>1&&[t,path[i-1],path[i-2]].every(x=>QUIET.includes(x)))bad++});
+  if(!path.includes('tough'))calm=true;if(!path.includes('special'))plain=true};
+ rows[0][0].next.forEach(k=>{const first=rows[1][k];
+  for(const want of ['rest','shop']){const can=nd=>nd.type===want||nd.next.some(j=>can(rows[nd.r+1][j]));if(!can(first))bad++}});
+ walk(rows[0][0],[]);
+ return bad+(calm?0:1)+(plain?0:1)}
+/* Deal the stops out at random, then swap pairs until no rule is broken. A deal that gets stuck is dealt again. */
+function mixStops(rows){
+ const mid=rows.slice(1,-1).flat();let best=null,least=Infinity;
+ for(let deal=0;deal<40&&least;deal++){
+  const bag=Object.entries(ROUTE.mix).flatMap(([type,[lo,hi]])=>Array(R(lo,hi)).fill(type));while(bag.length<mid.length)bag.push('fight');
+  shuffle(bag);mid.forEach((nd,i)=>nd.type=bag[i]);let bad=routeFaults(rows);
+  for(let i=0;i<150&&bad;i++){const a=pick(mid),b=pick(mid);if(a.type===b.type)continue;
+   const swap=()=>{const t=a.type;a.type=b.type;b.type=t};swap();const now=routeFaults(rows);if(now<=bad)bad=now;else swap()}
+  if(bad<least){least=bad;best=mid.map(nd=>nd.type)}}
+ mid.forEach((nd,i)=>nd.type=best[i])}
 function makeRoute(rg){rg=rg||0;const RG=REGIONS[rg];
- const rows=[];let rests=0;
- for(let r=0;r<ROUTE.rows;r++){const n=ROUTE.width[r],row=[];
-  for(let k=0;k<n;k++){let type=r===0?'fight':r===ROUTE.rows-1?'boss':'fight';row.push({r,k,type,next:[]})}
-  if(r>0&&r<ROUTE.rows-1){const order=shuffle(row.slice());row.spare=order.slice(1);
-   /* every fork offers a plain fight; the others may be a tough fight or, from the third stop on, a rest */
-   order.slice(1).forEach((nd,j)=>{const roll=Math.random();nd.type=r>=2&&j===0&&rests<ROUTE.maxRests&&roll<.6?'rest':roll<.75?'tough':'fight';if(nd.type==='rest')rests++})}
-  rows.push(row)}
- /* one shop a run, on a side branch somewhere in the middle */
- {const spots=rows.slice(1,ROUTE.rows-1).flatMap(row=>row.spare||[]).filter(nd=>nd.type!=='rest'&&nd.r>=1);if(spots.length){const nd=pick(spots);nd.type='shop';nd.stock=shuffle(SUPPLY.slice()).slice(0,3).map(x=>x.id);nd.gear=pick(GEAR).id}}
- /* one or two events, also on side branches */
- {const spots=shuffle(rows.slice(1,ROUTE.rows-1).flatMap(row=>row.spare||[]).filter(nd=>nd.type==='fight'||nd.type==='tough'));const evs=shuffle(EVENTS.filter(e=>e.rg==null||e.rg===rg));spots.slice(0,Math.min(spots.length,R(1,2))).forEach((nd,j)=>{nd.type='event';nd.ev=evs[j].id})}
+ const rows=ROUTE.width.map((n,r)=>Array.from({length:n},(_,k)=>({r,k,type:r===ROUTE.rows-1?'boss':'fight',next:[]})));
  /* paths never cross: each stop leads to the one or two stops nearest to it in the next row */
  for(let r=0;r<rows.length-1;r++){const a=rows[r],b=rows[r+1];
   a.forEach(nd=>{const pos=a.length===1?(b.length-1)/2:nd.k*(b.length-1)/(a.length-1);const lo=Math.floor(pos),hi=Math.ceil(pos);nd.next.push(lo);if(hi!==lo)nd.next.push(hi);else if(a.length<b.length){if(lo+1<b.length&&Math.random()<.5)nd.next.push(lo+1);else if(lo>0)nd.next.unshift(lo-1)}});
+  /* rows of the same width: one slanted path in every gap, so nobody is stuck in a lane */
+  if(a.length===b.length)for(let k=0;k+1<a.length;k++){if(Math.random()<.5)a[k].next.push(k+1);else a[k+1].next.unshift(k)}
   b.forEach(nb=>{if(!a.some(nd=>nd.next.includes(nb.k))){const pa=a[Math.min(a.length-1,Math.round(nb.k*(a.length-1)/Math.max(1,b.length-1)))];pa.next.push(nb.k);pa.next.sort((x,y)=>x-y)}});
   if(a.length===1)a[0].next=b.map(x=>x.k)}
+ mixStops(rows);
+ {const mid=rows.flat(),kinds=shuffle(Object.keys(GOALS)),evs=shuffle(EVENTS.filter(e=>e.rg==null||e.rg===rg)),gear=shuffle(GEAR.slice());
+  mid.forEach(nd=>{if(nd.type==='special'){nd.type='fight';nd.goal=kinds.pop()}
+   else if(nd.type==='event')nd.ev=evs.pop().id;
+   else if(nd.type==='shop'){nd.stock=shuffle(SUPPLY.slice()).slice(0,3).map(x=>x.id);nd.gear=gear.pop().id}})}
  rows.forEach((row,r)=>row.forEach(nd=>{
   if(nd.type==='rest'){nd.title='Rest stop';return}
   if(nd.type==='shop'){nd.title='The corner shop';return}
   if(nd.type==='event'){nd.title='Something odd';return}
   const boss=nd.type==='boss';nd.place=boss?RG.bossPlace:r===0?RG.places[0]:pick(RG.places);nd.variant=rg?0:R(0,2);
   nd.F=Object.assign({},FIGHTS[nd.place],boss?{}:{boss:false,tough:nd.type==='tough',budget:ROUTE.budget[Math.min(r,ROUTE.budget.length-1)]+(nd.type==='tough'?ROUTE.toughBudget:0)});
-  nd.foes=rollFoes(nd.F,r,rg);nd.title=ATLAS?WORLDS[nd.place][nd.variant].title:nd.F.name}));
- setGoals(rows,rg);
+  nd.foes=rollFoes(nd.F,r,rg);if(nd.goal)goalFoes(nd,rg);nd.title=ATLAS?WORLDS[nd.place][nd.variant].title:nd.F.name}));
  return rows}
 function beginRun(sq,quick,rg){rg=rg==null?(window.ROE_REGION||0):rg;if(!regionOpen(rg))rg=0;
  sq.forEach(a=>{a.dead=false;a.hpNow=baseStats(a).hp});saveBank(BANK);
