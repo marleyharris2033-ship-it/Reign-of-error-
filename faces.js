@@ -121,7 +121,7 @@ function open({rec,facts,cat,save,done}){
    {c} in the words is the cat's name. A speech longer than four rows of 24 letters is split over several taps, at a full stop if it can be.
    A scene: place (the title), background, last (what the final tap is called) and lines. Whoever last spoke, other than Onyx, stands on
    the right; a scene can fix that with right. A speaker who is not in CAST is a caption: nobody is drawn for them.
-   meet: {id, item} is for a stop where Onyx comes across someone (or, with item, some thing in a gold frame): art/encounters/<id>.png stands on
+   meet: {id} is for a stop where Onyx comes across someone: art/encounters/<id>.png stands on
    the right, captions are told from that side, and a small head goes beside the name.
    A sheet is square cells, first row, `frames` of them; Onyx is whichever look is on. A background is art/places/<name>.png, a square
    that fills the picture above the words, except the court, which is 360 x 540. */
@@ -176,7 +176,7 @@ const ink='#120e21',gold='#ffb632',cream='#fff3d8',teal='#46c7ac',plum='#493055'
 function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
  const S=typeof scene==='string'?SCENES[scene]:scene,lines=script(S.meet?{...S,right:'(met)'}:S,cat),g=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches
  const meet=S.meet&&'art/encounters/'+S.meet.id+'.png',meetHead=S.meet&&'art/encounters/icons/'+S.meet.id+'.png',MET='(met)'
- const cast=meet?{...CAST,[MET]:{size:S.meet.size||(S.meet.item?110:158),baseline:S.meet.item?375:382}}:CAST
+ const cast=meet?{...CAST,[MET]:{size:S.meet.size||158,baseline:382}}:CAST
  const art={},shade={},t0=performance.now()
  let index=0,start=0,t=0,shown=0,finished=false,asking=false,buttons=[],told='',over=false,raf=0,ready=false,k=1
  const picOf=name=>name==='Onyx'?art.Onyx:name===MET?file(meet):sheets[cast[name].asset],backOf=name=>name==='court'?pic(name):file('art/places/'+name+'.png')
@@ -217,7 +217,7 @@ function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
   g.save();if(!still&&mark==='!'&&t-start<180)g.translate(Math.round(Math.sin(t*.16)*2)*k,0)
   if(background==='court')g.drawImage(backOf(background),0,Math.round(31*k),W*k,540*k);else g.drawImage(backOf(background),0,Math.round(37*k),W*k,W*k)
   if(!still&&background==='court')water()
-  actor(left&&there?who:listener||'Onyx',87,left&&there,mark);if(meet&&S.meet.item){box(217,257,126,123,'#301832');actor(right,280,!left,mark)}else if(right)actor(right,265,!left,mark)
+  actor(left&&there?who:listener||'Onyx',87,left&&there,mark);if(right)actor(right,265,!left,mark)
   for(const p of props){const f=still?0:Math.floor(t/170)%(p.frames||1);g.drawImage(file(p.src),f*p.cell,0,p.cell,p.cell,Math.round((p.x-p.size/2)*k),Math.round((p.y-p.size)*k),p.size*k,p.size*k)}
   g.restore();if(banner){box(32,58,296,50,'#301832');text(banner,180,76,15,gold,false,268)}
   rect(0,0,W,39,ink);rect(0,38,W,2,'#9c6a43');text(S.place.toUpperCase(),132,16,8,cream,false,250);key(267,1,90,36,'SKIP',()=>{asking=true})
