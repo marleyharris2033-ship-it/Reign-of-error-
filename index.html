@@ -51,7 +51,6 @@ html.homeapp #research .iv-head{height:66px;padding-top:6px}
 #academy{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#acadcv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*340/650));max-width:680px;height:auto;image-rendering:pixelated;display:block;touch-action:manipulation}
 #campaign{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#campcv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*320/620));max-width:640px;height:auto;image-rendering:pixelated;display:block;touch-action:manipulation}
 #talk{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#talkcv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*360/620));height:auto;image-rendering:pixelated;display:block;touch-action:manipulation;cursor:pointer;outline:0}
-#keithin{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}#keithcv{width:min(100%,calc((100dvh - 80px)*240/332));max-width:480px;image-rendering:pixelated;display:block}#keithin .btn{min-width:160px}
 #research .iv-quote .iv-ll{flex:none;width:96px;height:96px;background:url(art/research/landlord.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
 #research .iv-bubble{position:relative;flex:1;background:#ffefcb;color:#311830;padding:11px;font-size:9px;line-height:1.7;box-shadow:0 4px #ba8160}
 #research .iv-bubble:before{content:'';position:absolute;left:-8px;top:calc(50% - 4px);width:8px;height:8px;background:#ffefcb}
@@ -509,9 +508,9 @@ const NAMED={landlord:['Landlord','landlord'],keith:['BigKeith','rat'],baron:['B
 /* Elites (Marley's Europe kit, 2026-12-24): one per region at stop 7. The first win gives its heirloom and puts its ordinary species in the Stray Trap for good.
    The keys are saved in BANK.elites and must never change. Item effects are the kit's; the elites' numbers, the intro lines and the barks are Claude's and PROVISIONAL. */
 const ELITES={
- biggaz:{n:'Big Gaz',sp:'biggaz',region:0,item:'chain',trap:'bulldog',intro:'Big Gaz. He has a clipboard, so he thinks he is management.',open:'Everything you own is technically mine.'},
- draine:{n:'Draine Rooney',sp:'draine',region:1,item:'transplant',trap:'crocodile',intro:'Draine Rooney. Used to be somebody. Twelve grand on that hair and it is still leaving him.',open:'Mind the hair. It cost twelve grand.'},
- shweinstein:{n:'Shweinstein',sp:'boar',region:2,item:'hat',trap:'wildboar',intro:'Shweinstein. A pig who hunts other animals for sport. In a hat. I hate how much I respect it.',open:'You will look impressive above the fireplace.'}};
+ biggaz:{n:'Big Gaz',scene:'cul-de-sac',sp:'biggaz',region:0,item:'chain',trap:'bulldog',intro:'Big Gaz. He has a clipboard, so he thinks he is management.',open:'Everything you own is technically mine.'},
+ draine:{n:'Draine Rooney',scene:'outfall',sp:'draine',region:1,item:'transplant',trap:'crocodile',intro:'Draine Rooney. Used to be somebody. Twelve grand on that hair and it is still leaving him.',open:'Mind the hair. It cost twelve grand.'},
+ shweinstein:{n:'Shweinstein',scene:'hunting-camp',sp:'boar',region:2,item:'hat',trap:'wildboar',intro:'Shweinstein. A pig who hunts other animals for sport. In a hat. I hate how much I respect it.',open:'You will look impressive above the fireplace.'}};
 const HEIRLOOM=[{id:'chain',n:"Bailiff's Gold Chain",f:'debt',ab:'Debt Collection',d:'Earn £3 for each enemy killed by the wearer.',say:'Everything you own is technically mine.'},
  {id:'transplant',n:'Questionable Hair Transplant',f:'injury',ab:'Injury Time',d:'Survive a lethal hit with 1 HP once per battle.',say:"Cost him twelve grand and it's still fucking receding."},
  {id:'hat',n:'Alpine Hunting Hat',f:'biggame',ab:'Big Game Hunter',d:'Deal 25% extra damage to enemies with higher maximum HP than the wearer.',say:'The bigger they are, the more impressive they look above the fireplace.'}];
@@ -2524,13 +2523,26 @@ function beginRun(sq,quick,rg){rg=rg==null?(window.ROE_REGION||0):rg;if(!regionO
 }
 function routeChoices(){return RUN.from?RUN.from.next.map(k=>RUN.map[RUN.row][k]):RUN.map[0]}
 function advance(){RUN.from=RUN.node;RUN.node=null;RUN.row++;routeScreen()}
-/* A conversation (faces.js): tap to finish a line, tap again for the next. The words are in SCENES there. after() runs once, however it ends. */
+/* A conversation (faces.js): tap to finish a line, tap again for the next. scene is a name in SCENES there, or a scene made by story().
+   after() runs once, however it ends. */
 function talkScreen(scene,after){
  scr('<div id="talk"><canvas id="talkcv" tabindex="0" role="img" aria-label="A conversation. Tap to show the line or carry on."></canvas><div class="sr" aria-live="polite"></div><button id="fight" type="button" class="sr" tabindex="-1" aria-hidden="true">SKIP</button></div>')
  const cv=$('#talkcv'),t=Faces.talk(cv,{scene,look:faceRec().equipped,cat:CAT,sheets:SHEETS,instant:SETTINGS.instant,fit:fitCanvas,live:$('#talk [aria-live]'),done:after})
  Wide.spread(cv,Faces.talkSize);titleCleanup=t.stop
  $('#fight').onclick=t.end   // the bots' handle
 }
+/* A scene from the short form the scripts are written in: [who, words], who being O, L, B, somebody in the cast, or a key of voices
+   (a caption, with nobody drawn). change[i] applies from line i: a new background stays until the next change, props last one line. */
+const WHO={O:'Onyx',L:'The Landlord',B:'Baron'};
+const story=({lines,voices={},change={},banner,...S})=>({...S,lines:lines.map(([w,words],i)=>[WHO[w]||voices[w]||w,words,null,null,null,{...change[i],...(w==='!'?{banner}:{})}])});
+/* The first time a save fights somewhere, Onyx says his piece about it there (Marley's Reign-Dialogue kit, 2026-12-24). Bosses and elites have their own scenes. */
+const PLACE_ART=['back-garden','bin-alley','cul-de-sac',,'crossflow','outfall','sump',,'deep-woods','hunting-camp','graveyard'];
+function firstLook(nd,go){const seen=BANK.places=BANK.places||[],art=PLACE_ART[nd.place];
+ if(!art||nd.F.boss||nd.F.elite||seen.includes(nd.place)){go();return}
+ seen.push(nd.place);saveBank(BANK);const F=FIGHTS[nd.place];talkScreen(story({place:F.name,background:art,lines:[['O',F.intro]],last:'FIGHT'}),go)}
+const eliteIntro=(k,done)=>{const E=ELITES[k];talkScreen(story({place:E.n,background:E.scene,lines:[['O',E.intro],[E.n,E.open]],last:'FIGHT'}),done)};
+/* A ? stop: what is there and what Onyx makes of it, then the choices (eventScreen). */
+function eventIntro(nd){score.play('event');const ev=EVENTS.find(e=>e.id===nd.ev);talkScreen(story({place:ev.n,background:ev.id,lines:[['*',ev.t],['O',ev.say]],voices:{'*':'Field report'},last:'CHOOSE'}),()=>eventScreen(nd))}
 const keithIntro=done=>{score.play('big-keith');talkScreen('keith-arrives',done)};
 /* Big Keith beaten, at the end of the Underground */
 const ugScreen=done=>talkScreen('best-of-three',done);
@@ -2553,110 +2565,18 @@ function enterStop(nd){RUN.node=nd;nd.visited=true;dressed();
  return
 }
  if(nd.type==='shop'){shopScreen(nd);return}
- if(nd.type==='event'){eventScreen(nd);return}
+ if(nd.type==='event'){eventIntro(nd);return}
  if(nd.F.boss&&regionOf().boss==='baron'&&!nd.met){nd.met=true;baronIntro(()=>startBattle(nd));return}
  if(nd.F.boss&&regionOf().boss==='landlord'&&!nd.met){nd.met=true;nd.llIntro=true;landlordIntro(()=>startBattle(nd));return}
  if(nd.F.boss&&RUN.region===1&&!nd.met){nd.met=true;keithIntro(()=>startBattle(nd));return}
- startBattle(nd)}
-const LL_INTRO=[['-','A perfectly respectable neighbourhood. Until now.',3.6],
- ['L','You’re three months behind on rent.',3.1],['O','I’m a fucking cat. Plus I owe you nothing.',3.6],
- ['L','And yet you’ve managed to establish a private military.',4.2],['O','That’s different.',2.2],['L','Is it?',2.2],
- ['O','They’re volunteers.',2.4],['*','The Landlord looks at the squad.',2.9],['L','That one’s crying.',2.4],
- ['O','He’s patriotic. Die loser.',3.6],['!','',2.4]];
-const LL_INTRO_AT=LL_INTRO.map((r,i)=>LL_INTRO.slice(0,i).reduce((n,x)=>n+x[2],0)),LL_INTRO_END=LL_INTRO.reduce((n,x)=>n+x[2],0);
-function landlordEntrance(cv,bg,t,still){
- const g=cv.getContext('2d'),gold='#ffbf49',ink='#180f28',ivory='#fff3d8',lilac='#d3b6ff'
- const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)}
- const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
- function text(s,x,y,size,c,align='center',max=224){
-  g.font=size+'px "Press Start 2P",monospace';g.textAlign=align;g.textBaseline='top'
-  g.fillStyle=c;g.fillText(s,x,y,max)
- }
- {const k=fitCanvas(cv,240,332);g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false
- const N=LL_INTRO.length,phase=LL_INTRO_AT.filter(x=>x<=t).length-1,sc=LL_INTRO[phase],who0=sc[0]
- const intro=phase===0,final=phase===N-1,lt=still?4:t,HIT=LL_INTRO_AT[N-1]-1.1   // the fence slams down just before the last card
- g.save();g.beginPath();g.rect(0,0,240,240);g.clip()
- const push=still?0:1-ease(t/2.8),jolt=still?0:Math.sin(t*75)*3*(1-clamp((t-HIT-.36)/.27))*Number(t>=HIT+.36)
- g.translate(120,125+jolt);g.scale(1+push*.48,1+push*.48);g.translate(-120,-125)
- g.drawImage(bg,0,0,240,240)
- for(let i=0;i<22;i++){
-  g.globalAlpha=.55+.4*Math.sin(i*12+lt*3)
-  rect(10+(i*41)%220+4*Math.sin(i+lt),158-((i*23+lt*6)%93),1,2,'#fff4bd')
- }
- g.globalAlpha=1
- const walk=still?1:ease((t-.38)/2.4),entry=still?1:ease((t-1.1)/1.7)
- function draw(l,x,y,w,row,f){
-  const m=l?64:48
-  g.fillStyle='#160b2388';g.beginPath();g.ellipse(Math.round(x),Math.round(y),w*.39,w*.055,0,0,Math.PI*2);g.fill()
-  g.save();g.translate(Math.round(x),Math.round(y));if(l)g.scale(-1,1)
-  g.drawImage(l?SHEETS.Landlord:SHEETS.Onyx,m*f,m*row,m,m,-Math.round(w/2),-Math.round(w*(l?56/64:43/48)),w,w);g.restore()
- }
- const swat=!still&&t>HIT-.29&&t<HIT+.6,row=walk<1?1:swat?2:0,ms=LANDLORD_MS[row]
- let clock=still?0:((swat?t-HIT+.29:t)*1000)%ms.reduce((x,y)=>x+y,0),f=0
- while(f<5&&clock>=ms[f])clock-=ms[f++]
- if(t>.38||still)draw(true,120+56*walk,141+48*walk,Math.round(34+54*walk),row,f)
- if(t>1.1||still)draw(false,-38+92*entry,198,76,entry<1?1:t>=HIT?4:0,still?0:Math.floor(t*5)%6)
- if(who0==='L'||who0==='O'){
-  const x=who0==='O'?54:176,y=who0==='O'?118:98
-  for(let k=0;k<5;k++)rect(x-4+k,y+k+(still?0:Math.round(Math.sin(t*5))),9-k*2,1,gold)
- }
- if(t>=HIT){
-  const drop=still?1:clamp((t-HIT)/.36),y=drop<1?Math.round(-70+drop*drop*250):180
-  g.save();g.translate(0,y)
-  for(const dy of [13,34]){rect(0,dy,240,10,ink);rect(0,dy+1,240,6,'#965638')}
-  for(let x=-3;x<240;x+=19){
-   for(let k=0;k<8;k++)rect(x+7-k,k,1+2*k,1,ink)
-   rect(x,8,15,49,ink);rect(x+2,7,11,50,'#b47948');rect(x+2,8,2,47,'#ffc576');rect(x+11,8,2,48,'#79442e')
-   for(const dy of [15,36]){rect(x+6,dy,3,3,ink);rect(x+6,dy,2,1,ivory)}
-  }
-  g.translate(120,29);g.rotate(-.055)
-  rect(-54,-15,108,30,ink);rect(-52,-13,104,26,'#ffdfa1');rect(-50,-11,100,22,'#982247');text('PRIVATE',0,-5,11,ivory)
-  g.restore()
- }
- if(intro||final){
-  const cy=final?58:41
-  rect(14,cy-25,212,50,ink);rect(16,cy-23,208,46,gold);rect(17,cy-22,206,44,'#391733')
-  text(final?'BOSS BATTLE':'OVERGROWN SUBURBS',120,cy-15,6,ivory)
-  text('THE LANDLORD',120,cy-1,14,gold)
- }
- g.restore()
- rect(0,240,240,92,ink);rect(0,240,240,2,gold)
- const line=final?'':sc[1].replace('{c}',CAT)
- const who=intro?'THE CONSERVATORY':who0==='O'?CAT.toUpperCase():who0==='*'?'':'THE LANDLORD'
- text(who,12,255,9,who0==='O'?lilac:gold,'left',216)
- const rows=['']
- for(const word of line.split(' ')){let j=rows.length-1;if(rows[j]&&rows[j].length+word.length+1>26)rows.push(word);else rows[j]+=(rows[j]?' ':'')+word}
- rows.forEach((s,j)=>text(s,12,(who?276:262)+j*13,8,who0==='*'?lilac:ivory,'left',216))
- if(final)text('FIGHT!',120,281,20,'#ff999c')
- for(let i=0;i<N;i++)rect(12+i*(216/N),322,216/N-3,2,i<=phase?gold:'#493055')
-}
-const KEITH_CUT={w:240,h:332,cut:()=>[[0,240],[240,332]]};   // sideways: the picture on the left, the words on the right
-function landlordIntro(done){
- let over=false,raf,timeout,elapsed=0,last=0
- function go(){if(over)return;over=true;cancelAnimationFrame(raf);clearTimeout(timeout);done()}
- score.play('landlord')
- scr('<div id="keithin"><canvas id="keithcv" width="480" height="664" role="img" aria-label="The Landlord steps out of his conservatory to confront Onyx."></canvas><button id="fight" type="button" class="btn alt">SKIP</button></div>')
- const cv=$('#keithcv'),art=new Image(),still=matchMedia('(prefers-reduced-motion:reduce)').matches
- Wide.spread(cv,KEITH_CUT);$('#fight').onclick=go
- cv.onclick=()=>{const nx=LL_INTRO_AT.find(x=>x>elapsed+.05);elapsed=nx==null?LL_INTRO_END:nx}   // a tap turns to the next line
- timeout=setTimeout(go,6500)
- art.onerror=go
- art.onload=()=>{
-  if(over||!cv.isConnected)return
-  clearTimeout(timeout)
-  last=performance.now()
-  function frame(now){
-   if(over||!cv.isConnected)return
-   if(!document.hidden)elapsed+=Math.max(0,Math.min(.15,(now-last)/1000))
-   last=now
-   if(elapsed>=LL_INTRO_END){go();return}
-   try{landlordEntrance(cv,art,elapsed,still)}catch(err){console.warn(err);go();return}
-   raf=requestAnimationFrame(frame)
-  }
-  frame(last)
- }
- art.src='art/landlord/lawn.png'
-}
+ if(nd.F.elite&&!nd.met){nd.met=true;eliteIntro(nd.F.elite,()=>startBattle(nd));return}
+ firstLook(nd,()=>startBattle(nd))}
+const LL_INTRO=[['*','A perfectly respectable neighbourhood. Until now.'],
+ ['L','You’re three months behind on rent.'],['O','I’m a fucking cat. Plus I owe you nothing.'],
+ ['L','And yet you’ve managed to establish a private military.'],['O','That’s different.'],['L','Is it?'],
+ ['O','They’re volunteers.'],['*','The Landlord looks at the squad.'],['L','That one’s crying.'],
+ ['O','He’s patriotic. Die loser.']];
+function landlordIntro(done){score.play('landlord');talkScreen(story({place:'The Conservatory',background:'conservatory',lines:LL_INTRO,voices:{'*':'The Conservatory'},last:'FIGHT'}),done)}
 /* Sid took the last pound: his shop on a run, or his garden centre at home */
 function spentAt(price,left){if(price>0&&left===0){faceRec().tally.lastPound=1;saveBank(BANK)}}
 function useSupply(it,a){
@@ -3058,53 +2978,8 @@ const LL_SCENE=[
  ['O','You’re telling me there’s already a secret society of animals running the world? And nobody fucking invited me?'],
  ['!','The Landlord has joined as Chief Scientific Officer. The Research Institute is open in the garden. You hold the file on the Animal Authority.']];
 function facePic(who){const c=document.createElement('canvas');c.width=c.height=48;c.className='face';if(who==='L'){const x=c.getContext('2d');x.imageSmoothingEnabled=false;if(SHEETS.Landlord)x.drawImage(SHEETS.Landlord,8,8,48,48,0,0,48,48)}else portrait(c,'Onyx',0,0);return c}
-const FILM_CSS=`
- #llfilm{position:fixed;inset:0;z-index:9000;background:#120e21;color:#fff3d8;display:grid;place-items:center;overflow:auto;font:12px "Press Start 2P",monospace;text-align:left}
- #llfilm *{box-sizing:border-box}
- #llfilm article{width:min(100vw,54dvh,760px);min-width:min(100vw,325px);background:#20142d;border:3px solid #53435d;box-shadow:0 0 60px #0008;container-type:inline-size}
- #llfilm header,#llfilm footer{position:static;display:flex;align-items:center;justify-content:space-between;background:#20142d;padding:0 3cqw;height:13cqw;font:inherit;font-size:3cqw;color:#ffcc65}
- #llfilm button{font:inherit;border:0;border-radius:0;padding:0;height:11cqw;color:#c2bbe2;background:none;cursor:pointer;touch-action:manipulation;min-width:16cqw}
- #llfilm canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-block:3px solid #eeba62}
- #llfilm section{position:relative;background:linear-gradient(#392645,#20142d);padding:7cqw 5cqw 2cqw;min-height:49cqw;cursor:pointer}
- #llfilm strong{position:absolute;top:-5cqw;left:4cqw;padding:2.4cqw 3cqw;color:#20142d;background:#ffb632;box-shadow:0 3px #120e21;font-size:3cqw}
- #llfilm p{font:2.9cqw/1.75 "Press Start 2P",monospace;color:#fff3d8;margin:0;text-align:left}
- #llfilm footer{height:17cqw;font-size:2.8cqw}
- #llfilm #llnext{width:59%;background:#ffb632;color:#20142d;box-shadow:inset 0 3px #ffe593,inset 0 -4px #d9772b}
- #llfilm button:disabled{opacity:.3}
- @media(min-aspect-ratio:23/20) and (min-height:551px){#llfilm article{zoom:1.6;width:min(56vw,100dvh)!important}#llfilm canvas{max-height:44dvh!important}}
- @media(min-aspect-ratio:23/20){#llfilm article{width:90vw;display:grid;grid-template-columns:42% 58%;container-type:normal;font-size:12px}#llfilm header,#llfilm footer{grid-column:1/3;height:44px;font-size:11px;padding:0 12px}#llfilm button{height:40px;min-width:65px}#llfilm section{min-height:0;padding:38px 12px 0}#llfilm strong{top:4px;font-size:12px;padding:6px}#llfilm p{font-size:10px}#llfilm canvas{max-height:65dvh;object-fit:contain}}
- `;
-/* A story scene in the same frame as the Landlord's recruitment: a 320 x 320 picture, the speaker's name, the line, BACK / NEXT / SKIP.
-   cfg: title, music, bg (image), crop [sx,sy,sw,sh], lines [[who,text]], who {key:[name,colour]}, draw(g,i,t,ease,box,art), art {name:src}, last (label of the final button). */
-function filmScene(cfg,after){
- if(cfg.music)score.play(cfg.music)
- scr(`<section id="llfilm"><style>${FILM_CSS}</style><article><header>${esc(cfg.title)}<button id="llskip">SKIP</button></header><canvas width="640" height="640"></canvas><section><strong></strong><p aria-live="polite"></p></section><footer><button id="llprev">BACK</button><span></span><button id="llnext">NEXT &gt;</button></footer></article></section>`)
- const root=$('#llfilm'),q=s=>root.querySelector(s),c=q('canvas'),g=c.getContext('2d'),bg=new Image(),art={},still=matchMedia('(prefers-reduced-motion:reduce)').matches,L=cfg.lines
- for(const k in cfg.art||{}){art[k]=new Image();art[k].src=cfg.art[k]}
- let i=0,start=0,id,done=false,last=-1
- const box=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
- function draw(now){if(done||!root.isConnected)return;if(!still)id=requestAnimationFrame(draw);if(now-last<40&&!still)return;last=now
-  const t=still?5:(now-start)/1000,u=Math.min(1,t/.8),ease=1-(1-u)**3
-  {const k=fitCanvas(c,320,320);g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false;box(0,0,320,320,'#20142d')
-  if(bg.naturalWidth){const [sx,sy,sw,sh]=cfg.crop||[0,0,bg.naturalWidth,bg.naturalHeight];g.drawImage(bg,sx,sy,sw,sh,0,0,320,320)}
-  cfg.draw(g,i,t,ease,box,art)
-  if(L[i][0]==='!'){box(22,36,276,43,'#20142d');box(24,38,272,39,'#ffbd48');g.fillStyle='#20142d';g.font='11px "Press Start 2P"';g.textAlign='center';g.fillText(cfg.banner||'NEW ALLY',160,63)}}
- function finish(){if(done)return;done=true;cancelAnimationFrame(id);after()}
- function show(){const [w,line]=L[i],W=cfg.who[w]||['',''];q('strong').textContent=W[0].replace('{c}',CAT);q('strong').style.background=W[1];q('p').textContent=line.replace(/\{c\}/g,()=>CAT);q('span').textContent=(i+1)+'/'+L.length
-  q('#llprev').disabled=!i;q('#llnext').textContent=i===L.length-1?(cfg.last||'CARRY ON')+' >':'NEXT >';start=performance.now();cancelAnimationFrame(id);last=-100;draw(start)}
- q('#llprev').onclick=()=>{if(i){i--;show()}};q('#llskip').onclick=finish
- q('#llnext').onclick=()=>{if(i===L.length-1)finish();else{i++;show()}}
- q('section').onclick=()=>q('#llnext').click()
- bg.onload=()=>{if(still)draw(performance.now())};bg.src=cfg.bg;show()}
-/* one character of a scene: a sheet of square cells, drawn w wide with its feet at (x,y); a gold arrow bobs over whoever is speaking */
-function filmActor(g,box,img,m,row,f,x,y,w,flip,active,t,lift=0){g.fillStyle='#190e29aa';g.beginPath();g.ellipse(x,y,w*.4,7,0,0,7);g.fill();g.save();g.translate(Math.round(x),y);if(flip)g.scale(-1,1)
- if(img&&(img.naturalWidth||img.width))g.drawImage(img,m*f,m*row,m,m,-w/2,-w+lift,w,w)
- if(active){const dy=Math.round(Math.sin(t*5)*2);for(let r=0;r<6;r++)box(r-5,-w-3+lift+r+dy,11-2*r,1,'#ffbd48')}g.restore()}
-/* The Baron's arrival: his hall, him and his boar, no words (none are written yet). */
-function baronIntro(done){let over=false;const go=()=>{if(over)return;over=true;done()};score.play('baron');
- filmScene({title:'THE GREAT HALL',bg:'art/forest/hall.png',lines:[['*','A trophy hall. Every head on the wall is looking at you.']],who:{'*':['THE BLACK FOREST','#f2cb8a']},last:'FIGHT',
-  draw(g,i,t,ease,box){const f=Math.floor(t*4)%6;if(SHEETS.Shweinstein)filmActor(g,box,SHEETS.Shweinstein,64,t<1.2?1:0,f,92+Math.round(ease*20),290,96,false,false,t,14);
-   filmActor(g,box,SHEETS.Baron,64,t<1?1:0,f,236-(1-ease)*120,270-Math.round((1-ease)*60),112,true,false,t,16)}},go)}
+/* The Baron's arrival. No words between them are written yet. */
+function baronIntro(done){score.play('baron');talkScreen(story({place:'The Great Hall',background:'hall',right:'Baron',lines:[['*','A trophy hall. Every head on the wall is looking at you.']],voices:{'*':'The Black Forest'},last:'FIGHT'}),done)}
 /* The Baron's recruitment (lines approved by Marley 2026-12-22 09:13). Skipping loses nothing: he has already joined. */
 const BARON_SCENE=[['*','The Baron sits in the wreckage of his trophy hall. His hat is on fire. The heads on the walls are pretending to be dead again.'],
  ['B','Go on, then. Finish me. Mind the face, I’d like to be mounted.'],['O','I don’t kill people personally. I have staff for that.'],['B','I had staff. Your lot ate them.'],['O','They were already dead.'],['B','They were on their second go.'],
@@ -3113,13 +2988,9 @@ const BARON_SCENE=[['*','The Baron sits in the wreckage of his trophy hall. His 
  ['*','The Baron hands over a strange lump of metal and a stack of old records. Every page is stamped ANTARCTICA.'],['B','First piece of the machine. Whatever you do, don’t lick it.'],['*','{c} has already licked it.'],
  ['!','Baron von Bastard has joined as {c}’s right-hand man. The museum is open in the garden.']];
 function baronScene(after){
- filmScene({title:'THE RIGHT-HAND CROW',music:'baron',bg:'art/forest/hall-wrecked.png',lines:BARON_SCENE,who:{'*':['THE GREAT HALL','#f2cb8a'],B:['BARON VON BASTARD','#9bd34e'],O:['{c}','#c4a3ef'],'!':['ALLY RECRUITED','#74f9cd']},last:'THE GARDEN',art:{piece:'art/forest/machine-piece.png',rec:'art/forest/records.png',bow:'art/forest/recruit.png'},
-  draw(g,i,t,ease,box,A){const s=BARON_SCENE[i][0],f=Math.floor(t*4)%6;
-   filmActor(g,box,SHEETS.Onyx,48,i===17?2:0,i===17?Math.min(5,Math.floor(t*6)):f,84-(!i?65*(1-ease):0),276,96,false,s==='O',t,6);
-   if(i===18&&A.bow.naturalWidth)filmActor(g,box,A.bow,64,0,Math.min(5,Math.floor(t*5)),232,274,112,true,false,t,16);
-   else filmActor(g,box,SHEETS.Baron,64,i===0?4:0,i===0?3:f,232,274,112,true,s==='B',t,16);
-   if(i===0){const k=Math.floor(t*8)%3;box(236,150+k,5,5-k,'#ff8a3a');box(238,148+k,2,3,'#ffd23a')}
-   if(i>=15){const x=Math.round(i===15?200-48*ease:152);if(A.piece.naturalWidth)g.drawImage(A.piece,48*(Math.floor(t*6)%6),0,48,48,x-24,238,48,48);if(A.rec.naturalWidth&&i<17)g.drawImage(A.rec,0,0,64,64,x+14,252,36,36)}}},after)}
+ const piece={src:'art/forest/machine-piece.png',cell:48,frames:6,x:176,y:374,size:72},records={src:'art/forest/records.png',cell:64,x:176,y:300,size:54}
+ score.play('baron');talkScreen(story({place:'The Right-Hand Crow',background:'hall-wrecked',lines:BARON_SCENE,voices:{'*':'The Great Hall','!':'Ally recruited'},banner:'NEW ALLY',
+  change:{15:{props:[records,piece]},16:{props:[records,piece]},17:{props:[piece]}}}),after)}
 /* Conquering Europe (Marley 2026-12-22 02:12: "Garden party then a story scene"). The party: every animal you own dances in the garden at night. Tap to go on. */
 function gardenParty(after){score.play('party');let over=false,raf=0;const go=()=>{if(over)return;over=true;cancelAnimationFrame(raf);after()};
  scr(`<div id="gparty" style="position:fixed;inset:0;z-index:9000;background:#120e21;display:grid;place-items:center"><canvas width="640" height="960" style="width:min(100vw,66.6dvh);height:auto;image-rendering:pixelated" role="img" aria-label="A party in the garden at night. Every animal you own is dancing."></canvas><button type="button" id="gpgo" class="sr">Carry on</button></div>`);
@@ -3143,81 +3014,10 @@ const EUROPE_SCENE=[['*','The garden, after dark. Something is sizzling on the b
  ['O','Pack everything. We’re going to Africa, and I’m coming home with that mane as a fucking bath mat.'],['*','The Landlord writes down exactly where {c} has hidden the first piece. A bedroom window opens.'],['W','Stinky Boy! Bedtime! Say night-night to your little friends!'],['B','Stinky Boy?'],['O','It’s a military rank.'],
  ['!','Europe conquered. One piece of seven. Next stop: Africa.']];
 function europeScene(after){
- filmScene({title:'EUROPE CONQUERED',music:'party',bg:'art/ending/garden-night.png',crop:[0,160,480,480],lines:EUROPE_SCENE,banner:'EUROPE CONQUERED',who:{'*':['THE GARDEN','#f2cb8a'],B:['BARON VON BASTARD','#9bd34e'],L:['THE LANDLORD','#ffe593'],O:['{c}','#c4a3ef'],W:['OWNER','#f2b8c8'],'!':['ONE PIECE OF SEVEN','#74f9cd']},last:'BACK TO GARDEN',art:{bbq:'art/ending/barbecue.png',map:'art/ending/burning-map.png',win:'art/ending/lit-window.png'},
-  draw(g,i,t,ease,box,A){const s=EUROPE_SCENE[i][0],f=Math.floor(t*4)%6;
-   if(i>=19){box(246,22,9,9,'#120e21');box(242,31,17,24,'#120e21')}   // the owner at the bedroom window
-   if(A.bbq.naturalWidth)g.drawImage(A.bbq,64*(Math.floor(t*6)%6),0,64,64,84,232,64,64);
-   if(i>=12&&A.map.naturalWidth)g.drawImage(A.map,64*Math.min(7,i===12?Math.floor(t*4):4+Math.floor(t*4)%4),0,64,64,84,220,64,64);
-   filmActor(g,box,SHEETS.Onyx,48,i===16||i===18?2:0,f,48,298,96,false,s==='O',t,6);
-   filmActor(g,box,SHEETS.Baron,64,0,(f+4)%6,270,264,88,true,s==='B',t,14);
-   filmActor(g,box,SHEETS.Landlord,64,0,(f+2)%6,180,302,96,true,s==='L',t,14)}},after)}
-/* The recruitment scene. Tap to go on. Skipping loses nothing: the ally, the file and the institute are already granted. */
-function landlordScene(after){
- score.play('lab')
- scr(`<section id="llfilm"><style>${FILM_CSS}</style><article><header>THE FIRST RECRUIT<button id="llskip">SKIP</button></header><canvas width="640" height="640"></canvas><section><strong></strong><p aria-live="polite"></p></section><footer><button id="llprev">BACK</button><span></span><button id="llnext">NEXT &gt;</button></footer></article></section>`)
- const root=$('#llfilm'),q=s=>root.querySelector(s),c=q('canvas'),g=c.getContext('2d'),bg=new Image(),still=matchMedia('(prefers-reduced-motion:reduce)').matches
- let i=0,start=0,id,done=false,last=-1
- const box=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
- function draw(now){
-  if(done||!root.isConnected)return
-  if(!still)id=requestAnimationFrame(draw)
-  if(now-last<40&&!still)return
-  last=now
-  const t=still?5:(now-start)/1000,u=Math.min(1,t/.8),ease=1-(1-u)**3,s=LL_SCENE[i][0],end=s==='!',gold='#ffbd48',ink='#20142d'
-  {const k=fitCanvas(c,320,320);g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false
-  box(0,0,320,320,ink)
-  if(bg.naturalWidth)g.drawImage(bg,0,0,320,320)
-  for(let j=0;j<23;j++){g.globalAlpha=.55+.4*Math.sin(j+t*3);box(30+j*47%260+Math.sin(j+t)*6,185-(j*17+t*7)%120,1,2,'#fff4ab')}
-  g.globalAlpha=1
-  function cat(l,x,y,active){
-   const m=l?64:48,w=l?112:96,img=l?SHEETS.Landlord:SHEETS.Onyx
-   let f=Math.floor(t*4+(l?2:0))%6,row=0
-   if(!l&&i===11){row=4;f=Math.min(5,Math.floor(t*6))}
-   if(l&&i===9){row=2;f=Math.min(5,Math.floor(t*6))}
-   if(l&&i===7){row=4;f=Math.min(5,Math.floor(t*5))}
-   if(!l&&!i&&u<1)row=1
-   g.fillStyle='#190e29aa';g.beginPath();g.ellipse(x,y,44,7,0,0,7);g.fill()
-   g.save();g.translate(Math.round(x),y);if(l)g.scale(-1,1)
-   if(img)g.drawImage(img,m*f,m*row,m,m,-w/2,-w+(l?16:6),w,w)
-   if(active){const dy=Math.round(Math.sin(t*5)*2);for(let r=0;r<6;r++)box(r-5,-w-9+r+dy,11-2*r,1,gold)}
-   g.restore()
-  }
-  cat(false,80-(!i?65*(1-ease):0),261,s==='O')
-  cat(true,239,257,s==='L')
-  if(i>=3&&i<=7){
-   const h=i===7?Math.round(30*(1-ease)):30
-   if(h){box(178,220,24,h+2,ink);box(180,221,20,h,'#fff3d8');for(let j=4;j<h-1;j+=4)box(183,220+j,13,1,'#784344')}
-  }
-  if(i<9){
-   const w=Math.round(68*(i?1:ease));g.save();g.translate(149,275);g.scale(w/68,1)
-   box(-35,-12,70,29,ink);box(-33,-10,66,25,'#f2cb8a')
-   for(const [x,y,w,h] of [[-30,-7,16,5],[-26,-2,10,4],[-22,2,6,3],[-17,4,8,5],[-15,9,4,4],[0,-4,23,6],[6,-7,22,5],[1,2,10,5],[4,7,5,4],[16,2,4,4],[22,7,7,4]])box(x,y,w,h,"#639175")
-   box(-4,-6,9,4,'#a62a4f');for(let j=0;j<3;j++)box(-4+j*4,-9,2,4,'#a62a4f');g.restore()
-  }else{
-   const x=Math.round(i===9?202-81*ease:121)
-   box(x-2,260,68,41,ink);box(x,262,64,37,'#bd702d');box(x+2,257,23,6,gold);box(x,265,64,30,'#f6bc5b')
-   if(i>=10){box(x+5,259,54,34,'#fff3d8');for(let j=0;j<7;j++){box(x+10+j*6,284,4,4,'#a62a4f');box(x+11+j*6,268+j%3*3,4,5,'#493055')}}
-   else{box(x+9,274,46,10,'#a62a4f');box(x+13,278,38,2,'#ffdb97')}
-  }
-  if(end){box(42,36,236,43,ink);box(44,38,232,39,gold);g.fillStyle=ink;g.font='13px "Press Start 2P"';g.textAlign='center';g.fillText('NEW ALLY',160,64)}
- }
- function finish(){if(done)return;done=true;cancelAnimationFrame(id);after()}
- function show(){
-  const [s,line]=LL_SCENE[i]
-  q('strong').textContent=({L:'THE LANDLORD',O:CAT,'*':'THE CONSERVATORY','!':'ALLY RECRUITED'})[s]
-  q('strong').style.background=({L:'#ffe593',O:'#c4a3ef','*':'#f2cb8a','!':'#74f9cd'})[s]
-  q('p').textContent=line.replace(/\{c\}/g,()=>CAT)
-  q('span').textContent=(i+1)+'/'+LL_SCENE.length
-  q('#llprev').disabled=!i;q('#llnext').textContent=s==='!'?'RESEARCH INSTITUTE >':'NEXT >'
-  start=performance.now();cancelAnimationFrame(id);last=-100;draw(start)
- }
- q('#llprev').onclick=()=>{if(i){i--;show()}}
- q('#llskip').onclick=finish
- q('#llnext').onclick=()=>{if(i===LL_SCENE.length-1)finish();else{i++;show()}}
- q('section').onclick=()=>q('#llnext').click()
- bg.onload=()=>{if(still)draw(performance.now())}
- bg.src='art/menus/conservatory.png';show()
-}
+ score.play('party');talkScreen(story({place:'Europe Conquered',background:'garden-night',lines:EUROPE_SCENE,voices:{'*':'The Garden',W:'Owner','!':'One piece of seven'},banner:'EUROPE CONQUERED',
+  change:{[EUROPE_SCENE.findIndex(l=>l[1].includes('unfolds the map'))]:{background:'burning-map'}}}),after)}   // the map burns from that line to the end
+/* The recruitment scene. Skipping loses nothing: the ally, the file and the institute are already granted. */
+function landlordScene(after){score.play('lab');talkScreen(story({place:'The First Recruit',background:'conservatory-wrecked',right:'The Landlord',lines:LL_SCENE,voices:{'*':'The Conservatory','!':'Ally recruited'},banner:'NEW ALLY'}),after)}
 /* The Research Institute: the Landlord's converted shed. Locked, with a clue, until he joins. */
 /* Ivory Tower research screen. View state lives here: branch -1 = the six-branch overview. Trees are laid out from
    each project's prerequisites (one row per depth), so a branch can grow to any size and scrolls on its own. */
@@ -3612,7 +3412,7 @@ function startBattle(nd){
  bindBoard();
  if(nd.goal){$('#goalbar').onclick=()=>goalCard();goalBar()}
  {const met=[...new Set(units.filter(u=>u.side!=='p'&&u.cls&&CL[u.cls]&&CL[u.cls].locked).map(u=>u.cls))].filter(k=>!(BANK.classes||[]).includes(k));if(met.length){BANK.classes=(BANK.classes||[]).concat(met);saveBank(BANK);setTimeout(()=>{if(B&&B.F===F){sayRaw(CAT,'A '+CL[met[0]].n+'. I want one. Class unlocked.');ftext(units[0].x,units[0].y-1,'NEW CLASS: '+CL[met[0]].n.toUpperCase(),'#ffd23a',TS*.4)}},5200)}}
- if(!nd.llIntro){if(F.boss&&regionOf().boss==='landlord'){LANDLORD_OPEN.forEach(([who,line],k)=>setTimeout(()=>{if(B&&B.F===F)sayRaw(who==='O'?CAT:'The Landlord',line.replace('{c}',CAT))},600+k*3800))}else if(F.elite)setTimeout(()=>{if(B&&B.F===F)sayRaw(ELITES[F.elite].n,ELITES[F.elite].open)},600);else setTimeout(()=>say('start',{},true),400);}
+ if(!nd.llIntro){if(F.boss&&regionOf().boss==='landlord'){LANDLORD_OPEN.forEach(([who,line],k)=>setTimeout(()=>{if(B&&B.F===F)sayRaw(who==='O'?CAT:'The Landlord',line.replace('{c}',CAT))},600+k*3800))}else if(F.elite){if(!nd.met)setTimeout(()=>{if(B&&B.F===F)sayRaw(ELITES[F.elite].n,ELITES[F.elite].open)},600)}else setTimeout(()=>say('start',{},true),400);}
  {const w=units.find(u=>u.rare);if(w)setTimeout(()=>{if(B&&B.F===F&&w.rare){sayRaw(CAT,'Is that a '+TR(w).n.toLowerCase()+'? I want it. Beat it and it is ours.');ftext(w.x,w.y-1,'SECRET ANIMAL','#ffd23a',TS*.4)}},F.elite?4400:2600)}
  battleLoop();
 }
