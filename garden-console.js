@@ -1,6 +1,6 @@
 (function(){
 const P=['#120e21','#20142d','#301832','#372943','#493055','#53435d','#736985','#987289','#969acc','#c2bbe2','#fff3d8','#784344','#af7557','#eeba62','#ffb632','#ffe593','#ee9b30','#a62a4f','#c45169','#ea5058','#ff999c','#46c7ac','#173d33','#9bd34e','#2b6b45','#5fd3e8','#1d2447','#2c4f7a','#c48ce0','#c8caeb','#bd5135','#4fa04a']
-const names=['War Room','Gene Lab','Records','Recruit','Sleep'],events=['war','lab','records','recruit','sleep']
+const names=['War Room','Gene Lab','Records','Recruit','Sid\'s','Sleep'],events=['war','lab','records','recruit','shed','sleep']
 let g
 function r(x,y,w,h,c){g.fillStyle=P[c];g.fillRect(Math.round(x),Math.round(y),w,h)}
 function l(x,y,a,b,c,s=1){let n=Math.max(1,Math.abs(a-x),Math.abs(b-y));for(let i=0;i<=n;i++)r(x+(a-x)*i/n,y+(b-y)*i/n,s,s,c)}
@@ -31,7 +31,7 @@ function top(ctx,t,data={}){
  cut(169,6,13,20,2,0);r(170,7,11,18,27);r(170,8,1,15,25)
  for(let j=0;j<13;j++){let a=3*Math.sin((j+f)*Math.PI/4);r(175+a,9+j,2,1,25);r(175-a,9+j,2,1,10)}
  for(let y of [5,23]){r(169,y,13,3,11);r(169,y,13,2,14);r(170,y,9,1,15)}
- if(!data.blank)label(''+(data.gm??0),201,16,30,10,8);cog(236,15,data.pressed===5?.34:0)
+ if(!data.blank)label(''+(data.gm??0),201,16,30,10,8);cog(236,15,data.pressed===6?.34:0)
 }
 function icon(i,f){
  if(i===0){
@@ -57,6 +57,12 @@ function icon(i,f){
  for(let j=0;j<8;j++){let a=f*Math.PI/8-j*.13;l(0,0,11*Math.cos(a),11*Math.sin(a),j?24:21)}
  let a=f*Math.PI/8;l(0,0,12*Math.cos(a),12*Math.sin(a),21)
  e(7,-6,1,1,f<5||f>13?23:21);e(-7,4,1,1,f>=6&&f<12?23:21)
+ }else if(i===4){
+ // Sid's Garden Clearance: a crooked shed with a price tag swinging off it
+ cut(-12,-3,24,17,1,0);r(-11,-2,22,15,12);for(let j=0;j<4;j++)r(-7+j*6,-2,1,15,11)
+ for(let j=0;j<8;j++){r(-8-j,-11+j,17+2*j,1,0);if(j)r(-7-j,-11+j,15+2*j,1,j%3?18:19)}
+ r(-5,2,10,11,0);r(-4,3,8,10,1);r(-3,5,2,2,14);r(2,5,2,2,14)
+ let a=Math.round(1.5*Math.sin(f*Math.PI/8));l(9,-2,9+a,3,0);cut(5+a,3,10,9,2,0);cut(6+a,4,8,7,1,14);r(8+a,6,4,1,0);r(8+a,8,4,1,0)
  }else{
  e(-2,2,12,12,0);e(-2,2,11,11,16);e(-3,1,10,10,14);e(2,-3,10,10,1)
  sparkle(-10,-9,15);let y=-8-Math.floor(f/3);l(6,y,12,y,10);l(12,y,6,y+6,10);l(6,y+6,12,y+6,10)
@@ -70,12 +76,12 @@ function panel(ctx,t,open=true,pressed=-1,alert=true){
  lamp(72,17,23,f%8<6);lamp(184,17,14,alert&&f%8<4)
  cut(99,0,58,22,5,0);cut(100,1,56,20,4,11);cut(101,1,54,17,4,13);r(105,1,46,1,15);cut(104,5,48,17,3,1)
  for(let j=0;j<2;j++){let y=8+6*j+(f<4?1:0);l(122,y+(open?0:4),127,y+(open?4:0),21,2);l(127,y+(open?4:0),132,y+(open?0:4),23,2)}
- for(let i=0;i<5;i++){
- let x=32+i*48,down=i===pressed,y=29+(down?3:0)
- cut(x-23,27,46,47,6,0);plate(x-22,y,44,44-(down?3:0),5,down?22:i===0?17:3,down?21:i===0?20:8)
- cut(x-18,y+5,36,33,3,i===0?17:1)
+ for(let i=0;i<6;i++){
+ let x=Math.round(27+i*40.4),down=i===pressed,y=29+(down?3:0)
+ cut(x-20,27,40,47,6,0);plate(x-19,y,38,44-(down?3:0),5,down?22:i===0?17:3,down?21:i===0?20:8)
+ cut(x-16,y+5,32,33,3,i===0?17:1)
  g.save();g.translate(x,y+20);icon(i,f);g.restore()
- let a=names[i].split(' ');a.forEach((v,j)=>label(v,x,81+j*9,41,down?23:10))
+ let a=names[i].split(' ');a.forEach((v,j)=>label(v,x,81+j*9,38,down?23:10))
  }
  r(11,97,234,1,5)
 }
@@ -174,20 +180,20 @@ root.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidde
 const bar=layer(32,'top'),dock=layer(104,'bottom')
 const controls=[]
 function control(n,x,y,w,h,i){
- const b=document.createElement('button');b.type='button';if(i===4)b.id='r-sleep';b.setAttribute('aria-label',n)
- b.style.cssText='position:absolute;pointer-events:auto;cursor:pointer;background:transparent;border:0;padding:0;touch-action:manipulation;left:'+x/2.56+'%;width:'+w/2.56+'%;height:max(44px,'+h/2.56+'cqw);'+(i===5?'top:0':'bottom:'+y/2.56+'cqw')
+ const b=document.createElement('button');b.type='button';if(i===5)b.id='r-sleep';if(i===4)b.id='r-shed';b.setAttribute('aria-label',n)
+ b.style.cssText='position:absolute;pointer-events:auto;cursor:pointer;background:transparent;border:0;padding:0;touch-action:manipulation;left:'+x/2.56+'%;width:'+w/2.56+'%;height:max(44px,'+h/2.56+'cqw);'+(i===6?'top:0':'bottom:'+y/2.56+'cqw')
  b.onpointerdown=()=>{down=i;previous=-200};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>{down=-1;previous=-200}
- b.onclick=()=>{if(i===6)toggle();else onAction(i===5?'settings':api.events[i])}
+ b.onclick=()=>{if(i===7)toggle();else onAction(i===6?'settings':api.events[i])}
  root.append(b);controls.push(b);return b
 }
 root.style.containerType='inline-size'
-api.names.forEach((n,i)=>control(n,8+i*48,4,48,74,i))
-control('Settings',218,0,38,32,5)
-const handle=control('Toggle console',82,78,92,26,6)
+api.names.forEach((n,i)=>control(n,7+i*40.4,4,40,74,i))
+control('Settings',218,0,38,32,6)
+const handle=control('Toggle console',82,78,92,26,7)
 function sync(){
  host.dataset.open=String(open);initial.onOpen?.(open)
  handle.setAttribute('aria-expanded',open)
- for(let i=0;i<5;i++)controls[i].hidden=!open
+ for(let i=0;i<6;i++)controls[i].hidden=!open
 }
 function toggle(value=!open){from=offset;open=value;start=performance.now();sync();previous=-200}
 const motion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -200,7 +206,7 @@ function paint(t){
  api.panel(dock,z,open,down,data.alert);api.top(bar,z,{...data,pressed:down})
  }
  dock.canvas.style.transform='translateY('+offset/1.04+'%)'
- for(let i of [0,1,2,3,4,6])controls[i].style.transform='translateY('+(i===6?Math.min(76,offset):offset)/2.56+'cqw)'
+ for(let i of [0,1,2,3,4,5,7])controls[i].style.transform='translateY('+(i===7?Math.min(76,offset):offset)/2.56+'cqw)'
  id=requestAnimationFrame(paint)
 }
 bar.canvas.id='gardenFunds'
