@@ -7,11 +7,11 @@ const palette=["#120e21", "#20142d", "#301832", "#372943", "#2a1838", "#493055",
 
 const {CL,TR,baseStats,lookOf,inKennel,breedOdds,ensureDen,ensureOffers,saveBank,header,scr,homeScreen,animalSheet,beginRun,onyxSays,$}=G
 const [night,plum,ink,shade,deep,metal,slate,grey,mauve,indigo,blue,lilac,pale,ice,brown,tan,paper,salmon,cream,ochre,orange,gold,trim,lemon,yellow,wine,ox,ruby,rose,danger,rust,berry,pink,blush,teal,purple,pine,leaf,grass,lime,navy,ocean,cyan,darkwood,wood,oak,violet,grape,iris,orchid,lavender,light]=palette
-const W=224,H=354,LABH=473,TRAP_H=360,MEDH=425,DISPH=439,round=Math.round,floor=Math.floor,sin=Math.sin
+const W=224,H=354,LABH=473,TRAP_H=360,RECH=384,MEDH=425,DISPH=439,round=Math.round,floor=Math.floor,sin=Math.sin
 let g=null,K=1
 /* The gene lab cabinet is 473 tall; when the phone is a little shorter its decorative foot (30 px) is cropped rather than shrinking the lot. */
 const availH=()=>{const avW=Math.min(document.documentElement.clientWidth||innerWidth,560),top=cvs?cvs.getBoundingClientRect().top+scrollY:0;return floor(Math.max(300,innerHeight-top)*W/avW)}
-const BASEH=()=>room===5?DISPH:room===4?MEDH:room===3?Math.max(LABH-30,Math.min(LABH,availH())):room===1||room===2?TRAP_H:H
+const BASEH=()=>room===5?DISPH:room===4?MEDH:room===3?Math.max(LABH-30,Math.min(LABH,availH())):room===2?RECH:room===1?TRAP_H:H
 /* Tall phones: the rooms grow downwards to fill the screen (Marley: too much black space at the bottom).
    E is the extra height in menu pixels for the room on show; each room spends it on something useful. */
 let E=0
@@ -46,8 +46,9 @@ let room=0,tick=0,buttons=[],still=false
 const S={page:0,on:null,gate:0,joined:null,file:0,par:[0,1],report:false,splice:false,keep:-1,from:0,god:false,msg:null}
 
 function sheetFrame(a,t){return floor(t/2)%6}
+const EU_SHORT={wildboar:'Boar',redsquirrel:'Squirrel',fenraftspider:'Spider',crocodile:'Croc'}
 /* Short species label: the species for pure animals, Hybrid for the rest. */
-function spName(a){const t=TR(a);return t.pure&&t.sp?t.sp[0].toUpperCase()+t.sp.slice(1):'Hybrid'}
+function spName(a){const t=TR(a);return t.pure&&t.sp?EU_SHORT[t.sp]||t.sp[0].toUpperCase()+t.sp.slice(1):'Hybrid'}
 /* Draw an animal's idle animation with its feet at (cx, footY). */
 function drawAnimal(a,cx,footY,scale,t){
  const L=lookOf(a);if(!L||!L.img)return
@@ -438,7 +439,7 @@ const TERM=new Image();TERM.src='art/menus/records-terminal.png'
 const RS=1024/224,RY=24,FERAL=[0,15,35]
 /* The file drawer under the terminal on tall phones: four files at a time, tap one to open it. */
 function fileDrawer(){
- const y=TRAP_H+1,h=E-3,list=fileList();panel(6,y,212,h)
+ const y=RECH+1,h=E-3,list=fileList();panel(6,y,212,h)
  if(!list.length)return
  const start=floor(Math.min(S.file,list.length-1)/4)*4
  list.slice(start,start+4).forEach((a,i)=>{const n=start+i,x=8+i*52,cx=x+26,on=n===S.file
@@ -448,8 +449,10 @@ function fileDrawer(){
   hit(x,y,52,h,()=>{S.file=n;S.kill=null;S.eulogy=null})})
 }
 function recordsUI(){
- rect(0,0,W,TRAP_H+E,night)
+ rect(0,0,W,RECH+E,night)
  if(E)fileDrawer()
+ /* the way into the Elite Collection (Marley's Elite-Cabinet kit, 2026-12-24) */
+ button(9,TRAP_H,206,22,'ELITE COLLECTION '+Object.keys(G.BANK.elites||{}).length+'/21',()=>G.openCabinet(()=>{}))
  if(TERM.complete&&TERM.naturalWidth)g.drawImage(TERM,0,RY,224,336)
  const at=(x,y)=>[x/RS,RY+y/RS],now=performance.now(),beat=still?0:floor(now/400)
  const list=fileList(),e=S.eulogy&&now<S.eulogy.until?S.eulogy:(S.eulogy=null)
@@ -675,7 +678,7 @@ function medUI(){
  if(art)g.drawImage(MED,0,0,224,425)
  /* header: name, then stars, species and sex (pale pink for girls, pale blue for boys) */
  ptxt(a.name,112,5,cream,fitz(a.name,148))
- {const n=a.star||1,s=TR(a).n+' '+a.sex,z=fitz(s,144-n*9),w=n*9+4+s.length*8*z,x0=112-w/2
+ {const n=a.star||1,s=(TR(a).n.length>11&&EU_SHORT[a.sp]?spName(a):TR(a).n)+' '+a.sex,z=fitz(s,144-n*9),w=n*9+4+s.length*8*z,x0=112-w/2
   stars(n,round(x0)+3+(n-1)*9,20);ptxt(s,x0+n*9+4+s.length*4*z,16,a.sex==='F'?blush:ice,z)}
  /* fluid tube: bubbles rise on their own paths */
  if(!still){g.save();g.beginPath();g.rect(7,71,14,39);g.clip()
@@ -981,7 +984,7 @@ function equipmentLocker(G,a,returnToSheet){
   page=Math.min(page,pages-1)
   q('.rack').innerHTML=Array.from({length:3},(_,i)=>{
    const id=gear[i],locked=i>=capacity
-   return `<button class="socket ${swap?'target':slot===i?'pick':''}" ${locked?'disabled':''}><span class="well">${locked?'<i class="lock"></i>':id?img(id):'+'}</span><span><small class="pixel">${locked?'LOCKED':swap?'REPLACE':'SLOT 0'+(i+1)}</small><strong>${locked?(i+1)+' stars':id?escape(item(id).n):'Empty'}</strong></span></button>`
+   return `<button class="socket ${swap?'target':slot===i?'pick':''}" ${locked?'disabled':''}><span class="well">${locked?'<i class="lock"></i>':id?img(id):'+'}</span><span><small class="pixel">${locked?'LOCKED':swap?'REPLACE':'SLOT 0'+(i+1)}</small><strong${id&&/\S{12}/.test(item(id).n)?' style="font-size:1.9cqw"':''}>${locked?(i+1)+' stars':id?escape(item(id).n):'Empty'}</strong></span></button>`
   }).join('')
   root.querySelectorAll('.socket').forEach((button,i)=>button.onclick=()=>{if(swap)return commit(i,false);slot=i;selected=null;draw()})
   q('nav span').textContent=(page+1)+'/'+pages
