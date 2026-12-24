@@ -327,6 +327,38 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 .inGarden #coachbox b{color:#ffe593}
 .gardenDialog label{color:#c2bbe2}
 .gardenDialog input[type=text]{background:#120e21;color:#fff3d8;border:2px solid #eeba62;border-radius:0;box-shadow:inset 0 3px 0 #20142d;text-align:center}
+/* Sid's Garden Clearance (shed.js) and the strip shown while arranging the garden */
+#gardenHome.arranging #gardenViewport{bottom:40.625cqw}
+#gardenHome.arranging .roeHUD,#gardenHome.arranging #gQuip{visibility:hidden}
+#gardenHome.arranging .roeHUD button{display:none}
+#arrange{position:absolute;left:0;right:0;bottom:0;height:40.625cqw;z-index:5;background:#301832;border-top:3px solid #ffb632;padding:8px;display:flex;flex-direction:column;justify-content:center;gap:7px;text-align:center;font:8px/1.5 'Press Start 2P',monospace;color:#c2bbe2;box-sizing:border-box}
+#arrange[hidden]{display:none}#arrange p{margin:0}#arrange p.y{color:#ffb632;font-size:9px}#arrange p.g{color:#46c7ac}#arrange p.r{color:#ff999c}#arrange div{display:flex;gap:6px}
+#arrange button,#shed .sh-b{flex:1;min-width:0;min-height:40px;padding:4px;border:0;border-radius:0;background:#493055;color:#fff3d8;font:8px/1.4 'Press Start 2P',monospace;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 2px #120e21,inset 0 4px #736985,inset 0 -5px #372943}
+#arrange button.g,#shed .sh-b.g{background:#2b6b45;box-shadow:inset 0 0 0 2px #120e21,inset 0 4px #46c7ac,inset 0 -5px #173d33}
+#arrange button.y,#shed .sh-b.y{background:#ffb632;color:#301832;box-shadow:inset 0 0 0 2px #120e21,inset 0 4px #ffe593,inset 0 -5px #ee9b30}
+#arrange button:disabled,#shed .sh-b:disabled{background:#372943;color:#987289;box-shadow:inset 0 0 0 2px #120e21,inset 0 4px #493055}
+#arrange button:active,#shed .sh-b:active{transform:translateY(2px)}
+#shed{position:fixed;inset:0;z-index:60;margin:0 auto;max-width:560px;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#173d33;color:#fff3d8;font:8px/1.6 'Press Start 2P',monospace;display:flex;flex-direction:column;text-align:center}
+#shed *{box-sizing:border-box}#shed>*{flex:none}#shed p,#shed h1,#shed h2{margin:0;font-weight:400}#shed b,#shed em{font-weight:400;font-style:normal}#shed p.y,#shed small.y{color:#ffb632}#shed .r{color:#ff999c}#shed .dim,#shed small{font-size:8px;color:#c2bbe2}
+#shed .sh-head{display:flex;align-items:center;gap:8px;padding:4px 6px;background:#301832;border-bottom:3px solid #ffb632;position:sticky;top:0;z-index:2}
+html.homeapp #shed .sh-head{padding-top:8px}
+#shed .sh-head b{flex:1;color:#ffb632;font-size:12px}
+#shed .sh-mon{background:#120e21;color:#46c7ac;padding:5px}
+#shed h1{font-size:13px;line-height:1.3;color:#ffb632;padding:11px 4px;box-shadow:inset 0 0 0 2px #120e21,inset 0 0 0 4px #ee9b30}
+#shsid{display:block;width:100%;image-rendering:pixelated;background:#120e21}
+#shed .sh-say{background:#120e21;padding:6px 8px;line-height:1.5}
+#shed .sh-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 6px 0}#shed .sh-tabs .sh-b{min-height:34px}
+#shed .sh-grid{flex:1 0 auto;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(146px,1fr));gap:5px;padding:6px}
+#shed .sh-card{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 7px 9px;border:0;border-radius:0;background:#2b6b45;color:#fff3d8;font:8px/1.4 'Press Start 2P',monospace;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 2px #120e21,inset 0 0 0 4px #4fa04a}
+#shed .sh-card:active{background:#173d33}#shed .sh-mid{position:relative;display:block;width:100%}#shed .sh-mid small{position:absolute;left:4px;bottom:2px}
+#shed .sh-pic{display:inline-block;background-image:url(art/shed/catalogue.png);background-repeat:no-repeat;image-rendering:pixelated;vertical-align:middle;flex:none}
+#shed .sh-card em{width:72%;padding:5px 2px 4px;background:#ffb632;color:#301832}#shed .sh-card em.o,#shed .sh-card em.a{background:#46c7ac}#shed .sh-card em.l{background:#736985;color:#fff3d8}
+#shed .sh-row{display:flex;align-items:center;gap:6px;padding:0 6px 6px}#shed .sh-row span{flex:1}
+#shed .sh-none{grid-column:1/3;align-self:center;padding:20px;line-height:1.9}
+#shed .sh-sheet{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;margin:6px;padding:16px 12px;line-height:1.8;box-shadow:inset 0 0 0 2px #120e21,inset 0 0 0 4px #ee9b30}
+#shed .sh-sheet h2{font-size:12px;line-height:1.5}#shed .sh-sheet .sh-b{flex:none;width:100%;min-height:46px}
+#shed .sh-box{background:#301832;padding:11px 8px;display:flex;flex-direction:column;gap:7px;box-shadow:inset 0 0 0 2px #120e21,inset 0 0 0 4px #736985}#shed .sh-sheet .sh-box{width:100%}#shed>.sh-box{margin:0 6px 6px}#shed .sh-box b{color:#46c7ac;font-size:10px;line-height:1.7}
+#shed .sh-list{flex:1 0 auto;padding:6px}#shed .sh-line{display:flex;gap:6px;margin-bottom:6px}#shed .sh-line>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;border:0;border-radius:0;padding:5px 8px;background:#301832;color:#fff3d8;font:8px/1.5 'Press Start 2P',monospace;box-shadow:inset 0 0 0 2px #120e21;cursor:pointer}#shed .sh-line small{display:block;margin-top:4px}#shed .sh-line .sh-b{flex:0 0 64px;min-height:52px}
 @media(prefers-reduced-motion:reduce){#gardenViewport{transition:none}}
 .archiving{background:#120e21;color-scheme:dark}
 .archiving #top{display:none}
@@ -362,10 +394,11 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
-<script src="menus.js?v=eu2"></script>
+<script src="menus.js?v=shed1"></script>
 <script src="rest.js?v=1"></script>
 <script src="cabinet.js?v=1"></script>
-<script src="garden-console.js?v=sharp2"></script>
+<script src="garden-console.js?v=shed1"></script>
+<script src="shed.js?v=1"></script>
 <script>
 {
 const castSprite=window.sprite;
@@ -1160,7 +1193,18 @@ function starify(a,star){a.star=star;a.bonus={};a.sb=2;if(star>=2){a.bonus.hp=st
 function starUp(a){if(!a||a.sb===2)return;a.sb=2;const st=a.star||1;if(st<2)return;const b=a.bonus=a.bonus||{};   // animals from before: old bonus was +2 health and two +1s, or +4 health and four +1s
  b.hp=(b.hp||0)+(st===3?4:2);for(const k of['atk','def','spd','luck'])b[k]=st===3?(b[k]||0)+1:Math.max(1,b[k]||0);if(st===3)b.mov=(b.mov||0)+1}
 const starStr=a=>'★'.repeat(a.star||1);
-const FERAL_RISK=[0,15,35],feralRisk=(n,a)=>Math.min(100,Math.round((FERAL_RISK[n]||0)*(hasTech('obey')?.5:1)*(a&&(a.quirks||[]).includes('Feral-Minded')?4/3:1)));
+/* Garden perks (shed.js). At home they are read live; a run or a litter uses the list it started with. */
+const GD=()=>SHED.of(BANK),gActive=()=>RUN&&RUN.gp?RUN.gp:GD(),gOn=id=>gActive().active.includes(id);
+const gFeral=a=>{const g=gActive();return SHED.perks(g.active,g.targets,a.id).feral};
+const gReady=id=>!!(RUN&&RUN.gp&&RUN.gp.active.includes(id)&&!RUN.gp.spent[id]);
+const gOnce=id=>gReady(id)&&!!(RUN.gp.spent[id]=1);   // a once-a-run perk, used up by asking
+/* what the garden adds to one of the squad's stats right now */
+function gStat(u,k){if(!RUN||!RUN.gp||!B||!B.gp||u.side!=='p'||!u.a)return 0;const G=B.gp,on=id=>RUN.gp.active.includes(id),lead=u.a===RUN.team[0],one=B.round<=1;
+ return +!!(k==='spd'?G.first&&one&&(on(25)||on(20)&&lead):k==='mov'?G.first&&one&&!u.went&&(on(26)||on(21)&&lead):k==='atk'?G.first&&lead&&on(23)||G.tough&&one&&on(28):k==='def'?G.first&&lead&&on(24)||G.boss&&one&&on(29):0)}
+/* heals the squad between fights: the best single amount for each animal, never over its maximum; worst = the amount for whoever is hurt most, who is returned */
+function gHeal(worst,by={}){const gap=a=>baseStats(a).hp-a.hpNow,low=RUN.squad.filter(a=>!a.dead&&gap(a)>0).sort((a,b)=>gap(b)-gap(a))[0];
+ RUN.squad.forEach(a=>{if(!a.dead)a.hpNow+=Math.min(Math.max(0,gap(a)),Math.max(by[GROUP[TR(a).sp]]||0,a===low?worst:0))});return low}
+const FERAL_RISK=[0,15,35],feralRisk=(n,a)=>Math.max(0,Math.min(100,Math.round((FERAL_RISK[n]||0)*(hasTech('obey')?.5:1)*(a&&(a.quirks||[]).includes('Feral-Minded')?4/3:1)))-(a?gFeral(a):0));
 function baseStats(a){const s=traits(a.g);const o={hp:s.hp,atk:s.atk,def:s.def,spd:s.spd,mov:s.mov,luck:s.luck};
  const add=tw=>{for(const k in tw)o[k]+=tw[k]};
  if(a.cls){add(CL[a.cls].tw);if(s.aff===a.cls)o[CL[a.cls].key]+=1}
@@ -1456,15 +1500,16 @@ const GROUP={dog:'mammal',cat:'mammal',rat:'mammal',raccoon:'mammal',fox:'mammal
 const BREED={odds:[90,70,40],bad:[5,15,35],cost:[15,15,12],baseMs:30000,starMs:7500,firstFree:true};
 /* Marley 2026-12-19: the garden holds 12 active animals. When it is full nothing new can be recruited or bred. */
 window.ROE_LIMITS={get den(){return hasTech('kennels')?15:12},get retired(){return hasTech('annexe')?9:6}};const denFull=()=>BANK.den.length>=ROE_LIMITS.den;
-function breedOdds(a,b){const ta=TR(a),tb=TR(b),ga=GROUP[ta.sp],gb=GROUP[tb.sp];const same=ta.pure&&tb.pure&&ta.sp===tb.sp,grp=ga===gb,i=same?0:grp?1:2;
+function breedOdds(a,b,active=GD().active){const gp=SHED.perks(active);const ta=TR(a),tb=TR(b),ga=GROUP[ta.sp],gb=GROUP[tb.sp];const same=ta.pure&&tb.pure&&ta.sp===tb.sp,grp=ga===gb,i=same?0:grp?1:2;
  const first=BREED.firstFree&&!BANK.bred;
- return{same,grp,ga,gb,first,full:denFull(),ok:a.sex!==b.sex,odds:first?100:Math.min(100,BREED.odds[i]+(hasTech('fertility')?10:0)),bad:Math.round(BREED.bad[i]*(hasTech('dna')?.5:1)),cost:first?0:Math.max(0,BREED.cost[i]-(hasTech('breed1')?3:0)),ms:hasTech('industry')?5000:Math.round((BREED.baseMs+((a.star||1)+(b.star||1)-2)*BREED.starMs)*(hasTech('lighting')?.5:1))}}
+ const bad=Math.round(BREED.bad[i]*(hasTech('dna')?.5:1));
+ return{same,grp,ga,gb,first,gp:active.slice(),perk:gp,full:denFull(),ok:a.sex!==b.sex,odds:first?100:Math.min(100,BREED.odds[i]+(hasTech('fertility')?10:0)+gp.odds[i]),bad:gp.bad?Math.max(1,bad-gp.bad):bad,cost:first?0:Math.max(0,BREED.cost[i]-(hasTech('breed1')?3:0)),ms:hasTech('industry')?5000:Math.round((BREED.baseMs+((a.star||1)+(b.star||1)-2)*BREED.starMs)*(hasTech('lighting')?.5:1)*(100-gp.time)/100)}}
 /* how many species a set of genes mixes: each part belongs to the species whose stock looks carry it */
 const PART_SP=[0,1,2,3,4,5].map(i=>{const m={};for(const sp in GENES)if(sp!=='landlord')GENES[sp].forEach(g=>{if(!(g[i] in m))m[g[i]]=sp});return m});
 const speciesIn=g=>new Set(g.slice(0,6).map((v,i)=>PART_SP[i][v]||'?')).size;
 const GOD_GM=10,PART_SLOT=[['HEAD',5],['BODY',2],['FRONT LEGS',3],['HIND LEGS',1],['TAIL',0],['EARS',4]];
-function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure||!!k.god;const all=BANK.den.concat(BANK.retired);const pa=k.ids.map(n=>all.find(a=>a.name===n));let kid=null,twin=null,r_odds=0;
- if(pa[0]&&pa[1]){const o=breedOdds(pa[0],pa[1]);const A=pa[0].g,B_=pa[1].g;
+function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure||!!k.god;const all=BANK.den.concat(BANK.retired);const pa=k.ids.map(n=>all.find(a=>a.name===n));let kid=null,twin=null,r_odds=0,refund=false;
+ if(pa[0]&&pa[1]){const o=breedOdds(pa[0],pa[1],k.gp||[]);const A=pa[0].g,B_=pa[1].g;
   const genes=()=>{let g=null;const cap=hasTech('hybrids')?3:Math.max(2,speciesIn(A),speciesIn(B_));
    if(o.same){const base=Math.random()<.5?A:B_;g=base.map((v,i)=>i<6?v:(Math.random()<.5?A[i]:B_[i]));if(!validGenes(g))g=base.slice()}
    else{for(let t=0;t<8;t++){g=spliceGenes(A,B_);if(g&&speciesIn(g)<=cap)break;g=null}g=g||(Math.random()<.5?A:B_).slice()}
@@ -1476,16 +1521,17 @@ function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure|
    if(!k.god&&Math.random()*100<o.bad)c.muts.push(pick(MUT.filter(m=>m.bad)).id);
    /* Inheritance (Marley 2026-12-21): mutations, the species move and learned moves can pass down. Numbers are provisional. */
    {const pm=hasTech('handme')?.5:.25;[...new Set([...(pa[0].muts||[]),...(pa[1].muts||[])])].forEach(id=>{const M=MUT.find(x=>x.id===id);if(M&&!c.muts.includes(id)&&Math.random()<pm){c.muts.push(id);if(M.flag)c.flags[M.flag]=true;(c.inh=c.inh||[]).push(id)}});
-    const same=pa.filter(p=>p.sm&&p.g[5]===g[5]);if(same.length&&Math.random()<.5){c.sm=pick(same).sm;c.inhSm=true}
-    pa.forEach(p=>{const can=(p.learn||[]).filter(m=>AB[m]&&(WMOVES.includes(m)||(LMOVES[c.cls]||[]).includes(m))&&!(c.learn||[]).includes(m)&&!(CL[c.cls].abs||[]).includes(m));if(can.length&&Math.random()<.5)(c.learn=c.learn||[]).push(pick(can))})}
+    const same=pa.filter(p=>p.sm&&p.g[5]===g[5]);if(same.length&&Math.random()<.5+o.perk.head/100){c.sm=pick(same).sm;c.inhSm=true}
+    pa.forEach(p=>{const can=(p.learn||[]).filter(m=>AB[m]&&(WMOVES.includes(m)||(LMOVES[c.cls]||[]).includes(m))&&!(c.learn||[]).includes(m)&&!(CL[c.cls].abs||[]).includes(m));if(can.length&&Math.random()<.5+o.perk.learned/100)(c.learn=c.learn||[]).push(pick(can))})}
    BANK.den.push(c);c.muts.forEach(sawMutation);return c};
   r_odds=o.odds;if(sure||Math.random()*100<o.odds){kid=make();addXP('breed');
-   if(hasTech('twins')&&!denFull()&&Math.random()<.15)twin=make()}}
- saveBank(BANK);return{pa,kid,twin,odds:sure?100:r_odds}}
+   if(hasTech('twins')&&!denFull()&&Math.random()<o.perk.twins/100)twin=make()}
+  else if(k.cost>0&&(k.gp||[]).includes(14)&&GD().refund!==BANK.day){GD().refund=BANK.day;BANK.gm++;refund=true}}
+ saveBank(BANK);return{pa,kid,twin,refund,odds:sure?100:r_odds}}
 
 const inKennel=a=>!!(BANK.kennel&&BANK.kennel.until>Date.now()&&BANK.kennel.ids.includes(a.name));
 const PERV=['They are busy. So, apparently, are you. Pervert.','Stop tapping the kennel, you absolute creep.','I am conducting science in there. You are conducting yourself like a weirdo.','No, you may not watch. What is wrong with you?','Every tap is logged. The file is labelled "Deviant".','It is two animals in a shed, not a matinee. Move along, pervert.','Knock again and I shall have you neutered.','I have seen things through that door I cannot unsee. You want to see them on purpose. Creep.','Privacy is a basic right. Not theirs, obviously. But you are still a weirdo.','Do you press your face against other people\'s windows as well? Do not answer that.','Hands where I can see them, you grubby little voyeur.','I would say get a hobby, but I fear this is the hobby.'];
-let GARDEN=null;
+let GARDEN=null,ARRANGE=null;   // ARRANGE: set by Sid's shop, picked up by the next garden: -1 to arrange, or the design to place
 const MUSEUM=new Image();MUSEUM.src='art/museum/garden-building.png?v=2';   // the Baron's museum (kit): 4 frames of 224x224, 180 ms a frame; in the garden once he has joined
 const TOWER=new Image();TOWER.src='art/garden/ivory-tower.png';   // Marley's Ivory Tower: 8x4 frames of 224x240, anchor (112,186), 100 ms a frame
 function gardenScene(cv,pick){
@@ -1502,9 +1548,13 @@ function gardenScene(cv,pick){
  const st=(c,n,u,v)=>{if(KIT&&KIT[n])kstamp(c,n,u,v)};
  /* Every building except Onyx's house can be moved (Garden settings, Move buildings). The save keeps only the ones that
     were moved, in BANK.layout, as cells. place() works out everything that hangs off a building's position. */
+ const GP=GD();
  const [HU,HV]=iso(...GK.house),LAY=BANK.layout||{},P={kennel:[...(LAY.kennel||GK.kennel)],gate:[...GK.gate],rest:[...(LAY.rest||GK.rest||[15,2.5])],research:[...(LAY.research||[4,15])]};if(hasAlly('baron'))P.museum=[...(LAY.museum||[15,13])];
  const PKEY={kennel:'gene-kennel0',gate:'intake0',rest:'rest-home0',research:'potting-shed'},PNAME={kennel:'GENE LAB',rest:'REST HOME',research:'RESEARCH'};if(P.museum){PKEY.museum='museum';PNAME.museum='MUSEUM'}   // the Free Food gate is part of the fence and stays put
  let KU,KV,GU,GV,RU,RV,SU,SV,SPOTS=[],mv=null,moving=false;
+ /* Arranging (Sid's Garden Clearance): ghost = the piece in hand, was = the placed piece it came from, paint = 50 or 51 to lay a path, 0 to rub out */
+ const ED={ghost:null,was:null,paint:null};let gr=null,brush=null,said='',wall=new Set();
+ const BL=()=>Object.assign({house:GK.house},P);
  const cam={x:GVW.cx!=null?GVW.cx-VW/2:(W-VW)/2,y:GVW.cy!=null?GVW.cy-VH/2:TOP};const clampCam=()=>{cam.x=Math.max(0,Math.min(W-VW,cam.x));cam.y=VH>BOT-TOP?(TOP+BOT-VH)/2:Math.max(TOP,Math.min(BOT-VH,cam.y));GVW.z=Z;GVW.cx=cam.x+VW/2;GVW.cy=cam.y+VH/2};
  /* zoomTo keeps the garden point under (sx,sy), given as a fraction of the view, where it is */
  const zoomTo=(z,fx=.5,fy=.5)=>{z=Math.max(1,Math.min(3,z));const wx=cam.x+VW*fx,wy=cam.y+VH*fy;Z=z;VW=VW0/Z;VH=VH0/Z;cam.x=wx-VW*fx;cam.y=wy-VH*fy;clampCam()};
@@ -1520,25 +1570,54 @@ function gardenScene(cv,pick){
  const props=GK.props.map(([k,x,y])=>({k,x,y,d:x+y+(k==='onyx-house0'||k==='gene-kennel0'?1:0),loop:/0$/.test(k)&&KIT&&KIT[k.slice(0,-1)+'3']?k.slice(0,-1):''}));
  const spot=()=>[4+Math.random()*14,4+Math.random()*14],near=()=>[5+Math.random()*6,5+Math.random()*6];
  props.push({k:'potting-shed',x:4,y:15,d:20,loop:''});if(P.museum)props.push({k:'museum',x:P.museum[0],y:P.museum[1],d:P.museum[0]+P.museum[1]+1,loop:''});
- const actors=BANK.den.map(a=>{const[x,y]=near();return{a,x,y,tx:x,ty:y,wait:Math.random()*3000,flip:Math.random()<.5,react:-1e9}});
+ const actors=BANK.den.map(a=>{let[x,y]=near();for(let i=0;i<20&&GP.things.some(t=>SHED.cells(t).some(c=>c[0]===Math.round(x)&&c[1]===Math.round(y)));i++)[x,y]=near();return{a,x,y,tx:x,ty:y,wait:Math.random()*3000,flip:Math.random()<.5,react:-1e9}});
  BANK.retired.slice(-6).forEach((a,k)=>actors.push({a,x:0,y:0,seat:k,retired:true,flip:k%2===0,react:-1e9}));
  const SEAT=[[-1,2.7],[3.3,.1],[-2.4,2.7],[3.3,-1.1],[.4,2.7],[3.3,1.3]],lim=v=>Math.max(.6,Math.min(18.6,v));
  function place(){[KU,KV]=iso(...P.kennel);[GU,GV]=iso(...P.gate);[RU,RV]=iso(...P.rest);[SU,SV]=iso(...P.research);
+  wall=new Set();for(let y=1;y<19;y++)for(let x=1;x<19;x++)if(Object.values(BL()).some(q=>SHED.underBuilding(q,x,y)))wall.add(x+','+y);GP.things.forEach(t=>SHED.cells(t).forEach(c=>wall.add(c.join())));
   for(const id in PKEY){const q=props.find(o=>o.k===PKEY[id]);if(q){q.x=P[id][0];q.y=P[id][1];q.d=q.x+q.y+(id==='kennel'||id==='research'||id==='museum'?1:0)}}
-  actors.forEach(o=>{if(o.retired&&o!==drag){o.x=lim(P.rest[0]+SEAT[o.seat][0]);o.y=lim(P.rest[1]+SEAT[o.seat][1])}});
+  actors.forEach(o=>{if(o.retired&&o!==drag){o.x=lim(P.rest[0]+SEAT[o.seat][0]);o.y=lim(P.rest[1]+SEAT[o.seat][1]);
+   /* the retired take the sunbeds and the blanket */
+   const bed=GP.things.find(t=>t.id===39&&o.seat<2)||GP.things.find(t=>t.id===34&&o.seat<1);if(bed){const m=SHED.middle(bed);o.x=m[0]+(bed.id===39?o.seat?-.4:1:.3);o.y=m[1]+(bed.id===39?o.seat?1:.4:.4)}}});
   SPOTS=[{id:'kennel',x:KU-104,y:KV-180,w:208,h:226},{id:'run',x:HU-104,y:HV-180,w:208,h:226},{id:'rec',x:GU-70,y:GV-130,w:140,h:160},{id:'den',x:RU-104,y:RV-140,w:208,h:190},{id:'research',x:SU-80,y:SV-190,w:160,h:220}];if(P.museum){const [mu,mw]=iso(...P.museum);SPOTS.push({id:'museum',x:mu-104,y:mw-140,w:208,h:160})}}
  const MOVE={kennel:'kennel',den:'rest',research:'research',museum:'museum'};
  /* a building takes three cells by three; it may not overlap the house or another building */
- const fits=id=>[GK.house,...Object.keys(P).filter(k=>k!==id).map(k=>P[k])].every(q=>Math.max(Math.abs(q[0]-P[id][0]),Math.abs(q[1]-P[id][1]))>=3);
- const setMv=()=>{const c=cell(ptr[0]+cam.x+mv.off[0],ptr[1]+cam.y+mv.off[1]),r=v=>Math.max(1.5,Math.min(18,Math.round(v*2)/2));P[mv.id]=[r(c[0]),r(c[1])];place();mv.ok=fits(mv.id)};
- const DONE={w:150,h:40,x:()=>(VW0-150)/2,y:()=>Math.round(VH0*.2)};
- cv._moving=()=>moving;cv._move=on=>{moving=!!on;mv=null;if(moving&&Z>1)zoomTo(1)};cv._place=(id,x,y)=>{if(!PNAME[id])return false;P[id]=[x,y];const ok=fits(id);if(ok){(BANK.layout=BANK.layout||{})[id]=[x,y];saveBank(BANK)}else P[id]=[...(LAY[id]||P[id])];place();return ok};
+ const fits=(id,open)=>{if(GP.things.some(t=>SHED.cells(t).some(c=>SHED.underBuilding(P[id],...c))))return false;if(open){const now=SHED.openDoors(BL(),GP.things);if(Object.keys(open).some(k=>open[k]&&!now[k]))return false}
+  return [GK.house,...Object.keys(P).filter(k=>k!==id).map(k=>P[k])].every(q=>Math.max(Math.abs(q[0]-P[id][0]),Math.abs(q[1]-P[id][1]))>=3)};
+ const setMv=()=>{const c=cell(ptr[0]+cam.x+mv.off[0],ptr[1]+cam.y+mv.off[1]),r=v=>Math.max(1.5,Math.min(18,Math.round(v*2)/2));P[mv.id]=[r(c[0]),r(c[1])];place();mv.ok=fits(mv.id,mv.open)};
+ /* the museum turns up by itself once the Baron joins: if furniture stands on its spot it takes the nearest free one */
+ if(P.museum&&!LAY.museum&&!fits('museum')){const home=P.museum,free=[];for(let y=2;y<18;y++)for(let x=2;x<18;x++){P.museum=[x,y];if(fits('museum'))free.push([x,y])}
+  if(free.length){P.museum=free.sort((a,b)=>Math.hypot(a[0]-home[0],a[1]-home[1])-Math.hypot(b[0]-home[0],b[1]-home[1]))[0];(BANK.layout=BANK.layout||{}).museum=P.museum}
+  else{P.museum=home;const off=GP.things.filter(t=>SHED.cells(t).some(c=>SHED.underBuilding(home,...c)));GP.things=GP.things.filter(t=>!off.includes(t));off.forEach(t=>SHED.settle(GP,t.id))}saveBank(BANK)}
+ /* ---- decorations ---- */
+ const depth=t=>{const m=SHED.middle(t);return m[0]+m[1]},tileAt=(x,y)=>cell(x,y).map(Math.round),clampT=v=>Math.max(1,Math.min(18,v));
+ const thingAt=(x,y)=>GP.things.slice().sort((a,b)=>depth(b)-depth(a)).find(t=>{const [u,v]=iso(...SHED.middle(t)),s=Math.max(36,SHED.lawnSize(t.id));return Math.abs(x-u)<s*.42&&y>v-s*.76&&y<v+s*.2});
+ const err=()=>ED.ghost?SHED.placeError(ED.ghost,BL(),GP.things,ED.was):'';
+ const tell=()=>{const st={on:moving,id:ED.ghost?ED.ghost.id:null,was:!!ED.was,err:err(),paint:ED.paint},k=JSON.stringify(st);if(k!==said){said=k;pick('edit',st)}};
+ const drop=()=>{ED.ghost=ED.was=gr=null},keep=()=>{saveBank(BANK);place();drop();tell()};
+ const setGhost=()=>{const o=ED.ghost,[w,h]=SHED.dims(o),c=cell(ptr[0]+cam.x+gr.off[0],ptr[1]+cam.y+gr.off[1]);o.x=clampT(Math.round(c[0]+(w%2?0:.5)));o.y=clampT(Math.round(c[1]+(h%2?0:.5)));tell()};
+ const ghostTo=(x,y)=>{const o=ED.ghost,[a,b]=tileAt(x,y);o.x=clampT(a);o.y=clampT(b);tell()};
+ const lift=(t,x,y)=>{const [u,v]=iso(...SHED.middle(t));ED.was=t;ED.ghost={...t};gr={off:[u-x,v-y]};tell()};
+ const lay=(x,y)=>{const [a,b]=tileAt(x,y),k=a+','+b;if(!SHED.inside(a,b))return;if(ED.paint)GP.paths[k]=ED.paint;else delete GP.paths[k];drawPaths()};
+ const pathC=document.createElement('canvas');pathC.width=W;pathC.height=H;const pg=pathC.getContext('2d');
+ function drawPaths(){pg.clearRect(0,0,W,H);for(const k in GP.paths){const [x,y]=k.split(',').map(Number),[u,v]=iso(x,y);st(pg,GP.paths[k]===50?'slab'+(x+2*y)%3:'dirt'+(3*x+y)%5,u,v)}}
+ cv._ed={ED,GP,err,
+  open(id){moving=true;mv=null;drop();ED.paint=null;if(id!=null&&SHED.PATHS.includes(id))ED.paint=id;
+   else if(id!=null){const c=cell(cam.x+VW/2,cam.y+VH/2).map(v=>clampT(Math.round(v))),all=[];for(let y=1;y<19;y++)for(let x=1;x<19;x++)all.push([x,y]);
+    all.sort((a,b)=>Math.hypot(a[0]-c[0],a[1]-c[1])-Math.hypot(b[0]-c[0],b[1]-c[1]));const at=all.find(([x,y])=>!SHED.placeError({id,x,y,r:0},BL(),GP.things))||c;ED.ghost={id,x:at[0],y:at[1],r:0}}
+   tell()},
+  rotate(){if(ED.ghost){ED.ghost.r^=1;tell()}},cancel(){drop();tell()},
+  put(){if(!ED.ghost||err())return;const o=ED.ghost;if(ED.was)GP.things=GP.things.filter(t=>t!==ED.was);GP.things.push(o);if(!ED.was)SHED.settle(GP,o.id);keep()},
+  store(){if(!ED.was)return;const id=ED.was.id;GP.things=GP.things.filter(t=>t!==ED.was);SHED.settle(GP,id);keep()},
+  paint(k){drop();ED.paint=k;tell()},done(){moving=false;mv=null;drop();ED.paint=null;tell()}};
+ cv._moving=()=>moving;cv._move=on=>{moving=!!on;mv=null;drop();ED.paint=null;tell();if(moving&&Z>1)zoomTo(1)};cv._place=(id,x,y)=>{if(!PNAME[id])return false;P[id]=[x,y];const ok=fits(id);if(ok){(BANK.layout=BANK.layout||{})[id]=[x,y];saveBank(BANK)}else P[id]=[...(LAY[id]||P[id])];place();return ok};
  const PX='"Press Start 2P",monospace',UI=PX;
  /* signs are little cream boards with an ink border and a pointer; names are outlined pixel text with no box, so they don't cover the animals */
  const tag=(s,x,y,hot)=>{g.font='10px '+PX;g.textAlign='center';const w=(Math.ceil(g.measureText(s).width)+17)&~1;x=Math.round(Math.max(w/2+2,Math.min(W-w/2-2,x)));const l=x-w/2,t=y-17;
   g.fillStyle='#301832';g.fillRect(l-2,t-2,w+4,26);g.fillRect(x-5,t+24,10,2);g.fillRect(x-3,t+26,6,2);g.fillRect(x-1,t+28,2,2);
   g.fillStyle=hot?'#c8322b':'#fff4bb';g.fillRect(l,t,w,22);g.fillStyle=hot?'#8f1f2b':'#e8c98a';g.fillRect(l,t+20,w,2);g.fillStyle=hot?'#fff4bb':'#301832';g.fillText(s,x,y)};
  const nameTag=(s,x,y,col)=>{g.font='10px '+PX;g.textAlign='center';const w=g.measureText(s).width;x=Math.round(Math.max(w/2+4,Math.min(W-w/2-4,x)));g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#301832';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)};
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,shade=(u,v,w)=>{g.fillStyle='rgba(18,14,33,.29)';g.beginPath();g.ellipse(Math.round(u),Math.round(v),w,w*.36,0,0,7);g.fill()};
  let last=performance.now(),raf2=0,dead=false,toast=null;
  const kennel=[];let rock=-1e9,drag=null;const kslot=i=>[lim(P.kennel[0]+.1+i*1.4),lim(P.kennel[1]+2.4)];
  const overKennel=(u,v)=>u>=KU-104&&u<KU+104&&v>=KV-180&&v<KV+70;
@@ -1554,8 +1633,8 @@ function gardenScene(cv,pick){
   if(kennel.length===1&&!drag)tag('DRAG A PARTNER HERE',KU,KV+94,true)}
  let busy=null;
  if(BANK.kennel){if(BANK.kennel.until>Date.now()){busy=BANK.kennel;actors.forEach(o=>{if(busy.ids.includes(o.a.name)&&kennel.length<2){o.inK=o.inside=true;kennel.push(o)}})}else{setTimeout(()=>{if(!dead)pick('done')},300)}}
- const startBusy=()=>{const o=breedOdds(kennel[0].a,kennel[1].a);BANK.gm-=o.cost;busy=BANK.kennel={ids:kennel.map(k=>k.a.name),until:Date.now()+o.ms,sure:o.first};BANK.bred=(BANK.bred||0)+1;saveBank(BANK);header()};
- function leaveKennel(){kennel.splice(0).forEach(o=>{o.inK=false;o.inside=false;[o.x,o.y]=[lim(P.kennel[0]+.5+Math.random()*2),lim(P.kennel[1]+2.6+Math.random())];[o.tx,o.ty]=spot();o.wait=600})}
+ const startBusy=()=>{const o=breedOdds(kennel[0].a,kennel[1].a);BANK.gm-=o.cost;busy=BANK.kennel={ids:kennel.map(k=>k.a.name),until:Date.now()+o.ms,sure:o.first,gp:o.gp,cost:o.cost};BANK.bred=(BANK.bred||0)+1;saveBank(BANK);header()};
+ function leaveKennel(){kennel.splice(0).forEach(o=>{o.inK=false;o.inside=false;[o.x,o.y]=[lim(P.kennel[0]+.5+Math.random()*2),lim(P.kennel[1]+2.6+Math.random())];wander(o);o.wait=600})}
  const setDrag=()=>{const c=cell(ptr[0]+cam.x,ptr[1]+cam.y+26);drag.x=Math.max(.6,Math.min(18.6,c[0]));drag.y=Math.max(.6,Math.min(18.6,c[1]))};
  function drawActor(o,now){const [u0,v0]=iso(o.x,o.y),u=Math.round(u0),v=Math.round(v0);const L=lookOf(o.a);const moving=!o.retired&&!o.inK&&o!==drag&&o.wait<=0;const rt=now-o.react;let row=moving?1:0,fr=clipFrame(row,now+u0*40);
   if(rt<700){row=3;fr=clipFrame(3,rt);if(fr<0){row=0;fr=0}}
@@ -1570,28 +1649,40 @@ function gardenScene(cv,pick){
   const height=Math.round(VW0*cv.clientHeight/(cv.clientWidth||1));
   if(height>0&&height!==VH0){const cy=cam.y+VH/2;VH0=height;VH=VH0/Z;cv.height=VH0*S;if(GVW.cy!=null)cam.y=cy-VH/2;clampCam()}
   if(VH>BOT-TOP){g.resetTransform();g.fillStyle='#120e21';g.fillRect(0,0,cv.width,cv.height)}
-  if((drag||mv)&&ptr){const e=44,v=280*dt/1000;if(ptr[0]<e)cam.x-=v;if(ptr[0]>VW-e)cam.x+=v;if(ptr[1]<e)cam.y-=v;if(ptr[1]>VH-e)cam.y+=v;clampCam();if(drag)setDrag();else setMv()}
-  {const k=S*Z;g.setTransform(k,0,0,k,-Math.round(cam.x*k),-Math.round(cam.y*k))}g.imageSmoothingEnabled=false;g.drawImage(bg,0,0);
+  if((drag||mv||gr)&&ptr){const e=44,v=280*dt/1000;if(ptr[0]<e)cam.x-=v;if(ptr[0]>VW-e)cam.x+=v;if(ptr[1]<e)cam.y-=v;if(ptr[1]>VH-e)cam.y+=v;clampCam();if(drag)setDrag();else if(gr)setGhost();else setMv()}
+  {const k=S*Z;g.setTransform(k,0,0,k,-Math.round(cam.x*k),-Math.round(cam.y*k))}g.imageSmoothingEnabled=false;g.drawImage(bg,0,0);g.drawImage(pathC,0,0);
+  const tt=calm?0:now/1000;
   if(busy&&Date.now()>=busy.until){busy=null;pick('done');return}
   actors.forEach(o=>{if(o.retired||o.inK||o===drag)return;if(now-o.react<700)return;if(o.wait>0){o.wait-=dt;return}
-   const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy);if(d<.06){[o.tx,o.ty]=spot();o.wait=800+Math.random()*4200;return}
+   const way=o.path&&o.path[0]||[o.tx,o.ty],dx=way[0]-o.x,dy=way[1]-o.y,d=Math.hypot(dx,dy);if(d<.06){if(o.path&&o.path.length){o.path.shift();return}o.wait=800+Math.random()*4200+(o.linger||0);wander(o);return}
    const v=(o.a.feral?1.3:.7)*dt/1000;o.x+=dx/d*v;o.y+=dy/d*v;o.flip=dx-dy<0});
-  if(moving)for(const id in PNAME){const [u,v]=iso(...P[id]),on=mv&&mv.id===id;g.fillStyle=on?(mv.ok?'rgba(111,224,192,.55)':'rgba(200,50,43,.6)'):'rgba(255,244,187,.28)';g.beginPath();g.moveTo(u,v-48);g.lineTo(u+96,v);g.lineTo(u,v+48);g.lineTo(u-96,v);g.fill()}
+  if(moving&&(ED.ghost||ED.paint!=null)){g.strokeStyle='rgba(255,244,187,.28)';g.lineWidth=1;g.beginPath();for(let k=.5;k<19;k++){g.moveTo(...iso(k,.5));g.lineTo(...iso(k,18.5));g.moveTo(...iso(.5,k));g.lineTo(...iso(18.5,k))}g.stroke();
+   if(ED.ghost){g.fillStyle=err()?'rgba(200,50,43,.6)':'rgba(111,224,192,.6)';SHED.cells(ED.ghost).forEach(c=>{const [u,v]=iso(...c);g.beginPath();g.moveTo(u,v-16);g.lineTo(u+32,v);g.lineTo(u,v+16);g.lineTo(u-32,v);g.fill()})}}
+  else if(moving)for(const id in PNAME){const [u,v]=iso(...P[id]),on=mv&&mv.id===id;g.fillStyle=on?(mv.ok?'rgba(111,224,192,.55)':'rgba(200,50,43,.6)'):'rgba(255,244,187,.28)';g.beginPath();g.moveTo(u,v-48);g.lineTo(u+96,v);g.lineTo(u,v+48);g.lineTo(u-96,v);g.fill()}
   const items=props.map(p=>({d:p.d,p}));actors.forEach(o=>{if(!o.inside)items.push({d:o===drag?99:o.x+o.y,o})});
-  items.sort((p,q)=>p.d-q.d).forEach(it=>{if(it.o)return drawActor(it.o,now);const p=it.p,[u,v]=iso(p.x,p.y);
+  const has=id=>GP.things.find(t=>t.id===id&&t!==ED.was),sit=(id,name,x,y,z=64)=>{const t=has(id),im=SHEETS[name];if(!t||!im)return;const m=SHED.middle(t),X=m[0]+x,Y=m[1]+y;items.push({d:X+Y+.3,draw(){const [u,v]=iso(X,Y);shade(u,v,15);g.drawImage(im,calm?0:Math.floor(now/170)%6*64,0,64,64,Math.round(u-z/2),Math.round(v-z*.875),z,z)}})};
+  const shift=calm||now%40000<20000;   // the Landlord and the Baron split their time between work and their own furniture
+  const llOut=shift&&!!has(58)&&hasAlly('landlord'),baOut=shift&&!!has(59)&&hasAlly('baron');
+  if((BANK.beaten||{}).keith)sit(57,'BigKeith',1.5,.3);if(llOut)sit(58,'Landlord',.4,.4,48);if(baOut)sit(59,'Baron',1.4,.2,48);
+  GP.things.filter(t=>t!==ED.was).concat(ED.ghost||[]).forEach(t=>{const gh=t===ED.ghost;items.push({d:gh?98:depth(t)+.1,draw(){const [u,v]=iso(...SHED.middle(t)),s=SHED.lawnSize(t.id);if(t.id!==37)shade(u,v+s*.04,s*.4);
+   if(gh)g.globalAlpha=.9;else if(!moving&&s>80&&actors.some(o=>{if(o.inside||o.x+o.y>=depth(t))return false;const [a,b]=iso(o.x,o.y);return Math.abs(a-u)<s*.34&&b<v&&b>v-s*.66}))g.globalAlpha=.6;   // see the animal behind it
+   SHED.drawThing(g,t,u,v,moving?0:tt);g.globalAlpha=1;
+   if(t.id===59&&baOut&&!calm&&now%12000<5000&&SHEETS.Flock){g.globalAlpha=.55;g.drawImage(SHEETS.Flock,Math.floor(now/150)%6*MFLOCK.w,0,MFLOCK.w,MFLOCK.h,Math.round(u)-54,Math.round(v)-86,MFLOCK.w*.75,MFLOCK.h*.75);g.globalAlpha=1}}})});
+  items.sort((p,q)=>p.d-q.d).forEach(it=>{if(it.o){g.globalAlpha=ED.ghost?.4:1;drawActor(it.o,now);g.globalAlpha=1;return}if(it.draw)return it.draw();const p=it.p,[u,v]=iso(p.x,p.y);
    if(p.k==='gene-kennel0')return drawKennel(now);
    if(p.k==='museum'){if(MUSEUM.complete&&MUSEUM.naturalWidth)g.drawImage(MUSEUM,Math.floor(now/1550)%4*224,0,224,224,Math.round(u)-112,Math.round(v)-170,224,224);
-    if(SHEETS.Baron){const ph=(now/9000)%1,tri=ph<.5?ph*2:2-ph*2,bx=Math.round(u)-58+Math.round(tri*116),left=ph>=.5;g.save();g.translate(bx,Math.round(v)+36);if(left)g.scale(-1,1);g.drawImage(SHEETS.Baron,Math.floor(now/160)%6*64,0,64,64,-24,-42,48,48);g.restore()}return}   // the Baron paces up and down outside his museum
+    if(SHEETS.Baron&&!baOut){const ph=(now/9000)%1,tri=ph<.5?ph*2:2-ph*2,bx=Math.round(u)-58+Math.round(tri*116),left=ph>=.5;g.save();g.translate(bx,Math.round(v)+36);if(left)g.scale(-1,1);g.drawImage(SHEETS.Baron,Math.floor(now/160)%6*64,0,64,64,-24,-42,48,48);g.restore()}return}   // the Baron paces up and down outside his museum
    if(p.k==='potting-shed'){   // a padlocked shed until The Landlord joins, then his Ivory Tower with him on the throne
     if(!hasAlly('landlord')||!TOWER.complete||!TOWER.naturalWidth){st(g,p.k,u,v);return}
     const i=Math.floor(now/100)%32;g.drawImage(TOWER,i%8*224,(i>>3)*240,224,240,Math.round(u)-112,Math.round(v)-186,224,240);
-    if(SHEETS.Landlord)g.drawImage(SHEETS.Landlord,Math.floor(now/200)%6*64,0,64,64,Math.round(u)+4-21,Math.round(v)-137-37,42,42);return}
+    if(SHEETS.Landlord&&!llOut)g.drawImage(SHEETS.Landlord,Math.floor(now/200)%6*64,0,64,64,Math.round(u)+4-21,Math.round(v)-137-37,42,42);return}
    if(p.k==='onyx-house0'){st(g,'onyx-house'+Math.floor(now/240)%4,u,v);if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,Math.floor(now/150)%6*48,0,48,48,u-25,v-58,28,28);return}
    st(g,p.loop?p.loop+Math.floor(now/240)%4:p.k,u,v)});
-  kennelLabels(now);
+  if(!calm)[0,1].forEach(i=>{const x=Math.round(480+i*330+Math.sin(tt*.31+i*2)*150),y=Math.round(400+i*110+Math.sin(tt*.47+i*3)*70),w=Math.floor(now/140+i)%2?3:1;g.fillStyle=i?'#ffb632':'#fff3d8';g.fillRect(x-w,y,w,3);g.fillRect(x+1,y,w,3);g.fillStyle='#301832';g.fillRect(x,y,1,4)});   // two butterflies
+  if(!moving)kennelLabels(now);
 
   {const placed=[];g.font='10px '+PX;actors.filter(o=>!o.inside&&(o===drag||now-o.react<1500)).map(o=>({o,p:iso(o.x,o.y)})).sort((p,q)=>p.p[1]-q.p[1]).forEach(({o,p})=>{const w=g.measureText(o.a.name).width+10;let x=Math.max(w/2+1,Math.min(W-w/2-1,p[0])),y=p[1]+21;for(let k=0;k<4&&placed.some(r=>Math.abs(r.x-x)<(r.w+w)/2&&Math.abs(r.y-y)<17);k++)y+=17;placed.push({x,y,w});nameTag(o.a.name,x,y,o===drag?'#ffd23a':o.a.feral?'#ff8a75':o.a.sex==='F'?(o.retired?'#d9a9bd':'#ffc9dc'):(o.retired?'#a3bcd6':'#bfe0ff'))})}
-  if(moving){for(const id in PNAME){const [u,v]=iso(...P[id]);tag(mv&&mv.id===id&&!mv.ok?'NO ROOM HERE':PNAME[id],u,v-(id==='research'&&hasAlly('landlord')?196:id==='gate'?128:id==='rest'?140:180),mv&&mv.id===id&&!mv.ok)}}
+  if(moving){if(!ED.ghost&&ED.paint==null)for(const id in PNAME){const [u,v]=iso(...P[id]);tag(mv&&mv.id===id&&!mv.ok?'NO ROOM HERE':PNAME[id],u,v-(id==='research'&&hasAlly('landlord')?196:id==='gate'?128:id==='rest'?140:180),mv&&mv.id===id&&!mv.ok)}}
   else tag(hasAlly('landlord')?(techFree()>0?'RESEARCH!':'RESEARCH'):'LOCKED',SU,SV-(hasAlly('landlord')?196:150),hasAlly('landlord')&&techFree()>0);
   if(toast&&now<toast.until)tag(toast.s,toast.x,toast.y);
   // Keep the small pan indicators at the viewport edges.
@@ -1600,10 +1691,18 @@ function gardenScene(cv,pick){
   // zoom buttons: plum squares with a gold line, like the other menus
   [['+',Z<3],['-',Z>1]].forEach(([c,live],k)=>{const x=ZB.x(),y=ZB.y(k),w=ZB.w;g.globalAlpha=live?1:.45;g.fillStyle='#301832';g.fillRect(x,y,w,w);g.fillStyle='#ffb632';g.fillRect(x+2,y+2,w-4,2);g.fillRect(x+2,y+w-4,w-4,2);g.fillRect(x+2,y+2,2,w-4);g.fillRect(x+w-4,y+2,2,w-4);
    g.fillStyle='#fff3d8';g.fillRect(x+12,y+w/2-3,w-24,6);if(c==='+')g.fillRect(x+w/2-3,y+12,6,w-24);g.globalAlpha=1});
-  if(moving){const x=DONE.x(),y=DONE.y();g.fillStyle='#301832';g.fillRect(x,y,DONE.w,DONE.h);g.fillStyle='#3d7a3a';g.fillRect(x+2,y+2,DONE.w-4,DONE.h-4);g.fillStyle='#6fe0c0';g.fillRect(x+2,y+2,DONE.w-4,2);
-   g.font='12px '+PX;g.textAlign='center';g.fillStyle='#fff4bb';g.fillText('DONE',x+DONE.w/2,y+27);g.font='8px '+PX;g.lineWidth=4;g.strokeStyle='#301832';g.strokeText('DRAG A BUILDING TO MOVE IT',VW0/2,y+60);g.fillText('DRAG A BUILDING TO MOVE IT',VW0/2,y+60)}
+  if(busy&&!moving&&gOn(12)){const n=Math.max(0,Math.ceil((busy.until-Date.now())/1000)),l='KENNEL '+(n/60|0)+':'+String(n%60).padStart(2,'0');g.fillStyle='#301832';g.fillRect(VW0/2-78,8,156,30);g.fillStyle='#46c7ac';g.fillRect(VW0/2-76,10,152,2);g.fillRect(VW0/2-76,34,152,2);g.font='12px '+PX;g.textAlign='center';g.fillStyle='#fff3d8';g.fillText(l,VW0/2,30)}   // Baby Monitor
 
   raf2=requestAnimationFrame(frame)}
+ /* Where an animal goes next: often to look at a decoration, its favourite if there is one, and round the furniture to get there. */
+ const LIKES={20:['dog','bulldog','fox'],21:['pigeon'],31:['dog','bulldog'],32:['cat','lynx'],35:['pigeon','goose','owl'],36:['mole','badger','wildboar'],37:['toad','newt','terrapin'],54:['rat','raccoon','fox'],59:['pigeon','owl']};
+ function wander(o){const sp=TR(o.a).sp,shut=(x,y)=>wall.has(x+','+y),from=[Math.round(o.x),Math.round(o.y)];o.linger=0;
+  if(GP.things.length&&Math.random()<.45){const fav=GP.things.filter(t=>(LIKES[t.id]||[]).includes(sp)),t=pick1(fav.length?fav:GP.things),by=[];
+   SHED.cells(t).forEach(([x,y])=>[[1,0],[0,1],[-1,0],[0,-1]].forEach(([a,b])=>{if(SHED.inside(x+a,y+b)&&!shut(x+a,y+b))by.push([x+a,y+b])}));
+   by.sort((a,b)=>b[0]+b[1]-a[0]-a[1]);const q=by[Math.floor(Math.random()*Math.min(3,by.length))];if(q){[o.tx,o.ty]=q;o.path=SHED.walk(from,q,shut);if(o.path.length){o.linger=3000;return}}}
+  for(let i=0;i<8;i++){[o.tx,o.ty]=spot();const to=[Math.round(o.tx),Math.round(o.ty)];if(shut(...to))continue;o.path=SHED.walk(from,to,shut);if(o.path.length){o.path.pop();return}}
+  [o.tx,o.ty]=[o.x,o.y];o.path=[]}
+ const pick1=l=>l[Math.floor(Math.random()*l.length)];
  cv._actors=actors;cv._iso=iso;
  function enter(o){if(busy||kennel.length>=2||o.inK)return false;o.inK=true;kennel.push(o);[o.x,o.y]=kslot(kennel.length-1);o.flip=kennel.length===2;
   if(kennel.length===2){rock=performance.now();kennel.forEach(k=>k.inside=true);const pair=kennel.map(k=>k.a);setTimeout(()=>{if(dead)return;pick('pair',pair,leaveKennel,startBusy)},1100)}return true}
@@ -1618,17 +1717,22 @@ function gardenScene(cv,pick){
  const frac=(cx,cy)=>{const r=cv.getBoundingClientRect();return[(cx-r.left)/r.width,(cy-r.top)/r.height]};
  cv.addEventListener('wheel',e=>{e.preventDefault();const f=frac(e.clientX,e.clientY);zoomTo(Z*(e.deltaY<0?1.15:.87),f[0],f[1])},{passive:false});
  cv.onpointerdown=e=>{touches.set(e.pointerId,e);
-  if(touches.size===2){if(drag){drag=null}down=null;ptr=null;pinch={d:spread(),z:Z};return}
+  if(touches.size===2){if(drag){drag=null}down=null;ptr=null;gr=null;brush=null;if(mv){P[mv.id]=mv.from;mv=null;place()}pinch={d:spread(),z:Z,at:null};return}
   {const f=frac(e.clientX,e.clientY),bx=f[0]*VW0,by=f[1]*VH0,k=[0,1].find(k=>bx>=ZB.x()-4&&bx<=ZB.x()+ZB.w+4&&by>=ZB.y(k)-3&&by<=ZB.y(k)+ZB.w+3);if(k!=null){zoomStep(k?-1:1);return}}
-  if(moving){const f=frac(e.clientX,e.clientY),bx=f[0]*VW0,by=f[1]*VH0;if(bx>=DONE.x()&&bx<=DONE.x()+DONE.w&&by>=DONE.y()&&by<=DONE.y()+DONE.h){moving=false;mv=null;return}
-   const [x,y]=pos(e),v=vpos(e),sp=SPOTS.filter(q=>MOVE[q.id]&&x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h).sort((a,b)=>b.y+b.h-a.y-a.h)[0];ptr=v;
-   if(sp){const id=MOVE[sp.id],[u,w]=iso(...P[id]);mv={id,from:[...P[id]],off:[u-x,w-y],ok:true};down=null}else down={x,y,o:null,moved:false,v,c:[cam.x,cam.y]};
+  if(moving){
+   const [x,y]=pos(e),v=vpos(e),sp=SPOTS.filter(q=>MOVE[q.id]&&x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h).sort((a,b)=>b.y+b.h-a.y-a.h)[0];ptr=v;const pan={x,y,o:null,moved:false,v,c:[cam.x,cam.y]},t=ED.paint==null&&!ED.ghost&&thingAt(x,y);down=null;
+   if(ED.paint!=null)brush={from:[x,y],on:false};
+   else if(ED.ghost){const [u,w]=iso(...SHED.middle(ED.ghost)),s=Math.max(50,SHED.lawnSize(ED.ghost.id));if(Math.abs(x-u)<s*.5&&y>w-s*.8&&y<w+s*.3)gr={off:[u-x,w-y]};else down=pan}
+   else if(t&&!(sp&&P[MOVE[sp.id]][0]+P[MOVE[sp.id]][1]+1>depth(t)))lift(t,x,y);
+   else if(sp){const id=MOVE[sp.id],[u,w]=iso(...P[id]);mv={id,from:[...P[id]],off:[u-x,w-y],ok:true,open:SHED.openDoors(BL(),GP.things)}}else down=pan;
    try{cv.setPointerCapture(e.pointerId)}catch(_){}return}
   const[x,y]=pos(e);let best=null,bd=36;actors.forEach(o=>{if(o.inside)return;const p=iso(o.x,o.y),d=Math.hypot(p[0]-x,p[1]-26-y);if(d<bd){bd=d;best=o}});
   down={x,y,o:best,moved:false,v:vpos(e),c:[cam.x,cam.y]};ptr=down.v;try{cv.setPointerCapture(e.pointerId)}catch(_){}};
  cv.onpointermove=e=>{if(touches.has(e.pointerId))touches.set(e.pointerId,e);
-  if(pinch&&touches.size===2){const [a,b]=[...touches.values()],f=frac((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);zoomTo(pinch.z*spread()/Math.max(1,pinch.d),f[0],f[1]);return}
+  if(pinch&&touches.size===2){const [a,b]=[...touches.values()],f=frac((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);if(pinch.at){cam.x-=(f[0]-pinch.at[0])*VW;cam.y-=(f[1]-pinch.at[1])*VH;clampCam()}pinch.at=f;zoomTo(pinch.z*spread()/Math.max(1,pinch.d),f[0],f[1]);return}
   if(mv){ptr=vpos(e);setMv();return}
+  if(gr){ptr=vpos(e);setGhost();return}
+  if(brush){const to=pos(e),a=brush.from,n=Math.ceil(Math.hypot(to[0]-a[0],to[1]-a[1])/8);if(!brush.on&&n<2)return;brush.on=true;for(let i=0;i<=n;i++)lay(a[0]+(to[0]-a[0])*i/n,a[1]+(to[1]-a[1])*i/n);brush.from=to;return}
   if(!down)return;const v=vpos(e);ptr=v;if(!down.moved&&Math.hypot(v[0]-down.v[0],v[1]-down.v[1])<10/Z)return;
   if(!down.o){down.moved=true;panned=true;cam.x=down.c[0]-(v[0]-down.v[0]);cam.y=down.c[1]-(v[1]-down.v[1]);clampCam();return}
   if(!down.moved){down.moved=true;drag=down.o;if(drag.inK){drag.inK=false;kennel.splice(kennel.indexOf(drag),1)}}
@@ -1636,15 +1740,19 @@ function gardenScene(cv,pick){
  cv.onpointerup=cv.onpointercancel=e=>{touches.delete(e.pointerId);
   if(pinch){if(touches.size<2){pinch=touches.size?pinch:null;zoomStep(0)}if(!touches.size)pinch=null;return}
   if(mv){const m=mv;mv=null;ptr=null;if(m.ok&&e.type==='pointerup'){if(P[m.id][0]!==m.from[0]||P[m.id][1]!==m.from[1]){(BANK.layout=BANK.layout||{})[m.id]=[...P[m.id]];saveBank(BANK)}}else{P[m.id]=m.from;place()}return}
-  const d=down;down=null;const at=ptr;ptr=null;if(!d)return;if(moving)return;const o=d.o;if(!o&&d.moved)return;
+  if(gr){gr=null;ptr=null;return}
+  if(brush){if(!brush.on&&e.type==='pointerup')lay(...brush.from);brush=null;saveBank(BANK);return}
+  const d=down;down=null;const at=ptr;ptr=null;if(!d)return;if(moving){if(ED.ghost&&!d.moved&&e.type==='pointerup')ghostTo(d.x,d.y);return}const o=d.o;if(!o&&d.moved)return;
   if(o&&d.moved){drag=null;
    if(e.type==='pointerup'&&at&&overKennel(at[0]+cam.x,at[1]+cam.y)&&kennel.length<2&&!busy)enter(o);
-   else{o.x=Math.max(3.6,o.x);o.y=Math.max(o.retired?1.2:3.6,o.y);if(!o.retired){[o.tx,o.ty]=spot();o.wait=900}}
+   else{o.x=Math.max(3.6,o.x);o.y=Math.max(o.retired?1.2:3.6,o.y);if(!o.retired){wander(o);o.wait=900}}
    return}
   if(o){o.react=performance.now();o.wait=Math.max(o.wait||0,1500);pick('animal',o.a);return}
-  const sp=SPOTS.find(q=>d.x>=q.x&&d.x<q.x+q.w&&d.y>=q.y&&d.y<q.y+q.h);if(!sp)return;
+  const sp=SPOTS.find(q=>d.x>=q.x&&d.x<q.x+q.w&&d.y>=q.y&&d.y<q.y+q.h);
+  {const t=thingAt(d.x,d.y),b=sp&&{kennel:P.kennel,run:GK.house,rec:P.gate,den:P.rest,research:P.research,museum:P.museum}[sp.id];if(t&&!(b&&b[0]+b[1]+1>depth(t))){pick('thing',t.id);return}}
+  if(!sp)return;
   if(sp.id==='kennel'){if(busy||kennel.length===2){pick('perv');return}toast={s:'DRAG TWO ANIMALS HERE',x:KU,y:KV+70,until:performance.now()+2000};return}pick(sp.id)};
- place();raf2=requestAnimationFrame(frame);
+ place();drawPaths();raf2=requestAnimationFrame(frame);
  return()=>{dead=true;cancelAnimationFrame(raf2)}
 }
 function geneticsHTML(a){const t=TR(a);const b=a.bonus||{};
@@ -1901,7 +2009,7 @@ function bornSheet(r){if(r.kid){showNursery(r);return}
  if(k){const badm=k.muts.map(id=>MUT.find(m=>m.id===id)).filter(m=>m&&m.bad);
   dlg.innerHTML=`<div class="card on" style="cursor:default" id="psc"><div class="nm" style="font-size:11px">A new arrival</div><p style="margin:4px 0 8px"><b class="px">${esc(CAT)}:</b> ${esc(badm.length?'It lives. It is also wrong, in at least one measurable way. Welcome, '+k.name+'.':pick(['Behold, '+k.name+'. Mine. I did this. They helped a little.','It has the correct number of most things. Welcome, '+k.name+'.','Another soldier for the cause. Do stop licking that, '+k.name+'.']))}</p><p class="muted" style="margin:0 0 8px">Offspring of ${names}. It has joined the garden.${r.twin?' <b>Twins!</b> '+esc(r.twin.name)+' came out as well and is waiting in the garden.':''}</p></div><button type="button" class="btn" id="psx" style="margin-top:12px">Back to the garden</button>`;
   const d=$('#psc');d.appendChild(spriteCanvas(k));d.insertAdjacentHTML('beforeend',animalCard(k,`${dossierHTML(k,false)}${geneticsHTML(k)}${partsHTML(k.g)}`))}
- else dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm" style="font-size:11px">No offspring this time</div><p style="margin:4px 0 0"><b class="px">${esc(CAT)}:</b> ${esc(pick(['All that rocking, and nothing to show for it. I want my Genetic Material back.','No offspring. They assure me they tried. I have my doubts.','A complete waste of a kennel. Try again, and this time mean it.']))}</p><p class="muted" style="margin:8px 0 0">No offspring this time. ${names} had a ${r.odds}% chance and it did not come off. The Genetic Material is spent. You can try the same pair again.</p></div><button type="button" class="btn" id="psx" style="margin-top:12px">Back to the garden</button>`;
+ else dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm" style="font-size:11px">No offspring this time</div><p style="margin:4px 0 0"><b class="px">${esc(CAT)}:</b> ${esc(pick(['All that rocking, and nothing to show for it. I want my Genetic Material back.','No offspring. They assure me they tried. I have my doubts.','A complete waste of a kennel. Try again, and this time mean it.']))}</p><p class="muted" style="margin:8px 0 0">No offspring this time. ${names} had a ${r.odds}% chance and it did not come off. ${r.refund?'The Spare Change Jar coughed up 1 Genetic Material. The rest is spent.':'The Genetic Material is spent.'} You can try the same pair again.</p></div><button type="button" class="btn" id="psx" style="margin-top:12px">Back to the garden</button>`;
  $('#psx').onclick=()=>dlg.close();openSheet(dlg)}
 let lastPerv='';
 /* Economics research: money that turns up each morning */
@@ -1928,6 +2036,14 @@ function restHomeFull(next){
    scr(`<div id="resthome"><h1>THE REST HOME IS FULL</h1><div class="rh-say"><b>${esc(CAT.toUpperCase())}</b>${esc(last.replace('{n}',a.name))}<br><br>+${pay(a)} Genetic Material</div><button class="rh-go" id="rhgo" type="button">CARRY ON</button></div>`);
    $('#rhgo').onclick=()=>{if(over()>0)paint();else{BANK.retired.forEach(x=>x.rhSeen=1);saveBank(BANK);next()}}}};
  paint()}
+/* The strip that replaces the console while the garden is being arranged. s = what gardenScene says is in hand. */
+function arrangePanel(s){const el=$('#arrange'),home=$('#gardenHome');if(!el||!home)return;el.hidden=!s.on;home.classList.toggle('arranging',s.on);if(!s.on)return;const E=$('#garden')._ed,own=GD().owned;
+ const b=(k,l,c='',off)=>`<button type="button" class="${c}" data-k="${k}" ${off?'disabled':''}>${l}</button>`,q=s.id!=null?SHED.ITEMS[s.id]:null;
+ el.innerHTML=q?`<p class="y">${esc(q.n)}</p><p class="${s.err?'r':'g'}">${s.err||'CLEAR. TAP OR DRAG TO MOVE IT'}</p><div>${b('cancel','CANCEL')}${b('rotate','ROTATE')}${b('put','PLACE','g',!!s.err)}</div>${s.was?`<div>${b('store','PUT IN STORAGE')}</div>`:''}`
+  :s.paint!=null?`<p class="y">${s.paint?'PAINTING '+(s.paint===50?'PAVING':'BARE EARTH'):'RUBBING OUT PATHS'}</p><p>Drag to paint. Two fingers to look around.</p><div>${own.includes(50)?b('p50','PAVING',s.paint===50?'y':''):''}${own.includes(51)?b('p51','EARTH',s.paint===51?'y':''):''}${b('p0','RUB OUT',s.paint===0?'y':'')}</div><div>${b('stop','DONE','g')}</div>`
+  :`<p class="y">ARRANGE THE GARDEN</p><p>Drag a building. Tap a decoration to pick it up.</p><div>${b('storage','YOUR STUFF '+own.length)}${own.some(i=>SHED.PATHS.includes(i))?b(own.includes(50)?'p50':'p51','PATHS'):''}${b('shop',"SID'S",'y')}</div><div>${b('done','DONE','g')}</div>`;
+ const act={cancel:E.cancel,rotate:E.rotate,put:E.put,store:E.store,done:E.done,stop:()=>E.paint(null),p50:()=>E.paint(50),p51:()=>E.paint(51),p0:()=>E.paint(0),storage:()=>shedScreen({owned:true}),shop:()=>shedScreen()};
+ el.querySelectorAll('button').forEach(x=>x.onclick=()=>act[x.dataset.k]())}
 function homeScreen(){
  if(BANK&&BANK.retired&&BANK.retired.length>ROE_LIMITS.retired){restHomeFull(homeScreen);return}
  score.play('garden');
@@ -1941,12 +2057,13 @@ function homeScreen(){
  scr(`<div id="gardenHome">
  <div class="node jolt" id="gQuip"><div id="ho" style="flex:none"></div><div><b class="px">${esc(CAT)}:</b> <span id="hosay">${esc(pick(['The garden. Where my army lives, eats and occasionally walks into the fence.','Day '+BANK.day+' of my reign. The world remains suspiciously unconquered.','Welcome back to the nerve centre of history. Wipe your feet.','I have been thinking. As usual, it was magnificent.']))}</span></div></div>
  <div id="gardenViewport"> <canvas id="garden" aria-label="The back garden. Tap an animal to inspect it."></canvas></div>
+ <div id="arrange" hidden></div>
  <dialog class="gardenDialog" id="gardenSettings"><form method="dialog">
  <strong>Garden settings</strong><p>${BANK.wins} of ${BANK.runs} runs won · Autosave on</p>
  <button class="ab" type="button" id="gardenMusic">Music ${score.enabled()?"on":"off"}</button>
  <button class="ab" type="button" id="gardenEffects">Fight sounds ${score.effectsOn()?"on":"off"}</button>
  <button class="ab" type="button" id="gardenSpeed">Battle speed ${$('#spd').textContent}</button>
- <button class="ab" type="button" id="gardenMove">Move buildings</button>
+ <button class="ab" type="button" id="gardenMove">Arrange garden</button>
  <button class="ab" type="button" id="r-tut">Replay tutorial</button>
  <button class="ab" type="button" id="r-story">Replay opening</button>
  <button class="ab" type="button" id="r-title">Title screen</button>
@@ -1962,21 +2079,22 @@ function homeScreen(){
  const rooms={war:0,recruit:1,records:2,lab:3};
  if(!BANK.tut?.garden&&!BANK.tut?.off)gardenOpen=true;
  gardenHUD=mountOnyxConsole($('#gardenHome'),key=>{
-   if(key in rooms)menuScreen(rooms[key]);
+   if(key in rooms)menuScreen(rooms[key]);else if(key==='shed')shedScreen();
    else $(key==='sleep'?'#gardenSleep':'#gardenSettings').showModal();
  },{day:BANK.day,pounds:BANK.pounds,gm:BANK.gm,alert:!BANK.offers.taken,open:gardenOpen,onOpen:v=>gardenOpen=v});
  $('#gardenMusic').onclick=e=>{score.toggle(!score.enabled());e.currentTarget.textContent=score.enabled()?'Music on':'Music off'};
  $('#gardenEffects').onclick=e=>{score.toggleEffects(!score.effectsOn());e.currentTarget.textContent='Fight sounds '+(score.effectsOn()?'on':'off')};
  $('#gardenSpeed').onclick=e=>{setSpeed(SPEEDF===1);e.currentTarget.textContent='Battle speed '+$('#spd').textContent};
  $('#r-story').onclick=()=>storyScreen(homeScreen);
- $('#gardenMove').onclick=()=>{$('#gardenSettings').close();$('#garden')._move(true)};
+ $('#gardenMove').onclick=()=>{$('#gardenSettings').close();$('#garden')._ed.open()};
  $('#r-tut').onclick=()=>{BANK.tut={};saveBank(BANK);homeScreen()};
  $('#ho').appendChild(bigOnyx(1.3,1));
  $('#r-title').onclick=titleScreen;
  $('#confirmSleep').onclick=()=>{BANK.day=(BANK.day||1)+1;morning();BANK.offers=null;ensureDen();ensureOffers();saveBank(BANK);homeScreen();onyxSays(pick(['A new day. Fresh strays at the gate, fresh disappointments in the garden.','I slept eighteen hours. Do not look at me like that, it is a normal amount.','Morning. Something new is sniffing around the Free Food sign.','Day '+BANK.day+'. I dreamt I ruled the world. Then I woke up and it was still only a matter of time.']))};
- const stop=gardenScene($('#garden'),(what,a,after,start)=>{if(what==='animal')animalSheet(a);else if(what==='pair')pairSheet(a,after,start);else if(what==='perv')onyxSays(pick(PERV.filter(x=>x!==lastPerv)),true);else if(what==='done'){const r=breedFinish();homeScreen();bornSheet(r)}else if(what==='run')menuScreen(0);else if(what==='rec')menuScreen(1);else if(what==='den')menuScreen(2);else if(what==='research')researchScreen();else if(what==='museum')museumScreen()});
+ const stop=gardenScene($('#garden'),(what,a,after,start)=>{if(what==='animal')animalSheet(a);else if(what==='pair')pairSheet(a,after,start);else if(what==='perv')onyxSays(pick(PERV.filter(x=>x!==lastPerv)),true);else if(what==='done'){const r=breedFinish();homeScreen();bornSheet(r)}else if(what==='run')menuScreen(0);else if(what==='rec')menuScreen(1);else if(what==='den')menuScreen(2);else if(what==='research')researchScreen();else if(what==='museum')museumScreen();else if(what==='thing')shedScreen({mode:'detail',id:a});else if(what==='edit')arrangePanel(a)});
  titleCleanup=()=>{stop();gardenHUD.destroy();gardenHUD=null;document.body.classList.remove('inGarden')};
- if((BANK.tut||{}).garden)tutor('kennel');else tutor('garden');
+ if(ARRANGE!=null){const id=ARRANGE;ARRANGE=null;$('#garden')._ed.open(id<0?null:id)}
+ else if((BANK.tut||{}).garden)tutor('kennel');else tutor('garden');
  oldAgeSheet(died);
 }
 
@@ -2360,7 +2478,7 @@ function makeRoute(rg){rg=rg||0;const RG=REGIONS[rg];
  return rows}
 function beginRun(sq,quick,rg){rg=rg==null?(window.ROE_REGION||0):rg;if(!regionOpen(rg))rg=0;
  sq.forEach(a=>{a.dead=false;a.hpNow=baseStats(a).hp});saveBank(BANK);
- RUN={row:0,from:null,node:null,pounds:hasTech('kitchen')?15:0,gm:0,squad:sq,team:sq.slice(),fallen:[],eaten:0,seen:new Set(),kills:0,region:rg,map:makeRoute(rg),seed:R(1,99999)};
+ RUN={row:0,from:null,node:null,gp:SHED.snapshot(GD()),pounds:(hasTech('kitchen')?15:0)+SHED.perks(GD().active).cash,gm:0,squad:sq,team:sq.slice(),fallen:[],eaten:0,seen:new Set(),kills:0,region:rg,map:makeRoute(rg),seed:R(1,99999)};
  if(quick)enterStop(RUN.map[0][0]);else routeScreen();
 }
 function routeChoices(){return RUN.from?RUN.from.next.map(k=>RUN.map[RUN.row][k]):RUN.map[0]}
@@ -2696,16 +2814,18 @@ const sidPrice=p=>Math.ceil(p*(hasTech('haggle')?.8:1)*(RUN&&RUN.squad.some(a=>(
 function shopScreen(nd){
  score.play('shop');
  scr('<div id="sidshop"><canvas id="sidc" role="img" aria-label="Sid’s Corner Shop"></canvas><div id="sidkeys"></div></div>');
+ const price=p=>gReady(42)?Math.max(1,sidPrice(p)-3):sidPrice(p);   // Car Boot Table: the first buy of the run
+ const fed=gOnce(47)?gHeal(3):null;   // Unlicensed Burger Van
  const cv=$('#sidc'),g=cv.getContext('2d'),F=448/911,PXF='"Press Start 2P",monospace',ink='#301832',cream='#fff3d8';
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,SLOT=[[281,884],[611,884],[281,1159],[611,1159]];
  const HIT={buy:[49,1476,810,129],leave:[49,1616,810,95],cancel:[160,1134,590,105]};SLOT.forEach(([x,y],i)=>HIT['item'+i]=[x-152,y-175,304,249]);for(let i=0;i<4;i++)HIT['animal'+i]=[142,726+i*101,627,94];
- const S={sel:0,pick:false,targets:[],ids:[],say:'Everything’s ethically sourced. Someone else nicked it.',boughtAt:-9,stock:[]};
+ const S={sel:0,pick:false,targets:[],ids:[],say:fed?'Burger van’s been. '+fed.name+' ate and healed.':'Everything’s ethically sourced. Someone else nicked it.',boughtAt:-9,stock:[]};
  let raf=0,gone=false,busy=false;
  /* the live stock: supplies first, then the gear item; reason says why a ware can't be bought right now */
  function build(){S.stock=nd.stock.map(id=>{const it=SUPPLY.find(x=>x.id===id),sold=(nd.sold||[]).includes(id);
-   return{it,id,n:it.n,short:SID_SHORT[id],d:it.d,price:sidPrice(it.price),sold,reason:sold?'Sold. Last one on the van.':it.use==='revive'&&RUN.revived?'Already used this run.':it.use==='revive'&&!RUN.team.some(a=>a.dead)?'Nobody has fallen.':RUN.pounds<sidPrice(it.price)?'Not enough run cash.':''}});
+   return{it,id,n:it.n,short:SID_SHORT[id],d:it.d,price:price(it.price),sold,reason:sold?'Sold. Last one on the van.':it.use==='revive'&&RUN.revived?'Already used this run.':it.use==='revive'&&!RUN.team.some(a=>a.dead)?'Nobody has fallen.':RUN.pounds<price(it.price)?'Not enough run cash.':''}});
   if(nd.gear){const it=GEAR.find(x=>x.id===nd.gear),takers=RUN.squad.filter(a=>gearFree(a)>0&&!(a.gear||[]).includes(it.id));
-   S.stock.push({it,id:it.id,n:it.n,short:SID_SHORT[it.id],d:'Gear, kept after the run. '+it.d,price:sidPrice(it.price),gear:true,sold:!!nd.gearSold,reason:nd.gearSold?'Sold. Last one on the van.':!takers.length?'Nobody has a free gear slot.':RUN.pounds<sidPrice(it.price)?'Not enough run cash.':''})}
+   S.stock.push({it,id:it.id,n:it.n,short:SID_SHORT[it.id],d:'Gear, kept after the run. '+it.d,price:price(it.price),gear:true,sold:!!nd.gearSold,reason:nd.gearSold?'Sold. Last one on the van.':!takers.length?'Nobody has a free gear slot.':RUN.pounds<price(it.price)?'Not enough run cash.':''})}
   S.stock=S.stock.slice(0,4);if(S.sel>=S.stock.length)S.sel=0}
  const takersOf=w=>w.gear?RUN.squad.filter(a=>gearFree(a)>0&&!(a.gear||[]).includes(w.id)):w.it.use==='revive'?RUN.team.filter(a=>a.dead):RUN.squad.slice();
  function act(k){if(!k||gone)return;const w=S.stock[S.sel];
@@ -2713,7 +2833,7 @@ function shopScreen(nd){
    if(k==='cancel'||k==='leave'){S.pick=false;S.say='Take your time. I charge by the minute.';keys();return}
    if(!/^animal/.test(k)||busy)return;const a=S.ids[+k.slice(-1)];build();const v=S.stock[S.sel];   // recheck with the live numbers before paying
    if(!a||!v||v.reason||v.sold||RUN.pounds<v.price||!takersOf(v).includes(a))return;busy=true;
-   RUN.pounds-=v.price;if(v.gear){nd.gearSold=true;a.gear=(a.gear||[]).concat(v.id)}else{nd.sold=(nd.sold||[]).concat(v.id);useSupply(v.it,a)}
+   RUN.pounds-=v.price;gOnce(42);if(v.gear){nd.gearSold=true;a.gear=(a.gear||[]).concat(v.id)}else{nd.sold=(nd.sold||[]).concat(v.id);useSupply(v.it,a)}
    header();build();S.pick=false;S.boughtAt=performance.now()/1000;S.say='Pleasure doing business. No refunds.';busy=false;keys();return}
   if(/^item/.test(k)){if(S.stock[+k.slice(-1)])S.sel=+k.slice(-1);keys();return}
   if(k==='leave'){gone=true;cancelAnimationFrame(raf);advance();return}
@@ -2802,6 +2922,7 @@ function routeScreen(){
   <button type="button" class="rt" id="fight">SEND THEM IN</button></div>
  <div class="legend" id="rtLegend"></div>
  <h2 style="margin:14px 12px 0;font-size:11px;color:#fff3d8">Squad</h2><div class="cards" id="sq" style="padding:0 12px 16px"></div></div>`);
+ {const odd=choices.find(nd=>nd.type==='event'&&!nd.visited&&!nd.tip);if(odd&&gOnce(41))odd.tip=true}   // Bent Aerial
  const cv=$('#rtc'),g=cv.getContext('2d'),box=$('#routemap');let S=1;
  const X=nd=>Math.round(112+(nd.k-(rows[nd.r].length-1)/2)*52),Y=nd=>Math.round(250-nd.r*170/(rows.length-1));
  const P=(x,y,w,h,c)=>{g.fillStyle=c;const x0=Math.round(x*S),y0=Math.round(y*S);g.fillRect(x0,y0,Math.round((x+w)*S)-x0,Math.round((y+h)*S)-y0)};
@@ -2827,7 +2948,7 @@ function routeScreen(){
    const sp=document.createElement('span');sp.appendChild(c);sp.append((STOP[k]||GOALS[k]).n);L.appendChild(sp)})}
  const info=nd=>{const st=STOP[nd.type];
   const hid=nd.F&&nd.F.boss&&!nd.visited&&!bossMet(REGIONS[RUN.region||0].boss);   // Marley 2026-12-20: an unmet boss stays secret here too
-  const body=hid?'Unknown. Whatever runs this place.':nd.type==='event'?'No telling what is here until you arrive. Could be good. Could be damp.':nd.type==='shop'?'No fight. Spend the £ from this run: '+nd.stock.map(id=>SUPPLY.find(x=>x.id===id).n).join(', ')+', and one piece of gear.':nd.type==='rest'?'No fight. The whole squad heals to full, and nobody learns anything.':nd.visited?'Conquered.':`${nd.goal?GOALS[nd.goal].d+' ':''}${nd.foes.concat(nd.foes2||[]).map(z=>SP[z[0]]?SP[z[0]].wild:z[0][0].toUpperCase()+z[0].slice(1)).join(', ')}.`;
+  const body=hid?'Unknown. Whatever runs this place.':nd.type==='event'?nd.tip?'The Bent Aerial picked something up: '+EVENTS.find(e=>e.id===nd.ev).n+'.':'No telling what is here until you arrive. Could be good. Could be damp.':nd.type==='shop'?'No fight. Spend the £ from this run: '+nd.stock.map(id=>SUPPLY.find(x=>x.id===id).n).join(', ')+', and one piece of gear.':nd.type==='rest'?'No fight. The whole squad heals to full, and nobody learns anything.':nd.visited?'Conquered.':`${nd.goal?GOALS[nd.goal].d+' ':''}${nd.foes.concat(nd.foes2||[]).map(z=>SP[z[0]]?SP[z[0]].wild:z[0][0].toUpperCase()+z[0].slice(1)).join(', ')}.`;
   const line=hid?(nd.hidLine||(nd.hidLine=pick(BOSS_UNKNOWN))):nd.type==='event'?'I detect an opportunity. Or a smell. The two are often related.':nd.type==='shop'?'Commerce. The lowest form of conquest, but it has snacks.':nd.type==='rest'?'A fire and five minutes off. I am timing you.':nd.type==='tough'?'They have dug in here. More of them, and more for me when they lose.':nd.F.intro;
   const prize=nd.visited?'':stopReward(nd);
   $('#rtHead').innerHTML=`<b style="color:${nd.type==='tough'?'#ea5058':nd.type==='elite'?'#ff9ae0':nd.type==='boss'?'#ffb632':'#9bd34e'}">${esc((nd.goal?GOALS[nd.goal]:st).n.toUpperCase())}</b><span>${esc(hid?'???':nd.title)}</span>`;
@@ -3225,7 +3346,7 @@ function researchScreen(){
 
 function endScreen(won){
  score.play(won?'victory':'defeat');
- BANK.runs++;BANK.day=(BANK.day||1)+1;morning();if(won){BANK.wins++;BANK.beaten=Object.assign({},BANK.beaten,{[regionOf().boss]:((BANK.beaten||{})[regionOf().boss]||0)+1})}BANK.pounds+=RUN.pounds;BANK.gm+=RUN.gm;const newSeen=[...RUN.seen].filter(s=>!BANK.seen.includes(s));BANK.seen=[...new Set([...BANK.seen,...RUN.seen])];
+ BANK.runs++;BANK.day=(BANK.day||1)+1;morning();if(won){BANK.wins++;BANK.beaten=Object.assign({},BANK.beaten,{[regionOf().boss]:((BANK.beaten||{})[regionOf().boss]||0)+1})}const gBank=RUN.gp?RUN.gp.bank:0;BANK.pounds+=RUN.pounds+gBank;BANK.gm+=RUN.gm;const newSeen=[...RUN.seen].filter(s=>!BANK.seen.includes(s));BANK.seen=[...new Set([...BANK.seen,...RUN.seen])];
  const xpWas=(BANK.xp||0)-Object.values(RUN.xpLog||{}).reduce((a,b)=>a+b,0);addXP('species',newSeen.filter(s=>SP[s]).length);
  const RG=regionOf(),joined=won&&RG.boss==='landlord'&&recruitLandlord(),joinedB=won&&RG.boss==='baron'&&recruitBaron(),xpLog=RUN.xpLog||{},xpGot=(BANK.xp||0)-xpWas,lvUp=levelOf(BANK.xp).l-levelOf(xpWas).l;
  const notes=[],gearNotes=[],rows=[];let gearN=0;
@@ -3248,7 +3369,7 @@ function endScreen(won){
  if(lvUp)hl.push(['LEVEL '+L1.l,'+'+tpGot+' Tech Point'+(tpGot===1?'':'s'),null]);
  if(gearN)hl.push(['GEAR BOX','+'+gearN+' item'+(gearN===1?'':'s'),null]);
  if(!hl.length)hl.push(['ENEMIES EATEN',String(pRUN.eaten||0),null]);
- debriefScreen({won,line,rows,cash:pRUN.pounds,gm:pRUN.gm,xp:xpGot,start:L0.l>=LEVEL_CAP?1:L0.into/L0.need,fill:L1.l>=LEVEL_CAP?1:L1.into/L1.need,levels:lvUp,hl,
+ debriefScreen({won,line,rows,cash:pRUN.pounds+gBank,gm:pRUN.gm,xp:xpGot,start:L0.l>=LEVEL_CAP?1:L0.into/L0.need,fill:L1.l>=LEVEL_CAP?1:L1.into/L1.need,levels:lvUp,hl,
   stamp:won?RG.stamp:'ACCEPTABLE|LOSSES',button:joined||joinedB?'CARRY ON':'BACK TO GARDEN'},joined?()=>landlordScene(researchScreen):joinedB?()=>baronScene(()=>gardenParty(()=>europeScene(homeScreen))):homeScreen);tutor('end');
 }
 /* Run debrief. Marley's Run-Debrief kit: the panel never moves; the stamp lands, the totals count up, the XP bar fills and
@@ -3534,7 +3655,7 @@ function startBattle(nd){
   if(f.scream){u.skip=1;pre.push(`${u.name} will not stop screaming.`)}});
  if(RUN.grudgeFoe&&!F.boss){RUN.grudgeFoe=false;const sp=pick(regionOf().first()),q=units.find(u=>u.side!=='p'),[x,y]=snap(q?q.x:9,q?q.y:5);units.push(mkUnit(sp,'e',x,y));RUN.seen.add(sp)}   // Peace Talks: he remembers the sausages
  if(RUN.boom){RUN.boom=false;for(const u of units)if(u.side!=='p')u.hp=Math.max(1,u.hp-3)}   // Gnome Alone's dynamite
- B={F,i,nd,goal:nd.goal||null,G:null,map,units,scenery:sceneryFor(i,variant),title:ATLAS?WORLDS[i][variant].title:F.name,corpses:[],fx:[],queue:[],qi:0,round:0,turn:null,over:false,shake:0,inspect:null,log:pre.join(' ')};
+ B={F,i,nd,goal:nd.goal||null,G:null,map,units,scenery:sceneryFor(i,variant),gp:RUN.gp?{first:!RUN.gp.fights++,tough:isHard(nd)&&!RUN.gp.toughs++,boss:!!F.boss}:null,title:ATLAS?WORLDS[i][variant].title:F.name,corpses:[],fx:[],queue:[],qi:0,round:0,turn:null,over:false,shake:0,inspect:null,log:pre.join(' ')};
  if(nd.goal)goalSetup(nd);
  for(const u of B.units.filter(u=>u.flags.scream))B.units.filter(e=>e.side!=='p').sort((a,b)=>man(a,u)-man(b,u)).slice(0,2).forEach(e=>e.skip=1);   // Screaming
  for(const u of B.units.slice())if(u.cls==='necro')vermin(u,'Mouse');   // Never Alone: every Necromancer starts with a dead mouse beside it
@@ -3743,7 +3864,7 @@ async function moveToward(u,cells,extra=0,maxDist=null){
  await moveAlong(u,pathTo(r,best.x,best.y));return true}
 
 /* ---------------- stats & combat ---------------- */
-const fresh=u=>u.side==='p'&&!!u.a&&!u.went,movFree=u=>u.bonusMov!=null?u.bonusMov:Math.max(0,u.s.mov+(fresh(u)&&hasTech('first')?1:0)-(u.st.knee?2:0)-(u.st.sweat?1:0)+(u.st.rally?1:0)+(wolfOn(u)?1:0)),movOf=u=>u.carry?Math.min(BAG_MOVE,movFree(u)):movFree(u);
+const fresh=u=>u.side==='p'&&!!u.a&&!u.went,movFree=u=>u.bonusMov!=null?u.bonusMov:Math.max(0,u.s.mov+gStat(u,'mov')+(fresh(u)&&hasTech('first')?1:0)-(u.st.knee?2:0)-(u.st.sweat?1:0)+(u.st.rally?1:0)+(wolfOn(u)?1:0)),movOf=u=>u.carry?Math.min(BAG_MOVE,movFree(u)):movFree(u);
 const allyAdj=u=>friends(u).some(o=>o!==u&&!o.dead&&!o.worm&&man(o,u)===1),kinAdj=u=>!!u.a&&friends(u).some(o=>o!==u&&o.a&&man(o,u)===1&&((u.a.parents||[]).includes(o.a.name)||(o.a.parents||[]).includes(u.a.name))),onWet=u=>{const q=tile(u.x,u.y);return !!q&&(q.wet||q.t==='w')};
 function quirkAtk(u){if(!u.quirks||!u.quirks.length)return 0;let v=0;const ad=allyAdj(u);
  if(qk(u,'Show-Off'))v+=u.hp>=u.s.hp?2:-1;if(qk(u,'Drama Queen')&&u.hp<u.s.hp/2)v+=2;if(qk(u,'Loner'))v+=ad?-1:2;if(qk(u,'Pack Animal'))v+=ad?1:-1;
@@ -3751,9 +3872,9 @@ function quirkAtk(u){if(!u.quirks||!u.quirks.length)return 0;let v=0;const ad=al
  if(qk(u,"Mummy's Boy")&&kinAdj(u))v+=1;if(qk(u,'Jealous')&&u.a&&friends(u).some(o=>o!==u&&o.a&&(o.a.star||1)>(u.a.star||1)))v+=2;return v}
 const luckOf=u=>u.s.luck-(foes(u).some(o=>qk(o,'Loud')&&man(o,u)<=2)?1:0)-(foes(u).some(o=>qk(o,'Cursed')&&man(o,u)===1)?2:0);
 const wolfOn=u=>!!u.flags.wolf&&B.round>0&&B.round%3===0,rutOf=u=>u.flags.rut?Math.min(4,B.round||0):0;
-const atkOf=u=>Math.max(0,rutOf(u)+(wolfOn(u)?3:0)+quirkAtk(u)-(foes(u).some(o=>qk(o,'Gobby')&&man(o,u)===1)?1:0)+u.s.atk+(fresh(u)&&hasTech('frenzy')?2:0)-(u.side==='p'&&B.sulk?B.sulk:0)+(u.st.pep?1:0)+u.scav-(u.st.hiss?1:0)-(u.st.stink?2:0)-(u.st.door?2:0)+(perk(u,'furious')&&u.hp<u.s.hp/2?1:0)+(perk(u,'loyal')&&friends(u).some(o=>o!==u&&man(o,u)===1)?1:0)+(perk(u,'pack')?friends(u).filter(o=>o!==u&&perk(o,'pack')).length:0)+(friends(u).some(o=>o!==u&&o.flags.crime&&man(o,u)===1)?2:0)-(u.weak?2:0)+(u.st.roid?3:0)+(u.st.bones?2:0)+(u.st.rally?1:0)+(u.flags.scarf?Math.min(2,friends(u).filter(o=>o!==u&&!o.dead&&man(o,u)===1).length):0));
+const atkOf=u=>Math.max(0,gStat(u,'atk')+rutOf(u)+(wolfOn(u)?3:0)+quirkAtk(u)-(foes(u).some(o=>qk(o,'Gobby')&&man(o,u)===1)?1:0)+u.s.atk+(fresh(u)&&hasTech('frenzy')?2:0)-(u.side==='p'&&B.sulk?B.sulk:0)+(u.st.pep?1:0)+u.scav-(u.st.hiss?1:0)-(u.st.stink?2:0)-(u.st.door?2:0)+(perk(u,'furious')&&u.hp<u.s.hp/2?1:0)+(perk(u,'loyal')&&friends(u).some(o=>o!==u&&man(o,u)===1)?1:0)+(perk(u,'pack')?friends(u).filter(o=>o!==u&&perk(o,'pack')).length:0)+(friends(u).some(o=>o!==u&&o.flags.crime&&man(o,u)===1)?2:0)-(u.weak?2:0)+(u.st.roid?3:0)+(u.st.bones?2:0)+(u.st.rally?1:0)+(u.flags.scarf?Math.min(2,friends(u).filter(o=>o!==u&&!o.dead&&man(o,u)===1).length):0));
 function addSt(t,k,v){if(t.flags.foil&&(k==='hiss'||k==='rooted')){ftext(t.x,t.y,'foil hat','#cfd3dc',TS*.24);return}if(perk(t,'unbothered')&&(k==='hiss'||k==='rooted'||k==='stink')){ftext(t.x,t.y,'unbothered','#fff',TS*.24);return}t.st[k]=v}
-const defOf=u=>Math.max(0,(u.flags.wood&&B.round<=1?4:0)-rutOf(u)+(qk(u,'Pack Animal')&&allyAdj(u)?1:0)+(qk(u,"Mummy's Boy")&&kinAdj(u)?1:0)+u.s.def+(u.shell?5:0)+(u.brace?4:0)+(u.taunting?2:0)-(u.st.roid?2:0)+(u.flags.hotwater&&u.hp<u.s.hp/2?2:0));
+const defOf=u=>Math.max(0,gStat(u,'def')+(u.flags.wood&&B.round<=1?4:0)-rutOf(u)+(qk(u,'Pack Animal')&&allyAdj(u)?1:0)+(qk(u,"Mummy's Boy")&&kinAdj(u)?1:0)+u.s.def+(u.shell?5:0)+(u.brace?4:0)+(u.taunting?2:0)-(u.st.roid?2:0)+(u.flags.hotwater&&u.hp<u.s.hp/2?2:0));
 function dodgeOf(t,a){let d=luckOf(t)*.02;const tt=tile(t.x,t.y);if(tt&&tt.t==='T')d+=.2;if(perk(t,'flock'))d+=.2;if(perk(t,'slippery'))d+=.15;if(a&&TR(a).pred&&!TR(t).pred&&TR(t).size<TR(a).size)d+=.1;return d}
 function faceTo(a,t){const d=(t.x-a.x)-(t.y-a.y);if(d)a.face=d>0?1:-1}
 async function lunge(a,t){faceTo(a,t);setClip(a,2);a.lx=(t.x-a.x)*TS*.35;a.ly=(t.y-a.y)*TS*.35;await wait(110)}
@@ -3832,6 +3953,7 @@ async function hurt(t,dmg,src,tag){
  if(src&&t.flags.prolapse)dmg+=1;
  if(src&&dmg>1&&B.units.some(o=>!o.dead&&o!==t&&o.side===t.side&&o.cls==='bouncer'&&man(o,t)===1)){dmg-=1;ftext(t.x,t.y-.5,'guarded','#c2bbe2',TS*.24)}
  if(src&&dmg>1&&B.units.some(o=>!o.dead&&o.wall&&o.side===t.side&&man(o,t)<=1)){dmg=Math.ceil(dmg/2);ftext(t.x,t.y-.6,'meat wall','#c2bbe2',TS*.24)}
+ if(t.side==='p'&&t.a&&RUN&&RUN.gp&&RUN.gp.shield>0){const n=Math.min(dmg,RUN.gp.shield);RUN.gp.shield-=n;dmg-=n;ftext(t.x,t.y-.6,'BOUNCY -'+n,'#ffb632',TS*.28);if(dmg<=0)return}   // Bouncy Castle
  if(t.flags.loose&&!t.loosed&&dmg>=t.hp){t.loosed=true;t.s.hp=Math.max(1,t.s.hp-1);if(t.a){t.a.bonus=t.a.bonus||{};t.a.bonus.hp=(t.a.bonus.hp||0)-1}t.hp=Math.min(3,t.s.hp);t.flash=4;ftext(t.x,t.y-.5,'LOOSE SKIN','#ffd23a',TS*.34);B.log=`${t.name} slips out of its own skin and survives on ${t.hp}. It has lost 1 maximum health for good.`;await wait(200);return}
  if(src&&src.side!==t.side&&t.flags.shin&&dmg>1)dmg-=1;
  if(t.flags.pants&&!t.pantsUsed&&dmg>=t.hp){t.pantsUsed=true;dmg=t.hp-1;t.flash=4;ftext(t.x,t.y-.5,'LUCKY PANTS','#ffd23a',TS*.34);B.log=`${t.name} should be dead. The lucky pants disagree.`}
@@ -3964,8 +4086,8 @@ function sceneryVictims(kind,x,y,a,ax,ay){const dx=Math.sign(x-ax),dy=Math.sign(
  if(kind==='cone'||kind==='trolley'||kind==='mower'){const max=kind==='trolley'?COLS:4;for(let k=1;k<=max;k++){const q=tile(x+dx*k,y+dy*k);if(!q)break;const o=unitAt(x+dx*k,y+dy*k);if(o)return o===a?[]:[o];if(SOLID.has(q.t)||q.t==='w')break}return[]}
  return[]}
 async function useSewer(a,x,y,kind){const t=tile(x,y),dx=Math.sign(x-a.x),dy=Math.sign(y-a.y),vs=sceneryVictims(kind,x,y,a,a.x,a.y),clear=()=>{t.t='g';t.prop=null;t.spent=false};
- if(kind==='crate'){clear();ftext(x,y,'SMASH','#e0c080');burst(x,y,['#b8864b','#8a5a2b','#d9a868'],16,3);if(a.side==='p'&&Math.random()<.6){const g=R(4,10);RUN.pounds+=g;header();ftext(x,y+.3,'+£'+g,'#ffd23a')}B.log=`${a.name} smashes the crate.`;return}
- if(kind==='loot'){clear();burst(x,y,['#ffd23a','#ffb632','#fff3d8'],18,3);if(a.side==='p'){RUN.pounds+=10;header();ftext(x,y,'+£10','#ffd23a',TS*.4);B.log=`${a.name} helps itself to Big Keith's takings.`}return}
+ if(kind==='crate'){clear();ftext(x,y,'SMASH','#e0c080');burst(x,y,['#b8864b','#8a5a2b','#d9a868'],16,3);if(a.side==='p'&&Math.random()<.6){const g=R(4,10);RUN.pounds+=g;header();ftext(x,y+.3,'+£'+g,'#ffd23a')}crateBonus(a,x,y);B.log=`${a.name} smashes the crate.`;return}
+ if(kind==='loot'){clear();burst(x,y,['#ffd23a','#ffb632','#fff3d8'],18,3);if(a.side==='p'){RUN.pounds+=10;header();ftext(x,y,'+£10','#ffd23a',TS*.4);crateBonus(a,x,y);B.log=`${a.name} helps itself to Big Keith's takings.`}return}
  if(kind==='barrier'){t.hp=(t.hp||2)-1;burst(x,y,['#c8322b','#fff3d8'],8,2);if(t.hp<=0){clear();ftext(x,y,'CRACK','#e0c080');B.log='The barrier gives way.'}else{ftext(x,y,'thunk','#e0c080',TS*.26);B.log='The barrier wobbles. One more hit.'}return}
  t.spent=true;
  if(kind==='valve'){ftext(x,y,'HSSSSS','#fff3d8',TS*.44);B.shake=8;burst(x,y,['#fff3d8','#cfd3dc','#8d93a3'],34,5,-.08);B.log='The valve blows. Everything around it is scalded.';await wait(200);for(const o of vs)await hurt(o,3,a);return}
@@ -4017,10 +4139,11 @@ async function useScenery(a,x,y){const t=tile(x,y),kind=actOf(t),dx=Math.sign(x-
    if(SOLID.has(q.t)||q.t==='w')break;
    shiftProp(cx,cy,nx,ny);cx=nx;cy=ny;if(mow)burst(cx,cy,['#5aa84a','#8fd06a'],5,2);await wait(90)}
   if(mow)tile(cx,cy).spent=true;return}}
+function crateBonus(a,x,y){if(a.side==='p'&&gOnce(45)){RUN.pounds+=5;header();ftext(x,y-.4,'PERMIT +£5','#ffd23a')}}   // Fly-Tipping Permit
 async function hitObject(a,x,y){a.struck=true;const t=tile(x,y);await lunge(a,{x,y});
  if(actOf(t)&&ACT[t.prop]!=='fountain'){await useScenery(a,x,y);return}
  if(t.t==='B'){await tipBBQ(x,y);return}
- if(t.t==='c'){t.t='g';ftext(x,y,'SMASH','#e0c080');burst(x,y,['#b8864b','#8a5a2b','#d9a868'],16,3);if(Math.random()<.6){const g=R(4,10);RUN.pounds+=g;header();ftext(x,y+.3,'+£'+g,'#ffd23a')}return}
+ if(t.t==='c'){t.t='g';ftext(x,y,'SMASH','#e0c080');burst(x,y,['#b8864b','#8a5a2b','#d9a868'],16,3);if(Math.random()<.6){const g=R(4,10);RUN.pounds+=g;header();ftext(x,y+.3,'+£'+g,'#ffd23a')}crateBonus(a,x,y);return}
  if(t.t==='f'){t.hp--;burst(x,y,['#b07a3c','#8a5a2b'],8,2);if(t.hp<=0){t.t='g';ftext(x,y,'CRACK','#e0c080')}else ftext(x,y,'thunk','#e0c080',TS*.26);return}
  if(t.t==='b'){ftext(x,y,'clang','#ccc',TS*.26)}}
 async function push(t,dx,dy,src,again){
@@ -4498,7 +4621,7 @@ function goalItems(items,now){const G=B.G;if(!G)return;const put=(k,x,y,n)=>{con
 function goalHeld(u,cx,top,now){const b=B.G&&B.G.bomb;if(u.carry)goalThing('bag',cx,top+TS*.02,now);else if(b&&b.holder===u){goalThing('bomb',cx,top+TS*.02,now);fuseTag(cx+TS*.42,top-TS*.1,b.fuse)}}
 
 /* ---------------- turn flow ---------------- */
-function aliveSorted(){return B.units.filter(u=>!u.dead).map(u=>[u,u.s.spd-(u.flags.gills&&tile(u.x,u.y).t!=='w'?2:0)+(perk(u,'swarm')?friends(u).filter(o=>perk(o,'swarm')&&o!==u).length:0)+Math.random()*.5]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+function aliveSorted(){return B.units.filter(u=>!u.dead).map(u=>[u,u.s.spd+gStat(u,'spd')-(u.flags.gills&&tile(u.x,u.y).t!=='w'?2:0)+(perk(u,'swarm')?friends(u).filter(o=>perk(o,'swarm')&&o!==u).length:0)+Math.random()*.5]).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 async function newRound(){B.round++;for(const row of B.map)for(const q of row){if(q.gas>0)q.gas--;if(q.holy>0)q.holy--}if(B.round>1)await fireTick();if(B.goal)await goalRound();B.queue=aliveSorted();if(B.round===1){const w=u=>(u.flags.alarm||qk(u,'Early Riser')?1:0)-(qk(u,'Bone Idle')?1:0);B.queue.sort((a,b)=>w(b)-w(a))}B.qi=0}
 function checkEnd(){if(B.over)return true;const pe=B.units.some(u=>!u.dead&&u.side==='p'&&!u.worm),ee=B.units.some(u=>!u.dead&&u.side!=='p');if(B.goal==='bins'||B.goal==='orders'||B.goal==='piss')return goalEnd(pe);if(!ee){B.over=true;B.result='win'}else if(!pe){B.over=true;B.result='lose'}return B.over}
 /* out of control: runs at one animal, friend or foe, and hits it if it gets there */
@@ -4715,8 +4838,9 @@ function finishBattle(){
  if(B.result==='fail'&&RUN.squad.length){goalLost();return}
  score.play(won?'victory':'defeat');
  if(!won){say('lose',{s:(RUN.lastFallen||'rat').toLowerCase()},true);setTimeout(()=>endScreen(false),2200);return}
- const loot=stopLoot(B.nd),lp=loot.pounds+3*RUN.squad.filter(a=>(a.gear||[]).includes('bumbag')).length,lg=loot.gm,due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':isHard(B.nd)?'hard':'win');animalXP(B.F.boss||isHard(B.nd)?AXP.hard:1);saveBank(BANK);header();
+ const loot=stopLoot(B.nd),lp=loot.pounds+3*RUN.squad.filter(a=>(a.gear||[]).includes('bumbag')).length,lg=loot.gm+(gOnce(44)?1:0),due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':isHard(B.nd)?'hard':'win');animalXP(B.F.boss||isHard(B.nd)?AXP.hard:1);saveBank(BANK);header();
  for(const a of RUN.squad){const Q=a.quirks||[];if(Q.includes('Bin Diver'))a.hpNow=Math.min(baseStats(a).hp,a.hpNow+2);if(Q.includes('Kleptomaniac')&&Math.random()<.2){const it=pick(SUPPLY.filter(x=>x.use!=='revive'));useSupply(it,a);(RUN.notes=RUN.notes||[]).push(`${a.name} nicked a ${it.n} and used it.`);B.log=`${a.name} nicked a ${it.n} on the way out and used it.`}}
+ if(RUN.gp){if(gOnce(40))RUN.gp.bank+=2;if(isHard(B.nd)&&gOnce(43))RUN.gp.bank+=4;if(B.F.boss&&gOnce(49))RUN.gp.bank+=12}   // paid into the bank when the run ends
  const elite=B.F.elite,first=elite&&awardElite(elite);   // saved here, before anything is shown
  let drop=null;if(B.nd.type==='tough'&&Math.random()<toughGear()){drop=pick(GEAR);BANK.gearBox=(BANK.gearBox||[]).concat(drop.id);saveBank(BANK)}
  const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);k.bd=BANK.day;BANK.den.push(k);saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
@@ -4730,6 +4854,7 @@ function finishBattle(){
  if(B.F.boss){if(regionOf().boss==='landlord')say('landlordDown',{},true);else say('win',{},true);setTimeout(()=>levelUps(()=>endScreen(true)),2400);return}
  say('win',{},true);
  RUN.squad.forEach(a=>{const mx=baseStats(a).hp;a.hpNow=Math.min(mx,a.hpNow+Math.ceil(mx*(hasTech('sickbay')?.75:.5)*(a.flags.worms?.5:1)))});
+ gHeal(Math.max(gOnce(30)?1:0,isHard(B.nd)&&gOnce(33)?2:0),{bird:gOnce(35)?2:0,mammal:gOnce(36)?1:0,amphibian:gOnce(37)?2:0});
  const victoryData={cash:RUN.pounds,gm:RUN.gm,lp,lg,due,fee,mob,drop,born,squad:RUN.squad,lost:B.units.filter(u=>u.a&&u.a.dead).map(u=>u.a.name),xp:XP_AWARD[isHard(B.nd)?'hard':'win'],portrait,stats:baseStats};
  const battle=B;
  setTimeout(()=>{if(B===battle&&$('#panel'))window.showBattleSpoils(victoryData,()=>{const on=()=>levelUps(()=>rewardScreen());if(first)openCabinet(on,elite);else on()})},1400)}
@@ -4845,7 +4970,7 @@ function renderPanel(){
  const uc=$('#ucard');
  if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(wolfOn(u))st.push('werewolf');if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.moths)st.push('covered in moths');if(u.npm)st.push('hiding behind '+u.npm.name);if(u.st.pep)st.push('pepped up +1 ATK');if(u.st.knee)st.push('kneecapped -2 MOV');if(u.st.door)st.push('door in the face -2 ATK');if(u.taunt&&!u.taunt.dead)st.push('must attack '+u.taunt.name);if(u.wall)st.push('meat wall');if(u.st.roid)st.push('roid rage');if(u.st.bleed)st.push('bleeding');if(u.st.burn)st.push('alight');if(u.st.rally)st.push('rallied +1');if(u.st.spiky)st.push('spiky');if(u.possum)st.push('playing dead');if(u.payback)st.push('payback +'+u.payback);if(u.st.juju)st.push('cursed');if(u.st.bones)st.push('+2 ATK from the bones');if(u.hidden)st.push('vanished');if(u.brace)st.push('braced');if(u.shield)st.push('shielded by '+u.shield.name);if(u.taunt)st.push('must go for '+u.taunt.name);if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
   const full=`<canvas width="48" height="48"></canvas><div style="flex:1"><div class="nm">${esc(u.name)}${sx} <span class="sub">${u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'orange gang':'red gang'):'enemy'}${B.inspect?' (inspecting)':''}</span></div><div class="sub">${TR(u).n}${u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':''}${u.a?' · Lv '+alv(u.a):''}${u.quirks.length?' · '+u.quirks.join(', '):''}${u.a&&u.a.muts.length?' · '+u.a.muts.map(m=>MUT.find(x=>x.id===m).n).join(', '):''}</div>
-  <div class="sub">HP ${Math.max(0,u.hp)}/${u.s.hp} · ATK ${atkOf(u)} DEF ${defOf(u)} SPD ${u.s.spd} MOV ${movOf(u)} LCK ${u.s.luck}${st.length?' · <span class="warn">'+st.join(', ')+'</span>':''}</div>
+  <div class="sub">HP ${Math.max(0,u.hp)}/${u.s.hp} · ATK ${atkOf(u)} DEF ${defOf(u)} SPD ${u.s.spd+gStat(u,'spd')} MOV ${movOf(u)} LCK ${u.s.luck}${st.length?' · <span class="warn">'+st.join(', ')+'</span>':''}</div>
   <div class="sub">${[...TR(u).perks].map(p=>PERK[p].split(':')[0]).join(', ')}</div>${u.xm?`<div class="sub">Moves: ${B.units.some(o=>!o.dead&&o.side==='p'&&qk(o,'Nosy'))?esc([...movesOf(u),...u.xm].map(m=>AB[m]?AB[m].n:m).join(', ')):'unknown. A Nosy animal would find out.'}</div>`:''}
   <div class="hp"><i style="width:${Math.max(0,u.hp)/u.s.hp*100}%;background:${u.side==='p'?'#4caf50':'#e0533f'}"></i></div></div>`;
   const pips=Math.max(0,u.hp)/u.s.hp*10,low=u.hp/u.s.hp<.3;
@@ -4891,7 +5016,11 @@ function btn(id){const T=B.turn;if(!T||T.busy)return;
 /* The lab menus (menus.js): War room, Gate, Records and Gene lab, drawn with Marley's menu kit. */
 const menuScreen=window.reignMenus({roomMusic:r=>score.play(['war','trap','records','lab'][r]),get BANK(){return BANK},get CAT(){return CAT},set GARDEN(v){GARDEN=v},set titleCleanup(v){titleCleanup=v},
  CL,TR,baseStats,lookOf,inKennel,breedOdds,ensureDen,ensureOffers,saveBank,header,scr,homeScreen,animalSheet,beginRun:sq=>campaignScreen(sq),onyxSays,$,
- movesOf,MUT,QK,PERK,GEAR:ALL_GEAR,openCabinet,gearSlots,gearFree,AB,alv,axpNeed,ALV_CAP,myLearn,GROUP,STATN,toGarden,ageOf,lifeOf,hasTech,GOD_GM,PART_SLOT,feralRisk,clsKeys,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
+ movesOf,MUT,QK,PERK,GEAR:ALL_GEAR,openCabinet,gearSlots,gearFree,AB,alv,axpNeed,ALV_CAP,myLearn,GROUP,STATN,toGarden,ageOf,lifeOf,hasTech,strayDish:()=>gOn(48)&&!BANK.offers.dish,strayAgain:i=>{const l=BANK.offers.list;if(!gOn(48)||BANK.offers.dish||BANK.offers.taken||!l[i])return;const a=rollOffers()[0];giveAge(a);l[i]=a;BANK.offers.dish=true;saveBank(BANK)},GOD_GM,PART_SLOT,feralRisk,clsKeys,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
+
+/* Sid's Garden Clearance. arrange(id) goes to the lawn holding that design, or just into arranging. */
+const shedScreen=window.gardenShed({get BANK(){return BANK},$,esc,scr,score,homeScreen,saveBank,hasTech,BREED,hasBoss:k=>k==='keith'?!!(BANK.beaten||{}).keith:hasAlly(k),
+ arrange:id=>{ARRANGE=id==null?-1:id;homeScreen()}});
 
 loadSheets().then(titleScreen);
 }

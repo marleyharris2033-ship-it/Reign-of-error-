@@ -367,6 +367,8 @@ function gateUI(){
   ptxt("THE TRAP IS SHUT.",112,lineY-8,lilac,1);ptxt('TODAY\'S STRAY IS TAKEN',112,lineY+3,lilac,fitz('TODAY\'S STRAY IS TAKEN',150))
   ptxt('MORE STRAYS TOMORROW',112,stripY+1,gold,fitz('MORE STRAYS TOMORROW',176))
   btn('TO THE WAR ROOM',()=>room=0);return}
+ /* Second-Hand Satellite (Sid's Garden Clearance): one stray a day swapped for a new one, free */
+ if(G.strayDish()){const b=BAYS[0];button(28,round(b.y+b.h)+15,168,17,'SWAP THIS ONE: FREE',()=>{G.strayAgain(S.gate);if(!still)T.shut[S.gate]=17})}
  const a=offers[S.gate],st=baseStats(a)
  ptxt(a.name,112,nameY,cream,fitz(a.name,138))
  {const n=a.star||1;stars(n,112+(n-1)*4.5,round(starY))}
@@ -436,7 +438,7 @@ function filesUI(){
    The kit art is 1024 x 1536; here it is 224 x 336 on the palette, one art pixel per game pixel, under the top bar.
    Field positions are the kit's fields.json divided by RS. The animal stands on the CRT, in front of the picture. */
 const TERM=new Image();TERM.src='art/menus/records-terminal.png'
-const RS=1024/224,RY=24,FERAL=[0,15,35]
+const RS=1024/224,RY=24
 /* The file drawer under the terminal on tall phones: four files at a time, tap one to open it. */
 function fileDrawer(){
  const y=RECH+1,h=E-3,list=fileList();panel(6,y,212,h)
@@ -477,7 +479,7 @@ function recordsUI(){
  cells.forEach(([k,val,c],i)=>{const [u,v]=at(...[[225,799],[512,799],[799,799],[225,916],[512,916],[799,916]][i]),t=k+' '+val,x=round(u-t.length*4);txt(k,x,round(v)-4,c);txt(val,x+(k.length+1)*8,round(v)-4,cream)})
  const old=(G.BANK.retired||[]).includes(a),runs=a.runs||0
  ;[151,214,277].forEach((x,i)=>{const [u,v]=at(x,1023);if(old||i<runs)ellipse(round(u),round(v),2,2,old?grey:teal)})
- {const [x,y,w,h]=[352,1008,543,29].map(n=>n/RS),risk=a.feral?100:old?0:FERAL[runs]||0;if(risk)rect(round(x)+1,round(RY+y)+1,round((w-2)*risk/100),round(h)-2,a.feral?danger:orange)}
+ {const [x,y,w,h]=[352,1008,543,29].map(n=>n/RS),risk=a.feral?100:old?0:G.feralRisk(runs,a);if(risk)rect(round(x)+1,round(RY+y)+1,round((w-2)*risk/100),round(h)-2,a.feral?danger:orange)}
  {const [u,v]=at(512,1124),risk=a.feral?'ALREADY FERAL':old?'RETIRED':'FERAL RISK '+G.feralRisk(runs,a)+'%'
   const t=!still&&floor(now/3000)%2?risk:TR(a).n+' '+a.sex+' / '+CL[a.cls].n;ptxt(t,u,v-4,a.feral&&t===risk?danger:grass,fitz(t,170))}
  const pay=payOf(a),busy=inKennel(a),sure=S.kill===a&&now-S.killAt<4000
@@ -532,7 +534,7 @@ function labUI(){
  if(!o.ok){const i=pool.findIndex((q,n)=>n!==S.par[0]&&q.sex!==a.sex);button(9,315+E,206,30,'SWAP PARENT B',i<0?null:()=>{S.par[1]=i;S.report=false},i>=0);return}
  if(!S.report){button(9,315+E,206,30,'KENNEL REPORT',()=>S.report=true);return}
  const can=G.BANK.gm>=o.cost&&!o.full
- button(9,315+E,206,30,can?(o.cost?'BREED  '+o.cost+' GM':'BREED  FREE'):o.full?'GARDEN FULL':'NEED '+o.cost+' GM',can?()=>{G.BANK.gm-=o.cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null,can)
+ button(9,315+E,206,30,can?(o.cost?'BREED  '+o.cost+' GM':'BREED  FREE'):o.full?'GARDEN FULL':'NEED '+o.cost+' GM',can?()=>{G.BANK.gm-=o.cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first,gp:o.gp,cost:o.cost};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null,can)
 }
 function labScene(t){
  const k=G.BANK.kennel;let pa
@@ -608,7 +610,7 @@ function geneUI(){
  else mon([[o.first?'FIRST LITTER: SURE':o.same?'SAME SPECIES':o.grp?'SAME GROUP':'CROSS-GROUP',lemon],['Offspring       '+String(god?100:o.odds).padStart(3)+'%',cream],['Mutation risk   '+String(god?0:o.bad).padStart(3)+'%',cream],['Time         '+String(round(o.ms/1000)).padStart(3)+' sec',cream],['Cost         '+(cost?String(cost).padStart(4)+' GM':'   FREE'),cream]])
  rkey(S.splice&&lab?'BACK TO THE ODDS':S.report?(lab?'GENE SPLICER':'BACK TO THE ODDS'):'KENNEL REPORT',()=>{if(S.splice&&lab)S.splice=false;else if(S.report){S.report=false;S.splice=lab}else S.report=true})
  const can=G.BANK.gm>=cost&&!o.full
- bkey(can?(cost?'BREED '+cost+' GM':'BREED FREE'):o.full?'GARDEN FULL '+G.BANK.den.length+'/'+ROE_LIMITS.den:'NEED '+cost+' GM',can?()=>{G.BANK.gm-=cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first,god:god||undefined,keep:S.keep>=0?[G.PART_SLOT[S.keep][1],S.from]:undefined};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=S.splice=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null)
+ bkey(can?(cost?'BREED '+cost+' GM':'BREED FREE'):o.full?'GARDEN FULL '+G.BANK.den.length+'/'+ROE_LIMITS.den:'NEED '+cost+' GM',can?()=>{G.BANK.gm-=cost;G.BANK.kennel={ids:[a.name,b.name],until:Date.now()+o.ms,sure:o.first,gp:o.gp,cost:o.cost,god:god||undefined,keep:S.keep>=0?[G.PART_SLOT[S.keep][1],S.from]:undefined};G.BANK.bred=(G.BANK.bred||0)+1;saveBank(G.BANK);header();S.report=S.splice=false;homeScreen();onyxSays('Close the door behind you. And do not hover.')}:null)
 }
 
 /* ---- Medical chamber: the animal dossier (Marley's Medical-Chamber kit, 2026-12-19) ----
