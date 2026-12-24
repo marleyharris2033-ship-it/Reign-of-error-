@@ -297,7 +297,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 .inGarden #coach{color-scheme:dark}
 .inGarden #top,.inGarden:has(#coach) #gQuip{display:none}
 #gardenHome{position:relative;container-type:inline-size;margin:auto;width:min(100%,95vh);height:100vh;width:min(100%,95dvh);height:100dvh;overflow:hidden;background:#120e21}
-#gardenViewport{position:absolute;inset:12.5cqw 0 40.625cqw;transition:bottom .34s ease-out}
+#gardenViewport{position:absolute;inset:calc(var(--q)*12.5) 0 calc(var(--q)*40.625);transition:bottom .34s ease-out}
 #gardenHome[data-open=false] #gardenViewport{bottom:9.375cqw}
 #gardenHome #garden{position:absolute;inset:0;margin:auto;height:100%;border-radius:0}
 #gQuip{position:absolute;top:14cqw;left:3%;right:3%;z-index:2;pointer-events:none;opacity:0}
@@ -364,7 +364,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 .archiving #top{display:none}
 .archiving #app{min-height:0}
 .archiving #screen{min-height:100vh;min-height:100dvh;align-items:center;justify-content:center}
-#archive{position:relative;width:min(100%,51.2vh,470px);width:min(100%,max(282px,51.2dvh),470px);aspect-ratio:256/500}
+#archive{position:relative;width:min(100%,51.2vh,470px);width:min(100%,max(282px,51.2dvh),var(--arch,470px));aspect-ratio:256/500}
 #archive canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 #slots button{position:absolute;cursor:pointer;background:transparent;border:none;padding:0;touch-action:manipulation}
 #slots button:active{background:#fff3d82e}
@@ -373,7 +373,8 @@ html.homeapp #shed .sh-head{padding-top:8px}
 #archive input{font-size:16px}
 #archive strong,#archive p{overflow-wrap:anywhere}
 </style>
-<link rel="stylesheet" href="title.css">
+<link rel="stylesheet" href="title.css?v=wide1">
+<link rel="stylesheet" href="wide.css?v=1">
 </head>
 <body>
 <div id="edgebar" aria-hidden="true"></div>
@@ -384,6 +385,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
   <div id="screen"></div>
 </div>
 <div id="err"></div>
+<script src="wide.js?v=1"></script>
 <script src="isokit.js"></script>
 <script src="sewerkit.js"></script>
 <script src="sewermaps.js"></script>
@@ -394,10 +396,10 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
-<script src="menus.js?v=shed1"></script>
-<script src="rest.js?v=1"></script>
-<script src="cabinet.js?v=1"></script>
-<script src="garden-console.js?v=shed1"></script>
+<script src="menus.js?v=wide1"></script>
+<script src="rest.js?v=wide1"></script>
+<script src="cabinet.js?v=wide1"></script>
+<script src="garden-console.js?v=wide1"></script>
 <script src="shed.js?v=1"></script>
 <script>
 {
@@ -1336,7 +1338,7 @@ function saveScreen(){
  song.pause();score.play('archives');
  RUN=null;
  // drawn at the phone's real pixel count so the small labels stay sharp
- const ARCH_K=Math.max(2,Math.min(6,Math.ceil(Math.min(innerWidth,470)*(devicePixelRatio||1)/256)));
+ const ARCH_K=Math.max(2,Math.min(6,Math.ceil(Math.min(innerWidth,Wide.cap(470))*(devicePixelRatio||1)/256/(Wide.on?2:1))));
  scr(`<main id="archive" aria-label="Experiment Archives">
  <canvas width="${256*ARCH_K}" height="${500*ARCH_K}" aria-hidden="true"></canvas>
  <div id="slots"></div>
@@ -1344,6 +1346,10 @@ function saveScreen(){
  </main>`);
  document.body.classList.add('archiving');
  const panel=$('#archive'),canvas=panel.querySelector('canvas'),dlg=panel.querySelector('dialog'),form=dlg.querySelector('form');
+ /* sideways, taps land on the picture instead of the buttons over it: find the button for that spot */
+ canvas.onclick=e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+  const b=[...$('#slots').children].find(b=>{const [l,t,w,h]=['left','top','width','height'].map(k=>parseFloat(b.style[k]));return x>=l&&x<=l+w&&y>=t&&y<=t+h});if(b)b.click()};
+ Wide.spread(canvas,{w:256,h:500,cut:()=>[[0,194],[194,446]]});
  let still=matchMedia('(prefers-reduced-motion: reduce)').matches;
  try{still ||= localStorage.getItem('reignStill')==='true'}catch{}
  const opened=performance.now();
@@ -1471,7 +1477,7 @@ function mount(d){const a=d.a;(BANK.museum=BANK.museum||[]).push({name:a.name,sp
 function museumScreen(){const A={};for(const [k,f] of [['hall','gallery'],['landlord','landlord'],['keith','big-keith'],['baron','baron']]){A[k]=new Image();A[k].src='art/museum/'+f+'.png'}
  const M=BANK.museum||[],T=[];if(hasAlly('landlord'))T.push(['landlord','The Landlord','Beaten in the Overgrown Suburbs. He works for Onyx now, and hates the likeness.']);if((BANK.beaten||{}).keith)T.push(['keith','Big Keith','Beaten in the Filthy Underground. Best of three. He lost all three.']);if(hasAlly('baron'))T.push(['baron','Baron von Bastard','Beaten in the Black Forest. He made this one himself. It is the biggest.']);
  let sel=null;
- scr(`<div class="menuwrap" style="flex-direction:column;align-items:center"><canvas id="mus" width="512" height="768" style="display:block;image-rendering:pixelated;touch-action:manipulation;cursor:pointer;width:min(100vw,calc((100dvh - 210px)*.6667),560px);height:auto"></canvas>
+ scr(`<div class="menuwrap mus" style="flex-direction:column;align-items:center"><canvas id="mus" width="512" height="768" style="display:block;image-rendering:pixelated;touch-action:manipulation;cursor:pointer;width:min(100vw,calc((100dvh - 210px)*.6667),560px);height:auto"></canvas>
   <div id="mustro" style="display:flex;gap:14px;justify-content:center;padding-top:6px">${T.map((t,k)=>`<img src="art/museum/${t[0]==='keith'?'big-keith':t[0]}.png" data-t="${k}" alt="${esc(t[1])}" style="width:44px;height:44px;image-rendering:pixelated;cursor:pointer">`).join('')}</div>
   <div id="musinfo" class="px" style="box-sizing:border-box;width:min(100vw,560px);font-size:9px;line-height:1.7;color:#fff3d8;padding:6px 12px;text-align:center;min-height:70px"></div>
   <button type="button" class="btn" id="musback" style="width:min(92vw,520px);margin-bottom:10px">BACK</button></div>`);
@@ -1542,8 +1548,12 @@ function gardenScene(cv,pick){
     Half size is for seeing nearly the whole lawn at once.
     ZOOMS are the resting levels, chosen so every garden pixel lands on whole canvas pixels. The zoom and the
     spot being looked at survive a visit to an animal's file or a room. */
- const N=SHED.LAST,E=N+1,W=64*(E+1),H=224+32*(E+1),OX=W/2,VW0=576,TOP=-20,BOT=H-18,S=2,ZOOMS=[.5,1,1.5,2,2.5,3],GVW=window.__gardenView||(window.__gardenView={z:1});
- let VH0=640,Z=GVW.z||1,VW=VW0/Z,VH=VH0/Z;
+ const N=SHED.LAST,E=N+1,W=64*(E+1),H=224+32*(E+1),OX=W/2,TOP=-20,BOT=H-18,S=2,ZOOMS=[.5,1,1.5,2,2.5,3],GVW=window.__gardenView||(window.__gardenView={z:1});
+ /* On a tablet or a sideways screen the lawn runs under the top bar and the console, so the window is as wide as the screen asks for
+    and may be dragged past the lawn's edges by what the bars cover (padT, padB). */
+ let VW0=576,VH0=640,padT=0,padB=0,Z=GVW.z||1,VW=VW0/Z,VH=VH0/Z;
+ const viewW=()=>Wide.roomy?Math.round(cv.clientWidth/Math.max(.72,Math.min(1.25,Math.min(innerWidth,innerHeight)/750))):576;
+ const bars=()=>{const home=$('#gardenHome'),q=Wide.roomy&&home?Math.min(innerWidth,innerHeight*.95,600)/100*VW0/(cv.clientWidth||1):0;return[q*12.5,q*(home&&home.dataset.open==='false'&&!home.classList.contains('arranging')?9.4:40.7)]};
  cv.width=VW0*S;cv.height=VH0*S;const g=cv.getContext('2d');
  const iso=(x,y)=>[OX+32*(x-y),185+16*(x+y)],cell=(u,v)=>{const a=(u-OX)/32,b=(v-185)/16;return[(a+b)/2,(b-a)/2]};
  const st=(c,n,u,v)=>{if(KIT&&KIT[n])kstamp(c,n,u,v)};
@@ -1556,11 +1566,11 @@ function gardenScene(cv,pick){
  /* Arranging (Sid's Garden Clearance): ghost = the piece in hand, was = the placed piece it came from, paint = 50 or 51 to lay a path, 0 to rub out */
  const ED={ghost:null,was:null,paint:null};let gr=null,brush=null,said='',wall=new Set();
  const BL=()=>Object.assign({house:GK.house},P);
- const cam={x:GVW.cx!=null?GVW.cx-VW/2:(W-VW)/2,y:GVW.cy!=null?GVW.cy-VH/2:TOP};const clampCam=()=>{cam.x=Math.max(0,Math.min(W-VW,cam.x));cam.y=VH>BOT-TOP?(TOP+BOT-VH)/2:Math.max(TOP,Math.min(BOT-VH,cam.y));GVW.z=Z;GVW.cx=cam.x+VW/2;GVW.cy=cam.y+VH/2};
+ const cam={x:GVW.cx!=null?GVW.cx-VW/2:(W-VW)/2,y:GVW.cy!=null?GVW.cy-VH/2:TOP};const clampCam=()=>{const t=TOP-padT/Z,b=BOT+padB/Z;cam.x=VW>W?(W-VW)/2:Math.max(0,Math.min(W-VW,cam.x));cam.y=VH>b-t?(t+b-VH)/2:Math.max(t,Math.min(b-VH,cam.y));GVW.z=Z;GVW.cx=cam.x+VW/2;GVW.cy=cam.y+VH/2};
  /* zoomTo keeps the garden point under (sx,sy), given as a fraction of the view, where it is */
  const zoomTo=(z,fx=.5,fy=.5)=>{z=Math.max(ZOOMS[0],Math.min(3,z));const wx=cam.x+VW*fx,wy=cam.y+VH*fy;Z=z;VW=VW0/Z;VH=VH0/Z;cam.x=wx-VW*fx;cam.y=wy-VH*fy;clampCam()};
  const zoomStep=d=>{const i=ZOOMS.reduce((b,z,k)=>Math.abs(z-Z)<Math.abs(ZOOMS[b]-Z)?k:b,0);zoomTo(ZOOMS[Math.max(0,Math.min(ZOOMS.length-1,i+d))])};
- const ZB={w:44,x:()=>VW0-52,y:k=>Math.round(VH0*.2)+k*52};   // the + and - buttons, in canvas units
+ const ZB={w:44,x:()=>VW0-52,y:k=>Math.round(Math.max(VH0*.2,padT+8))+k*52};   // the + and - buttons, in canvas units
  cv._zoom=()=>Z;cv._zoomTo=zoomTo;
  cv._view=()=>({x:cam.x,y:cam.y,w:VW,h:VH});cv._pan=(x,y)=>{cam.x=x;cam.y=y;clampCam()};
  const bg=document.createElement('canvas');bg.width=W;bg.height=H;const b=bg.getContext('2d');b.imageSmoothingEnabled=false;
@@ -1649,9 +1659,9 @@ function gardenScene(cv,pick){
   if(o.a.feral&&now%900<450){g.fillStyle='#ff5941';g.fillText('!',u,v-54)}
   if(rt<900){g.fillStyle='#ff614b';g.fillText(o.a.feral?'✶':'♥',u,v-54-rt/40)}}
  function frame(now){if(dead||!cv.isConnected)return;const dt=Math.min(100,now-last);last=now;
-  const height=Math.round(VW0*cv.clientHeight/(cv.clientWidth||1));
-  if(height>0&&height!==VH0){const cy=cam.y+VH/2;VH0=height;VH=VH0/Z;cv.height=VH0*S;if(GVW.cy!=null)cam.y=cy-VH/2;clampCam()}
-  if(cam.y<0||VH>BOT-TOP){g.resetTransform();g.fillStyle='#120e21';g.fillRect(0,0,cv.width,cv.height)}   // TOP is above the picture so the house clears the top bar
+  const width=viewW(),height=Math.round(width*cv.clientHeight/(cv.clientWidth||1)),[pt,pb]=bars();
+  if(height>0&&(height!==VH0||width!==VW0||pt!==padT||pb!==padB)){const cx=cam.x+VW/2,cy=cam.y+VH/2,sized=height!==VH0||width!==VW0;VW0=width;VH0=height;padT=pt;padB=pb;VW=VW0/Z;VH=VH0/Z;if(sized){cv.width=VW0*S;cv.height=VH0*S}cam.x=cx-VW/2;if(GVW.cy!=null)cam.y=cy-VH/2;clampCam()}
+  if(cam.y<0||VH>BOT-TOP||cam.y+VH>H||VW>W){g.resetTransform();g.fillStyle='#120e21';g.fillRect(0,0,cv.width,cv.height)}   // TOP is above the picture so the house clears the top bar
   if((drag||mv||gr)&&ptr){const e=44,v=280*dt/1000;if(ptr[0]<e)cam.x-=v;if(ptr[0]>VW-e)cam.x+=v;if(ptr[1]<e)cam.y-=v;if(ptr[1]>VH-e)cam.y+=v;clampCam();if(drag)setDrag();else if(gr)setGhost();else setMv()}
   {const k=S*Z;g.setTransform(k,0,0,k,-Math.round(cam.x*k),-Math.round(cam.y*k))}g.imageSmoothingEnabled=false;g.drawImage(bg,0,0);g.drawImage(pathC,0,0);
   const tt=calm?0:now/1000;
@@ -1823,10 +1833,11 @@ const glyph={" ":[0,0,0,0,0,0,0,0],"!":[28,28,28,12,12,0,12,0],"\"":[54,54,54,0,
 
  const kids=[result.kid,result.twin].filter(Boolean),parents=result.pa,twins=kids.length===2
  const dlg=document.createElement('dialog')
- dlg.style.cssText='position:fixed;inset:0;margin:auto;border:none;padding:0;width:min(100vw,55.55dvh,540px);max-width:100vw;max-height:100dvh;background:#201426;overflow:hidden'
+ dlg.style.cssText='position:fixed;inset:0;margin:auto;border:none;padding:0;width:min(100vw,55.55dvh);max-width:100vw;max-height:100dvh;background:#201426;overflow:hidden'
  dlg.id='nursery';if(!document.getElementById('nurseryCss')){const st=document.createElement('style');st.id='nurseryCss';st.textContent='#nursery::backdrop{background:#201426}';document.head.append(st)}dlg.innerHTML='<canvas width="960" height="1728" tabindex="0" style="display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation;cursor:pointer"></canvas>'
  document.body.append(dlg);dlg.showModal()
  const canvas=dlg.firstChild,g=canvas.getContext('2d')
+ Wide.spread(canvas,{w:240,h:432,cut:()=>[[0,163],[163,432]]})
  g.scale(4,4);g.imageSmoothingEnabled=false
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches
  const ink='#28162c',plum='#45283d',brown='#8c4737',cream='#fff4cc',gold='#ffbc44',mint='#7ae6bc',lilac='#d1a8ed',ruby='#ae3039',paper='#f6d694',white='#fffde3'
@@ -2559,7 +2570,7 @@ function ugScreen(done){
  cv.setAttribute('aria-label','Big Keith demands a rematch, then runs after the trolley.')
  btn.onclick=go;titleCleanup=clear
  const art={},paths={hall:'art/keith/hall.png',front:'art/keith/front.png',rear:'art/keith/rear.png',wheels:'art/keith/wheels.png'}
- fitCanvas(cv,240,332);const g=cv.getContext('2d');g.fillStyle='#120e21';g.fillRect(0,0,cv.width,cv.height)   // sharp at the phone's own pixels
+ fitCanvas(cv,240,332);const g=cv.getContext('2d');g.fillStyle='#120e21';Wide.spread(cv,KEITH_CUT);g.fillRect(0,0,cv.width,cv.height)   // sharp at the phone's own pixels
  let left=Object.keys(paths).length
  timer=setTimeout(go,6000)
  function start(){
@@ -2592,11 +2603,11 @@ function enterStop(nd){RUN.node=nd;nd.visited=true;
  const team=RUN.squad.map(a=>({a,before:a.hpNow,max:baseStats(a).hp}))
  team.forEach(v=>v.a.hpNow=v.max)
  if(!team.length||!window.restStop){advance();return}
- scr('<div class="menuwrap"><canvas tabindex="0" id="restCanvas" style="display:block;image-rendering:pixelated;touch-action:manipulation;cursor:pointer;width:min(100vw,54.63dvh,560px);height:auto;align-self:flex-start"></canvas><button id="fight" type="button" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1">BACK TO MAP</button></div>')
+ scr('<div class="menuwrap"><canvas tabindex="0" id="restCanvas" style="display:block;image-rendering:pixelated;touch-action:manipulation;cursor:pointer;width:min(100vw,54.63dvh);height:auto;align-self:flex-start"></canvas><button id="fight" type="button" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-hidden="true" tabindex="-1">BACK TO MAP</button></div>')
  // Marley 2026-12-21: "I want the crackle to be in and no background sound": the music stops, the fire crackle loops, the route music returns with the map
  score.play(null);let fire=null;if(SETTINGS.sound!==false){try{fire=new Audio('art/rest/crackle.mp3');fire.loop=true;fire.volume=.6;fire.play().catch(()=>{})}catch(e){}}
  const hush=()=>{if(fire){fire.pause();fire=null}}
- const run=RUN,go=()=>{hush();if(RUN===run&&RUN.node===nd)advance()},stop=window.restStop({team,lookOf,finish:go});titleCleanup=()=>{hush();stop()}
+ const run=RUN,go=()=>{hush();if(RUN===run&&RUN.node===nd)advance()},stop=window.restStop({team,lookOf,finish:go});Wide.spread($('#restCanvas'),{w:224,h:410,cut:()=>[[0,191],[191,410]]});titleCleanup=()=>{hush();stop()}
  $('#fight').onclick=()=>{stop();go()}   // the bots' handle
  return
 }
@@ -2709,13 +2720,14 @@ function landlordEntrance(cv,bg,t,still){
  if(final)text('FIGHT!',120,281,20,'#ff999c')
  for(let i=0;i<N;i++)rect(12+i*(216/N),322,216/N-3,2,i<=phase?gold:'#493055')
 }
+const KEITH_CUT={w:240,h:332,cut:()=>[[0,240],[240,332]]};   // sideways: the picture on the left, the words on the right
 function landlordIntro(done){
  let over=false,raf,timeout,elapsed=0,last=0
  function go(){if(over)return;over=true;cancelAnimationFrame(raf);clearTimeout(timeout);done()}
  score.play('landlord')
  scr('<div id="keithin"><canvas id="keithcv" width="480" height="664" role="img" aria-label="The Landlord steps out of his conservatory to confront Onyx."></canvas><button id="fight" type="button" class="btn alt">SKIP</button></div>')
  const cv=$('#keithcv'),art=new Image(),still=matchMedia('(prefers-reduced-motion:reduce)').matches
- $('#fight').onclick=go
+ Wide.spread(cv,KEITH_CUT);$('#fight').onclick=go
  cv.onclick=()=>{const nx=LL_INTRO_AT.find(x=>x>elapsed+.05);elapsed=nx==null?LL_INTRO_END:nx}   // a tap turns to the next line
  timeout=setTimeout(go,6500)
  art.onerror=go
@@ -2742,7 +2754,7 @@ function keithIntro(done){
  $('#fight').onclick=go;
  const names={hall:'art/keith/hall.png',wheels:'art/keith/wheels.png',rear:'art/keith/rear.png',front:'art/keith/front.png'};let left=0;
  for(const k in names)if(!KEITH_ART[k]){left++;const im=new Image();im.onload=()=>{KEITH_ART[k]=im;if(!--left)start()};im.onerror=go;im.src=names[k]}
- const cv=$('#keithcv'),g=cv.getContext('2d');{const k=fitCanvas(cv,240,332);g.setTransform(k,0,0,k,0,0)}g.fillStyle='#120e21';g.fillRect(0,0,240,332);
+ const cv=$('#keithcv'),g=cv.getContext('2d');Wide.spread(cv,KEITH_CUT);{const k=fitCanvas(cv,240,332);g.setTransform(k,0,0,k,0,0)}g.fillStyle='#120e21';g.fillRect(0,0,240,332);
  function start(){if(over||!cv.isConnected)return;
   if(SETTINGS.sound!==false){try{snd=new Audio('art/keith/trolley.mp3');snd.volume=.7;snd.play().catch(()=>{})}catch(e){}}
   const imgs=Object.assign({keith:SHEETS.BigKeith,lads:SHEETS.Darren,lines:KEITH_LINES},KEITH_ART),t0=performance.now();
@@ -2764,7 +2776,7 @@ function eventScreen(nd){
  let gone=false,raf=0,sel=-1,phase='pick',result=[],supply=null,cands=[],page=0,pageAt=performance.now();
  const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  scr(`<div id="comms"><canvas id="commscv" width="640" height="1240" role="img" aria-label="${esc(ev.n)}"></canvas><div class="sr"><p>${esc(ev.t)} ${esc(CAT)}: ${esc(ev.say)}</p><div id="evopts"></div><div id="pa"></div><div id="pickA"></div></div></div>`);
- const cv=$('#commscv'),g=cv.getContext('2d'),A=COMMS_ART,C={paper:'#fff3d8',muted:'#736985',gold:'#ffb632',mint:'#3fb7a9',ink:'#120e21',red:'#ef6a5b'};
+ const cv=$('#commscv'),g=cv.getContext('2d'),A=COMMS_ART,C={paper:'#fff3d8',muted:'#736985',gold:'#ffb632',mint:'#3fb7a9',ink:'#120e21',red:'#ef6a5b'};Wide.spread(cv,{w:320,h:620,cut:()=>[[0,310],[310,620]]});
  for(const k of COMMS_FILES)if(!A[k]){const im=new Image();im.src='art/comms/'+k+'.png';A[k]=im}
  if(!A['pic-'+ev.id]){const im=new Image();im.src='art/comms/pic/'+ev.id+'.png';A['pic-'+ev.id]=im}
  const pic=(k,x,y)=>{const im=A[k];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y))};
@@ -2820,6 +2832,7 @@ function shopScreen(nd){
  const price=p=>gReady(42)?Math.max(1,sidPrice(p)-3):sidPrice(p);   // Car Boot Table: the first buy of the run
  const fed=gOnce(47)?gHeal(3):null;   // Unlicensed Burger Van
  const cv=$('#sidc'),g=cv.getContext('2d'),F=448/911,PXF='"Press Start 2P",monospace',ink='#301832',cream='#fff3d8';
+ const PICKER=[346,630];Wide.spread(cv,{w:448,h:849,tall:507,cut:()=>S.pick?[[0,PICKER[0]],PICKER]:[[0,342],[342,849]]});   // sideways, the list of animals is shown whole on the right
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,SLOT=[[281,884],[611,884],[281,1159],[611,1159]];
  const HIT={buy:[49,1476,810,129],leave:[49,1616,810,95],cancel:[160,1134,590,105]};SLOT.forEach(([x,y],i)=>HIT['item'+i]=[x-152,y-175,304,249]);for(let i=0;i<4;i++)HIT['animal'+i]=[142,726+i*101,627,94];
  const S={sel:0,pick:false,targets:[],ids:[],say:fed?'Burger van’s been. '+fed.name+' ate and healed.':'Everything’s ethically sourced. Someone else nicked it.',boughtAt:-9,stock:[]};
@@ -2926,13 +2939,16 @@ function routeScreen(){
  <div class="legend" id="rtLegend"></div>
  <h2 style="margin:14px 12px 0;font-size:11px;color:#fff3d8">Squad</h2><div class="cards" id="sq" style="padding:0 12px 16px"></div></div>`);
  {const odd=choices.find(nd=>nd.type==='event'&&!nd.visited&&!nd.tip);if(odd&&gOnce(41))odd.tip=true}   // Bent Aerial
- const cv=$('#rtc'),g=cv.getContext('2d'),box=$('#routemap');let S=1;
+ const view=$('#rtc'),vg=view.getContext('2d'),cv=document.createElement('canvas'),g=cv.getContext('2d'),box=$('#routemap');let S=1,U=1;
+ /* The terminal is drawn whole on a hidden canvas. Upright it is shown as it is; sideways the map (its top 277 rows) goes on the left and the
+    panels (the other 148) on the right, and wide.css moves the words over them by the same amount. */
+ const show=()=>{if(!Wide.on){vg.drawImage(cv,0,0);return}const c=Math.round(277*S);vg.clearRect(0,0,view.width,view.height);vg.drawImage(cv,0,0,cv.width,c,0,0,cv.width,c);vg.drawImage(cv,0,c,cv.width,cv.height-c,Math.round(230*S),Math.round(64.5*S),cv.width,cv.height-c)};
  const X=nd=>Math.round(112+(nd.k-(rows[nd.r].length-1)/2)*52),Y=nd=>Math.round(250-nd.r*170/(rows.length-1));
  const P=(x,y,w,h,c)=>{g.fillStyle=c;const x0=Math.round(x*S),y0=Math.round(y*S);g.fillRect(x0,y0,Math.round((x+w)*S)-x0,Math.round((y+h)*S)-y0)};
  const disc=(cx,cy,r,c)=>{for(let dy=-r;dy<=r;dy++){const w=Math.floor(Math.sqrt(r*r+r-dy*dy));P(cx-w,cy+dy,w*2+1,1,c)}};
  const glyph=(k,cx,cy,c)=>RT_GLYPH[k].forEach((row,j)=>{for(let i=0;i<9;i++)if(row[i]==='X')P(cx-4+i,cy-4+j,1,1,c)});
  const badge=(k,cx,cy,was)=>{disc(cx,cy,9,'#120e21');disc(cx,cy,8,was?'#173d33':RT_COL[k]);glyph(was?'tick':k,cx,cy,was?'#4fa04a':k==='boss'?'#301832':'#fff3d8')};
- const paint=()=>{if(!cv.isConnected)return;const blink=Math.floor(performance.now()/450)%2;
+ const paint=()=>{if(!view.isConnected)return;const blink=Math.floor(performance.now()/450)%2;
   g.imageSmoothingEnabled=false;g.clearRect(0,0,cv.width,cv.height);{const im=[RT_IMG,RT_UG,RT_BF][RUN&&RUN.region||0];if(im.complete&&im.naturalWidth)g.drawImage(im,0,0,cv.width,cv.height);else P(0,0,224,425,'#120e21')}
   rows.forEach((row,r)=>row.forEach(nd=>nd.next.forEach(k=>{const t=rows[r+1][k],walked=nd.visited&&t.visited,open=nd===RUN.from&&choices.includes(t);
    const x1=X(nd),y1=Y(nd),x2=X(t),y2=Y(t),n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1));
@@ -2940,12 +2956,13 @@ function routeScreen(){
   rows.forEach(row=>row.forEach(nd=>{const x=X(nd),y=Y(nd),can=choices.includes(nd);
    if(nd===sel){disc(x,y,12,'#fff3d8');disc(x,y,10,'#120e21')}else if(can&&blink){disc(x,y,11,'#ffb632');disc(x,y,10,'#120e21')}
    badge(nd.goal||nd.type,x,y,nd.visited);
-   if(nd===RUN.from){P(x-2,y-16,5,1,'#fff3d8');P(x-1,y-15,3,1,'#fff3d8');P(x,y-14,1,1,'#fff3d8')}}))};
- const size=()=>{if(!cv.isConnected){removeEventListener('resize',size);return}const w=Math.floor(Math.min(innerWidth,520,innerHeight*224/425)),u=w/224,d=Math.min(3,devicePixelRatio||1);
-  box.style.width=w+'px';box.style.height=Math.round(w*425/224)+'px';box.style.setProperty('--u',u+'px');cv.width=Math.round(w*d);cv.height=Math.round(w*425/224*d);S=cv.width/224;paint()};
+   if(nd===RUN.from){P(x-2,y-16,5,1,'#fff3d8');P(x-1,y-15,3,1,'#fff3d8');P(x,y-14,1,1,'#fff3d8')}}));show()};
+ const size=()=>{if(!view.isConnected){removeEventListener('resize',size);return}const on=Wide.on,bw=on?454:224,bh=on?277:425,d=Math.min(3,devicePixelRatio||1);
+  const w=Math.floor(Math.min(innerWidth,on||Wide.tab?innerWidth:520,innerHeight*bw/bh));U=w/bw;
+  box.style.width=w+'px';box.style.height=Math.round(bh*U)+'px';box.style.setProperty('--u',U+'px');S=U*d;cv.width=Math.round(224*S);cv.height=Math.round(425*S);view.width=Math.round(bw*S);view.height=Math.round(bh*S);paint()};
  addEventListener('resize',size);RT_IMG.onload=paint;RT_UG.onload=paint;RT_BF.onload=paint;
- const timer=setInterval(()=>{if(!cv.isConnected){clearInterval(timer);return}paint()},450);
- cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*224/r.width,y=(e.clientY-r.top)*224/r.width;let best=null,bd=18*18;
+ const timer=setInterval(()=>{if(!view.isConnected){clearInterval(timer);return}paint()},450);
+ view.onclick=e=>{const r=view.getBoundingClientRect(),x=(e.clientX-r.left)/U,y=(e.clientY-r.top)/U;let best=null,bd=18*18;
   rows.forEach(row=>row.forEach(nd=>{const d=(X(nd)-x)**2+(Y(nd)-y)**2;if(d<bd){bd=d;best=nd}}));if(best){sel=best;info(sel)}};
  {const L=$('#rtLegend');Object.keys(STOP).concat(Object.keys(GOALS).filter(k=>rows.some(row=>row.some(nd=>nd.goal===k)))).forEach(k=>{const c=document.createElement('canvas');c.width=c.height=19;const q=c.getContext('2d');const d2=(r,col)=>{q.fillStyle=col;for(let dy=-r;dy<=r;dy++){const w=Math.floor(Math.sqrt(r*r+r-dy*dy));q.fillRect(9-w,9+dy,w*2+1,1)}};d2(9,'#120e21');d2(8,RT_COL[k]);q.fillStyle=k==='boss'?'#301832':'#fff3d8';RT_GLYPH[k].forEach((row,j)=>{for(let i=0;i<9;i++)if(row[i]==='X')q.fillRect(5+i,5+j,1,1)});
    const sp=document.createElement('span');sp.appendChild(c);sp.append((STOP[k]||GOALS[k]).n);L.appendChild(sp)})}
@@ -3082,7 +3099,7 @@ function campaignScreen(sq){
  let view='world',sel=regionOpen(2)&&regionWon(1)?2:regionOpen(1)&&!(regionWon(1)&&!regionWon(0))?1:0,raf=0,gone=false,pressed=0;
  scr(`<div id="campaign"><canvas id="campcv" width="640" height="1240" role="img" aria-label="World Domination map"></canvas><div id="campkeys" class="sr"><button type="button" id="campback">Back</button>${REGIONS.map((r,i)=>`<button type="button" data-rg="${i}">${esc(r.name)}</button>`).join('')}<button type="button" id="campgo">Continue</button></div></div>`);
  score.play('war');
- const cv=$('#campcv'),g=cv.getContext('2d'),A=CAMP_ART,L=CAMP_L,C=CAMP_COL;
+ const cv=$('#campcv');Wide.spread(cv,{w:320,h:620,cut:()=>[[0,316],[316,620]]});const g=cv.getContext('2d'),A=CAMP_ART,L=CAMP_L,C=CAMP_COL;
  for(const k of CAMP_FILES)if(!A[k]){const im=new Image();im.src='art/campaign/'+k+'.png';A[k]=im}
  const squadPics=sq.slice(0,4).map(a=>spriteCanvas(a));
  const worldLine=(()=>{const out=[];let cur='';for(const w of pick(WORLD_LINES).split(' ')){if((cur+' '+w).trim().length>24){out.push(cur);cur=w}else cur=(cur+' '+w).trim()}out.push(cur);return out.slice(0,3)})();
@@ -3148,7 +3165,7 @@ function facePic(who){const c=document.createElement('canvas');c.width=c.height=
 const FILM_CSS=`
  #llfilm{position:fixed;inset:0;z-index:9000;background:#120e21;color:#fff3d8;display:grid;place-items:center;overflow:auto;font:12px "Press Start 2P",monospace;text-align:left}
  #llfilm *{box-sizing:border-box}
- #llfilm article{width:min(100vw,54dvh,540px);min-width:min(100vw,325px);background:#20142d;border:3px solid #53435d;box-shadow:0 0 60px #0008;container-type:inline-size}
+ #llfilm article{width:min(100vw,54dvh,760px);min-width:min(100vw,325px);background:#20142d;border:3px solid #53435d;box-shadow:0 0 60px #0008;container-type:inline-size}
  #llfilm header,#llfilm footer{position:static;display:flex;align-items:center;justify-content:space-between;background:#20142d;padding:0 3cqw;height:13cqw;font:inherit;font-size:3cqw;color:#ffcc65}
  #llfilm button{font:inherit;border:0;border-radius:0;padding:0;height:11cqw;color:#c2bbe2;background:none;cursor:pointer;touch-action:manipulation;min-width:16cqw}
  #llfilm canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border-block:3px solid #eeba62}
@@ -3158,7 +3175,8 @@ const FILM_CSS=`
  #llfilm footer{height:17cqw;font-size:2.8cqw}
  #llfilm #llnext{width:59%;background:#ffb632;color:#20142d;box-shadow:inset 0 3px #ffe593,inset 0 -4px #d9772b}
  #llfilm button:disabled{opacity:.3}
- @media(orientation:landscape) and (max-height:550px){#llfilm article{width:90vw;display:grid;grid-template-columns:42% 58%;container-type:normal;font-size:12px}#llfilm header,#llfilm footer{grid-column:1/3;height:44px;font-size:11px;padding:0 12px}#llfilm button{height:40px;min-width:65px}#llfilm section{min-height:0;padding:38px 12px 0}#llfilm strong{top:4px;font-size:12px;padding:6px}#llfilm p{font-size:10px}#llfilm canvas{max-height:65dvh;object-fit:contain}}
+ @media(min-aspect-ratio:23/20) and (min-height:551px){#llfilm article{zoom:1.6;width:min(56vw,100dvh)!important}#llfilm canvas{max-height:44dvh!important}}
+ @media(min-aspect-ratio:23/20){#llfilm article{width:90vw;display:grid;grid-template-columns:42% 58%;container-type:normal;font-size:12px}#llfilm header,#llfilm footer{grid-column:1/3;height:44px;font-size:11px;padding:0 12px}#llfilm button{height:40px;min-width:65px}#llfilm section{min-height:0;padding:38px 12px 0}#llfilm strong{top:4px;font-size:12px;padding:6px}#llfilm p{font-size:10px}#llfilm canvas{max-height:65dvh;object-fit:contain}}
  `;
 /* A story scene in the same frame as the Landlord's recruitment: a 320 x 320 picture, the speaker's name, the line, BACK / NEXT / SKIP.
    cfg: title, music, bg (image), crop [sx,sy,sw,sh], lines [[who,text]], who {key:[name,colour]}, draw(g,i,t,ease,box,art), art {name:src}, last (label of the final button). */
@@ -3388,7 +3406,7 @@ function defeatScreen(S,done){
  const pct=x=>Math.round(Math.max(0,Math.min(1,x))*100)
  ui.innerHTML=`<style>
  *{box-sizing:border-box}
- main{width:min(100vw,480px);height:100dvh;background:linear-gradient(#28132f,#130f21);color:#fff3d8;display:flex;flex-direction:column;container-type:inline-size;font:2.3cqw/1.6 'Press Start 2P',monospace;text-align:left}
+ main{width:min(100vw,max(480px,56dvh));height:100dvh;background:linear-gradient(#28132f,#130f21);color:#fff3d8;display:flex;flex-direction:column;container-type:inline-size;font:2.3cqw/1.6 'Press Start 2P',monospace;text-align:left}
  article{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#795576 #1b1227}
  h1,h2,b,button,.pixel{font:normal 2.8cqw/1.45 'Press Start 2P',monospace;margin:0}
  h1{background:#220d35;color:#ff999c;font-size:8.5cqw;text-align:center;line-height:1;padding:5cqw 0 2.4cqw;text-shadow:0 1cqw #a62a4f,0 1.8cqw #120e21}
@@ -3424,6 +3442,14 @@ function defeatScreen(S,done){
  button{background:#ffb632;color:#20142d;width:100%;height:13cqw;min-height:46px;border:2px solid #120e21;box-shadow:inset 0 4px #ffe593,inset 0 -5px #d77624;font-size:3.65cqw;cursor:pointer;touch-action:manipulation}
  button:active{transform:translateY(2px)}
  @media(prefers-reduced-motion:reduce){i{animation:none}}
+ @media(min-aspect-ratio:23/20){   /* sideways: the picture on the left, the figures and the button on the right. main stays one column wide so that cqw keeps its meaning */
+ main{width:min(50vw,max(440px,68dvh));position:relative;transform:translateX(-50%);z-index:0}
+ main:before{content:'';position:absolute;inset:0 -100% 0 0;background:inherit;z-index:-1}
+ article{overflow:visible!important;display:flex;flex-direction:column;justify-content:center;min-height:0}
+ section{position:absolute;left:100%;width:100%;top:0;bottom:calc(7cqw + max(13cqw,46px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;outline:0}
+ footer{position:absolute;left:100%;width:100%;bottom:0;background:none!important;border:0!important}
+ h1{background:none!important}
+ }
  </style><main><article><h1>DEFEAT</h1>
  <div class="stage"><img src="art/menus/defeat.png" alt=""><canvas width="320" height="160"></canvas></div>
  <aside><b>${safe(CAT)}</b>“${safe(S.line)}”</aside>
@@ -3469,7 +3495,7 @@ function conquestScreen(S,done){
  const pct=x=>Math.round(Math.max(0,Math.min(1,x))*100)
  ui.innerHTML=`<style>
  *{box-sizing:border-box}
- main{width:min(100vw,480px);height:100dvh;background:linear-gradient(#28132f,#130f21);color:#fff3d8;display:flex;flex-direction:column;container-type:inline-size;font:2.3cqw/1.6 'Press Start 2P',monospace;text-align:left}
+ main{width:min(100vw,max(480px,56dvh));height:100dvh;background:linear-gradient(#28132f,#130f21);color:#fff3d8;display:flex;flex-direction:column;container-type:inline-size;font:2.3cqw/1.6 'Press Start 2P',monospace;text-align:left}
  article{flex:1;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#795576 #1b1227}
  h1,h2,b,button,.pixel{font:normal 2.8cqw/1.45 'Press Start 2P',monospace;margin:0}
  h1{background:#220d35;color:#ffe593;font-size:6.35cqw;text-align:center;line-height:1;padding:5cqw 0 2.4cqw;text-shadow:0 1cqw #a54b22,0 1.8cqw #120e21}
@@ -3505,6 +3531,14 @@ function conquestScreen(S,done){
  button{background:#ffb632;color:#20142d;width:100%;height:13cqw;min-height:46px;border:2px solid #120e21;box-shadow:inset 0 4px #ffe593,inset 0 -5px #d77624;font-size:3.65cqw;cursor:pointer;touch-action:manipulation}
  button:active{transform:translateY(2px)}
  @media(prefers-reduced-motion:reduce){i{animation:none}}
+ @media(min-aspect-ratio:23/20){   /* sideways: the picture on the left, the figures and the button on the right. main stays one column wide so that cqw keeps its meaning */
+ main{width:min(50vw,max(440px,68dvh));position:relative;transform:translateX(-50%);z-index:0}
+ main:before{content:'';position:absolute;inset:0 -100% 0 0;background:inherit;z-index:-1}
+ article{overflow:visible!important;display:flex;flex-direction:column;justify-content:center;min-height:0}
+ section{position:absolute;left:100%;width:100%;top:0;bottom:calc(7cqw + max(13cqw,46px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;outline:0}
+ footer{position:absolute;left:100%;width:100%;bottom:0;background:none!important;border:0!important}
+ h1{background:none!important}
+ }
 
  .place{text-align:center;font-size:2.6cqw;letter-spacing:.45cqw;padding:1.4cqw 0 2cqw;background:#220d35;color:#ffdfa1}
  .pet.READY small{color:#74f9cd}.pet.RETIRED small{color:#f6be68}.pet.FERAL small{color:#f694de}
@@ -3536,10 +3570,10 @@ function conquestScreen(S,done){
  let frame=0,closed=false,timer
 
  const article=ui.querySelector('article'),cue=ui.querySelector('.more')
- const check=()=>{cue.hidden=article.scrollHeight-article.scrollTop-article.clientHeight<=2}
+ const part=ui.querySelector('section'),check=()=>{const el=Wide.on?part:article;cue.hidden=el.scrollHeight-el.scrollTop-el.clientHeight<=2}
  const ro=new ResizeObserver(check)
  ro.observe(ui.querySelector('section'));ro.observe(ui.querySelector('main'))
- article.onscroll=check
+ article.onscroll=part.onscroll=check
  check()
  const sums=ui.querySelectorAll('.money b'),startTime=performance.now()
  const vals=[S.cash,S.gm,S.xp],prefix=['£','','+']
@@ -3688,15 +3722,24 @@ function startBattle(nd){
 
 /* ---------------- canvas ---------------- */
 let cv,ctx,TS=40,DPR=1,raf=0,VW=360,VH=300;
+/* VCX, VCY: the middle of the part of the board that no control covers, which is where the camera looks. The same as the canvas's middle on an upright phone. */
+let VCX=180,VCY=150,FREE={l:0,t:0,r:360,b:300};
 /* isometric view: the grid is drawn as a diamond. KX/KY squash a grid pixel into screen space. */
 const KX=.8,KY=.4;
 const iso=(gx,gy)=>[KX*(gx-gy)*TS,KY*(gx+gy)*TS];
 const isoMid=(x,y)=>iso(x+.5,y+.5);
 function setupCanvas(){cv=$('#board');ctx=cv.getContext('2d');resize();window.onresize=resize;
- const z0=Math.max(.6,Math.min(1.1,VW/(2*KX*TS*8)));const s=B.units.find(u=>u.side==='p')||B.units[0];const [cx,cy]=isoMid(s.x,s.y-2);
+ const z0=Math.max(.6,Math.min(Wide.tab?1.5:1.1,(FREE.r-FREE.l)/(2*KX*TS*8)));const s=B.units.find(u=>u.side==='p')||B.units[0];const [cx,cy]=isoMid(s.x,s.y-2);
  B.cam={x:cx,y:cy,z:z0,free:false,last:null}}
-function resize(){if(!cv)return;VW=Math.min($('#boardwrap').clientWidth||360,900);{const u=VW/224,h=$('#bhud');if(h)h.style.setProperty('--u',u+'px');VH=Math.round(Math.max(200,Math.min(700,window.innerHeight-Math.ceil(220*u))))}DPR=Math.min(2,window.devicePixelRatio||1);cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px'}
-function zoomBy(k,sx=VW/2,sy=VH/2){const c=B.cam,z=Math.max(.3,Math.min(1.8,c.z*k));const ix=(sx-VW/2)/c.z+c.x,iy=(sy-VH/2)/c.z+c.y;c.z=z;c.x=ix-(sx-VW/2)/z;c.y=iy-(sy-VH/2)/z;clampCam()}
+function resize(){if(!cv)return;const h=$('#bhud'),iw=window.innerWidth,ih=window.innerHeight;
+ if(Wide.roomy){   // the board is the whole screen; the controls (224u wide, 62u + 158u tall) lie on it, at the side or above and below
+  VW=h.clientWidth||iw;VH=h.clientHeight||ih;
+  const u=Wide.on?Math.min(VH/222,VW*.45/224,2.3):Math.min(VW/224,VH*.46/220);h.style.setProperty('--u',u+'px');
+  FREE=Wide.on?{l:0,t:0,r:VW-224*u,b:VH}:{l:0,t:62*u,r:VW,b:VH-158*u}}
+ else{VW=Math.min(h.clientWidth||360,900);const u=VW/224;h.style.setProperty('--u',u+'px');VH=Math.round(Math.max(200,Math.min(700,ih-Math.ceil(220*u))));FREE={l:0,t:0,r:VW,b:VH}}
+ VCX=(FREE.l+FREE.r)/2;VCY=(FREE.t+FREE.b)/2;
+ DPR=Math.min(2,window.devicePixelRatio||1);cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px'}
+function zoomBy(k,sx=VCX,sy=VCY){const c=B.cam,z=Math.max(.3,Math.min(1.8,c.z*k));const ix=(sx-VCX)/c.z+c.x,iy=(sy-VCY)/c.z+c.y;c.z=z;c.x=ix-(sx-VCX)/z;c.y=iy-(sy-VCY)/z;clampCam()}
 function clampCam(){const c=B.cam,w=KX*COLS*TS,h=KY*(COLS+ROWS)*TS;c.x=Math.max(-w,Math.min(w,c.x));c.y=Math.max(-140,Math.min(h,c.y))}
 /* the flat ground is painted square-on into a hidden canvas a few times a second, then laid down warped */
 let GROUND=null,groundKey=-1;
@@ -3748,7 +3791,7 @@ function draw(now){
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=false;
  const sky=ctx.createLinearGradient(0,0,0,VH);sky.addColorStop(0,'#1c1430');sky.addColorStop(1,'#2e2148');ctx.fillStyle=sky;ctx.fillRect(0,0,VW,VH);
  let sx=0,sy=0;if(B.shake>0){sx=(Math.random()-.5)*B.shake;sy=(Math.random()-.5)*B.shake;B.shake*=.85;if(B.shake<.4)B.shake=0}
- const z=c.z;ctx.setTransform(DPR*z,0,0,DPR*z,DPR*(VW/2-c.x*z+sx),DPR*(VH/2-c.y*z+sy));
+ const z=c.z;ctx.setTransform(DPR*z,0,0,DPR*z,DPR*(VCX-c.x*z+sx),DPR*(VCY-c.y*z+sy));
  if(KIT){paintIsoGround(now);ctx.drawImage(GISO,-GOX,-GOY)}
  else{
  /* no kit: a plain slab with the old square tiles warped onto it */
@@ -4607,8 +4650,8 @@ function fuseTag(px,py,n){ctx.font=`${Math.round(TS*.3)}px 'Press Start 2P',mono
 function goalNudge(x,y){ctx.fillStyle=GOALS[B.goal].col;ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-6,y-8);ctx.lineTo(x+6,y-8);ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.stroke()}
 /* the map is bigger than the screen: a badge at the side of the view points at each bag, or the bomb, that is out of sight */
 function goalPointers(now){const G=B.G,c=B.cam;if(!G)return;const at=(G.bags||[]).map(b=>['bag',b.x,b.y]);if(G.bomb){const q=bombAt();at.push(['bomb',q.x,q.y])}
- ctx.setTransform(DPR,0,0,DPR,0,0);const L=24,T=78,Rt=VW-66,Bt=VH-76;
- for(const [k,gx,gy] of at){const [ix,iy]=isoMid(gx,gy),x=(ix-c.x)*c.z+VW/2,y=(iy-c.y)*c.z+VH/2;if(x>6&&x<VW-6&&y>16&&y<VH-50)continue;
+ ctx.setTransform(DPR,0,0,DPR,0,0);const L=FREE.l+24,T=FREE.t+78,Rt=FREE.r-66,Bt=FREE.b-76;
+ for(const [k,gx,gy] of at){const [ix,iy]=isoMid(gx,gy),x=(ix-c.x)*c.z+VCX,y=(iy-c.y)*c.z+VCY;if(x>FREE.l+6&&x<FREE.r-6&&y>FREE.t+16&&y<FREE.b-50)continue;
   const px=Math.max(L,Math.min(Rt,x)),py=Math.max(T,Math.min(Bt,y)),a=Math.atan2(y-py,x-px);
   ctx.fillStyle='#120e21';ctx.strokeStyle=GOALS[B.goal].col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,16,0,7);ctx.fill();ctx.stroke();
   ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle=GOALS[B.goal].col;ctx.beginPath();ctx.moveTo(24,0);ctx.lineTo(17,-6);ctx.lineTo(17,6);ctx.fill();ctx.restore();goalThing(k,px,py+14,now)}}
@@ -4700,7 +4743,7 @@ function levelUps(done){
  let gone=false,raf=0,sel=-1,mode='pick',incoming=null,locked=false;
  const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  scr(`<div id="academy"><canvas id="acadcv" width="680" height="1300" role="img" aria-label="Combat Academy"></canvas><div class="sr" id="lvup"><h2></h2><div id="lvopts"></div><button id="lvskip" type="button"></button></div></div>`);
- const cv=$('#acadcv'),g=cv.getContext('2d'),A=ACAD_ART,C={paper:'#fff3d8',muted:'#736985',lilac:'#c2bbe2',gold:'#ffb632',mint:'#46c7ac',ink:'#120e21',red:'#ff999c'};
+ const cv=$('#acadcv');Wide.spread(cv,{w:340,h:650,cut:()=>[[0,243],[243,650]]});const g=cv.getContext('2d'),A=ACAD_ART,C={paper:'#fff3d8',muted:'#736985',lilac:'#c2bbe2',gold:'#ffb632',mint:'#46c7ac',ink:'#120e21',red:'#ff999c'};
  for(const k of ACAD_FILES)if(!A[k]){const im=new Image();im.src='art/academy/'+k+'.png';A[k]=im}
  const pic=(k,x,y)=>{const im=A[k];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y))};
  const text=(t,x,y,c,size,al)=>{g.font=size+"px 'Press Start 2P'";g.fillStyle=c;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(t,Math.round(x),Math.round(y+size))};
@@ -4741,7 +4784,8 @@ window.showBattleSpoils=function(data,next){
  const safe=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
  const dlg=document.createElement('dialog')
  dlg.setAttribute('aria-label','Battle victory and loot')
- dlg.style.cssText='background:#120e21;border:0;padding:0;margin:auto;width:min(100vw,480px);height:100dvh;max-width:100%;max-height:100%;overflow:hidden;color:#fff3d8'
+ dlg.style.cssText='background:#120e21;border:0;padding:0;margin:auto;width:'+(Wide.on?'100vw':'min(100vw,max(480px,56dvh))')+';height:100dvh;max-width:100%;max-height:100%;overflow:hidden;color:#fff3d8'
+ const turn=()=>{if(!dlg.isConnected){removeEventListener('resize',turn);return}dlg.style.width=Wide.on?'100vw':'min(100vw,max(480px,56dvh))'};addEventListener('resize',turn)
  const host=document.createElement('div');dlg.append(host);const ui=host.attachShadow({mode:'open'})
  const path='art/victory/'
  const pending=squad.some(a=>a.pend>0)
@@ -4787,6 +4831,15 @@ window.showBattleSpoils=function(data,next){
  button:active{transform:translateY(2px)}
  @keyframes pop{from{opacity:0;transform:translateY(8px)}}@keyframes grow{from{transform:scaleX(0)}}
  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+ @media(min-aspect-ratio:23/20){   /* sideways: the picture on the left, the figures and the button on the right. main stays one column wide so that cqw keeps its meaning */
+ :host{width:min(50vw,max(440px,68dvh));margin:auto;overflow:visible!important}
+ main{position:relative;transform:translateX(-50%);z-index:0}
+ main:before{content:'';position:absolute;inset:0 -100% 0 0;background:inherit;z-index:-1}
+ .scroll{overflow:visible!important;display:flex;flex-direction:column;justify-content:center;min-height:0}
+ .body{position:absolute;left:100%;width:100%;top:0;bottom:calc(12cqw + max(13cqw,46px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;outline:0}
+ footer{position:absolute;left:100%;width:100%;bottom:0;background:none!important;border:0!important}
+ h1{background:none!important}
+ }
  </style><main><div class="scroll"><h1>VICTORY</h1>
  <div class="stage"><img class="art" alt="" src="${path}chest.png"><canvas class="fx" width="320" height="160"></canvas></div>
  <div class="pay"><div><b style="${net<0?'color:#ff999c':''}">${money(net)}</b><small>Net cash</small></div><div><b>+${lg}</b><small>Genetic material</small></div><div><b>+${xp}</b><small>Win XP</small></div></div>
@@ -4878,7 +4931,7 @@ function bindBoard(){const el=$('#board');
  el.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=boardXY(e);zoomBy(e.deltaY<0?1.12:.89,x,y);B.cam.free=true},{passive:false});
  PTR.clear();
  $('#zin').onclick=()=>zoomBy(1.25);$('#zout').onclick=()=>zoomBy(.8);$('#zmid').onclick=()=>{B.cam.free=false}}
-function boardToGrid(sx,sy){const c=B.cam,ix=(sx-VW/2)/c.z+c.x,iy=(sy-VH/2)/c.z+c.y;return[ix,iy,Math.floor((ix/KX+iy/KY)/(2*TS)),Math.floor((iy/KY-ix/KX)/(2*TS))]}
+function boardToGrid(sx,sy){const c=B.cam,ix=(sx-VCX)/c.z+c.x,iy=(sy-VCY)/c.z+c.y;return[ix,iy,Math.floor((ix/KX+iy/KY)/(2*TS)),Math.floor((iy/KY-ix/KX)/(2*TS))]}
 function onPointer(sx,sy){const [ix,iy,gx,gy]=boardToGrid(sx,sy);
  /* an animal's picture stands taller than its square, so a tap on the picture counts as that animal */
  let hit=null;for(const u of B.units){if(u.dead)continue;const [cx,by]=unitFoot(u),h=TS*(TR(u).boss?1.9:1.15);if(Math.abs(ix-cx)<TS*.42&&iy<by+6&&iy>by-h&&(!hit||u.x+u.y>hit.x+hit.y))hit=u}

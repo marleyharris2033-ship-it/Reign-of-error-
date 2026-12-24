@@ -14,9 +14,10 @@ window.eliteCabinet=function({items,reveal=-1,done,fit}){
  const still=matchMedia('(prefers-reduced-motion: reduce)').matches,after=reveal>=0
  const dlg=document.createElement('dialog');dlg.id='cabinet';dlg.setAttribute('aria-label','Elite Collection')
  dlg.style.cssText='background:#0e0a18;border:0;padding:0;margin:auto;width:100vw;height:100dvh;max-width:100%;max-height:100%;overflow:hidden'
- dlg.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%"><canvas role="img" style="display:block;touch-action:manipulation;cursor:pointer;width:min(100vw,calc(100dvh*${W}/${H}),520px);aspect-ratio:${W}/${H}"></canvas></div><div class="sr"><button type="button" class="cab-main"></button><button type="button" class="cab-back">Back</button></div>`
+ dlg.innerHTML=`<div style="display:flex;align-items:center;justify-content:center;width:100%;height:100%"><canvas role="img" style="display:block;touch-action:manipulation;cursor:pointer;width:min(100vw,calc(100dvh*${W}/${H}),${Wide.tab?'100vw':'520px'});aspect-ratio:${W}/${H}"></canvas></div><div class="sr"><button type="button" class="cab-main"></button><button type="button" class="cab-back">Back</button></div>`
  document.body.append(dlg);dlg.showModal()
  const cv=dlg.querySelector('canvas'),g=cv.getContext('2d')
+ Wide.spread(cv,{w:W,h:H,cut:()=>start===null?[[0,213],[213,H]]:null})   // sideways; the lid opening is one picture and stays whole
  let slot=Math.max(0,reveal),start=after?performance.now():null,hits=[],raf=0,over=false,dirty=true,k=1
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;const a=Math.round(x*k),b=Math.round(y*k);g.fillRect(a,b,Math.round((x+w)*k)-a,Math.round((y+h)*k)-b)}
  const box=(x,y,w,h,c,b=steel)=>{rect(x,y,w,h,plum);rect(x+1,y+1,w-2,h-2,b);rect(x+3,y+3,w-6,h-6,c);rect(x+3,y+h-5,w-6,2,'#120b2044')}

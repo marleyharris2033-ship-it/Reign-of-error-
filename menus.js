@@ -10,17 +10,19 @@ const [night,plum,ink,shade,deep,metal,slate,grey,mauve,indigo,blue,lilac,pale,i
 const W=224,H=354,LABH=473,TRAP_H=360,RECH=384,MEDH=425,DISPH=439,round=Math.round,floor=Math.floor,sin=Math.sin
 let g=null,K=1
 /* The gene lab cabinet is 473 tall; when the phone is a little shorter its decorative foot (30 px) is cropped rather than shrinking the lot. */
-const availH=()=>{const avW=Math.min(document.documentElement.clientWidth||innerWidth,560),top=cvs?cvs.getBoundingClientRect().top+scrollY:0;return floor(Math.max(300,innerHeight-top)*W/avW)}
+const wideCap=()=>Math.min(document.documentElement.clientWidth||innerWidth,Wide.cap(560))
+const availH=()=>{if(Wide.on)return LABH-30;const avW=wideCap(),top=cvs?cvs.getBoundingClientRect().top+scrollY:0;return floor(Math.max(300,innerHeight-top)*W/avW)}
 const BASEH=()=>room===5?DISPH:room===4?MEDH:room===3?Math.max(LABH-30,Math.min(LABH,availH())):room===2?RECH:room===1?TRAP_H:H
 /* Tall phones: the rooms grow downwards to fill the screen (Marley: too much black space at the bottom).
    E is the extra height in menu pixels for the room on show; each room spends it on something useful. */
 let E=0
 const XMIN=[49,44,80,92,0,0],XMAX=[98,110,100,104,0,0]
-function spare(){const avW=Math.min(document.documentElement.clientWidth||innerWidth,560),top=cvs?cvs.getBoundingClientRect().top+scrollY:0
+function spare(){const avW=wideCap(),top=cvs?cvs.getBoundingClientRect().top+scrollY:0
  return floor(Math.max(300,innerHeight-top)*W/avW)-BASEH()}
 function extra(){const r=room;if(r===4)return 30;if(r>4)return 0
  if(r===0)return 0
  if(r===3)return 0
+ if(Wide.on)return XMAX[r]   // sideways there is always room for the extra panel: it goes on the right
  const s=spare();if(s<XMIN[r])return 0
  return r===0?Math.min(XMAX[0],floor(s/49)*49):Math.min(s,XMAX[r])}
 const HR=()=>room===0?424:BASEH()+E
@@ -846,12 +848,18 @@ function draw(){
  helm();UI[room]()
 }
 let timer=0,cvs=null
-function stopMenu(){clearInterval(timer);timer=0;window.removeEventListener('resize',size);cvs=null}
+function stopMenu(){clearInterval(timer);timer=0;window.removeEventListener('resize',turned);cvs=null}
 /* Fill the phone: as wide and tall as the screen allows. The room screens have
    only the BACK button (Marley's call); the console with the other rooms lives in the garden. */
+/* where each room is cut in two for a sideways screen (menu pixels from the top) */
+const SEAM=[173,248,236,212,172,212]
+function grid(){const px=Wide.on?W*Math.min(innerWidth/454,innerHeight/250):wideCap()
+ K=room===0?4:Math.max(2,Math.min(6,2*Math.ceil(px*(devicePixelRatio||1)/W/2)));E=extra()
+ if(cvs.width!==W*K||cvs.height!==HR()*K){cvs.width=W*K;cvs.height=HR()*K;return true}}
 function size(){if(!cvs)return;const d=devicePixelRatio||1,top=cvs.getBoundingClientRect().top+scrollY,
- avW=Math.min(document.documentElement.clientWidth||innerWidth,560),avH=Math.max(300,innerHeight-top),s=Math.min(avW/W,avH/HR())
+ avW=wideCap(),avH=Math.max(300,innerHeight-top),s=Math.min(avW/W,avH/HR())
  cvs.style.width=floor(W*s*d)/d+'px';cvs.style.height=floor(HR()*s*d)/d+'px'}
+function turned(){if(cvs&&grid())draw();size()}
 
 return function menuScreen(r=0,o){
  ensureDen();ensureOffers();G.GARDEN=null
@@ -862,8 +870,7 @@ return function menuScreen(r=0,o){
  if(room!==5)$('#where').textContent='Under the house'
  cvs=$('#menu');g=cvs.getContext('2d')
  // whole, even number of device pixels per menu pixel: sharp art, and text sizes like 1.5 land on whole pixels
- K=Math.max(2,Math.min(6,2*Math.ceil(Math.min(document.documentElement.clientWidth||innerWidth,560)*(devicePixelRatio||1)/W/2)))
- if(room===0)K=4; E=extra();cvs.width=W*K;cvs.height=HR()*K;size();addEventListener('resize',size);trapEnter()
+ grid();size();addEventListener('resize',turned);Wide.spread(cvs,{w:W,h:()=>HR(),cut:()=>[[0,SEAM[room]],[SEAM[room],HR()]]});trapEnter()
  if(r===1&&o&&o.born){   // a kennel birth reuses the stray reveal with other writing (Marley 2026-12-21)
   S.born=o;S.joined=o.born;S.gate=1;T.goal=[0,0,0];T.shut=[17,36,17];T.wait=[0,780,0];T.reveal=T.last=performance.now();if(still){T.shut=[17,17,17];T.wait=[0,0,0]}}
  still=matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -879,16 +886,18 @@ return function menuScreen(r=0,o){
 /* Equipment screen (Marley's Equipment kit, 2026-12-20): opens from the dossier's GEAR tab; kit text switched to Press Start 2P, icons are art/victory/<id>.png */
 function equipmentLocker(G,a,returnToSheet){
  const dlg=document.createElement('dialog'),shell=document.createElement('div')
- dlg.style.cssText='margin:auto;padding:0;width:min(100vw,480px,58dvh);min-width:min(100vw,320px);max-width:100vw;height:100dvh;max-height:100dvh;border:0;background:#160f24;color:#fff3d8;overflow:hidden'
- dlg.setAttribute('aria-label','Equipment');dlg.append(shell)
+ dlg.style.cssText='margin:auto;padding:0;min-width:min(100vw,320px);max-width:100vw;height:100dvh;max-height:100dvh;border:0;background:#160f24;color:#fff3d8;overflow:hidden'
+ dlg.id='locker';dlg.setAttribute('aria-label','Equipment');dlg.append(shell)
+ const fitDlg=()=>{if(closed){removeEventListener('resize',fitDlg);return}dlg.style.width=Wide.on?'min(100vw,max(840px,136dvh))':Wide.tab?'min(100vw,56dvh)':'min(100vw,480px,58dvh)'};addEventListener('resize',fitDlg)
  const root=shell.attachShadow({mode:'open'}),q=s=>root.querySelector(s)
  const lookup=new Map(G.GEAR.map(it=>[it.id,it])),item=id=>lookup.get(id)||{n:String(id),d:'Unknown equipment.'}
  const path=k=>k==='bay'?'art/locker/bay.png':'art/victory/'+k+'.png',escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
  const img=id=>'<img alt="" src="'+path(id)+'">'
  const capacity=Math.min(3,Math.max(1,G.gearSlots(a))),still=matchMedia('(prefers-reduced-motion:reduce)').matches
  const worn=()=>a.gear||[],box=()=>G.BANK.gearBox||[],ids=()=>Array.from(new Set(box())).filter(k=>lookup.has(k))
- const per=innerHeight/Math.min(innerWidth,480)<1.96?10:15
+ const per=Wide.on?(innerHeight<500?10:15):innerHeight/(Wide.tab?innerHeight*.56:Math.min(innerWidth,480))<1.96?10:15
  let page=0,selected=ids()[0],slot=selected?-1:0,swap=false,closed=false,frame=0
+ fitDlg()
  root.innerHTML=`<style>
  *{box-sizing:border-box}
  :host{display:block;container-type:inline-size;background:#170f25;color:#fff3d8;font:normal 2.3cqw/1.5 'Press Start 2P',monospace;text-align:left;letter-spacing:normal}
@@ -949,11 +958,15 @@ function equipmentLocker(G,a,returnToSheet){
  footer button:disabled{background:#594369;color:#e1d1eb;box-shadow:inset 0 3px #80658b,inset 0 -4px #382643;font-size:2.8cqw}
  .cancel{max-width:28cqw;font-size:2.65cqw;color:#fff3d8;background:#52385e;box-shadow:inset 0 3px #81658e}
  @media(max-height:680px){.grid{gap:.6cqw}.cell img{width:13cqw;height:13cqw}}
- </style><main><header><button class="exit">&lt; BACK</button><b>EQUIPMENT</b><div class="stripe"></div></header>
+ .half{display:contents}.half:last-child>*{order:3}.stats{order:2}.half:last-child>nav,.half:last-child>.grid{order:1}
+ @media(min-aspect-ratio:23/20){   /* sideways: the animal and its slots on the left, the gear box on the right. The host stays one column wide so that cqw keeps its meaning */
+ :host{width:50%}main{width:200%;flex-direction:row;overflow:hidden}.half{display:flex;flex-direction:column;width:50%;height:100dvh;overflow-y:auto;scrollbar-width:none}.half:first-child{justify-content:center}.stats{border-bottom:2px solid #654566}
+ }
+ </style><main><div class="half"><header><button class="exit">&lt; BACK</button><b>EQUIPMENT</b><div class="stripe"></div></header>
  <div class="info pixel"><b>${escape(a.name)}</b><i>${'*'.repeat(capacity)}</i><span>LV ${G.alv(a)} ${escape(G.CL[a.cls]?.n||'')}</span></div>
- <div class="gear"><div class="bay"><canvas width="128" height="128"></canvas></div><div class="rack"></div></div>
- <nav><b>GEAR BOX</b><button aria-label="Previous page">&lt;</button><span></span><button aria-label="Next page">&gt;</button></nav>
- <div class="grid"></div><div class="stats pixel"></div><div class="panel" aria-live="polite"></div><footer></footer></main>`
+ <div class="gear"><div class="bay"><canvas width="128" height="128"></canvas></div><div class="rack"></div></div><div class="stats pixel"></div></div>
+ <div class="half"><nav><b>GEAR BOX</b><button aria-label="Previous page">&lt;</button><span></span><button aria-label="Next page">&gt;</button></nav>
+ <div class="grid"></div><div class="panel" aria-live="polite"></div><footer></footer></div></main>`
  document.body.append(dlg);dlg.showModal()
  const cv=q('canvas'),g=cv.getContext('2d')
  function animate(){
