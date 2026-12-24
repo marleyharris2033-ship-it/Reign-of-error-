@@ -30,7 +30,7 @@ The title screen has **Start** and **Settings**. Start opens the save screen (th
 ## What is in
 
 - Squad of up to four, random names, sexes and quirks, a class chosen per animal (Brawler, Slinger, Stalker or Quack).
-- Grid fights with a shared Speed turn queue, terrain that burns and breaks, eating downed enemies, instincts.
+- Grid fights with a shared Speed turn queue, terrain that burns and breaks, eating downed enemies.
 - Special fights with another way to win, about one ordinary fight in three and marked on the route map: Bin Raid, Last Orders, Mark Your Territory, Hot Potato and Three-Way Scrap. They pay 25% more £ than an ordinary fight (`GOAL_PAY`, `GOALS` and "special fights" in `index.html`).
 - Body parts decide stats, moves and perks. Eight Suburbs species: dog, cat, rat, pigeon, raccoon, goose, newt, fox.
 - Daily recruits: three random animals from species already met, pick one, hybrids very rare.
