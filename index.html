@@ -733,7 +733,7 @@ const MUT=[
  {id:'bf_badly_stuffed',rg:2,n:'Badly Stuffed',d:'Full of sawdust. Immune to bleeding and poison, but cannot be healed during a fight.',flag:'stuffed'},
  {id:'bf_bramble_pubes',rg:2,n:'Bramble Pubes',d:'Leaves brambles on the tile where it started its turn. They do not hurt it, but they do hurt your others.',flag:'brpubes'},
  {id:'bf_unfinished_business',rg:2,n:'Unfinished Business',d:'When it is downed, it gets one last turn at double Attack before it drops.',flag:'unfinished'},
- {id:'bf_werewolf_bite',rg:2,n:'Werewolf Bite',d:'Every third round it gets +3 Attack and +1 Move, but can only use its basic attack.',flag:'wolf'},
+ {id:'bf_werewolf_bite',rg:2,n:'Werewolf Bite',d:'In rounds 3, 6, 9 and so on it gets +3 Attack and +1 Move, but can only use its basic attack or eat. Every other round is normal.',flag:'wolf'},
  {id:'bf_hibernation',rg:2,n:'Hibernation',d:'The first time it drops below half health it sleeps through its next turn and heals 6. Hits do 2 extra while it sleeps.',flag:'hiber'},
  {id:'bf_stupid_antlers',rg:2,n:'Stupid Antlers',d:'+3 damage after moving three tiles or more. 1 time in 5 the antlers get stuck and it cannot move next turn.',flag:'antlers'},
  {id:'bf_bad_trip',rg:2,n:'Bad Trip',d:'1 hit in 4 makes the target attack whoever is nearest on its next turn. 1 hit in 10 does it to itself.',flag:'badtrip'},
@@ -1115,6 +1115,7 @@ function baseStats(a){const s=traits(a.g);const o={hp:s.hp,atk:s.atk,def:s.def,s
  if(hasTech('cond1'))o.hp+=1;if(a.hard)o.hp+=a.hard;if(hasTech('hide'))o.def+=1;if(hasTech('paws'))o.spd+=1;if(hasTech('brute'))o.atk+=1;
  (a.quirks||[]).forEach(q=>add(QK[q].tw));(a.muts||[]).forEach(m=>{const M=MUT.find(x=>x.id===m);if(M&&M.tw)add(M.tw)});
  (a.gear||[]).forEach(id=>{const G=GEAR.find(x=>x.id===id);if(G&&G.tw)add(G.tw)});
+ if(a.flags&&a.flags.ticks)o.spd-=a.tickN||0;
  o.hp=Math.max(3,o.hp);o.mov=Math.max(1,o.mov);for(const k of['atk','def','spd','luck'])o[k]=Math.max(0,o[k]);return o}
 
 /* ---------------- onyx speech ---------------- */
@@ -2068,7 +2069,7 @@ const SUPPLY=[{id:'kebab',n:'Kebab of Uncertain Origin',price:10,use:'heal',hp:6
 /* Random events, approved by Marley 2026-12-19. Each has two choices; do() returns the line shown afterwards. */
 const anyOf=()=>pick(RUN.squad);
 const hurtOut=(a,n)=>{a.hpNow=Math.max(1,a.hpNow-n)};
-function giveMutation(a,m){const before=baseStats(a).hp;a.muts.push(m.id);sawMutation(m.id);if(m.flag)a.flags[m.flag]=true;const after=baseStats(a).hp;a.hpNow=Math.max(1,Math.min(after,a.hpNow+(after-before)))}
+function giveMutation(a,m){const before=baseStats(a).hp;a.muts.push(m.id);sawMutation(m.id);if(m.flag)a.flags[m.flag]=true;if(m.cash&&RUN)RUN.pounds+=m.cash;const after=baseStats(a).hp;a.hpNow=Math.max(1,Math.min(after,a.hpNow+(after-before)))}
 const EVENTS=[
  {id:'picnic',n:'The Unattended Picnic',t:'A tartan blanket. Sausage rolls. A quiche of real ambition. No humans in sight.',say:'Unguarded food is merely food that has not met me yet.',
   opts:[{n:'Scoff it',d:'The whole squad heals 5 HP, but one animal starts the next fight poisoned.',do(){RUN.squad.forEach(a=>a.hpNow=Math.min(baseStats(a).hp,a.hpNow+5));const a=anyOf();a.queasy=true;return `Everyone heals 5 HP. ${a.name} ate the egg mayonnaise and starts the next fight poisoned.`}},
@@ -3458,14 +3459,15 @@ function startBattle(nd){
  const pre=[];units.filter(u=>u.side==='p').forEach(u=>{const f=u.flags;
   if(f.tapeworm&&u.hp>1){u.hp--;}
   if(f.catnip){const ks=shuffle(['atk','def','spd','luck']),NM={atk:'Attack',def:'Defence',spd:'Speed',luck:'Luck'};u.s[ks[0]]+=3;u.s[ks[1]]=Math.max(0,u.s[ks[1]]-2);pre.push(`${u.name} is off its face on catnip: +3 ${NM[ks[0]]}, -2 ${NM[ks[1]]}.`)}
-  if(f.scream){u.skip=1;units.filter(e=>e.side!=='p').sort((a,b)=>man(a,u)-man(b,u)).slice(0,2).forEach(e=>e.skip=1);pre.push(`${u.name} will not stop screaming.`)}});
+  if(f.scream){u.skip=1;pre.push(`${u.name} will not stop screaming.`)}});
  if(RUN.grudgeFoe&&!F.boss){RUN.grudgeFoe=false;const sp=pick(regionOf().first()),q=units.find(u=>u.side!=='p'),[x,y]=snap(q?q.x:9,q?q.y:5);units.push(mkUnit(sp,'e',x,y));RUN.seen.add(sp)}   // Peace Talks: he remembers the sausages
  if(RUN.boom){RUN.boom=false;for(const u of units)if(u.side!=='p')u.hp=Math.max(1,u.hp-3)}   // Gnome Alone's dynamite
  B={F,i,nd,goal:nd.goal||null,G:null,map,units,scenery:sceneryFor(i,variant),title:ATLAS?WORLDS[i][variant].title:F.name,corpses:[],fx:[],queue:[],qi:0,round:0,turn:null,over:false,shake:0,inspect:null,log:pre.join(' ')};
  if(nd.goal)goalSetup(nd);
+ for(const u of B.units.filter(u=>u.flags.scream))B.units.filter(e=>e.side!=='p').sort((a,b)=>man(a,u)-man(b,u)).slice(0,2).forEach(e=>e.skip=1);   // Screaming
  for(const u of B.units.slice())if(u.cls==='necro')vermin(u,'Mouse');   // Never Alone: every Necromancer starts with a dead mouse beside it
  units.filter(u=>u.side==='p'&&u.a).forEach(u=>{const f=u.flags,a=u.a;
-  if(f.ticks){u.s.spd=Math.max(1,u.s.spd-(a.tickN||0));a.tickN=(a.tickN||0)+1}
+  if(f.ticks)a.tickN=(a.tickN||0)+1;
   if(f.twin&&!a.twin)a.twin=newName();u.twin=a.twin;
   if(f.botfly){a.flyN=(a.flyN||0)+1;if(a.flyN>=3){if(a.flyN===3){u.hp=Math.max(1,u.hp-2);B.log+=` A botfly bursts out of ${u.name}. It seems loyal.`}const q=nearestFree(u.x,u.y);const w=mkUnit('pigeon','p',q.x,q.y);w.name=u.name+"'s botfly";w.auto=true;w.worm=true;w.pet='fly';w.look=lookOf(w);w.t=Object.assign({},w.t,{n:'Botfly'});w.s={hp:3,atk:2,def:0,spd:8,mov:4,luck:0};w.hp=3;w.instinct=null;B.units.push(w)}}});
  /* Battle HUD (Marley's Battle-HUD kit, 2026-12-19): art/hud/*.png is the kit at 224 game pixels wide on the palette.
@@ -3685,7 +3687,7 @@ function faceTo(a,t){const d=(t.x-a.x)-(t.y-a.y);if(d)a.face=d>0?1:-1}
 async function lunge(a,t){faceTo(a,t);setClip(a,2);a.lx=(t.x-a.x)*TS*.35;a.ly=(t.y-a.y)*TS*.35;await wait(110)}
 const SONIC_DMG=2;   // 'damaging' is Marley's word, the 2 is provisional
 async function strike(a,t,o={}){
- if(a.a)a.a.did=1;
+ if(a.a)a.a.did=1;a.struck=true;
  if(a.pet==='fly'&&o.flat==null)o={...o,flat:2,sure:true,venomTxt:true};
  if(a.st.slip){a.st.slip=0;ftext(a.x,a.y-.3,'slipped','#b08a5a',TS*.26);await wait(200);return false}
  if(a.flags.heads&&!o._h&&o.flat==null){const h={...o,_h:1,mult:(o.mult||1)*.5};const r1=await strike(a,t,h);let r2=false;if(!t.dead&&!a.dead){await wait(160);r2=await strike(a,t,h)}return r1||r2}
@@ -3725,7 +3727,7 @@ async function strike(a,t,o={}){
  if(a.flags.badtrip&&o.flat==null){const r=Math.random();if(r<.1){a.tripping=1;ftext(a.x,a.y-.5,'BAD TRIP','#bc81db',TS*.28)}else if(r<.35&&!t.dead){t.tripping=1;ftext(t.x,t.y-.5,'BAD TRIP','#bc81db',TS*.28)}}
  if(a.flags.ticks&&!a.dead)await heal(a,1);
  if(a.flags.dentures&&!a.dead&&!a.skip&&Math.random()<.2){a.skip=1;a.skipWhy='fetching teeth';ftext(a.x,a.y-.4,'teeth!','#fff',TS*.3);B.log=`${a.name}'s dentures fly out. It will spend next turn fetching them.`}
- if(a.flags.chem)await ignite(t.x,t.y,2);
+ if(a.flags.chem)await torch(t.x,t.y,2);
  if(a.side==='p'&&a.flags.sticky&&!a.dead){RUN.pounds+=1;header();ftext(a.x,a.y-.3,'+£1','#ffd23a',TS*.26)}
  if(!t.dead&&!a.dead&&a.flags.fleas&&o.flat==null){await wait(180);ftext(t.x,t.y-.3,'fleas','#e8a04a',TS*.26);await hurt(t,1,a)}
  if(perk(t,'toxic')&&!a.dead&&man(a,t)===1&&!a.st.poison){a.st.poison=2;ftext(a.x,a.y-.3,'toxic','#5ac04a',TS*.26)}
@@ -3761,7 +3763,7 @@ async function hurt(t,dmg,src,tag){
  if(src&&src.side!==t.side&&t.flags.shin&&dmg>1)dmg-=1;
  if(t.flags.pants&&!t.pantsUsed&&dmg>=t.hp){t.pantsUsed=true;dmg=t.hp-1;t.flash=4;ftext(t.x,t.y-.5,'LUCKY PANTS','#ffd23a',TS*.34);B.log=`${t.name} should be dead. The lucky pants disagree.`}
  if(qk(t,'Born Survivor')&&t.a&&dmg>=t.hp&&RUN&&!(RUN.surv||{})[t.a.id]){(RUN.surv=RUN.surv||{})[t.a.id]=1;dmg=t.hp-1;t.flash=4;ftext(t.x,t.y-.5,'BORN SURVIVOR','#ffd23a',TS*.3);B.log=`${t.name} should be dead. It was born for this.`}
- if(t.flags.unfinished&&!t.unfUsed&&dmg>=t.hp){t.unfUsed=true;t.lastTurn=1;dmg=t.hp-1;t.flash=4;ftext(t.x,t.y-.5,'UNFINISHED BUSINESS','#9bd34e',TS*.28);B.log=`${t.name} is down, but it is not done. One last turn at double Attack.`}
+ if(t.flags.unfinished&&!t.unfUsed&&dmg>=t.hp){t.unfUsed=true;t.lastTurn=t.ticking?2:1;dmg=t.hp-1;t.flash=4;ftext(t.x,t.y-.5,'UNFINISHED BUSINESS','#9bd34e',TS*.28);B.log=`${t.name} is down, but it is not done. One last turn at double Attack.`}
  let stand=false;if(t.side==='p'&&t.a&&dmg>=t.hp&&!t.stood&&hasTech('last')&&Math.random()<.25){t.stood=stand=true;dmg=t.hp-1}
  t.hp-=dmg;if(stand){ftext(t.x,t.y-.5,'LAST STAND','#ffd23a',TS*.34);B.log=`${t.name} should be dead. It has not noticed.`}
  if(dmg<=0)return;
@@ -3778,7 +3780,7 @@ async function hurt(t,dmg,src,tag){
  if(t.flags.bladder&&t.hp>0){const w=tile(t.x,t.y);if(w&&!w.wee){w.wee=t.side;ftext(t.x,t.y-.3,'wee','#e0c23a',TS*.26)}}
  if(t.flags.glands&&!t.sprayed&&t.hp>0&&t.hp<t.s.hp/2){t.sprayed=true;ftext(t.x,t.y-.4,'PSSSHT','#c8a03a',TS*.36);burst(t.x,t.y,['#c8a03a','#8a6a2a','#e0c86a'],16,3);B.log=`${t.name} empties its anal glands. Everyone nearby regrets everything.`;for(const o of B.units.filter(o=>!o.dead&&o!==t&&Math.abs(o.x-t.x)<=1&&Math.abs(o.y-t.y)<=1))addSt(o,'stink',2)}
  if(src&&t.flags.twin&&t.hp>0&&!src.dead&&src!==t&&man(src,t)===1&&Math.random()<.5){ftext(t.x,t.y-.4,'twin!','#f2b8c8',TS*.3);B.log=`${t.twin||'The twin'}, the twin on ${t.name}'s back, punches ${src.name}.`;await hurt(src,1,t)}
- if(src&&t.flags.chem&&t.hp>0)await ignite(t.x,t.y,2);
+ if(src&&t.flags.chem&&t.hp>0)await torch(t.x,t.y,2);
  if(src&&t.st.spiky&&!src.dead&&src!==t&&src.side!==t.side&&man(src,t)<=1){ftext(src.x,src.y-.4,'spiky','#cfd3dc',TS*.24);await hurt(src,2,null)}
  if(src&&t.brace&&!src.dead&&src!==t&&src.side!==t.side&&t.hp>0){ftext(src.x,src.y-.4,'braced','#c2bbe2',TS*.24);await hurt(src,1,null)}
  if(t.hp<=0)await kill(t,src);
@@ -3841,7 +3843,7 @@ async function kill(t,src){
  if(!TR(t).boss&&B.units.some(o=>!o.dead&&o.flags.fungal&&o.side!==t.side&&man(o,t)<=FUNGAL_REACH)){const q=tile(t.x,t.y);if(q){q.shroom=true;ftext(t.x,t.y-.5,'sprout','#f2b8c8',TS*.26)}}
  for(const o of B.units){if(!o.dead&&perk(o,'scav')&&o!==t&&man(o,t)<=3&&o.scav<3){o.scav++;ftext(o.x,o.y,'+1 ATK','#ff9a3a',TS*.26)}}
  if(t.flags.blessing&&t.a){B.sulk=(B.sulk||0)+1;sayRaw(CAT,'My favourite. MY FAVOURITE. You are all dead to me.');B.log='Onyx is sulking. The whole squad gets -1 Attack.'}
- if(t.side!=='p'&&src&&src.flags.stockholm&&!src.stock&&!TR(t).boss){src.stock=true;B.corpses.pop();const w=mkUnit(t.sp,'p',t.x,t.y);w.g=t.g;w.t=t.t;w.look=t.look;w.s=Object.assign({},t.s);w.hp=1;w.name=t.name+' (confused)';w.auto=true;w.worm=true;w.instinct=null;B.units.push(w);ftext(t.x,t.y-.4,'loves you now','#f2b8c8',TS*.3);B.log=`${t.name} gets back up and decides ${src.name} was right all along.`;await wait(300)}
+ if(t.side!=='p'&&src&&src.flags.stockholm&&!src.stock&&!TR(t).boss){src.stock=true;if(!t.raised&&!t.minion)B.corpses.pop();const w=mkUnit(t.sp,'p',t.x,t.y);w.g=t.g;w.t=t.t;w.look=t.look;w.s=Object.assign({},t.s);w.hp=1;w.name=t.name+' (confused)';w.auto=true;w.worm=true;w.instinct=null;B.units.push(w);ftext(t.x,t.y-.4,'loves you now','#f2b8c8',TS*.3);B.log=`${t.name} gets back up and decides ${src.name} was right all along.`;await wait(300)}
  if(t.flags.tapeworm&&t.a){const w=mkUnit('rat','p',t.x,t.y);w.name=t.name+"'s tapeworm";w.auto=true;w.worm=true;w.pet='worm';w.look=lookOf(w);w.t=Object.assign({},w.t,{n:'Tapeworm'});w.s={hp:4,atk:3,def:0,spd:7,mov:3,luck:2};w.hp=4;w.instinct=null;B.units.push(w);ftext(t.x,t.y-.4,'WORM!','#f2b8c8',TS*.4);B.log=`${t.name} is down. The tapeworm crawls out, furious.`;await wait(300)}
  if(t.flags.boom){ftext(t.x,t.y,'KABOOM','#ff8a3a',TS*.5);B.shake=12;burst(t.x,t.y,['#ff8a3a','#ffd23a','#b02a2a'],30,6);if(t.side==='p')say('boom',{n:t.name},true);for(const o of B.units.filter(o=>!o.dead&&Math.abs(o.x-t.x)<=1&&Math.abs(o.y-t.y)<=1))await hurt(o,4,null)}
  await wait(200)}
@@ -3922,7 +3924,7 @@ async function useScenery(a,x,y){const t=tile(x,y),kind=actOf(t),dx=Math.sign(x-
    if(SOLID.has(q.t)||q.t==='w')break;
    shiftProp(cx,cy,nx,ny);cx=nx;cy=ny;if(mow)burst(cx,cy,['#5aa84a','#8fd06a'],5,2);await wait(90)}
   if(mow)tile(cx,cy).spent=true;return}}
-async function hitObject(a,x,y){const t=tile(x,y);await lunge(a,{x,y});
+async function hitObject(a,x,y){a.struck=true;const t=tile(x,y);await lunge(a,{x,y});
  if(actOf(t)&&ACT[t.prop]!=='fountain'){await useScenery(a,x,y);return}
  if(t.t==='B'){await tipBBQ(x,y);return}
  if(t.t==='c'){t.t='g';ftext(x,y,'SMASH','#e0c080');burst(x,y,['#b8864b','#8a5a2b','#d9a868'],16,3);if(Math.random()<.6){const g=R(4,10);RUN.pounds+=g;header();ftext(x,y+.3,'+£'+g,'#ffd23a')}return}
@@ -3965,8 +3967,8 @@ function targetsFor(u,ab){
   case'headbutt':case'mug':return adjE.map(o=>({x:o.x,y:o.y,u:o}));
   case'honk':return en.some(o=>man(o,u)<=2)?[{x:u.x,y:u.y,self:true}]:[];
   case'spit':return en.filter(o=>man(o,u)<=3&&!tile(o.x,o.y).line).map(o=>({x:o.x,y:o.y,u:o}));
-  case'lunge':return en.filter(o=>man(o,u)<=3&&(man(o,u)===1||adj(o).some(p=>canEnd(p.x,p.y,u)))).map(o=>({x:o.x,y:o.y,u:o}));
-  case'pounce':return en.filter(o=>man(o,u)<=4&&(man(o,u)===1||adj(o).some(p=>canEnd(p.x,p.y,u)))).map(o=>({x:o.x,y:o.y,u:o}));
+  case'lunge':return en.filter(o=>man(o,u)<=3&&(man(o,u)===1||!u.st.rooted&&adj(o).some(p=>canEnd(p.x,p.y,u)))).map(o=>({x:o.x,y:o.y,u:o}));
+  case'pounce':return en.filter(o=>man(o,u)<=4&&(man(o,u)===1||!u.st.rooted&&adj(o).some(p=>canEnd(p.x,p.y,u)))).map(o=>({x:o.x,y:o.y,u:o}));
   case'regurg':return al.filter(o=>man(o,u)===1).map(o=>({x:o.x,y:o.y,u:o,ally:true}));
   case'shriek':return en.some(o=>man(o,u)<=2)?[{x:u.x,y:u.y,self:true}]:[];
   case'lob':return en.filter(o=>man(o,u)<=4&&!tile(o.x,o.y).line).map(o=>({x:o.x,y:o.y,u:o}));
@@ -3980,7 +3982,7 @@ function targetsFor(u,ab){
   case'brick':return en.filter(o=>man(o,u)>=2&&man(o,u)<=5&&!tile(o.x,o.y).line).map(o=>({x:o.x,y:o.y,u:o}));
   case'dogbag':case'nappy':case'headshot':case'juju':return en.filter(o=>man(o,u)<=4&&!tile(o.x,o.y).line).map(o=>({x:o.x,y:o.y,u:o}));
   case'trolley':return en.filter(o=>(o.x===u.x||o.y===u.y)&&man(o,u)<=4).map(o=>({x:o.x,y:o.y,u:o}));
-  case'charge':return en.filter(o=>{const dx=o.x-u.x,dy=o.y-u.y,d=Math.abs(dx)+Math.abs(dy);if((dx&&dy)||d<1||d>5)return false;for(let k=1;k<d;k++){const x=u.x+Math.sign(dx)*k,y=u.y+Math.sign(dy)*k;if(unitAt(x,y)||!canEnd(x,y,u))return false}return true}).map(o=>({x:o.x,y:o.y,u:o}));
+  case'charge':return en.filter(o=>{const dx=o.x-u.x,dy=o.y-u.y,d=Math.abs(dx)+Math.abs(dy);if((dx&&dy)||d<1||d>5||d>1&&u.st.rooted)return false;for(let k=1;k<d;k++){const x=u.x+Math.sign(dx)*k,y=u.y+Math.sign(dy)*k;if(unitAt(x,y)||!canEnd(x,y,u))return false}return true}).map(o=>({x:o.x,y:o.y,u:o}));
   case'lick':return al.filter(o=>man(o,u)<=3&&o.hp<o.s.hp).map(o=>({x:o.x,y:o.y,u:o,ally:true}));
   case'meatwall':return[{x:u.x,y:u.y,self:true}];
   case'getbehind':return al.filter(o=>man(o,u)<=4&&(man(o,u)===1||!u.st.rooted&&adj(o).some(p=>canEnd(p.x,p.y,u)))).map(o=>({x:o.x,y:o.y,u:o,ally:true}));
@@ -4104,7 +4106,7 @@ async function spxDo(u,ab,tg){const X=SPX[ab],n=u.name;setClip(u,3);
  else if(X.tg==='tile'){ftext(u.x,u.y-.4,X.txt,'#c8a03a',TS*.32);burst(u.x,u.y,['#8a6a3a','#6b3f2f','#c8a03a'],16,3);u.z=-TS*.3;await wait(160);u.x=tg.x;u.y=tg.y;u.z=0;burst(u.x,u.y,['#8a6a3a','#6b3f2f','#c8a03a'],16,3);await arrive(u)}
  else if(X.tg==='self'){ftext(u.x,u.y-.5,X.txt,'#ffd23a',TS*.32);
   if(X.area)for(const o of (X.all?B.units.filter(o=>!o.dead&&o!==u):foes(u)).filter(o=>man(o,u)<=X.area)){if(u.dead)break;await affect(o)}
-  if(X.allies)for(const o of friends(u).filter(o=>o!==u&&man(o,u)<=X.allies)){if(X.allyHeal)await heal(o,X.allyHeal);for(const k in X.allySt||{})o.st[k]=Math.max(o.st[k]||0,X.allySt[k]);ftext(o.x,o.y-.4,X.allySt?'+1 Attack':'','#7dff8a',TS*.24)}
+  if(X.allies)for(const o of friends(u).filter(o=>o!==u&&!o.flags.poo&&man(o,u)<=X.allies)){if(X.allyHeal)await heal(o,X.allyHeal);for(const k in X.allySt||{})o.st[k]=Math.max(o.st[k]||0,X.allySt[k]);ftext(o.x,o.y-.4,X.allySt?'+1 Attack':'','#7dff8a',TS*.24)}
   await wait(200)}
  else{const t=tg.u;name=t.name;faceTo(u,t);if(X.ranged&&!X.noproj||X.nodmg)await projectile(u,t,X.col||'#cfd3dc');ftext(t.x,t.y-.5,X.txt,'#ffd23a',TS*.32);
   if(X.dash&&man(u,t)>1){const dx=Math.sign(t.x-u.x),dy=Math.sign(t.y-u.y);setClip(u,1);while(man(u,t)>1){u.x+=dx;u.y+=dy;await wait(70)}await arrive(u);if(u.dead)return}
@@ -4117,7 +4119,7 @@ async function spxDo(u,ab,tg){const X=SPX[ab],n=u.name;setClip(u,3);
   if(X.pounds&&u.side==='p'){RUN.pounds+=X.pounds;header();ftext(u.x,u.y-.3,'+£'+X.pounds,'#ffd23a',TS*.26)}}
  B.log=X.log(n,name)}
 for(const k in SPX)SPX[k].id=k;
-function gearClean(){for(const o of B.units){if(o.flags.marigolds)o.st.poison=0;if(o.flags.mouthguard)o.st.bleed=0;if(o.flags.stuffed){o.st.poison=0;o.st.bleed=0}}}   // Marigolds and Mouthguard
+function gearClean(){for(const o of B.units){if(o.flags.marigolds||o.flags.cone)o.st.poison=0;if(o.flags.mouthguard)o.st.bleed=0;if(o.flags.stuffed){o.st.poison=0;o.st.bleed=0}}}   // Marigolds and Mouthguard
 async function doAbility(u,ab,tg){
  const pl=!!(u.plus&&u.plus.includes(ab)),was=B.plusU,wasA=B.actU,kb=!!u.flags.dkebab,snap=pl||kb?new Map(B.units.map(o=>[o,Object.assign({},o.st)])):null;
  if(pl){B.plusU=u;ftext(u.x,u.y-.7,'+','#ffd23a',TS*.34)}
@@ -4182,7 +4184,7 @@ async function doAbility0(u,ab,tg){
   case'lads':{u.ladsUsed=true;setClip(u,3);ftext(u.x,u.y-.4,'LADS!','#ffd23a',TS*.34);for(let i=0;i<(u.flags.whistle?2:1);i++){const q=nearestFree(u.x,u.y),w=mkUnit('rat',u.side,q.x,q.y);w.name='One of the lads';w.auto=true;w.worm=true;w.instinct=null;w.s=Object.assign({},w.s,{hp:3+(B.plusU?1:0)});w.hp=w.s.hp;B.units.push(w);ftext(q.x,q.y,'!','#ffd23a',TS*.4)}B.log=u.flags.whistle?`${n} blows the dog whistle. Two of the lads turn up.`:`${n} whistles. One of the lads turns up.`;await wait(300);break}
   case'pileon':{const t=tg.u,k=B.units.filter(o=>!o.dead&&o.side===u.side&&o!==u&&man(o,t)===1).length;if(k)ftext(u.x,u.y-.4,'pile on +'+k,'#ffd23a',TS*.26);await strike(u,t,{plus:k});B.log=`${n} piles on ${t.name}${k?' with '+k+' of its mates watching':''}.`;break}
   case'forgary':{const t=tg.u;ftext(u.x,u.y-.4,'FOR GARY','#ffd23a',TS*.32);await strike(u,t,{mult:2});B.log=`${n} hits ${t.name} for the fallen. Nobody here was called Gary.`;break}
-  case'rally':{setClip(u,3);ftext(u.x,u.y-.4,'RALLY','#ffd23a',TS*.34);for(const o of friends(u).filter(o=>o!==u&&man(o,u)<=2)){o.st.rally=1;ftext(o.x,o.y-.3,'+1','#7dff8a',TS*.28)}B.log=`${n} gives a speech. It is mostly swearing, but it works.`;await wait(300);break}
+  case'rally':{setClip(u,3);ftext(u.x,u.y-.4,'RALLY','#ffd23a',TS*.34);for(const o of friends(u).filter(o=>o!==u&&!o.flags.poo&&man(o,u)<=2)){o.st.rally=1;ftext(o.x,o.y-.3,'+1','#7dff8a',TS*.28)}B.log=`${n} gives a speech. It is mostly swearing, but it works.`;await wait(300);break}
   case'spiky':{setClip(u,3);u.st.spiky=3;ftext(u.x,u.y-.4,'SPIKY','#cfd3dc',TS*.32);B.log=`${n} goes all spiky. Anything that hits it takes 2.`;await wait(250);break}
   case'isthatall':{setClip(u,3);u.payback=(u.payback||0)+u.hitsTaken+(B.plusU?1:0);u.hitsTaken=0;ftext(u.x,u.y-.4,'IS THAT ALL? +'+u.payback,'#ffd23a',TS*.3);B.log=`${n} laughs it off. Its next hit does ${u.payback} more.`;await wait(250);break}
   case'takeone':{const t=tg.u,ux=u.x,uy=u.y;faceTo(u,t);ftext(u.x,u.y-.4,'MOVE','#c2bbe2',TS*.3);u.x=t.x;u.y=t.y;t.x=ux;t.y=uy;await wait(150);await arrive(u);if(!t.dead)await arrive(t);if(!u.dead&&!t.dead){t.shield=u;t.shieldOnce=true;ftext(t.x,t.y-.4,'covered','#c2bbe2',TS*.26)}B.log=`${n} swaps places with ${t.name} and will take its next hit.`;break}
@@ -4207,8 +4209,8 @@ async function doAbility0(u,ab,tg){
   case'lick':{const t=tg.u;faceTo(u,t);setClip(u,3);await projectile(u,t,'#f2b8c8');ftext(t.x,t.y-.4,'slurp','#f2b8c8',TS*.28);await heal(t,4);B.log=`${n} licks ${t.name} better from across the garden. Heals 4.`;break}
   case'juju':{const t=tg.u;faceTo(u,t);setClip(u,3);await projectile(u,t,'#bc81db');t.st.juju=2;ftext(t.x,t.y-.4,'CURSED','#bc81db',TS*.32);B.log=`${n} puts bad juju on ${t.name}. Every hit on it does 2 more.`;await wait(200);break}
   case'bones':{setClip(u,3);ftext(u.x,u.y-.4,'BONES','#efe8d6',TS*.34);burst(u.x,u.y,['#efe8d6','#c8c0a8'],14,3);await wait(350);const r=R(0,2);
-   if(r===0){for(const o of friends(u))await heal(o,3);B.log=`The bones say: health. Every ally heals 3.`}
-   else if(r===1){for(const o of friends(u)){o.st.bones=o===u?3:2;ftext(o.x,o.y-.3,'+2 ATK','#7dff8a',TS*.26)}B.log=`The bones say: violence. Every ally gets +2 Attack.`}
+   if(r===0){for(const o of friends(u).filter(o=>o===u||!o.flags.poo))await heal(o,3);B.log=`The bones say: health. Every ally heals 3.`}
+   else if(r===1){for(const o of friends(u).filter(o=>o===u||!o.flags.poo)){o.st.bones=o===u?3:2;ftext(o.x,o.y-.3,'+2 ATK','#7dff8a',TS*.26)}B.log=`The bones say: violence. Every ally gets +2 Attack.`}
    else{for(const o of B.units.filter(o=>!o.dead&&o!==u&&man(o,u)===1)){o.st.poison=2;ftext(o.x,o.y-.3,'poison','#5ac04a',TS*.26)}B.log=`The bones say: no. Everything next to ${n} is poisoned.`}break}
   case'holy':{faceTo(u,tg);setClip(u,3);await projectile(u,tg,'#e0c23a');ftext(tg.x,tg.y-.3,'HOLY PISS','#e0c23a',TS*.3);for(let y=tg.y-1;y<=tg.y+1;y++)for(let x=tg.x-1;x<=tg.x+1;x++){const q=tile(x,y);if(q&&!SOLID.has(q.t)){q.holy=3;q.holySide=u.side}}B.log=`${n} blesses the ground the only way it knows how.`;await wait(250);break}
   case'blood':{const t=tg.u;faceTo(u,t);setClip(u,3);ftext(u.x,u.y-.4,'bloodletting','#ff5a5a',TS*.28);await hurt(u,3,null);if(!t.dead){ftext(t.x,t.y-.4,'GO AGAIN','#7dff8a',TS*.3);B.queue.splice(B.qi,0,t)}B.log=`${n} opens a vein for ${t.name}, who goes again straight away.`;break}
@@ -4244,7 +4246,7 @@ async function runInstinct(u){const k=u.instinct;u.instinct=null;if(!instinctPos
  ftext(u.x,u.y,'INSTINCT','#ffd23a',TS*.3);say('instinct',{n:u.name});await wait(350);let moved=false;
  if(k==='chase'){const en=foes(u);const small=en.filter(o=>TR(o).size<=2);const pool=small.length?small:en;pool.sort((a,b)=>man(a,u)-man(b,u));const t=pool[0];moved=await moveToward(u,[t],1);if(!u.dead&&man(u,t)===1&&!t.dead){await strike(u,t);B.log=`${u.name} chased ${t.name} on instinct and bit it.`}else B.log=`${u.name} chased after ${t.name} on instinct.`}
  else if(k==='knock'){const en=foes(u).sort((a,b)=>man(a,u)-man(b,u));const t=en[0];moved=await moveToward(u,[t]);if(!u.dead&&!t.dead&&man(u,t)===1){await lunge(u,t);ftext(t.x,t.y,'shove','#fff',TS*.26);await push(t,t.x-u.x,t.y-u.y,u);B.log=`${u.name} knocked ${t.name} over on instinct.`}else B.log=`${u.name} stalked toward ${t.name} on instinct.`}
- else if(k==='food'){const cs=B.corpses.filter(c=>!c.eaten);const bins=[];B.map.forEach((r,y)=>r.forEach((t,x)=>{if(t.t==='b'&&!t.used)bins.push({x,y,bin:true})}));const all=[...cs,...bins].sort((a,b)=>man(a,u)-man(b,u));const t=all[0];
+ else if(k==='food'){const cs=u.flags.cone?[]:B.corpses.filter(c=>!c.eaten);const bins=[];B.map.forEach((r,y)=>r.forEach((t,x)=>{if(t.t==='b'&&!t.used)bins.push({x,y,bin:true})}));const all=[...cs,...bins].sort((a,b)=>man(a,u)-man(b,u));const t=all[0];
   const cells=t.bin?adj(t).filter(p=>standable(p.x,p.y)):[t,...adj(t).filter(p=>standable(p.x,p.y))];moved=await moveToward(u,cells,1);
   if(!u.dead&&man(u,t)<=1){if(t.bin){tile(t.x,t.y).used=true;ftext(t.x,t.y,'rummage','#c8e07a',TS*.28);await heal(u,3);B.log=`${u.name} dived into a bin on instinct. Heals 3.`}else{t.eaten=true;RUN.eaten++;RUN.gm+=eatPay();header();ftext(t.x,t.y,'CHOMP','#ff5a5a',TS*.4);burst(t.x,t.y,['#b02a2a','#d63c3c'],20,3);await heal(u,u.flags.stomach?u.s.hp:Math.ceil(u.s.hp/2));B.log=`${u.name} ate a corpse on instinct.`}}else B.log=`${u.name} ran for food on instinct.`}
  else if(k==='shiny'){const sh=[];B.map.forEach((r,y)=>r.forEach((t,x)=>{if(t.shiny&&!unitAt(x,y))sh.push({x,y})}));if(sh.length){moved=await moveToward(u,sh,2);B.log=`${u.name} flew at something shiny on instinct.`}}
@@ -4415,10 +4417,12 @@ async function battleLoop(){
   const t=tile(u.x,u.y);
   if(u.skip&&u.flags.foil&&!u.skipWhy&&!u.flags.scream){u.skip=0;ftext(u.x,u.y-.3,'foil hat','#cfd3dc',TS*.26)}
   u.movedN=0;u.startAt=[u.x,u.y];if(u.lastTurn===1)u.lastTurn=2;
+  const spent=async()=>{if(!u.dead&&u.lastTurn===2){u.lastTurn=0;u.hp=0;ftext(u.x,u.y-.5,'DONE NOW','#9bd34e',TS*.28);await kill(u,null)}};   // Unfinished Business: a turn lost to anything still counts as the last one
   if(u.skip){u.skip=0;ftext(u.x,u.y-.3,u.skipWhy||(u.flags.scream?'AAAAAA':'stunned'),'#fff',TS*.3);u.skipWhy=null;await wait(350);if(u.asleep){u.asleep=false;u.flags.stuffed?0:await heal(u,6,'sleep')}if(u.lastTurn===2){u.lastTurn=0;u.hp=0;await kill(u,null);if(checkEnd())break}continue}
-  if(u.tripping){u.tripping=0;const v=B.units.filter(o=>!o.dead&&o!==u).sort((a,b)=>man(a,u)-man(b,u))[0];if(v){ftext(u.x,u.y-.3,'TRIPPING','#bc81db',TS*.34);B.log=`${u.name} is having a bad trip and goes for ${v.name}.`;renderPanel();await wait(350);if(man(u,v)>1)await moveToward(u,adj(v).filter(q=>canEnd(q.x,q.y,u)));if(!u.dead&&!v.dead&&man(u,v)===1)await strike(u,v);if(checkEnd())break;u.st.slip=0;continue}}
+  u.weak=!!u.weakNext;u.weakNext=false;u.shell=false;   // Retractable Everything
+  if(u.tripping){u.tripping=0;const v=B.units.filter(o=>!o.dead&&o!==u).sort((a,b)=>man(a,u)-man(b,u))[0];if(v){ftext(u.x,u.y-.3,'TRIPPING','#bc81db',TS*.34);B.log=`${u.name} is having a bad trip and goes for ${v.name}.`;renderPanel();await wait(350);if(man(u,v)>1)await moveToward(u,adj(v).filter(q=>canEnd(q.x,q.y,u)));if(!u.dead&&!v.dead&&man(u,v)===1)await strike(u,v);await spent();if(checkEnd())break;u.st.slip=0;continue}}
   if(u.flags.wood&&B.round<=1)u.st.rooted=Math.max(u.st.rooted||0,1);
-  gearClean();if(u.flags.cone||qk(u,'Germ-Ridden'))u.st.poison=0;
+  u.ticking=true;gearClean();if(u.flags.cone||qk(u,'Germ-Ridden'))u.st.poison=0;
   if(u.st.sweat)u.st.sweat--;
   if(qk(u,'Scabby')){if(u.st.poison>0)u.st.poison--;if(u.st.bleed>0)u.st.bleed--}
   if(qk(u,'Clingy')&&u.hp<u.s.hp&&allyAdj(u)){ftext(u.x,u.y-.3,'clingy','#7dff8a',TS*.24);await heal(u,1)}
@@ -4428,7 +4432,7 @@ async function battleLoop(){
   if(!u.dead&&t.holy>0&&t.holySide===u.side&&u.hp<u.s.hp){ftext(u.x,u.y-.3,'blessed','#e0c23a',TS*.26);await heal(u,2)}
   if(!u.dead&&u.flags.regen&&u.hp<u.s.hp)await heal(u,1);
   if(!u.dead&&u.flags.fleas){u.itch=(u.itch||0)+1;if(u.itch%3===0&&u.hp>1){ftext(u.x,u.y-.3,'itch','#e8a04a',TS*.26);B.log=`${u.name} stops to scratch. The fleas take 1.`;await hurt(u,1,null)}}
-  if(!u.dead&&u.st.burn){if(t.wet||t.t==='w'){u.st.burn=0;ftext(u.x,u.y-.3,'put out','#8cc6ea',TS*.26)}else{ftext(u.x,u.y,'alight','#ff8a3a',TS*.26);await hurt(u,1,null)}}
+  if(!u.dead&&u.st.burn){if(t.wet||t.t==='w'){u.st.burn=0;ftext(u.x,u.y-.3,'put out','#8cc6ea',TS*.26)}else{ftext(u.x,u.y,'alight','#ff8a3a',TS*.26);await hurt(u,(u.flags.wood?2:1)*(u.flags.methane?2:1),null)}}
   if(!u.dead&&t.fire>0)await hurt(u,3,null,'BURN');
   if(!u.dead&&t.gas>0)gassed(u);
   if(!u.dead&&u.flags.gills&&t.t==='w'){if(u.hp<u.s.hp){ftext(u.x,u.y-.3,'gills','#3fb7a9',TS*.26);await heal(u,2)}}
@@ -4438,14 +4442,15 @@ async function battleLoop(){
   if(checkEnd())break;
   if(u.dead)continue;
   if(u.flags.lead&&!u.st.rooted&&Math.random()<.25){const sp=shuffle(adj(u).filter(q=>canEnd(q.x,q.y,u)&&!unitAt(q.x,q.y)));if(sp.length){ftext(u.x,u.y-.3,'?','#cfd3dc',TS*.4);B.log=`${u.name} forgets where it is and wanders off a bit.`;u.x=sp[0].x;u.y=sp[0].y;await wait(250);await arrive(u);if(checkEnd())break;if(u.dead)continue}}
+  u.ticking=false;   // poison, fire and the rest are done: from here on it is acting
   if(u.flags.sneeze&&Math.random()<.25){const near=B.units.filter(o=>!o.dead&&o!==u&&man(o,u)===1);if(near.length){ftext(u.x,u.y-.4,'ACHOO','#fff',TS*.44);B.shake=8;B.log=`${u.name} sneezes hard enough to move furniture.`;for(const o of near)await push(o,o.x-u.x,o.y-u.y,u);if(checkEnd())break;if(u.dead)continue}}
-  if(u.flags.heads&&Math.random()<1/6){ftext(u.x,u.y-.3,'arguing','#fff',TS*.3);B.log=`${u.name}'s heads are arguing. Nothing gets done.`;renderPanel();await wait(500);continue}
-  if(u.flags.rabies&&Math.random()<.2){const v=B.units.filter(o=>!o.dead&&o!==u).sort((a,b)=>man(a,u)-man(b,u))[0];if(v){ftext(u.x,u.y-.3,'RABID','#ff5a5a',TS*.36);B.log=`${u.name} foams at the mouth and goes for ${v.name}.`;renderPanel();await wait(350);if(man(u,v)>1)await moveToward(u,adj(v).filter(q=>canEnd(q.x,q.y,u)));if(!u.dead&&!v.dead&&man(u,v)===1)await strike(u,v);if(checkEnd())break;u.st.slip=0;continue}}
-  u.struck=false;u.weak=!!u.weakNext;u.weakNext=false;u.shell=false;   // Retractable Everything
+  if(u.flags.heads&&Math.random()<1/6){ftext(u.x,u.y-.3,'arguing','#fff',TS*.3);B.log=`${u.name}'s heads are arguing. Nothing gets done.`;renderPanel();await wait(500);await spent();if(checkEnd())break;continue}
+  if(u.flags.rabies&&Math.random()<.2){const v=B.units.filter(o=>!o.dead&&o!==u).sort((a,b)=>man(a,u)-man(b,u))[0];if(v){ftext(u.x,u.y-.3,'RABID','#ff5a5a',TS*.36);B.log=`${u.name} foams at the mouth and goes for ${v.name}.`;renderPanel();await wait(350);if(man(u,v)>1)await moveToward(u,adj(v).filter(q=>canEnd(q.x,q.y,u)));if(!u.dead&&!v.dead&&man(u,v)===1)await strike(u,v);await spent();if(checkEnd())break;u.st.slip=0;continue}}
+  u.struck=false;
   let preMoved=false;
   if(u.instinct&&u.side==='p'){preMoved=await runInstinct(u);if(checkEnd())break;if(u.dead)continue}
   if(u.side==='p'&&u.a&&u.a.feral&&Math.random()<(hasTech('leash')?.1:.25)){ftext(u.x,u.y,'FERAL','#ff5a5a',TS*.4);B.log=`${u.name} is feral and ignores you.`;renderPanel();await wait(500);if(!preMoved&&instinctPossible(u)){u.instinct=TR(u).inst;await runInstinct(u)}}
-  else if(u.side==='p'&&!u.auto)await playerTurn(u,preMoved);else await aiTurn(u);
+  else if(u.side==='p'&&!u.auto){if(wolfOn(u)){ftext(u.x,u.y-.5,'WEREWOLF','#c2bbe2',TS*.34);B.log=`${u.name} is a werewolf this round. +3 Attack and +1 Move, but only its basic attack.`}await playerTurn(u,preMoved)}else await aiTurn(u);
   if(!u.dead&&u.lastTurn===2){u.lastTurn=0;u.hp=0;ftext(u.x,u.y-.5,'DONE NOW','#9bd34e',TS*.28);await kill(u,null);if(checkEnd())break;continue}
   if(!u.dead&&u.flags.brpubes&&u.startAt&&(u.startAt[0]!==u.x||u.startAt[1]!==u.y)){const q=tile(u.startAt[0],u.startAt[1]);if(q&&q.t==='g'&&!q.bramble&&!q.trap&&!(q.fire>0)){q.bramble=true;q.ownBr=true}}
   if(!u.dead&&u.flags.retract&&!u.struck){u.shell=true;u.weakNext=true;ftext(u.x,u.y-.4,'retracted','#9bd34e',TS*.26)}
@@ -4612,6 +4617,8 @@ function finishBattle(){
  const loot=stopLoot(B.nd),lp=loot.pounds+3*RUN.squad.filter(a=>(a.gear||[]).includes('bumbag')).length,lg=loot.gm,due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':B.nd.type==='tough'?'hard':'win');animalXP(B.F.boss||B.nd.type==='tough'?AXP.hard:1);saveBank(BANK);header();
  for(const a of RUN.squad){const Q=a.quirks||[];if(Q.includes('Bin Diver'))a.hpNow=Math.min(baseStats(a).hp,a.hpNow+2);if(Q.includes('Kleptomaniac')&&Math.random()<.2){const it=pick(SUPPLY.filter(x=>x.use!=='revive'));useSupply(it,a);(RUN.notes=RUN.notes||[]).push(`${a.name} nicked a ${it.n} and used it.`);B.log=`${a.name} nicked a ${it.n} on the way out and used it.`}}
  let drop=null;if(B.nd.type==='tough'&&Math.random()<toughGear()){drop=pick(GEAR);BANK.gearBox=(BANK.gearBox||[]).concat(drop.id);saveBank(BANK)}
+ const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);k.bd=BANK.day;BANK.den.push(k);saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
+ if(B.F.boss&&born.length)B.log=born.join(' ').replace(/<[^>]+>/g,'');
  if(B.F.boss&&regionOf().boss==='baron'){sayRaw('Baron von Bastard','Mind the face.');setTimeout(()=>levelUps(()=>endScreen(true)),2400);return}
  if(B.F.boss&&regionOf().boss==='keith'){   // Best of Three: Big Keith's defeat scene, then the usual level-ups and debrief
   const run=RUN
@@ -4619,8 +4626,7 @@ function finishBattle(){
  }
  if(B.F.boss){if(regionOf().boss==='landlord')say('landlordDown',{},true);else say('win',{},true);setTimeout(()=>levelUps(()=>endScreen(true)),2400);return}
  say('win',{},true);
- RUN.squad.forEach(a=>{const mx=baseStats(a).hp;a.hpNow=Math.min(mx,a.hpNow+Math.ceil(mx*(a.flags.worms?.25:hasTech('sickbay')?.75:.5)))});
- const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);k.bd=BANK.day;BANK.den.push(k);saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
+ RUN.squad.forEach(a=>{const mx=baseStats(a).hp;a.hpNow=Math.min(mx,a.hpNow+Math.ceil(mx*(hasTech('sickbay')?.75:.5)*(a.flags.worms?.5:1)))});
  const victoryData={cash:RUN.pounds,gm:RUN.gm,lp,lg,due,fee,mob,drop,born,squad:RUN.squad,lost:B.units.filter(u=>u.a&&u.a.dead).map(u=>u.a.name),xp:XP_AWARD[B.nd.type==='tough'?'hard':'win'],portrait,stats:baseStats};
  const battle=B;
  setTimeout(()=>{if(B===battle&&$('#panel'))window.showBattleSpoils(victoryData,()=>levelUps(()=>rewardScreen()))},1400)}
@@ -4660,7 +4666,7 @@ async function tap(x,y){
   if(T.ab==='fetch'){T.fetchT=tg.u;T.mode='fetch2';T.targets=fetchDests(T.u);B.log='Now tap where to fling it. Ponds and BBQs are encouraged.';renderPanel();return}
   const free=T.ab==='shield';T.busy=true;renderPanel();await doAbility(T.u,T.ab,tg);T.busy=false;if(free)T.prev=null;else T.acted=true;afterStep();return}
  if(T.mode==='fetch2'){const tg=T.targets.find(t=>t.x===x&&t.y===y);if(!tg){T.mode='idle';T.ab=null;T.targets=[];renderPanel();return}T.busy=true;renderPanel();await fetchThrow(T.u,T.fetchT,tg);T.busy=false;T.acted=true;afterStep();return}
- if(!T.moved&&T.reach){const r=T.reach.get(key(x,y));if(r&&!(x===T.u.x&&y===T.u.y)){T.busy=true;T.prev={x:T.u.x,y:T.u.y,hp:T.u.hp};renderPanel();const hadShiny=tile(x,y).shiny||tile(x,y).fire>0,g0=B.G&&B.G.touched;await moveAlong(T.u,pathTo(T.reach,x,y));T.busy=false;T.moved=true;if(hadShiny||(B.G&&B.G.touched!==g0))T.prev=null;afterStep();return}}
+ if(!T.moved&&T.reach){const r=T.reach.get(key(x,y));if(r&&!(x===T.u.x&&y===T.u.y)){T.busy=true;T.prev={x:T.u.x,y:T.u.y,hp:T.u.hp,movedN:T.u.movedN||0,gasN:T.u.gasN||0};renderPanel();const hadShiny=tile(x,y).shiny||tile(x,y).fire>0,g0=B.G&&B.G.touched;await moveAlong(T.u,pathTo(T.reach,x,y));T.busy=false;T.moved=true;if(hadShiny||T.prev.hp!==T.u.hp||T.u.flags.methane&&Math.floor(T.u.gasN/3)>Math.floor(T.prev.gasN/3)||(B.G&&B.G.touched!==g0))T.prev=null;afterStep();return}}
  inspectAt(x,y)}
 function inspectAt(x,y){const u=unitAt(x,y);B.inspect=u&&u!==B.cur?u:null;const t=tile(x,y);if(!u){const names={o:'Scenery: blocks the way, but flyers pass over it',g:'Grass',T:'Tall grass: +20% dodge, Stalkers pounce from it for 2x',d:'Dry grass: burns easily',w:'Pond: most animals can\'t walk on it, and hate landing in it',p:'Paving',f:'Fence: blocks movement. Rats gnaw through it',c:'Crate: smash it for loot',B:'BBQ: attack it or fling something into it for fire',b:'Wheelie bin: rats love it',x:'Scorched ground'};const acts={car:'Parked car: hit it to set off the alarm. Everyone within 2 tiles can\'t move next turn',hydrant:'Hydrant: hit it to burst it. Shoves neighbours away, puts out fire and soaks the tiles around it',trolley:'Shopping trolley: hit it and it rolls away in a straight line. 3 damage to the first animal it meets',mower:'Lawn mower: hit it to start it. Drives 4 tiles, 4 damage to anything in the way, cuts tall grass',fountain:'Fountain: an animal that ends its turn next to it heals 1 and is cured of poison',valve:'Steam valve: hit it and everything around it takes 3. Once',drum:'Toxic drum: hit it to leave poison gas on the tiles around it for three rounds',leak:'Leaking pipe: hit it and the floor around it turns slick. Animals next to it slip and lose their attack',main:'Water main: hit it to burst it. 1 damage to its neighbours and it shoves them away',loo:'Toilet: hit it and everyone next to it gets -2 Attack for two turns',bags:'Bin bags: hit them and the flies make animals next to them miss far more for two turns',cone:'Traffic cone: hit it and it flies up to 4 tiles in a straight line. 2 damage to the first animal it meets',crate:'Crate: smash it for loot',barrier:'Barrier: two hits clear it out of the way',lamp:'Oil lamp: hit it and it falls away from you, setting the next tile on fire',loot:"Big Keith's takings: hit them for £10",hive:'Beehive: hit it and the swarm stings everything around it for 2',campfire:'Campfire: hit it and it tips over, setting everything around it alight',deadtree:'Dead tree: hit it and it falls away from you, flattening 3 tiles for 4 damage',ring:'Mushroom ring: hit it to eat one. Heals 4, or +3 Attack, or poison, or a missed turn'};
  if(t.floor==='forest'){names.g=t.bramble?'Brambles: 1 damage to anything that walks in. Flyers pass over. Fire burns them away':t.trap?'Bear trap: 3 damage to the first animal that steps on it, and it cannot move next turn':t.hole?'A hole':'Forest floor';names.w='Stream: only swimmers and fliers can cross it';names.o=t.prop==='forest-grave'&&!t.spent?'Open grave: shove something into it and it misses a turn climbing out':'Scenery: blocks the way, but flyers pass over it'}
@@ -4732,9 +4738,9 @@ function renderPanel(){
  if(!B||!$('#ucard'))return;
  const T=B.turn;const u=B.inspect||B.cur;
  const uc=$('#ucard');
- if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.moths)st.push('covered in moths');if(u.npm)st.push('hiding behind '+u.npm.name);if(u.st.pep)st.push('pepped up +1 ATK');if(u.st.knee)st.push('kneecapped -2 MOV');if(u.st.door)st.push('door in the face -2 ATK');if(u.taunt&&!u.taunt.dead)st.push('must attack '+u.taunt.name);if(u.wall)st.push('meat wall');if(u.st.roid)st.push('roid rage');if(u.st.bleed)st.push('bleeding');if(u.st.burn)st.push('alight');if(u.st.rally)st.push('rallied +1');if(u.st.spiky)st.push('spiky');if(u.possum)st.push('playing dead');if(u.payback)st.push('payback +'+u.payback);if(u.st.juju)st.push('cursed');if(u.st.bones)st.push('+2 ATK from the bones');if(u.hidden)st.push('vanished');if(u.brace)st.push('braced');if(u.shield)st.push('shielded by '+u.shield.name);if(u.taunt)st.push('must go for '+u.taunt.name);if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
+ if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(wolfOn(u))st.push('werewolf');if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.moths)st.push('covered in moths');if(u.npm)st.push('hiding behind '+u.npm.name);if(u.st.pep)st.push('pepped up +1 ATK');if(u.st.knee)st.push('kneecapped -2 MOV');if(u.st.door)st.push('door in the face -2 ATK');if(u.taunt&&!u.taunt.dead)st.push('must attack '+u.taunt.name);if(u.wall)st.push('meat wall');if(u.st.roid)st.push('roid rage');if(u.st.bleed)st.push('bleeding');if(u.st.burn)st.push('alight');if(u.st.rally)st.push('rallied +1');if(u.st.spiky)st.push('spiky');if(u.possum)st.push('playing dead');if(u.payback)st.push('payback +'+u.payback);if(u.st.juju)st.push('cursed');if(u.st.bones)st.push('+2 ATK from the bones');if(u.hidden)st.push('vanished');if(u.brace)st.push('braced');if(u.shield)st.push('shielded by '+u.shield.name);if(u.taunt)st.push('must go for '+u.taunt.name);if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
   const full=`<canvas width="48" height="48"></canvas><div style="flex:1"><div class="nm">${esc(u.name)}${sx} <span class="sub">${u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'orange gang':'red gang'):'enemy'}${B.inspect?' (inspecting)':''}</span></div><div class="sub">${TR(u).n}${u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':''}${u.a?' · Lv '+alv(u.a):''}${u.quirks.length?' · '+u.quirks.join(', '):''}${u.a&&u.a.muts.length?' · '+u.a.muts.map(m=>MUT.find(x=>x.id===m).n).join(', '):''}</div>
-  <div class="sub">HP ${Math.max(0,u.hp)}/${u.s.hp} · ATK ${atkOf(u)} DEF ${u.s.def} SPD ${u.s.spd} MOV ${u.s.mov} LCK ${u.s.luck}${st.length?' · <span class="warn">'+st.join(', ')+'</span>':''}</div>
+  <div class="sub">HP ${Math.max(0,u.hp)}/${u.s.hp} · ATK ${atkOf(u)} DEF ${defOf(u)} SPD ${u.s.spd} MOV ${movOf(u)} LCK ${u.s.luck}${st.length?' · <span class="warn">'+st.join(', ')+'</span>':''}</div>
   <div class="sub">${[...TR(u).perks].map(p=>PERK[p].split(':')[0]).join(', ')}</div>${u.xm?`<div class="sub">Moves: ${B.units.some(o=>!o.dead&&o.side==='p'&&qk(o,'Nosy'))?esc([...movesOf(u),...u.xm].map(m=>AB[m]?AB[m].n:m).join(', ')):'unknown. A Nosy animal would find out.'}</div>`:''}
   ${u.instinct?`<div class="sub warn">Instinct next turn: ${INST[u.instinct]}</div>`:''}<div class="hp"><i style="width:${Math.max(0,u.hp)/u.s.hp*100}%;background:${u.side==='p'?'#4caf50':'#e0533f'}"></i></div></div>`;
   const pips=Math.max(0,u.hp)/u.s.hp*10,low=u.hp/u.s.hp<.3;
@@ -4752,7 +4758,7 @@ function renderPanel(){
  const cabs=CL[me.cls].abs;const cdt=ab=>me.cd[ab]>0?`ready in ${me.cd[ab]}`:'';
  const acts=(B.goal==='piss'?[{id:'piss',label:'Piss',sub:'mark 5 tiles'}]:canChuck(me)?[{id:'chuck',label:me.carry?'Chuck the bag':'Chuck the bomb',sub:(me.carry?BAG_THROW:BOMB_THROW)+' tiles'}]:[]).concat([{id:'attack',label:TR(me).bite,sub:'adjacent'}]).concat(movesOf(me).map(m=>({id:m,label:AB[m].n,sub:cdt(m)||'species move'})),cabs.concat(me.learn.filter(m=>!cabs.includes(m))).map(c=>({id:c,label:AB[c].n+(me.plus&&me.plus.includes(c)?' +':''),sub:c==='wake'&&me.woke?'used':cdt(c)||CL[me.cls].n,col:CL[me.cls].col})),
   me.flags.tongue?[{id:'tongue',label:'Tongue',sub:cdt('tongue')||'pull 3 tiles'}]:[],me.flags.hairball?[{id:'hairball',label:'Hairball Cannon',sub:me.hairUsed?'used':'once a fight'}]:[],[{id:'eat',label:'Eat',sub:'downed enemy'}]);
- acts.forEach(k=>{k.on=can(k.id);if(T.ab===k.id&&T.mode==='confirm')k.sub='tap again to use'});
+ acts.forEach(k=>{k.on=can(k.id);if(wolfOn(me)&&k.id!=='attack'&&k.id!=='eat')k.sub='werewolf';if(T.ab===k.id&&T.mode==='confirm')k.sub='tap again to use'});
  if(B.hudFor!==me){B.hudFor=me;B.hudPage=0}
  let show=acts;if(acts.length>4){const pages=Math.ceil(acts.length/3);B.hudPage=(B.hudPage||0)%pages;show=acts.slice(B.hudPage*3,B.hudPage*3+3);while(show.length<3)show.push({id:'',on:false});show.push({id:'more',label:'More moves',sub:(B.hudPage+1)+' of '+pages,on:true})}
  while(show.length<4)show.push({id:'',on:false});
@@ -4768,9 +4774,9 @@ function btn(id){const T=B.turn;if(!T||T.busy)return;
  if(id==='more'){B.hudPage=(B.hudPage||0)+1;renderPanel();return}
  if(id==='cancel'){T.mode='idle';T.ab=null;T.targets=[];B.log='';renderPanel();return}
  if(id==='end'){endPlayerTurn();return}
- if(id==='undo'){if(T.prev&&T.moved&&!T.acted){T.u.x=T.prev.x;T.u.y=T.prev.y;T.moved=false;T.prev=null;T.reach=reach(T.u,movOf(T.u));B.log='Move undone.';renderPanel()}return}
+ if(id==='undo'){if(T.prev&&T.moved&&!T.acted){T.u.x=T.prev.x;T.u.y=T.prev.y;T.u.movedN=T.prev.movedN;T.u.gasN=T.prev.gasN;T.moved=false;T.prev=null;T.reach=reach(T.u,movOf(T.u));B.log='Move undone.';renderPanel()}return}
  const tg=targetsFor(T.u,id);
- if(T.acted||T.u.cd[id]>0||!tg.length){T.mode='idle';T.ab=null;T.targets=[];B.log=AB[id].d+' '+(T.acted?'This animal has already acted this turn.':T.u.cd[id]>0?'Ready again in '+T.u.cd[id]+(T.u.cd[id]===1?' turn.':' turns.'):T.u.carry?'It has a bin bag in its mouth. Chuck the bag first.':'Nothing in reach for it right now.');renderPanel();return}
+ if(T.acted||T.u.cd[id]>0||!tg.length){T.mode='idle';T.ab=null;T.targets=[];B.log=AB[id].d+' '+(T.acted?'This animal has already acted this turn.':T.u.cd[id]>0?'Ready again in '+T.u.cd[id]+(T.u.cd[id]===1?' turn.':' turns.'):T.u.carry?'It has a bin bag in its mouth. Chuck the bag first.':wolfOn(T.u)&&id!=='attack'&&id!=='eat'?'It is a werewolf this round and can only use its basic attack.':'Nothing in reach for it right now.');renderPanel();return}
  if(T.ab===id){if(NOTARGET(id)&&T.mode==='confirm'){T.busy=true;T.mode='idle';T.ab=null;B.log='';renderPanel();doAbility(T.u,id,tg[0]).then(()=>{T.busy=false;T.acted=true;afterStep()});return}
   T.mode='idle';T.ab=null;T.targets=[];B.log='';renderPanel();return}
  if(NOTARGET(id)){T.mode='confirm';T.ab=id;T.targets=[];B.log=AB[id].d+' Tap it again to use it.';renderPanel();return}
