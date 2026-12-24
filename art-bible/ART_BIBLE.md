@@ -34,6 +34,8 @@ The game uses one shared palette of 54 colours (52 plus two teals added on 2026-
 | Violet | #3b1f5c #5a2e6e #6a3a9a #7d4596 #c48ce0 #f2d0f5 | Lab walls, cosmic scenes, sparkles, shadows outdoors |
 | Teal | #064749 #0a9190 | Terminal glass and buttons on menu screens (added 2026-12-20 for the Combat Academy kit) |
 | Item red and blue | #da2028 #900d29 #375bd2 #003c8c | Bright plastic and paint on gear icons (added 2026-12-20 for the equipment icons) |
+| Ice blue and hot pink | #a9d6ff #6a9ff5 #e0246f | Onyx’s Diamond and Cyber looks only (added 2026-12-24) |
+| Sewer court | #4a4a1c #7f8a2a #75486b #22b492 | Moss, stone and sewage behind the Big Keith chat scenes (added 2026-12-24) |
 
 ![The full palette, dark to light by ramp](palette.png)
 

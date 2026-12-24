@@ -50,6 +50,7 @@ html.homeapp #research .iv-head{height:66px;padding-top:6px}
 #comms{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#commscv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*320/620));max-width:640px;height:auto;image-rendering:pixelated;display:block;touch-action:manipulation}
 #academy{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#acadcv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*340/650));max-width:680px;height:auto;image-rendering:pixelated;display:block;touch-action:manipulation}
 #campaign{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#campcv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*320/620));max-width:640px;height:auto;image-rendering:pixelated;display:block;touch-action:manipulation}
+#talk{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#talkcv{width:min(100vw,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*360/620));height:auto;image-rendering:pixelated;display:block;touch-action:manipulation;cursor:pointer;outline:0}
 #keithin{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}#keithcv{width:min(100%,calc((100dvh - 80px)*240/332));max-width:480px;image-rendering:pixelated;display:block}#keithin .btn{min-width:160px}
 #research .iv-quote .iv-ll{flex:none;width:96px;height:96px;background:url(art/research/landlord.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
 #research .iv-bubble{position:relative;flex:1;background:#ffefcb;color:#311830;padding:11px;font-size:9px;line-height:1.7;box-shadow:0 4px #ba8160}
@@ -315,6 +316,7 @@ body #coachbox.low{bottom:2%}
 body #coachbox.high{top:2%}
 body .coachrow{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .inGarden #gQuip{background:#301832;color:#fff3d8;border:2px solid #120e21;border-radius:0;box-shadow:inset 0 0 0 2px #eeba62,0 4px 0 #120e21;padding:10px;font:9px/1.7 'Press Start 2P',monospace;align-items:flex-start;gap:8px}
+.inGarden #gQuip #ho{flex:none;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer}
 .inGarden #gQuip b{color:#ffe593;font-family:inherit}
 .inGarden #gQuip #hosay{color:#fff3d8}
 .gardenDialog,body #coachbox{background:#301832;color:#fff3d8;border:2px solid #120e21;border-radius:0;box-shadow:inset 0 0 0 2px #eeba62,inset 0 0 0 4px #20142d,0 6px 0 #120e21;padding:16px;font:9px/1.7 'Press Start 2P',monospace}
@@ -375,6 +377,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 </style>
 <link rel="stylesheet" href="title.css?v=wide1">
 <link rel="stylesheet" href="wide.css?v=2">
+<link rel="stylesheet" href="faces.css?v=1">
 </head>
 <body>
 <div id="edgebar" aria-hidden="true"></div>
@@ -396,11 +399,12 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
-<script src="menus.js?v=wide1"></script>
+<script src="menus.js?v=faces1"></script>
 <script src="rest.js?v=wide1"></script>
 <script src="cabinet.js?v=wide1"></script>
-<script src="garden-console.js?v=wide2"></script>
-<script src="shed.js?v=1"></script>
+<script src="faces.js?v=1"></script>
+<script src="garden-console.js?v=faces1"></script>
+<script src="shed.js?v=2"></script>
 <script>
 {
 const castSprite=window.sprite;
@@ -921,7 +925,25 @@ function fixHeirlooms(b){for(const k in ELITES){const id=ELITES[k].item,own=!!b.
 /* First win only. Ownership, the item and the species are written in one save, before anything is shown. */
 function awardElite(k){if(!ELITES[k]||BANK.elites[k])return false;const E=ELITES[k];BANK.elites[k]=BANK.day||1;BANK.gearBox=(BANK.gearBox||[]).concat(E.item);if(!BANK.trap.includes(E.trap))BANK.trap.push(E.trap);saveBank(BANK);return true}
 function dropHeirlooms(a){const h=(a.gear||[]).filter(id=>HEIRLOOM.some(x=>x.id===id));if(h.length){a.gear=a.gear.filter(id=>!h.includes(id));BANK.gearBox=(BANK.gearBox||[]).concat(h)}return h}
-function saveBank(b){try{localStorage.setItem(BANK_KEY,JSON.stringify(b))}catch(e){}}
+function saveBank(b){if(b===BANK)checkFaces();try{localStorage.setItem(BANK_KEY,JSON.stringify(b))}catch(e){}}
+/* Onyx's looks (faces.js; Marley's Onyx-Complete-Kit, 2026-12-24). BANK.avatars = {equipped, unlocked, tally}. tally holds the running totals
+   the save has no other record of; count() adds to it as things happen, and every save checks the lot, so a look is stored with the event that earned it. */
+function faceRec(){return BANK.avatars||(BANK.avatars=oldFaces())}
+/* a save from before the looks existed: only what it can prove. Fights won, enemies beaten and money spent before now were never written down. */
+function oldFaces(){const all=(BANK.den||[]).concat(BANK.retired||[]),won=BANK.wins||0;
+ return{equipped:'original',unlocked:['original'],tally:{wins:won,bosses:won,births:all.filter(a=>a.parents).length,retired:(BANK.retired||[]).length,pounds:(BANK.pounds||0)+GD().owned.reduce((n,id)=>n+SHED.ITEMS[id].price,0)}}}
+function count(k,n=1){const t=faceRec().tally;t[k]=(t[k]||0)+n}
+/* the pounds on a run count as earned when they arrive, however they arrive; moving them to the bank at the end is not earning them again */
+function countPounds(run){let v=run.pounds;Object.defineProperty(run,'pounds',{enumerable:true,get:()=>v,set(n){if(n>v)count('pounds',n-v);v=n}})}
+const STAGES=21;   // seven continents of three; only Europe's three are built, so God, Biblically Accurate and Diamond can't be earned yet
+function faceFacts(){const t=faceRec().tally,met=new Set([...BANK.seen,...(BANK.trap||[]),...BANK.den.map(a=>a.sp)]),
+ rare=[...REGIONS.map(r=>r.secret),...Object.values(ELITES).map(e=>e.trap)],found=rare.filter(k=>met.has(k)).length,regions=REGIONS.filter(r=>(BANK.beaten||{})[r.boss]||hasAlly(r.boss)).length,built=REGIONS.length>=STAGES;
+ return{...t,expeditions:BANK.runs,garden:GD().owned.length,mutations:(BANK.mutSeen||[]).length,regions,rare:found,europe:!!BANK.europe,baron:hasAlly('baron'),
+  maxLevel:BANK.den.concat(BANK.retired).some(a=>alv(a)>=ALV_CAP),research:TECH.every(x=>hasTech(x.id)),allRare:built&&found===rare.length,world:built&&regions>=STAGES}}
+function checkFaces(){if(!BANK.den)return;const {earned}=Faces.check(faceRec(),faceFacts());if(earned.length)Faces.notice(earned,CAT)}
+function facesScreen(done){Faces.open({rec:faceRec(),facts:faceFacts(),cat:CAT,save:()=>saveBank(BANK),done})}
+/* the look he has on, for the small pictures of him. Original keeps his own moving sprite. null until the picture has loaded. */
+function faceIcon(rec=BANK&&BANK.avatars){if(!rec||rec.equipped==='original')return null;const p=Faces.icon(rec.equipped);return p.complete&&p.naturalWidth?p:null}
 let BANK=loadBank();
 let SETTINGS={fast:false};try{Object.assign(SETTINGS,JSON.parse(localStorage.getItem('po_settings')||'{}'))}catch(e){}
 function saveSettings(){try{localStorage.setItem('po_settings',JSON.stringify(SETTINGS))}catch(e){}}
@@ -1066,10 +1088,12 @@ function geneSheet(g){const k=g.join(',');if(geneSheets[k])return geneSheets[k];
 function lookOf(x){if(x==='Onyx')return SHEETS.Onyx?{img:SHEETS.Onyx,m:M48}:null;if(x&&NAMED[x.sp]&&SHEETS[NAMED[x.sp][0]])return{img:SHEETS[NAMED[x.sp][0]],m:M64,ms:LANDLORD_MS,own:true};if(x&&x.vermin&&SHEETS[x.vermin])return{img:SHEETS[x.vermin],m:M48};if(x&&x.pet){const S=SHEETS[x.pet==='fly'?'Botfly':'Tapeworm'];if(S)return{img:S,m:M64,pet:true}}if(!x||!x.g)return null;if(x.sp==='pigeon'&&TR(x).pure&&SHEETS.Flock)return{img:SHEETS.Flock,m:MFLOCK,flock:true};if(!castSprite)return null;return{img:geneSheet(x.g),m:M48}}
 function clipFrame(row,t,MS){const ms=(MS||CLIPMS)[row];const tot=ms.reduce((a,b)=>a+b,0);if(CLIPLOOP[row])t=t%tot;else if(t>=tot)return row===5?5:-1;let f=0;while(f<5&&t>=ms[f]){t-=ms[f];f++}return f}
 function setClip(u,row){if(!u||!u.look||u.clip===5)return;u.clip=row;u.clipT=performance.now()}
-function portrait(c,who,row=0,fr=0){const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);const L=lookOf(who);
+function portrait(c,who,row=0,fr=0){const x=c.getContext('2d');{const f=who==='Onyx'&&faceIcon();if(f){if(c.width!==64)c.width=c.height=64;x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);x.drawImage(f,0,0);return}}
+ x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);const L=lookOf(who);
  if(L&&L.pet){x.drawImage(L.img,fr*64+16,row*64+25,32,32,0,0,c.width,c.height)}
  else if(L){const m=L.m;const k=Math.min(c.width/m.w,c.height/m.h);x.drawImage(L.img,fr*m.w,row*m.h,m.w,m.h,(c.width-m.w*k)/2,(c.height-m.h*k)/2,m.w*k,m.h*k)}
  else if(who==='Onyx')x.drawImage(onyxSprite(),0,0,c.width,c.height)}
+function onyxHead(g,x,y,w,now){const f=faceIcon();if(f)g.drawImage(f,x,y,w,w);else if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,Math.floor(now/160)%6*48,0,48,48,x,y,w,w)}
 /* Suburbs art kit: 32px atlas, three battlefield layouts per encounter */
 const TILENAMES=["lawn0","lawn1","lawn2","lawn3","lawn4","meadow0","meadow1","meadow2","meadow3","meadow4","clover0","clover1","clover2","clover3","clover4","dirt0","dirt1","dirt2","dirt3","dirt4","gravel0","gravel1","gravel2","gravel3","gravel4","asphalt0","asphalt1","asphalt2","asphalt3","asphalt4","charcoal0","charcoal1","charcoal2","charcoal3","charcoal4","straw0","straw1","straw2","straw3","straw4","mud0","mud1","mud2","mud3","mud4","brick0","brick1","brick2","brick3","slab0","slab1","slab2","slab3","terrace0","terrace1","terrace2","terrace3","plank0","plank1","plank2","plank3","blueTile0","blueTile1","blueTile2","blueTile3","flagstone0","flagstone1","flagstone2","flagstone3","pond0","verge0","pond1","verge1","pond2","verge2","pond3","verge3","pond4","verge4","pond5","verge5","pond6","verge6","pond7","verge7","pond8","verge8","pond9","verge9","pond10","verge10","pond11","verge11","pond12","verge12","pond13","verge13","pond14","verge14","pond15","verge15","ripples0","reeds0","embers0","ripples1","reeds1","embers1","ripples2","reeds2","embers2","ripples3","reeds3","embers3","lily0","lily1","lily2","lily3","daisies","buttercups","poppies","clover-patch","violets","toadstools","pebbles","fallen-leaves","bricks","paper","oil","twig","footprints","feathers","drain","grate","road-stripe","chalk-heart","road-crack","paint","fishbones","torn-flyer","can","carrot","bone","tennis-ball","socks","paw-prints","rubber-duck","bottle","pizza","bandage","fence-oak","fence-oak-hit","crate-oak","fence-white","fence-white-hit","crate-white","fence-blue","fence-blue-hit","crate-blue","fence-red","fence-red-hit","crate-red","bin-green","bin-green-used","bin-blue","bin-blue-used","bin-brown","bin-brown-used","bin-black","bin-black-used","bbq-kettle","bbq-charcoal","bbq-sunny","hedge","roses","hydrangea","brambles","topiary","lemon-tree","sunflowers","cactus","fern","mushroom-log","birdbath","statue","doghouse","postbox","hydrant","cone","roadblock","tyres","rubbish","trolley","bench","sofa","gnome","mower","bowl","cushion","scratching-post","fountain","dolly","toolbox","sacks","stump","rockery","pumpkins","compost"];
 const WORLDS=[[{"title":"Back garden","rows":[".T..d.TT.","..T.dd...","ff.ff.fff","...s..d..",".dd..Bdd.","..ww...cT",".www..T..","..w..s...",".T....dd.","........."],"objects":{}},{"title":"Compost corner","rows":["o..ppp.To",".T..p..T.","o.ffpff.o","..d.p..c.","TdB.p.ww.","Tdd.s.ww.","o...p..T.","..c.p...o",".o..p..o.","...ppp..."],"objects":{"0,0":"doghouse","8,0":"roses","0,2":"mower","8,2":"gnome","0,6":"compost","8,7":"mushroom-log","1,8":"hedge","7,8":"pumpkins"}},{"title":"The duck pond","rows":["o...p...o","..T.p..T.",".c..p..c.","o.wwpww.o","..wwpww..","..w.p.w..","o.s.p.s.o","T.ff.ff.T",".d..B..d.","o.d...d.o"],"objects":{"0,0":"sunflowers","8,0":"postbox","0,3":"brambles","8,3":"birdbath","0,6":"stump","8,6":"rockery","0,9":"hydrangea","8,9":"bench"}}],[{"title":"Bin alley","rows":["pppbpppbp","p.c.p.c.p","pp.ppp.pp","ddd.B.ddd",".T.....T.","f.ff.ff.f","..s......",".ww.c.TT.",".ww...TT.","........."],"objects":{}},{"title":"Fly tipping","rows":["bppoppppb","ppppppppo","pocpppcpp","ppppopppp","opddpddpo","ppp.B.ppp","pcpspppcp","pppopoppp","pTTpppTTp","o.ppppp.o"],"objects":{"3,0":"tyres","8,1":"trolley","1,2":"rubbish","4,3":"sofa","0,4":"roadblock","8,4":"cone","3,7":"sacks","5,7":"toolbox","0,9":"tyres","8,9":"trolley"}},{"title":"Loading bay","rows":["oppbppbpo","ppppppppp","ppccppcop","opppppppp",".Topppod.",".TpppBpd.","pppcpppsp","poppopppp","ppppppppo","opp...ppo"],"objects":{"0,0":"rubbish","8,0":"roadblock","7,2":"trolley","0,3":"tyres","2,4":"toolbox","6,4":"cone","1,7":"sofa","4,7":"sacks","8,8":"rubbish","0,9":"roadblock","8,9":"trolley"}}],[{"title":"Cul-de-sac","rows":["..TT.TT..",".T.dd.T..","...dBd...",".c.ddd.c.","....s....","wwf...fww","ww.....ww","...T.T...",".dd...dd.","........."],"objects":{}},{"title":"Roundabout","rows":["o.TpppT.o","..ppppp..","c.ppoppc.","oppdd.ppp","ppdBBddpp","ppsdddspp","ppppopppp","oTpppppTo","...ppp...","o..ppp..o"],"objects":{"0,0":"postbox","8,0":"hydrant","4,2":"cone","0,3":"bench","4,6":"mower","0,7":"hedge","8,7":"roadblock","0,9":"doghouse","8,9":"postbox"}},{"title":"Street party","rows":[".T.ppp.T.","...ppp..o","ocpppppc.",".ffpppff.","..dpppd..","o.BpspB.o",".ddpppdd.","..opppo..","oT.ppp.To","...ppp..."],"objects":{"8,1":"bench","0,2":"dolly","0,5":"postbox","8,5":"tyres","2,7":"cone","6,7":"roadblock","0,8":"hydrant","8,8":"gnome"}}],[{"title":"The Landlord's conservatory","rows":["ppppppppp","pc.ppp.cp","p..pBp..p","TT.....TT","dd.s.s.dd",".ff...ff.","...T.T...",".ww...ww.",".ww.s.ww.","........."],"objects":{}},{"title":"Orchid house","rows":["oppopoppo","ppppppppp","pocpBpcop","TpppppppT","TddpspddT","o.fpppf.o","..wpppw..","o.wpppw.o","T..ppp..T","o..ppp..o"],"objects":{"0,0":"fern","3,0":"topiary","5,0":"sunflowers","8,0":"birdbath","1,2":"statue","7,2":"cactus","0,5":"lemon-tree","8,5":"fountain","0,7":"cushion","8,7":"scratching-post","0,9":"fern","8,9":"topiary"}},{"title":"Royal terrace","rows":["opppopppo","ppppppppp","pcpppppcp","pTpppppTp","pwo.p.owp","pwwpppwwp","oppdBdppo","..fpspf..","oT..p..To","...opop.."],"objects":{"0,0":"statue","4,0":"scratching-post","8,0":"topiary","2,4":"bowl","6,4":"cushion","0,6":"fountain","8,6":"fern","0,8":"roses","8,8":"hydrangea","3,9":"lemon-tree","5,9":"statue"}}]];
@@ -1240,7 +1264,7 @@ $('#spd').onclick=()=>setSpeed(SPEEDF===1);setSpeed(!!SETTINGS.fast);
 /* ---------------- screens ---------------- */
 let titleCleanup=null;
 function scr(html){if(titleCleanup){titleCleanup();titleCleanup=null}{const c=$('#coach');if(c)c.remove()}$('#screen').innerHTML=html;stopLoop();header();window.scrollTo(0,0)}
-function bigOnyx(scale,row=0){const c=document.createElement('canvas');c.width=48;c.height=48;portrait(c,'Onyx',row,0);c.style.width=40*scale+'px';c.style.height=40*scale+'px';c.style.imageRendering='pixelated';return c}
+function bigOnyx(scale,row=0){const c=document.createElement('canvas');c.width=48;c.height=48;portrait(c,'Onyx',row,0);if(BANK.avatars&&BANK.avatars.equipped!=='original')Faces.icon(BANK.avatars.equipped).decode().then(()=>portrait(c,'Onyx'),()=>{});c.style.width=40*scale+'px';c.style.height=40*scale+'px';c.style.imageRendering='pixelated';return c}
 function spriteCanvas(a){const c=document.createElement('canvas');c.width=48;c.height=48;portrait(c,a);return c}
 
 const song=$('#royal')
@@ -1274,6 +1298,7 @@ function titleScreen(){
  <p><label><input id="sound" type="checkbox"> Sound in the opening cinematic</label></p>
  <p><label><input id="motion" type="checkbox"> Pause title animation</label></p>
  <p><label><input id="fast" type="checkbox"> Fast battles (2x speed)</label></p>
+ <p><label><input id="instant" type="checkbox"> Instant dialogue in chats</label></p>
  <button type="button" id="closeBook" class="btn">Back to title</button></dialog>`)
  document.body.classList.add('reign')
  const c=$('#labscene'),stage=$('#stage'),book=$('#notebook')
@@ -1314,6 +1339,7 @@ function titleScreen(){
  $('#notes').onclick=()=>book.showModal()
  $('#motion').onchange=e=>{paused=e.target.checked;try{localStorage.setItem('reignStill',JSON.stringify(paused))}catch{}}
  $('#fast').onchange=e=>setSpeed(e.target.checked)
+ $('#instant').checked=!!SETTINGS.instant;$('#instant').onchange=e=>{SETTINGS.instant=e.target.checked;saveSettings()}
  $('#gameMusic').checked=score.enabled();$('#gameMusic').onchange=e=>score.toggle(e.target.checked)
  $('#effects').checked=score.effectsOn();$('#effects').onchange=e=>score.toggleEffects(e.target.checked)
  $('#sound').checked=SETTINGS.sound!==false;$('#sound').onchange=e=>{SETTINGS.sound=e.target.checked;saveSettings()}
@@ -1356,7 +1382,7 @@ function saveScreen(){
  let slots,loading=-1,start=0,timer,transition;
  function draw(){
   const now=performance.now();
-  OnyxConsole.archives(canvas,slots,SHEETS.Onyx,still?0:now,loading,Math.min(1,(now-start)/320),still?500:now-opened);
+  OnyxConsole.archives(canvas,slots,SHEETS.Onyx,b=>faceIcon(b.avatars),still?0:now,loading,Math.min(1,(now-start)/320),still?500:now-opened);
  }
  function button(cls,name,x,y,w,h,action){
   const el=document.createElement('button');el.type='button';el.className=cls;
@@ -1366,7 +1392,7 @@ function saveScreen(){
   $('#slots').append(el);return el;
  }
  function enter(i){
-  BANK_KEY=SLOT_KEYS[i];BANK=loadBank();CAT=BANK.cat||'Onyx';usedNames.clear();homeScreen();
+  BANK_KEY=SLOT_KEYS[i];BANK=loadBank();CAT=BANK.cat||'Onyx';usedNames.clear();Faces.hush();homeScreen();
  }
  function promptSlot(i,deleting){
   const key=SLOT_KEYS[i];
@@ -1391,7 +1417,7 @@ function saveScreen(){
    const nm=$('#catName').value.trim().slice(0,16)||'Onyx';
    const bank=freshBank();bank.cat=nm;
    try{localStorage.setItem(key,JSON.stringify(bank))}catch{alert('Unable to save on this device.');return}
-   BANK_KEY=key;BANK=bank;CAT=nm;usedNames.clear();dlg.close();storyScreen(homeScreen);
+   BANK_KEY=key;BANK=bank;CAT=nm;usedNames.clear();Faces.hush();dlg.close();storyScreen(homeScreen);
   };
   dlg.showModal();
  }
@@ -1529,7 +1555,7 @@ function breedFinish(){const k=BANK.kennel;BANK.kennel=null;const sure=!!k.sure|
    {const pm=hasTech('handme')?.5:.25;[...new Set([...(pa[0].muts||[]),...(pa[1].muts||[])])].forEach(id=>{const M=MUT.find(x=>x.id===id);if(M&&!c.muts.includes(id)&&Math.random()<pm){c.muts.push(id);if(M.flag)c.flags[M.flag]=true;(c.inh=c.inh||[]).push(id)}});
     const same=pa.filter(p=>p.sm&&p.g[5]===g[5]);if(same.length&&Math.random()<.5+o.perk.head/100){c.sm=pick(same).sm;c.inhSm=true}
     pa.forEach(p=>{const can=(p.learn||[]).filter(m=>AB[m]&&(WMOVES.includes(m)||(LMOVES[c.cls]||[]).includes(m))&&!(c.learn||[]).includes(m)&&!(CL[c.cls].abs||[]).includes(m));if(can.length&&Math.random()<.5+o.perk.learned/100)(c.learn=c.learn||[]).push(pick(can))})}
-   BANK.den.push(c);c.muts.forEach(sawMutation);return c};
+   BANK.den.push(c);count('births');c.muts.forEach(sawMutation);return c};
   r_odds=o.odds;if(sure||Math.random()*100<o.odds){kid=make();addXP('breed');
    if(hasTech('twins')&&!denFull()&&Math.random()<o.perk.twins/100)twin=make()}
   else if(k.cost>0&&(k.gp||[]).includes(14)&&GD().refund!==BANK.day){GD().refund=BANK.day;BANK.gm++;refund=true}}
@@ -2027,7 +2053,7 @@ function bornSheet(r){if(r.kid){showNursery(r);return}
  $('#psx').onclick=()=>dlg.close();openSheet(dlg)}
 let lastPerv='';
 /* Economics research: money that turns up each morning */
-function morning(){let n=0;if(hasTech('pension'))n+=3*(BANK.retired||[]).length;if(hasTech('round'))n+=15;if(hasTech('catp'))n+=Math.min(50,Math.floor((BANK.pounds||0)*.05));if(n){BANK.pounds+=n;BANK.takings=(BANK.takings||0)+n}}
+function morning(){let n=0;if(hasTech('pension'))n+=3*(BANK.retired||[]).length;if(hasTech('round'))n+=15;if(hasTech('catp'))n+=Math.min(50,Math.floor((BANK.pounds||0)*.05));if(n){BANK.pounds+=n;count('pounds',n);BANK.takings=(BANK.takings||0)+n}}
 function onyxSays(t,perv){if(perv)lastPerv=t;const el=$('#hosay');if(!el)return;el.textContent=t;const n=el.closest('.node');n.classList.remove('jolt');void n.offsetWidth;n.classList.add('jolt');}
 /* An animal's dossier is the Medical Chamber screen in menus.js. Leaving the garden empties the kennel doorway,
    so an animal that was waiting there is sent back in when we return. */
@@ -2069,7 +2095,7 @@ function homeScreen(){
  if(BANK.wins>0&&!hasAlly('landlord')){recruitLandlord();landlordScene(researchScreen);return}   // saves that beat him before this existed
 
  scr(`<div id="gardenHome">
- <div class="node jolt" id="gQuip"><div id="ho" style="flex:none"></div><div><b class="px">${esc(CAT)}:</b> <span id="hosay">${esc(pick(['The garden. Where my army lives, eats and occasionally walks into the fence.','Day '+BANK.day+' of my reign. The world remains suspiciously unconquered.','Welcome back to the nerve centre of history. Wipe your feet.','I have been thinking. As usual, it was magnificent.']))}</span></div></div>
+ <div class="node jolt" id="gQuip"><button type="button" id="ho" aria-label="Change how he looks"></button><div><b class="px">${esc(CAT)}:</b> <span id="hosay">${esc(pick(['The garden. Where my army lives, eats and occasionally walks into the fence.','Day '+BANK.day+' of my reign. The world remains suspiciously unconquered.','Welcome back to the nerve centre of history. Wipe your feet.','I have been thinking. As usual, it was magnificent.']))}</span></div></div>
  <div id="gardenViewport"> <canvas id="garden" aria-label="The back garden. Tap an animal to inspect it."></canvas></div>
  <div id="arrange" hidden></div>
  <dialog class="gardenDialog" id="gardenSettings"><form method="dialog">
@@ -2102,7 +2128,8 @@ function homeScreen(){
  $('#r-story').onclick=()=>storyScreen(homeScreen);
  $('#gardenMove').onclick=()=>{$('#gardenSettings').close();$('#garden')._ed.open()};
  $('#r-tut').onclick=()=>{BANK.tut={};saveBank(BANK);homeScreen()};
- $('#ho').appendChild(bigOnyx(1.3,1));
+ const showFace=()=>$('#ho').replaceChildren(bigOnyx(1.3,1));showFace();
+ $('#ho').onclick=()=>facesScreen(()=>{if($('#ho'))showFace()});
  $('#r-title').onclick=titleScreen;
  $('#confirmSleep').onclick=()=>{BANK.day=(BANK.day||1)+1;morning();BANK.offers=null;ensureDen();ensureOffers();saveBank(BANK);homeScreen();onyxSays(pick(['A new day. Fresh strays at the gate, fresh disappointments in the garden.','I slept eighteen hours. Do not look at me like that, it is a normal amount.','Morning. Something new is sniffing around the Free Food sign.','Day '+BANK.day+'. I dreamt I ruled the world. Then I woke up and it was still only a matter of time.']))};
  const stop=gardenScene($('#garden'),(what,a,after,start)=>{if(what==='animal')animalSheet(a);else if(what==='pair')pairSheet(a,after,start);else if(what==='perv')onyxSays(pick(PERV.filter(x=>x!==lastPerv)),true);else if(what==='done'){const r=breedFinish();homeScreen();bornSheet(r)}else if(what==='run')menuScreen(0);else if(what==='rec')menuScreen(1);else if(what==='den')menuScreen(2);else if(what==='research')researchScreen();else if(what==='museum')museumScreen();else if(what==='thing')shedScreen({mode:'detail',id:a});else if(what==='edit')arrangePanel(a)});
@@ -2492,110 +2519,24 @@ function makeRoute(rg){rg=rg||0;const RG=REGIONS[rg];
  return rows}
 function beginRun(sq,quick,rg){rg=rg==null?(window.ROE_REGION||0):rg;if(!regionOpen(rg))rg=0;
  sq.forEach(a=>{a.dead=false;a.hpNow=baseStats(a).hp});saveBank(BANK);
- RUN={row:0,from:null,node:null,gp:SHED.snapshot(GD()),pounds:(hasTech('kitchen')?15:0)+SHED.perks(GD().active).cash,gm:0,squad:sq,team:sq.slice(),fallen:[],eaten:0,seen:new Set(),kills:0,region:rg,map:makeRoute(rg),seed:R(1,99999)};
+ RUN={row:0,from:null,node:null,gp:SHED.snapshot(GD()),pounds:(hasTech('kitchen')?15:0)+SHED.perks(GD().active).cash,gm:0,squad:sq,team:sq.slice(),fallen:[],eaten:0,seen:new Set(),kills:0,region:rg,map:makeRoute(rg),seed:R(1,99999)};countPounds(RUN);
  if(quick)enterStop(RUN.map[0][0]);else routeScreen();
 }
 function routeChoices(){return RUN.from?RUN.from.next.map(k=>RUN.map[RUN.row][k]):RUN.map[0]}
 function advance(){RUN.from=RUN.node;RUN.node=null;RUN.row++;routeScreen()}
-/* Best of Three (Marley's kit, 2026-12-21): the 23-second scene when Big Keith is beaten at the end of the Underground */
-const UG_FINALE=[
- [0,'Onyx',["You've lost, Keith.","It's over."]],
- [2.55,'Big Keith',['Best of three.']],
- [4.35,'Onyx',['What?']],
- [5.45,'Big Keith',['Best of three.']],
- [7.25,'Onyx',["I've slaughtered your","entire fucking army."]],
- [10.15,'Big Keith',["Yeah, you've done well.","One-nil."]],
- [13.65,'Big Keith',['Where the fuck are you','two going?']],
- [16.45,'Darren',['Come on.','This is embarrassing.']],
- [19.45,'Big Keith',['Fuck sake, alright.']]
-]
-function ugDraw(canvas,art,time,still){
- const g=canvas.getContext('2d'),t=still?0:time,cream='#fff3d8',gold='#ffbe48',mint='#76efc6',plum='#120e21'
- const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>{x=clamp(x);return x*x*(3-2*x)}
- const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
- const text=(s,x,y,z,c=cream,align='left',max=218)=>{g.fillStyle=c;g.font=z+'px "Press Start 2P",monospace';g.textAlign=align;g.textBaseline='top';g.fillText(String(s),x,y,max)}
- const shadow=(x,y,w)=>{g.fillStyle='#120e218c';g.beginPath();g.ellipse(x,y,w,w*.19,0,0,7);g.fill()}
- const draw=(pic,x,y,w,h)=>g.drawImage(pic,Math.round(x),Math.round(y),w,h)
- const cast=(pic,size,row,f,x,y,flip=false)=>{g.save();g.translate(Math.round(x),Math.round(y));if(flip)g.scale(-1,1);g.drawImage(pic,f*size,row*size,size,size,-size/2,-size,size,size);g.restore()}
- g.setTransform(canvas.width/240,0,0,canvas.height/332,0,0);g.imageSmoothingEnabled=false
- rect(0,0,240,332,plum)
- draw(art.hall,0,0,240,240)
- const frame=Math.floor(5*t)%6
- const idx=UG_FINALE.reduce((n,c,i)=>time>=c[0]?i:n,0)
- const [at,who,lines]=UG_FINALE[idx],dt=time-at
- const move=still?(time<13?0:time<19?.62:1):.62*ease((time-12.9)/3.55)+.38*ease((time-18.5)/2.4),x=120+222*move
- const fall=still?Number(time>=13):ease((time-13.05)/.55)
- const rolling=move>0&&move<1&&!(time>=16.45&&time<18.5)
- const y=96+(rolling?Math.floor(t*10)%2:0)
- const talk=n=>who===n&&dt<.72&&!still
- const speechFrame=Math.min(5,Math.floor(dt*7))
- const run=still?Number(time>=22.8):clamp((time-21.2)/1.68)
- const kx=120-16*fall+179*Math.pow(run,1.45)
- const ky=176+35*fall-14*Math.sin(Math.PI*fall)-5*Math.abs(Math.sin(run*9*Math.PI))
- shadow(x,187,46);draw(art.wheels,x-48,y,96,96);draw(art.rear,x-48,y,96,96)
- function king(){
-  const hurt=time>=13.05&&time<13.65&&!still
-  const row=run>0?1:hurt?4:talk('Big Keith')?2:0
-  const f=run>0?Math.floor(run*27)%6:hurt?Math.min(5,Math.floor((time-13.05)*10)):talk('Big Keith')?speechFrame:frame
-  cast(SHEETS.BigKeith,64,row,f,kx,ky,time<13.45)
- }
- if(!fall)king()
- draw(art.front,x-48,y,96,96)
- if(fall){shadow(kx,203,25);king()}
- const dx=56+move*222,dy=201+Math.min(1,move*7,Math.max(0,(.61-move)*6))*35
- for(const [name,u,v] of [['Darren',dx,dy],['Darrel',x+60,198]]){
-  shadow(u,v-5,14)
-  cast(SHEETS.Darren,48,rolling?1:talk(name)?2:0,rolling?Math.floor(t*10)%6:talk(name)?speechFrame:frame,u,v,!rolling&&(name==='Darrel'||time>=16.45))
-  if(who===name&&u<230)for(let j=0;j<4;j++)rect(u-3+j,v-49+j,7-2*j,1,gold)
- }
- shadow(31,224,15);cast(SHEETS.Onyx,48,0,frame,31,228)
- if(!still&&time>13.6&&time<14.1)for(let j=0;j<8;j++)rect(104+(j-4)*(time-13.6)*16,203-(j%3)*6*Math.sin((time-13.6)*6),3,2,'#efb770')
- if(!still&&run>0)for(let j=0;j<5;j++){
-  const p=(run*5+j/5)%1
-  g.globalAlpha=1-p;rect(kx-16-p*22,201-p*9,3,2,'#f6c77e');g.globalAlpha=1
- }
- rect(5,244,230,83,'#ad7751');rect(6,245,228,81,'#281832')
- text((who==='Onyx'?CAT:who).toUpperCase(),14,257,8,who==='Darren'?mint:gold)
- lines.forEach((s,j)=>text(s,14,278+j*14,7,cream,'left',211))
- rect(14,316,211,2,'#533751');rect(14,316,211*clamp(time/23),2,gold)
+/* A conversation (faces.js): tap to finish a line, tap again for the next. The words are in SCENES there. after() runs once, however it ends. */
+function talkScreen(scene,after){
+ scr('<div id="talk"><canvas id="talkcv" tabindex="0" role="img" aria-label="A conversation. Tap to show the line or carry on."></canvas><div class="sr" aria-live="polite"></div><button id="fight" type="button" class="sr" tabindex="-1" aria-hidden="true">SKIP</button></div>')
+ const cv=$('#talkcv'),t=Faces.talk(cv,{scene,look:faceRec().equipped,cat:CAT,sheets:SHEETS,instant:SETTINGS.instant,fit:fitCanvas,live:$('#talk [aria-live]'),done:after})
+ Wide.spread(cv,Faces.talkSize);titleCleanup=t.stop
+ $('#fight').onclick=t.end   // the bots' handle
 }
-function ugScreen(done){
- let over=false,raf,timer,noise
- const still=matchMedia('(prefers-reduced-motion: reduce)').matches
- function clear(){cancelAnimationFrame(raf);clearTimeout(timer);if(noise)noise.pause()}
- function go(){if(over)return;over=true;clear();done()}
- scr('<div id="keithin"><canvas id="keithcv" width="480" height="664" role="img"></canvas><button id="fight" type="button" class="btn alt"></button></div>')
- const cv=$('#keithcv'),btn=$('#fight')
- btn.textContent='SKIP'
- cv.setAttribute('aria-label','Big Keith demands a rematch, then runs after the trolley.')
- btn.onclick=go;titleCleanup=clear
- const art={},paths={hall:'art/keith/hall.png',front:'art/keith/front.png',rear:'art/keith/rear.png',wheels:'art/keith/wheels.png'}
- fitCanvas(cv,240,332);const g=cv.getContext('2d');g.fillStyle='#120e21';Wide.spread(cv,KEITH_CUT);g.fillRect(0,0,cv.width,cv.height)   // sharp at the phone's own pixels
- let left=Object.keys(paths).length
- timer=setTimeout(go,6000)
- function start(){
-  if(over||!cv.isConnected)return
-  clearTimeout(timer)
-  let time=0,prev=performance.now(),painted=-1
-  function step(now){
-   if(over||!cv.isConnected)return
-   if(time>=20.9&&noise)noise.pause()
-   if(!document.hidden)time+=Math.min(.12,(now-prev)/1000)
-   prev=now
-   if(time>=23){go();return}
-   if(time>=12.9&&!noise&&SETTINGS.sound!==false&&!still){noise=new Audio('art/keith/trolley.mp3');noise.volume=.5;noise.play().catch(()=>{})}
-   if(time-painted>=1/30){try{ugDraw(cv,art,time,still);painted=time}catch(e){console.warn(e);go();return}}
-   raf=requestAnimationFrame(step)
-  }
-  step(prev)
- }
- for(const [key,url] of Object.entries(paths)){
-  const im=art[key]=new Image()
-  im.onerror=go;im.onload=()=>{if(!--left)start()};im.src=url
- }
-}
-
-function enterStop(nd){RUN.node=nd;nd.visited=true;
+const keithIntro=done=>{score.play('big-keith');talkScreen('keith-arrives',done)};
+/* Big Keith beaten, at the end of the Underground */
+const ugScreen=done=>talkScreen('best-of-three',done);
+/* remembers that somebody wore something on this run, even if they fell with it on */
+function dressed(){if(RUN.team.some(a=>(a.gear||[]).length))RUN.dressed=true}
+function enterStop(nd){RUN.node=nd;nd.visited=true;dressed();
  if(nd.type==='fight'&&RUN.truce){RUN.truce=false;(RUN.notes=RUN.notes||[]).push('The badger called a fight off.');   // Peace Talks: the next ordinary fight is called off and pays nothing
   scr(`<div class="card on" style="cursor:default;margin:24px 12px"><div class="nm" style="font-size:11px">Fight called off</div><p style="margin:8px 0"><b class="px">${esc(CAT)}:</b> The badger kept his word. Nobody is here. Nothing to loot, either.</p></div><button type="button" class="btn" id="fight" style="margin:0 12px">ON WE GO</button>`);$('#fight').onclick=advance;return}
  if((nd.type==='shop'||nd.type==='event')&&hasTech('urn'))RUN.squad.forEach(a=>a.hpNow=Math.min(baseStats(a).hp,a.hpNow+3));
@@ -2617,37 +2558,6 @@ function enterStop(nd){RUN.node=nd;nd.visited=true;
  if(nd.F.boss&&regionOf().boss==='landlord'&&!nd.met){nd.met=true;nd.llIntro=true;landlordIntro(()=>startBattle(nd));return}
  if(nd.F.boss&&RUN.region===1&&!nd.met){nd.met=true;keithIntro(()=>startBattle(nd));return}
  startBattle(nd)}
-/* Big Keith's arrival (Marley's Keiths-Court kit, 2026-12-20): the kit's own scene.js, lines and timing, drawn at two canvas pixels per
-   scene pixel so the hall keeps its detail. The boss theme starts at time zero and simply carries on into the fight. Skip, the end and
-   a failed image all enter the same fight exactly once. */
-const KEITH_LINES=[{at:0,who:'The Filthy Underground',say:['BIG KEITH','The Sewer Rat King']},{at:4,who:'Big Keith',say:['Darren. Put the brake on.']},{at:6.4,who:'Darrel',say:["I'm Darrel."]},{at:8.2,who:'Big Keith',say:["Right. Where's Darren?"]},{at:10.5,who:'Darren',say:["I'm the brake, Keith."]},{at:13.1,who:'Onyx',say:['You rule the underworld','from a shopping trolley?']},{at:16.6,who:'Big Keith',say:['See that pound in the','handle, sunshine?']},{at:19.4,who:'Big Keith',say:["That's a fucking mortgage."]}];
-const KEITH_ART={};
-const keithScene=(canvas,images,time)=>{
- const ctx=canvas.getContext('2d'),t=Math.min(time,21.99);ctx.imageSmoothingEnabled=false;
- const pic=(key,x,y,w,h)=>ctx.drawImage(images[key],Math.round(x),Math.round(y),w,h);
- const fill=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)};
- const text=(s,x,y,c,size=6)=>{ctx.font=size+"px 'Press Start 2P'";ctx.fillStyle=c;ctx.fillText(s,x,y)};
- function cast(k,row,f,x,y,flip=false){const s=k==='keith'?64:48;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(flip?-1:1,1);ctx.drawImage(images[k],f*s,row*s,s,s,-s/2,-s,s,s);ctx.restore()}
- const cue=images.lines.findLast(v=>v.at<=t),move=Math.max(0,Math.min(1,t/4)),roll=move<1,x=120-210*(1-move)**1.35+(t>=4&&t<4.4?2:0),y=96+(roll&&Math.floor(t*9)%2?1:0),frame=Math.floor(t*5)%6;
- pic('hall',0,0,240,240);
- for(const side of [1,-1]){const u=120+side*85;for(let k=0;k<3;k++)fill(u+k*2,47+((t*21+k*32+side*14)%69+69)%69,1,2,'#f8b34780')}
- const shadow=(x,y,a)=>{ctx.fillStyle='#120e2180';ctx.beginPath();ctx.ellipse(Math.round(x),y,a,5,0,0,Math.PI*2);ctx.fill()};
- shadow(x,187,47);pic('wheels',x-48,96,96,96);
- if(roll)for(const j of [-27,-17,17,27])fill(x+j+Math.sin(x/4)*2,96+(Math.abs(j)===27?89:86)+Math.cos(x/4)*2,1,1,'#fff3d8');
- pic('rear',x-48,y,96,96);
- const shout=cue.who==='Big Keith'&&t-cue.at<.8;
- cast('keith',shout?2:0,shout?Math.floor((t-cue.at)*7):frame,x,y+80);
- pic('front',x-48,y,96,96);
- for(const i of [-1,1]){const u=x+i*(50+Math.min(1,Math.max(0,t-4))*(i===1?18:-10)),v=195+(i===1?4:0);shadow(u,v-5,16);
-  const speak=cue.who===(i===1?'Darrel':'Darren')&&t-cue.at<.7;
-  cast('lads',t<5?1:speak?2:0,t<5?Math.floor(t*10)%6:speak?Math.floor((t-cue.at)*8):(frame+(i===1?2:0))%6,u,v,i===1)}
- if(t>4.2&&t<4.65){const q=Math.round((t-4.2)*14);for(const d of [-1,1]){fill(x+d*(48+q),182-q,2,2,'#ffbd40');fill(x+d*(45+q),180-q,1,2,'#fff3d8')}}
- fill(0,240,240,92,'#120e21');fill(4,243,232,85,'#a87544');fill(5,244,230,83,'#271831');
- text((cue.who==='Onyx'?CAT:cue.who).toUpperCase(),13,261,'#ffbb3b',8);
- cue.say.forEach((s,j)=>text(s,13,280+j*13,'#fff3d8',7));
- if(Math.floor(t*3)%2)for(let i=0;i<4;i++)fill(220+i,317+i,7-i*2,1,'#ffb632')};
-/* The Landlord's entrance (Marley's Landlord-Intro kit, 2026-12-20). The exchange is Marley's own ("Option 2, the rent",
-   21:41). [who, line, seconds]: 'L' Landlord, 'O' Onyx, '*' stage direction; first and last rows are the title cards. */
 const LL_INTRO=[['-','A perfectly respectable neighbourhood. Until now.',3.6],
  ['L','You’re three months behind on rent.',3.1],['O','I’m a fucking cat. Plus I owe you nothing.',3.6],
  ['L','And yet you’ve managed to establish a private military.',4.2],['O','That’s different.',2.2],['L','Is it?',2.2],
@@ -2747,22 +2657,8 @@ function landlordIntro(done){
  }
  art.src='art/landlord/lawn.png'
 }
-function keithIntro(done){
- let over=false,raf=0,snd=null;const go=()=>{if(over)return;over=true;cancelAnimationFrame(raf);if(snd){try{snd.pause()}catch(e){}}done()};
- score.play('big-keith');
- scr(`<div id="keithin"><canvas id="keithcv" width="480" height="664" role="img" aria-label="Big Keith, the Sewer Rat King, is wheeled in on a shopping trolley throne by Darren and Darrel."></canvas><button class="btn alt" id="fight" type="button">SKIP</button></div>`);
- $('#fight').onclick=go;
- const names={hall:'art/keith/hall.png',wheels:'art/keith/wheels.png',rear:'art/keith/rear.png',front:'art/keith/front.png'};let left=0;
- for(const k in names)if(!KEITH_ART[k]){left++;const im=new Image();im.onload=()=>{KEITH_ART[k]=im;if(!--left)start()};im.onerror=go;im.src=names[k]}
- const cv=$('#keithcv'),g=cv.getContext('2d');Wide.spread(cv,KEITH_CUT);{const k=fitCanvas(cv,240,332);g.setTransform(k,0,0,k,0,0)}g.fillStyle='#120e21';g.fillRect(0,0,240,332);
- function start(){if(over||!cv.isConnected)return;
-  if(SETTINGS.sound!==false){try{snd=new Audio('art/keith/trolley.mp3');snd.volume=.7;snd.play().catch(()=>{})}catch(e){}}
-  const imgs=Object.assign({keith:SHEETS.BigKeith,lads:SHEETS.Darren,lines:KEITH_LINES},KEITH_ART),t0=performance.now();
-  const tick=()=>{if(over)return;if(!cv.isConnected){over=true;if(snd)snd.pause();return}const t=(performance.now()-t0)/1000;
-   try{{const k=fitCanvas(cv,240,332);g.setTransform(k,0,0,k,0,0)}keithScene(cv,imgs,t)}catch(e){go();return}
-   if(t>=22){go();return}raf=requestAnimationFrame(tick)};
-  tick()}
- if(!left)start()}
+/* Sid took the last pound: his shop on a run, or his garden centre at home */
+function spentAt(price,left){if(price>0&&left===0){faceRec().tally.lastPound=1;saveBank(BANK)}}
 function useSupply(it,a){
  if(it.use==='heal')a.hpNow=Math.min(baseStats(a).hp,(a.hpNow||0)+it.hp);
  else if(it.use==='boost'){a.boost=a.boost||{};for(const k in it.b)a.boost[k]=(a.boost[k]||0)+it.b[k];a.boostN=(a.boostN||[]).concat(it.n)}
@@ -2799,7 +2695,7 @@ function eventScreen(nd){
   {const im=A['signal-strip'];if(im.complete&&im.naturalWidth)g.drawImage(im,(still?0:Math.floor(now/6280*32)%32)*176,0,176,16,26,11,176,16)}
   text('FIELD COMMS',53,16,C.mint,7);text('ENCOUNTER',290,16,C.paper,7,'right');fit(ev.n,160,193,C.gold,11,280,'center');
   if(!still&&pages.length>1&&now-pageAt>5200){page=(page+1)%pages.length;pageAt=now}
-  {const P=pages[page];pic(P.onyx?'dialogue-onyx':'dialogue',0,0);const x=P.onyx?86:32;if(P.onyx&&SHEETS.Onyx)g.drawImage(SHEETS.Onyx,(still?0:Math.floor(now/160)%6)*48,0,48,48,28,238,54,54);
+  {const P=pages[page];pic(P.onyx?'dialogue-onyx':'dialogue',0,0);const x=P.onyx?86:32;if(P.onyx)onyxHead(g,28,238,54,still?0:now);
    text(P.who,x,232,P.onyx?C.gold:C.mint,8);P.lines.forEach((t,i)=>text(t,x,249+i*16,C.paper,8));if(pages.length>1)text((page+1)+'/'+pages.length,296,285,C.muted,6,'right')}
   if(phase==='pick'||phase==='busy'){pic('choices-'+N,0,0);text(sel>=0?'TAP AGAIN TO CONFIRM':'YOUR RESPONSE',160,315,C.paper,7,'center');
    ev.opts.slice(0,N).forEach((o,i)=>{const y=331+i*rowH,h=rowH-4,col=ok[i]?C.paper:C.muted;if(i===sel)pic('selected-'+N,13,y);
@@ -2849,7 +2745,7 @@ function shopScreen(nd){
    if(k==='cancel'||k==='leave'){S.pick=false;S.say='Take your time. I charge by the minute.';keys();return}
    if(!/^animal/.test(k)||busy)return;const a=S.ids[+k.slice(-1)];build();const v=S.stock[S.sel];   // recheck with the live numbers before paying
    if(!a||!v||v.reason||v.sold||RUN.pounds<v.price||!takersOf(v).includes(a))return;busy=true;
-   RUN.pounds-=v.price;gOnce(42);if(v.gear){nd.gearSold=true;a.gear=(a.gear||[]).concat(v.id)}else{nd.sold=(nd.sold||[]).concat(v.id);useSupply(v.it,a)}
+   RUN.pounds-=v.price;spentAt(v.price,RUN.pounds);gOnce(42);if(v.gear){nd.gearSold=true;a.gear=(a.gear||[]).concat(v.id)}else{nd.sold=(nd.sold||[]).concat(v.id);useSupply(v.it,a)}
    header();build();S.pick=false;S.boughtAt=performance.now()/1000;S.say='Pleasure doing business. No refunds.';busy=false;keys();return}
   if(/^item/.test(k)){if(S.stock[+k.slice(-1)])S.sel=+k.slice(-1);keys();return}
   if(k==='leave'){gone=true;cancelAnimationFrame(raf);advance();return}
@@ -3366,12 +3262,13 @@ function researchScreen(){
  scr('<div id="research"></div>');render()}
 
 function endScreen(won){
+ if(won){const t=faceRec().tally,only=sp=>RUN.team.every(a=>a.sp===sp&&TR(a).pure);dressed();if(!RUN.dressed)t.bare=1;if(only('pigeon'))t.pigeons=1;if(only('dog'))t.dogs=1}
  score.play(won?'victory':'defeat');
- BANK.runs++;BANK.day=(BANK.day||1)+1;morning();if(won){BANK.wins++;BANK.beaten=Object.assign({},BANK.beaten,{[regionOf().boss]:((BANK.beaten||{})[regionOf().boss]||0)+1})}const gBank=RUN.gp?RUN.gp.bank:0;BANK.pounds+=RUN.pounds+gBank;BANK.gm+=RUN.gm;const newSeen=[...RUN.seen].filter(s=>!BANK.seen.includes(s));BANK.seen=[...new Set([...BANK.seen,...RUN.seen])];
+ BANK.runs++;BANK.day=(BANK.day||1)+1;morning();if(won){BANK.wins++;BANK.beaten=Object.assign({},BANK.beaten,{[regionOf().boss]:((BANK.beaten||{})[regionOf().boss]||0)+1})}const gBank=RUN.gp?RUN.gp.bank:0;BANK.pounds+=RUN.pounds+gBank;count('pounds',gBank);BANK.gm+=RUN.gm;const newSeen=[...RUN.seen].filter(s=>!BANK.seen.includes(s));BANK.seen=[...new Set([...BANK.seen,...RUN.seen])];
  const xpWas=(BANK.xp||0)-Object.values(RUN.xpLog||{}).reduce((a,b)=>a+b,0);addXP('species',newSeen.filter(s=>SP[s]).length);
  const RG=regionOf(),joined=won&&RG.boss==='landlord'&&recruitLandlord(),joinedB=won&&RG.boss==='baron'&&recruitBaron(),xpLog=RUN.xpLog||{},xpGot=(BANK.xp||0)-xpWas,lvUp=levelOf(BANK.xp).l-levelOf(xpWas).l;
  const notes=[],gearNotes=[],rows=[];let gearN=0;
- RUN.team.forEach(a=>{a.runs=(a.runs||0)+1;const gone=why=>{BANK.den=BANK.den.filter(x=>x.id!==a.id);a.why=why;BANK.retired.push(a);if(a.gear&&a.gear.length){BANK.gearBox=(BANK.gearBox||[]).concat(a.gear);gearN+=a.gear.length;gearNotes.push(`<b>${esc(a.name)}</b>'s gear (${a.gear.map(id=>esc(gearBy(id).n)).join(', ')}) is back in the gear box.`);delete a.gear}};
+ RUN.team.forEach(a=>{a.runs=(a.runs||0)+1;const gone=why=>{BANK.den=BANK.den.filter(x=>x.id!==a.id);a.why=why;BANK.retired.push(a);count('retired');if(a.gear&&a.gear.length){BANK.gearBox=(BANK.gearBox||[]).concat(a.gear);gearN+=a.gear.length;gearNotes.push(`<b>${esc(a.name)}</b>'s gear (${a.gear.map(id=>esc(gearBy(id).n)).join(', ')}) is back in the gear box.`);delete a.gear}};
   if(a.dead){gone('Fell in the '+(RG.short||'Suburbs')+' on day '+(BANK.day-1));notes.push(`<b>${esc(a.name)}</b> fell and was carried home. Retired to breed.`)}
   else if(a.runs>=3){gone('Retired after three runs');notes.push(`<b>${esc(a.name)}</b> finished a third run and retires to breed.`)}
   else if(a.feral&&hasTech('cure')){a.feral=false;notes.push(`<b>${esc(a.name)}</b> has been cured of being feral.`)}
@@ -4092,7 +3989,7 @@ async function kill(t,src){
  t.dead=true;t.fade=t.look?1.6:1;t.hp=0;setClip(t,5);score.effect('death');
  burst(t.x,t.y,['#b02a2a','#d63c3c','#7a1414','#f2e6d6'],26,4.5);B.shake=Math.max(B.shake,5);
  if(t.side!=='p'&&src&&src.side==='p'&&src.a&&!t.rare&&t.sp!=='landlord'&&!TR(t).boss&&hasTech('takeover')&&!denFull()&&Math.random()<.06){syncNames();const c=recruit(t.sp,t.g);giveAge(c);BANK.den.push(c);saveBank(BANK);ftext(t.x,t.y-.6,'CONVERTED','#bc81db',TS*.36);B.log=`${t.name} has seen sense. ${c.name} is waiting in the garden.`}
- if(t.side!=='p'){if(!t.raised&&!t.minion&&!t.rare)B.corpses.push({x:t.x,y:t.y,sp:t.sp,g:t.g,look:t.look,boss:!!TR(t).boss,face:t.face,eaten:false});if(!(B.goal==='gang'&&src&&src.side!=='p')){RUN.kills++;if(!t.raised&&!t.minion)addXP('kill')}if(src&&src.a)src.a.kos=(src.a.kos||0)+1;if(t.sp==='landlord'){}else if(src&&src.side==='p')say('kill')}
+ if(t.side!=='p'){if(!t.raised&&!t.minion&&!t.rare)B.corpses.push({x:t.x,y:t.y,sp:t.sp,g:t.g,look:t.look,boss:!!TR(t).boss,face:t.face,eaten:false});if(!(B.goal==='gang'&&src&&src.side!=='p')){RUN.kills++;count('enemies');if(!t.raised&&!t.minion)addXP('kill')}if(src&&src.a)src.a.kos=(src.a.kos||0)+1;if(t.sp==='landlord'){}else if(src&&src.side==='p')say('kill')}
  else if(!t.a){}
  else{if(B.F.boss&&regionOf().boss==='baron')B.corpses.push({x:t.x,y:t.y,sp:t.sp,g:t.g,look:t.look,boss:false,face:t.face,eaten:false,own:t.name});   // only in the Baron's hall do your own dead leave a body
   ftext(t.x,t.y,'Retrieved','#9fd0ff',TS*.28);RUN.fallen.push(t.name);RUN.lastFallen=TR(t).n.split(' ').pop();say('allyDown',{n:t.name,s:TR(t).n.split(' ').pop().toLowerCase()},true);t.a.hpNow=0;t.a.dead=true}
@@ -4636,7 +4533,7 @@ function goalCard(){return new Promise(res=>{const old=$('#goalcard');if(old){ol
  $('#bhud').appendChild(d);d.querySelector('button').onclick=()=>{d.remove();res()}})}
 async function goalIntro(){const s=BANK.goalsMet=BANK.goalsMet||{};if(s[B.goal])return;await goalCard();s[B.goal]=1;saveBank(BANK)}
 /* lost on territory: the squad lives, but the stop pays nothing */
-function goalLost(){const c=pissCount();score.play('defeat');B.log=`They out-pissed you, ${c.e} to ${c.p}.`;renderPanel();animalXP(1);saveBank(BANK);const b=B;
+function goalLost(){faceRec().tally.run=0;const c=pissCount();score.play('defeat');B.log=`They out-pissed you, ${c.e} to ${c.p}.`;renderPanel();animalXP(1);saveBank(BANK);const b=B;
  setTimeout(()=>{if(B!==b)return;scr(`<div class="card on" style="cursor:default;margin:24px 12px"><div class="nm" style="font-size:11px">Out-pissed</div><p style="margin:8px 0">Them ${c.e}, you ${c.p}. It is their patch now. No £, no Genetic Material and no mutation, but everyone still standing carries on.</p></div><button type="button" class="btn" id="fight" style="margin:0 12px">ON WE GO</button>`);$('#fight').onclick=()=>levelUps(advance)},1600)}
 /* drawing: the flat marks, then the things that stand up, then what an animal is holding */
 const GOAL_ART={};
@@ -4763,7 +4660,7 @@ function levelUps(done){
   pic('shell',0,0);text('COMBAT ACADEMY',170,44,C.mint,8,'center');fit(P?'LEVEL UP!':'REPLACE A MOVE',170,62,C.gold,18,300,'center');
   g.drawImage(sprite,26,112,52,52);fit(a.name,100,119,C.paper,10,140);text(CL[a.cls].n.toUpperCase(),100,141,C.mint,8);
   text('LV '+String(lv).padStart(2,'0'),306,119,C.gold,9,'right');{const n=myLearn(a).length;text(n+'/'+MOVE_SLOTS+' MOVES',306,141,n>=MOVE_SLOTS?C.red:C.paper,8,'right')}
-  if(P){if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,(still?0:Math.floor(now/160)%6)*48,0,48,48,26,182,48,48);text(CAT.toUpperCase(),85,185,C.gold,8);onyxLines.forEach((t,i)=>text(t,85,200+i*13,C.paper,8))}
+  if(P){onyxHead(g,26,182,48,still?0:now);text(CAT.toUpperCase(),85,185,C.gold,8);onyxLines.forEach((t,i)=>text(t,85,200+i*13,C.paper,8))}
   else{text('NEW',26,185,C.mint,9);fit(MV(incoming).n,62,185,C.paper,9,150);text(cdText(incoming),314,186,C.mint,7,'right');const E=effect(incoming,3);E.L.forEach((t,i)=>text(t,26,203+i*11,C.paper,E.size))}
   text(P?'CHOOSE A NEW MOVE':'WHICH MOVE GOES?',170,251,C.paper,9,'center');
   R.forEach((m,i)=>{const y=y0+i*h,on=i===sel;pic((P?'level-':'replace-')+(on?'selected':'idle'),12,y);fit(MV(m).n,29,y+(P?11:8),on?C.gold:C.paper,10,170);text(cdText(m),310,y+(P?13:10),C.mint,7,'right');
@@ -4894,13 +4791,14 @@ function finishBattle(){
  const won=B.result==='win'&&RUN.squad.length>0;
  if(B.result==='fail'&&RUN.squad.length){goalLost();return}
  score.play(won?'victory':'defeat');
- if(!won){say('lose',{s:(RUN.lastFallen||'rat').toLowerCase()},true);setTimeout(()=>endScreen(false),2200);return}
+ {const t=faceRec().tally;t.run=won?(t.run||0)+1:0;t.streak=Math.max(t.streak||0,t.run);if(won){count('wins');if(B.F.boss){count('bosses');if(RUN.squad.length===1)t.loneBoss=1}}}
+ if(!won){saveBank(BANK);say('lose',{s:(RUN.lastFallen||'rat').toLowerCase()},true);setTimeout(()=>endScreen(false),2200);return}
  const loot=stopLoot(B.nd),lp=loot.pounds+3*RUN.squad.filter(a=>(a.gear||[]).includes('bumbag')).length,lg=loot.gm+(gOnce(44)?1:0),due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':isHard(B.nd)?'hard':'win');animalXP(B.F.boss||isHard(B.nd)?AXP.hard:1);saveBank(BANK);header();
  for(const a of RUN.squad){const Q=a.quirks||[];if(Q.includes('Bin Diver'))a.hpNow=Math.min(baseStats(a).hp,a.hpNow+2);if(Q.includes('Kleptomaniac')&&Math.random()<.2){const it=pick(SUPPLY.filter(x=>x.use!=='revive'));useSupply(it,a);(RUN.notes=RUN.notes||[]).push(`${a.name} nicked a ${it.n} and used it.`);B.log=`${a.name} nicked a ${it.n} on the way out and used it.`}}
  if(RUN.gp){if(gOnce(40))RUN.gp.bank+=2;if(isHard(B.nd)&&gOnce(43))RUN.gp.bank+=4;if(B.F.boss&&gOnce(49))RUN.gp.bank+=12}   // paid into the bank when the run ends
  const elite=B.F.elite,first=elite&&awardElite(elite);   // saved here, before anything is shown
  let drop=null;if(B.nd.type==='tough'&&Math.random()<toughGear()){drop=pick(GEAR);BANK.gearBox=(BANK.gearBox||[]).concat(drop.id);saveBank(BANK)}
- const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);k.bd=BANK.day;BANK.den.push(k);saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
+ const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);k.bd=BANK.day;BANK.den.push(k);count('births');saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
  (RUN.joined||[]).filter(j=>!j.told).forEach(j=>{j.told=true;born.push(`<b>${esc(j.a.name)}</b>, ${esc(TR(j.a).n.toLowerCase())}, ${j.wait?'is waiting at your gate until the garden has room.':'has joined the garden.'}`)});
  if(B.F.boss&&born.length)B.log=born.join(' ').replace(/<[^>]+>/g,'');
  if(B.F.boss&&regionOf().boss==='baron'){sayRaw('Baron von Bastard','Mind the face.');setTimeout(()=>levelUps(()=>endScreen(true)),2400);return}
@@ -5073,10 +4971,10 @@ function btn(id){const T=B.turn;if(!T||T.busy)return;
 /* The lab menus (menus.js): War room, Gate, Records and Gene lab, drawn with Marley's menu kit. */
 const menuScreen=window.reignMenus({roomMusic:r=>score.play(['war','trap','records','lab'][r]),get BANK(){return BANK},get CAT(){return CAT},set GARDEN(v){GARDEN=v},set titleCleanup(v){titleCleanup=v},
  CL,TR,baseStats,lookOf,inKennel,breedOdds,ensureDen,ensureOffers,saveBank,header,scr,homeScreen,animalSheet,beginRun:sq=>campaignScreen(sq),onyxSays,$,
- movesOf,MUT,QK,PERK,GEAR:ALL_GEAR,openCabinet,gearSlots,gearFree,AB,alv,axpNeed,ALV_CAP,myLearn,GROUP,STATN,toGarden,ageOf,lifeOf,hasTech,strayDish:()=>gOn(48)&&!BANK.offers.dish,strayAgain:i=>{const l=BANK.offers.list;if(!gOn(48)||BANK.offers.dish||BANK.offers.taken||!l[i])return;const a=rollOffers()[0];giveAge(a);l[i]=a;BANK.offers.dish=true;saveBank(BANK)},GOD_GM,PART_SLOT,feralRisk,clsKeys,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
+ movesOf,MUT,QK,PERK,GEAR:ALL_GEAR,openCabinet,facesScreen,facesOwned:()=>[faceRec().unlocked.length,Faces.LOOKS.length],gearSlots,gearFree,AB,alv,axpNeed,ALV_CAP,myLearn,GROUP,STATN,toGarden,ageOf,lifeOf,hasTech,strayDish:()=>gOn(48)&&!BANK.offers.dish,strayAgain:i=>{const l=BANK.offers.list;if(!gOn(48)||BANK.offers.dish||BANK.offers.taken||!l[i])return;const a=rollOffers()[0];giveAge(a);l[i]=a;BANK.offers.dish=true;saveBank(BANK)},GOD_GM,PART_SLOT,feralRisk,clsKeys,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
 
 /* Sid's Garden Clearance. arrange(id) goes to the lawn holding that design, or just into arranging. */
-const shedScreen=window.gardenShed({get BANK(){return BANK},$,esc,scr,score,homeScreen,saveBank,hasTech,BREED,hasBoss:k=>k==='keith'?!!(BANK.beaten||{}).keith:hasAlly(k),
+const shedScreen=window.gardenShed({get BANK(){return BANK},$,esc,scr,score,homeScreen,saveBank,spentAt,hasTech,BREED,hasBoss:k=>k==='keith'?!!(BANK.beaten||{}).keith:hasAlly(k),
  arrange:id=>{ARRANGE=id==null?-1:id;homeScreen()}});
 
 loadSheets().then(titleScreen);

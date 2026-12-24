@@ -105,7 +105,7 @@ function dock(ctx,t,open=true,pressed=-1,folded=false){
 // Experiment Archives shares the garden's hardware, palette and pixel grid.
 const resources=document.createElement('canvas')
 resources.width=256;resources.height=32
-function archives(canvas,slots,cat,t,loading,progress,elapsed){
+function archives(canvas,slots,cat,faceOf,t,loading,progress,elapsed){
  top(resources.getContext('2d'),t,{blank:true})
  g=canvas.getContext('2d');{const k=canvas.width/256;g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false
  const frame=Math.floor(t/125)
@@ -153,7 +153,7 @@ function archives(canvas,slots,cat,t,loading,progress,elapsed){
   cut(20,37,74,69,9,0);cut(22,39,70,65,8,b?22:26)
   for(let y=42;y<102;y+=4)r(25,y,64,1,b?24:0)
   if(b){
-   g.drawImage(cat,48*(Math.floor(t/170+i)%6),0,48,48,24,39,66,66)
+   const face=faceOf(b);if(face)g.drawImage(face,26,41,62,62);else g.drawImage(cat,48*(Math.floor(t/170+i)%6),0,48,48,24,39,66,66)
    if((frame+i*7)%32<3)sparkle(71,54,10)
    const lines=['Day '+b.day,'£'+b.pounds,b.gm+' GM',(b.den||[]).length+' in den',b.wins+'/'+b.runs+' wins']
    lines.forEach((v,j)=>{

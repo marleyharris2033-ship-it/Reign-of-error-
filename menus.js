@@ -455,8 +455,9 @@ function fileDrawer(){
 function recordsUI(){
  rect(0,0,W,RECH+E,night)
  if(E)fileDrawer()
- /* the way into the Elite Collection (Marley's Elite-Cabinet kit, 2026-12-24) */
- button(9,TRAP_H,206,22,'ELITE COLLECTION '+Object.keys(G.BANK.elites||{}).length+'/21',()=>G.openCabinet(()=>{}))
+ /* the ways into the Elite Collection (Marley's Elite-Cabinet kit, 2026-12-24) and Onyx's looks (Onyx-Complete-Kit, same day) */
+ button(9,TRAP_H,101,22,'ELITES '+Object.keys(G.BANK.elites||{}).length+'/21',()=>G.openCabinet(()=>{}))
+ button(114,TRAP_H,101,22,'LOOKS '+G.facesOwned().join('/'),()=>G.facesScreen())
  if(TERM.complete&&TERM.naturalWidth)g.drawImage(TERM,0,RY,224,336)
  const at=(x,y)=>[x/RS,RY+y/RS],now=performance.now(),beat=still?0:floor(now/400)
  const list=fileList(),e=S.eulogy&&now<S.eulogy.until?S.eulogy:(S.eulogy=null)

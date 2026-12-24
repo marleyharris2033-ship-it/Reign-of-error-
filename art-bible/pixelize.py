@@ -31,7 +31,11 @@ PALETTE = (
     "3b1f5c 5a2e6e 6a3a9a 7d4596 c48ce0 f2d0f5 "
     # Teal (added 2026-12-20, Marley: "I don't mind adding colours to the palette where they make sense"): terminal glass and buttons
     "064749 0a9190 "
-    "da2028 900d29 375bd2 003c8c"   # item red and blue, added 2026-12-20 for the gear icons
+    "da2028 900d29 375bd2 003c8c "   # item red and blue, added 2026-12-20 for the gear icons
+    # Ice blues and hot pink, added 2026-12-24 for Onyx's Diamond and Cyber looks (faces.py only uses them there)
+    "a9d6ff 6a9ff5 e0246f "
+    # Moss, sewer stone and bright sewage, same day, for Big Keith's court behind the chat scenes
+    "4a4a1c 7f8a2a 75486b 22b492"
 ).split()
 ALWAYS_KEEP = ("120e21", "301832", "ffe593", "ffb632", "ee9b30", "fff3d8", "4fa04a", "2b6b45")
 INK = PALETTE.index("120e21")

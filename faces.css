@@ -1,0 +1,49 @@
+/* The collection of Onyx's looks and its notice (faces.js). --t is the rarity's colour. */
+#faces{box-sizing:border-box;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;overflow-y:auto;overscroll-behavior:contain;background:#120e21;color:#fff3d8;
+ padding:0 max(10px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));font:9px/1.6 'Press Start 2P',monospace}
+#faces::backdrop{background:#120e21}
+#faces .fc{max-width:560px;margin:0 auto}
+#faces img{display:block;image-rendering:pixelated}
+#faces [hidden]{display:none!important}
+#faces header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(10px,env(safe-area-inset-top)) 0 8px}
+#faces h1,#faces h2,#faces h3{font:inherit;margin:0}
+#faces h1{font-size:12px;color:#fff3d8}#faces h1 i{font-style:normal;color:#ffb632}
+#faces .key{font:inherit;color:#fff3d8;border:2px solid #120e21;border-radius:0;background:#493055;box-shadow:inset 0 2px #736985,inset 0 -3px #372943;min-height:44px;padding:6px 14px;cursor:pointer}
+#faces .key:active{background:#372943;box-shadow:inset 0 3px #20142d}
+#faces:focus{outline:0}
+#faces button{text-decoration:none}
+#faces button:focus-visible{outline:2px solid #ffe593;outline-offset:1px}
+#faces section{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:40% minmax(0,1fr);gap:10px;align-items:center;background:#301832;border:2px solid var(--t);outline:2px solid #120e21;box-shadow:inset 0 0 0 3px #20142d,0 6px #120e21;padding:10px}
+#faces .stand{background:#493055;box-shadow:inset 0 -14px #372943}
+#faces .stand img{width:100%;aspect-ratio:1}
+#faces .dark img{filter:brightness(0) opacity(.75)}
+#faces small{display:block;font-size:7px;color:var(--t)}
+#faces h2{font-size:12px;line-height:1.35;margin:8px 0;overflow-wrap:anywhere}
+#faces p{margin:0 0 8px;color:#c2bbe2;min-height:3.2em}
+#faces .bar{height:10px;background:#120e21;border:2px solid #736985;margin-bottom:8px}
+#faces .bar i{display:block;height:100%;background:#46c7ac}
+#faces .equip{width:100%;background:#a62a4f;box-shadow:inset 0 2px #c45169,inset 0 -3px #6e203e}
+#faces .equip:disabled{background:#372943;color:#987289;box-shadow:none;cursor:default}
+#faces .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding-top:12px}
+#faces h3{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--t);border-bottom:2px solid #53435d;padding:8px 0 5px}
+#faces .grid button{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;font:7px/1.4 'Press Start 2P',monospace;color:#fff3d8;background:#493055;border:2px solid #53435d;border-radius:0;padding:5px 2px 6px;cursor:pointer}
+#faces .grid img{width:64px;height:64px}
+#faces .grid span{overflow-wrap:break-word;max-width:100%}
+#faces .grid .dark{color:#987289;background:#301832}
+#faces .grid .sel{border-color:var(--t);background:#75486b}
+#faces .grid .on::after{content:'ON';position:absolute;right:0;top:0;background:#46c7ac;color:#120e21;padding:2px 2px 1px 3px}
+.wide #faces .fc{max-width:1080px;display:grid;grid-template-columns:minmax(230px,36%) minmax(0,1fr);column-gap:16px;align-items:start}
+.wide #faces header{grid-column:1/-1}
+.wide #faces section{top:8px;grid-template-columns:1fr;padding:8px 10px}
+.wide #faces .stand img{width:min(100%,max(96px,100vh - 260px));margin:0 auto}
+.wide #faces .grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));padding-top:0}
+.tab #faces{font-size:13px}.tab #faces .fc{max-width:760px}.tab.wide #faces .fc{max-width:1080px}.tab #faces h1,.tab #faces h2{font-size:17px}.tab #faces small{font-size:10px}
+.tab #faces .grid{gap:10px;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}.tab #faces .grid button{font-size:9px}.tab #faces .grid img{width:128px;height:128px}
+@media(max-width:350px){#faces .grid button{font-size:6px}}
+
+#facenote{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);z-index:9500;transform:translateX(-50%);box-sizing:border-box;width:min(92vw,360px);display:flex;align-items:center;gap:10px;pointer-events:none;
+ background:#301832;color:#fff3d8;border:2px solid #120e21;box-shadow:inset 0 0 0 2px #ffb632,0 4px #120e21;padding:8px 12px 8px 8px;font:9px/1.6 'Press Start 2P',monospace;text-align:left;animation:facenote 4.2s both}
+#facenote img{width:64px;height:64px;flex:none;image-rendering:pixelated}
+#facenote b{display:block;font-weight:400;color:#ffb632}
+@keyframes facenote{0%,100%{opacity:0;translate:0 -20px}8%,92%{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){#facenote{animation:none}}
