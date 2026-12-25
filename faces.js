@@ -130,7 +130,9 @@ const CAST={
  Onyx:{size:152,baseline:382},
  'Big Keith':boss('BigKeith',{size:192,baseline:401,shadow:-23}),Darren:lad,Darrel:{...lad,flip:true},
  'The Landlord':boss('Landlord'),Baron:boss('Baron'),
- 'Big Gaz':boss('BigGaz'),'Draine Rooney':boss('DraineRooney'),Shweinstein:boss('Shweinstein')}
+ 'Big Gaz':boss('BigGaz'),'Draine Rooney':boss('DraineRooney'),Shweinstein:boss('Shweinstein'),
+ Nigel:boss('Nigel'),'Dr. Malcolm':boss('Malcolm'),Brenda:boss('Brenda'),'Reverend Snaps':boss('Snaps'),'King Gerald':boss('Gerald'),Gerald:boss('GeraldBald'),
+ "Lyin' Brian":boss('LyinBrian'),'Ibiza Dave':boss('IbizaDave'),'Miss Stamp':boss('MissStamp')}
 const KEITH={place:'The Filthy Underground',background:'court',right:'Big Keith'}
 const SCENES={
  'keith-arrives':{...KEITH,lines:[

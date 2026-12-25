@@ -8,7 +8,7 @@
 const W=360,H=656,CUT=453
 const ink='#120e21',gold='#ffb632',paper='#fff3d8',teal='#46c7ac',dim='#c2bbe2',rim='#784344'
 const X=[68,180,292]
-const A={},load=()=>{for(const k of ['hall','chapel','gold0','gold1','gold2','curator'])if(!A[k]){A[k]=new Image();A[k].src='art/museum/v2/'+k+'.png'}}
+const A={},load=()=>{for(const k of ['hall','chapel','gold0','gold1','gold2','gold3','gold4','gold5','curator'])if(!A[k]){A[k]=new Image();A[k].src='art/museum/v2/'+k+'.png'}}
 window.baronMuseum=function(cv,{trophies,animals,max,fit,back,choose,start=-1}){
  load()
  const c=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches,pages=Math.ceil(max/3)
@@ -39,21 +39,22 @@ window.baronMuseum=function(cv,{trophies,animals,max,fit,back,choose,start=-1}){
   if(!still){for(let i=0;i<22;i++){c.globalAlpha=.38+.3*Math.sin(i+t/420);rect((i*91+Math.floor(4*Math.sin(i+t/1100))+360)%360,120+Math.floor((i*53+220-t/110%220)%220),1,1,paper)}c.globalAlpha=1}
   const sel=mem?m:j,page=Math.floor(sel/3)
   for(let i=0;i<3;i++){
-   const x=X[i],id=page*3+i,a=animals[id],T=trophies[i],on=id===sel
+   const x=X[i],id=page*3+i,a=animals[id],T=trophies[id],on=id===sel
+   if(!mem&&!T)continue
    if(mem&&a){const L=a.look(),u=L&&L.m
     if(L&&L.img&&L.img.width){const z=Math.min(94/u.w,96/u.h);c.drawImage(L.img,0,0,u.w,u.h,at(x-u.cx*z),at(301-u.gy*z),at(u.w*z),at(u.h*z))}
     else label('?',x,251,2)
    }else if(mem){ // a lit candle on an empty plinth
     rect(x-9,297,18,4,rim);rect(x-6,277,12,20,'#dcb39d');rect(x-6,277,8,19,paper);rect(x-1,273,2,6,ink)
     rect(x-3,266,6,8,gold);rect(x-1,262+(still?0:Math.round(Math.sin(t/210))),3,10,paper)
-   }else if(won[i]){const im=A['gold'+i],h=[81,84,91][i],w=im.naturalWidth?h*im.naturalWidth/im.naturalHeight:0
+   }else if(won[id]){const im=A['gold'+id],h=[81,84,91,88,86,91][id],w=im.naturalWidth?h*im.naturalWidth/im.naturalHeight:0
     pic(im,x-w/2,301-h,w,h);if(!still&&(t/1000+i)%3<.48)star(x-12,318-h,paper)
    }else{ // wins so far, with a pip for each one needed
     label(T.wins+'/'+T.need,x,258,2,T.wins?gold:dim)
     for(let n=0;n<T.need;n++){const px=x-T.need*6+n*12;rect(px,284,10,10,ink);rect(px+1,285,8,8,n<T.wins?gold:'#53435d');if(n<T.wins)rect(px+2,286,3,2,paper)}}
    label(String(id+1).padStart(2,'0'),x,326,1,'#301832')
    if(on){const y=193+(still?0:Math.round(2*Math.sin(t/280)));for(let r=0;r<5;r++)rect(x-9+r*2,y+r*2,18-r*4,2,mem?teal:gold)}
-   const s=mem?(a?a.name.split(' ')[0]:'Vacant'):T.known?['Landlord','Big Keith','Baron'][i]:'Locked'
+   const s=mem?(a?a.name.split(' ')[0]:'Vacant'):T.known?T.short:'Locked'
    panel(x-50,378,100,29,on?(mem?'#173d33':'#6e203e'):ink,on?(mem?teal:gold):rim)
    label(s.length>11?s.slice(0,10)+'.':s,x,389,1,on?paper:dim)}
   panel(21,411,318,40,ink,rim);arrow(46,430,-1);arrow(314,430,1)

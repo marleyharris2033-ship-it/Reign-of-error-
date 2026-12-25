@@ -22,6 +22,8 @@ The title screen has **Start** and **Settings**. Start opens the save screen (th
 - `title.js` and `title.css` draw and lay out the animated lab menu.
 - The home screen is the back garden: your animals wander in it and can be tapped to inspect them and change class; the back door leads to the war room and the gate to the daily strays. A step-by-step tutorial runs the first time each screen is seen and can be replayed from the garden.
 - **Sid's Garden Clearance** (the Sid's key on the garden console, `shed.js`) sells 60 garden decorations for banked £. Buy one once and place it as often as you like; 50 of them carry a small perk for breeding, runs or fights, with six perks on at a time and two per category. The lawn is 30 by 30 cells (`LAST` in `shed.js`, layout in `gardenkit.js`). Arrange garden in Settings moves buildings and decorations and paints paths. Art comes from `art-bible/shed.py`.
+- **Africa** (`africa.js`): the second continent. Regions 3 to 5 (Scorched Savannah, Crooked Nile, Golden Kingdom): 18 animals and their moves, 30 mutations, 12 maps as 20 by 20 letters, elites, heirlooms, the Vandal class and what each piece of scenery does. The rules are in `index.html` under "Africa" (`afHit`, `afHurt`, `afRound`, `useAfrica`, `AF_TURN` for bosses and elites). `africacast.js` draws the animals and `africakit.js` the ground and scenery. All of its pictures come from `art-bible/africa.py` and are stand-ins until Marley's kits arrive.
+- Nigel's Smuggling Station (`stationScreen`, `nigelSwap`) and Dr. Malcolm's surgery (`surgeryScreen`, `OPS`) are in `index.html`. Nigel joins after Europe Conquered, Malcolm after Brenda.
 - `cinematic.js`: the opening cinematic (Marley's script), shown when a new save is created and replayable from the lab. Tap to advance, hold to skip. Animated pixel art, dynamic score, optional device narration and a jingle finale.
 - `music/player.js` and `sfx/`: music for every screen, and the 22 fight sounds. The words that make a noise in a fight are listed in `SHOUT` in `index.html`.
 - `cabinet.js`: the Elite Collection in Records and the first-win reveal. Pictures in `art/cabinet/` and `art/victory/`.
@@ -45,9 +47,5 @@ The title screen has **Start** and **Settings**. Start opens the save screen (th
 - Body parts decide stats, moves and perks. Eight Suburbs species: dog, cat, rat, pigeon, raccoon, goose, newt, fox.
 - Daily recruits: three random animals from species already met, pick one, hybrids very rare.
 - A permanent mutation after each win. £ and Genetic Material bank between runs.
-
-## Not in yet
-
-Breeding, veterans and going feral, the lab tech tree, gear, later biomes.
 
 The opening uses `Onyxs-Overture.mp3` for nine timed cues. The score follows scene changes and lowers under speech. The finale uses `Onyx-Royal-Blunder.mp3`.

@@ -33,14 +33,19 @@ const europeCast=['Bulldog','Crocodile','WildBoar','RedSquirrel','FenRaftSpider'
 const euBase=options.map(o=>o.length)
 europeCast.forEach((name,j)=>{roster[name]=euBase.map((v,index)=>{options[index].push(name+' '+parts[index]);return v+j})})
 coats.push(['#d28c5c','#985444'],['#85ae51','#406a40'],['#985444','#592f39'],['#ec6534','#a5322a'],['#694041','#38253b'],['#e7a857','#985444'])
+// Africa (africacast.js, loaded first): 18 animals appended in one block, so every older gene number is unchanged
+const africaCast=typeof AFCAST==='undefined'?[]:AFCAST.names
+africaCast.forEach((name,j)=>{roster[name]=AFCAST.base.map(v=>v+j);roster[name].forEach((v,index)=>{options[index][v]=name+' '+parts[index]})})
+if(africaCast.length)coats.push(...AFCAST.coats)
 const clips=['Idle','Move','Attack','Special','Hurt','Faint'],emotes=['Idle','Plot','Laugh','Order','Shock','Sulking']
 function sprite(g,row=0,t=0,form='',only=-1){
  let data=new Uint32Array(2304),X=0,Y=0,L=0
  const n=(...a)=>a[t], [tail,hind,b,arm,e,h,v,k,m]=g,[f,s]=coats[k]
- const i='301832',w='fff3d8',a='dcb39d',p='ff999c',q='c45169',y='ffb632',hi='ffe593',up=[1,3,4,5,9,19].includes(b),base=m?f:w,shade=m?s:a
+ const af=africaCast.length?[tail-23,hind-22,b-22,arm-23,e-23,h-22]:[-1,-1,-1,-1,-1,-1],isAf=af.some(v=>v>=0)
+ const i='301832',w='fff3d8',a='dcb39d',p='ff999c',q='c45169',y='ffb632',hi='ffe593',up=[1,3,4,5,9,19].includes(b)||af[2]===0,base=m?f:w,shade=m?s:a
  function box(x,z,l,r,col){if(only>=0&&only!==L)return
  let value=parseInt(col.replace('#','')+'ff',16)
- for(let j=z+Y;j<z+Y+r;j++)for(let u=x+X;u<x+X+l;u++){if(j<0||u<0||j>=48||u>=48)throw Error(JSON.stringify({g,row,t,form,u,j,L}));data[j*48+u]=value}}
+ for(let j=z+Y;j<z+Y+r;j++)for(let u=x+X;u<x+X+l;u++){if(j<0||u<0||j>=48||u>=48){if(isAf)continue;throw Error(JSON.stringify({g,row,t,form,u,j,L}))}data[j*48+u]=value}}
  function poly(col,...pts){
  let arr=[];for(let j=0;j<pts.length;j+=2)arr.push([pts[j],pts[j+1]])
  for(let z=-16;z<48;z++){
@@ -102,13 +107,16 @@ function sprite(g,row=0,t=0,form='',only=-1){
  if(b===13){by=Math.min(37,by+7);bx+=walk?wind:0}
  if(b===14)by-=2
  if(b===15&&arm!==10&&(skill||walk))by+=n(0,-2,-5,-5,-2,0)
- if(b>=16){by=Math.min(36,by+[3,5,2,0,2,0][b-16]);if(b===20)bx+=2}
+ if(b>=16&&b<22){by=Math.min(36,by+[3,5,2,0,2,0][b-16]);if(b===20)bx+=2}
+ if(af[2]>=0)by=Math.min(36,by+AFCAST.offer[af[2]])
  if(tail>=17)bx=Math.max(bx,18)
  const ink='372840',amber='ff9941',mint='95e4ba'
  if(fall)by=Math.min(by,fat?33:up?33:35)
  X=bx;Y=by
  const action=skill&&t>=1&&t<=4, power=skill?n(0,1,3,4,2,0):0
  let tx=up?-6:Math.max(-9,11-X)
+ const afc=()=>({B,P,D,F,path,orb,f,s,t,n,wind,walk,atk,skill,down,peak,action,power,up,X,Y})
+ if(af[0]>=0)AFCAST.tail(af[0],afc())
  if(tail===17){path(f,1,-7,0,-12,-3,-11,-6+wind,-9,-5+wind)}
  if(tail===18){P(i,-3,-3,-11,-2,-17,-8+wind,-15,2,-10,5,-2,5);P(s,-4,-2,-12,-1,-16,-6+wind,-14,1,-10,4,-4,4);F(f,1,-12,0,-6,1);B(-13,-2,2,2,i);B(-10,-3,2,2,i)}
  if(tail===19){path(s,0,-7,0,-14,-4,-14,-9+wind);D(-14,-9+wind,2,i)}
@@ -230,9 +238,10 @@ function sprite(g,row=0,t=0,form='',only=-1){
  }}
  L=1
  let two=up||arm===2||arm===6
- if(hind>=16)euFeet(hind,false);else{leg(two?5:-3,true,hind);leg(two?-4:-8,false,hind)}
+ if(af[1]>=0)AFCAST.legs(af[1],false,afc());else if(hind>=16)euFeet(hind,false);else{leg(two?5:-3,true,hind);leg(two?-4:-8,false,hind)}
  L=2
- if(b>=16){
+ if(af[2]>=0)AFCAST.body(af[2],afc())
+ else if(b>=16){
  if(b===20){orb(-6,0,8,s);D(-6,-1,6,f);F('ffe6a6',1,-11,-3,-6,-5,-2,-4);orb(3,0,6,f);B(-9,0,2,2,a);B(-5,2,2,2,a)}
  else if(b===19){orb(-2,0,9,f);orb(2,-5,7,f);D(2,-1,6,w);D(-4,2,5,f)}
  else{
@@ -316,7 +325,8 @@ function sprite(g,row=0,t=0,form='',only=-1){
  if(up&&m===2)for(let z of [-3,1,5])B(-3,z,5,1,s)
  if(m===3&&!down){let u=up?0:4;P('46c7ac',u,-8,u+8,-8,u+8,-3,u+6,-5,u+4,-2,u+2,-5,u,-3);B(u,-3,3,2,'9658b9');B(u+5,-3,3,2,'9658b9')}
  L=3
- if(arm>=17)euFeet(arm-1,true);else if(arm===16){
+ if(af[3]>=0){if(AFCAST.birds.includes(af[3]))AFCAST.wing(af[3],afc());else AFCAST.legs(af[3],true,afc())}
+ else if(arm>=17)euFeet(arm-1,true);else if(arm===16){
  let j=walk||skill||atk?n(0,5,11,7,-2,0):0
  for(let k=0;k<3;k++){path(s,1,0,-4+k*2,-12-k,-1+k*3-j);F(a,0,-9,-2+k*3-j,-11,-1+k*3-j)}
  path(f,2,-9,-4-j,0,-5,1,0);B(-7,-5-j,3,2,s)
@@ -365,8 +375,10 @@ function sprite(g,row=0,t=0,form='',only=-1){
  if(h>=16||e>=17){X=Math.min(X,31);Y=Math.max(15,Y)}
  if(h===17)X=Math.min(28,X-1)
  if(h===20)Y=Math.min(b===20?30:32,Y+2)
+ if(af[2]>=0&&!down)Y=Math.max(15,Y+(AFCAST.neck[af[2]]||0))
  L=4
- if(e>=17){for(let d of [-1,1]){
+ if(af[4]>=0)AFCAST.ears(af[4],afc())
+ else if(e>=17){for(let d of [-1,1]){
  let x=7*d,tip=e===22?5:e===20?4:0
  if(e===17){path(s,2,x-d,-6,x+2*d,-8,x+5*d,-4+wind);D(x+4*d,-4+wind,2,s)}
  if(e===18){orb(x,-5,3,s);D(x,-6,1,f)}
@@ -398,7 +410,8 @@ function sprite(g,row=0,t=0,form='',only=-1){
  else{P(i,x-4,-3,x-2,-13+j,x,-13+j,x+5,-4);P(f,x-3,-4,x-1,-12+j,x+3,-4);P(p,x-2,-4,x-1,-9,x+1,-4)}
  }
  L=5
- if(h>=16){
+ if(af[5]>=0)AFCAST.head(af[5],afc())
+ else if(h>=16){
  if(h===17){
  path(f,5,-5,0,2,-2,6,1);path('dcd884',2,0,5,12,6,15,4);path(f,3,1,2,13,2,15,0);B(12,-1,1,2,i);B(15,-2,1,2,i)
  for(let xx of [3,8,13]){P(i,xx-2,5,xx+2,5,xx,9);B(xx-1,5,2,2,w)}
@@ -530,6 +543,7 @@ function sprite(g,row=0,t=0,form='',only=-1){
  if(v===10){B(x-r+1,z-r,2*r-1,r,base);F(i,0,x-r,z+(j?1:-2),x+r,z+(j?-2:1))}
  if(v===4){let d=j?1:-1;F(i,0,x+d*3,z-4,x-d*2,z-2);F(i,0,x+d*3,z-3,x-d*2,z-1);B(x,z,1,2,i)}
  if(v===6){B(x-r+1,z-r,2*r-1,r-1,base);B(x-r,z-1,2*r+1,1,i)}
+ if(af[5]===15){D(x,z,3,base);D(x,z,1,y);B(x,z,1,1,i)}
  if(v===2){B(x-r+1,z-r,2*r-1,r,i);B(x-r+1,z-1,2*r-1,1,f)}
  }
  return data
