@@ -112,7 +112,7 @@ function walk(from,to,shut){const K=(x,y)=>x+y*SIDE,start=K(...from),goal=K(...t
   for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const X=x+a,Y=y+b,k=K(X,Y);if(!inside(X,Y)||prev.has(k)||shut(X,Y)||(a&&b&&(shut(X,y)||shut(x,Y))))continue;prev.set(k,c);q.push(k)}}
  if(!prev.has(goal))return[];const out=[];for(let c=goal;c!==start&&c!==-1;c=prev.get(c))out.unshift([c%SIDE,(c-c%SIDE)/SIDE]);return out}
 
-const ART={shop:'art/shed/catalogue.png?v=2',lawn:new Image(),sid:new Image()};ART.lawn.src='art/shed/lawn.png?v=2';ART.sid.src='art/shed/sid.png';
+const ART={shop:'art/shed/catalogue.png?v=3',lawn:new Image(),sid:new Image()};ART.lawn.src='art/shed/lawn.png?v=3';ART.sid.src='art/shed/sid.png';
 const lawnSize=id=>id===20?27:id===23?76:{2:53,3:85,4:111,5:135}[ITEMS[id].w+ITEMS[id].h];
 /* One design on the lawn, its middle at (u,v), with its little animation. t is 0 when motion is off. */
 function drawThing(g,o,u,v,t){const id=o.id,s=lawnSize(id),img=ART.lawn;if(!img.complete||!img.naturalWidth)return;

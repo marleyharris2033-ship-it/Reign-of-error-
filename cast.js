@@ -38,7 +38,38 @@ const africaCast=typeof AFCAST==='undefined'?[]:AFCAST.names
 africaCast.forEach((name,j)=>{roster[name]=AFCAST.base.map(v=>v+j);roster[name].forEach((v,index)=>{options[index][v]=name+' '+parts[index]})})
 if(africaCast.length)coats.push(...AFCAST.coats)
 const clips=['Idle','Move','Attack','Special','Hurt','Faint'],emotes=['Idle','Plot','Laugh','Order','Shock','Sulking']
+/* somebody else's ears: heads sit at different heights, so slide the ears down until each piece touches the head */
+function seatEars(ears,head){
+ const seen=new Uint8Array(2304),out=new Uint32Array(2304)
+ for(let k=0;k<2304;k++)if(ears[k]&&!seen[k]){
+  const piece=[k];seen[k]=1
+  for(const q of piece)for(const d of [-49,-48,-47,-1,1,47,48,49])if(ears[q+d]&&!seen[q+d]){seen[q+d]=1;piece.push(q+d)}
+  let drop=0;while(drop<14&&piece.filter(q=>head[q+48*drop]).length<2)drop++
+  if(drop===14)drop=0
+  for(const q of piece)if(q+48*drop<2304)out[q+48*drop]=ears[q]
+ }
+ return out
+}
+/* The Savannah's and the Nile's animals are Marley's kits: africaparts.js draws those parts and this puts them together with everybody else's,
+   one part at a time, then runs the ink round the outside. A kit part on another animal's gene gets a plain stand-in there while the rest is drawn. */
+const kitParts=typeof AFPARTS!=='undefined'&&africaCast.length?AFPARTS:null,PLAIN=[3,3,2,3,3,2]
 function sprite(g,row=0,t=0,form='',only=-1){
+ const kit=k=>{const j=k<6?g[k]-AFCAST.base[k]:-1;return j>=0&&j<kitParts.count?j:-1}
+ if(form||!kitParts||!g.slice(0,6).some((v,k)=>kit(k)>=0))return plainSprite(g,row,t,form,only)
+ const out=new Uint32Array(2304),safe=g.map((v,k)=>k<6&&kit(k)>=0?PLAIN[k]:v)
+ // eyes belong to the head they sit in
+ const layer=l=>{const j=kit(l===6?5:l);return j<0?plainSprite(safe,row,t,form,l):kitParts.draw(g,j,l,row,t,coats)}
+ for(let l=0;l<7;l++){
+  if(only>=0&&only!==l)continue
+  let px=layer(l)
+  if(l===4&&g[4]-g[5]!==1)px=seatEars(px,layer(5))
+  for(let k=0;k<2304;k++)if(px[k])out[k]=px[k]
+ }
+ const whole=only<0?out:sprite(g,row,t,form)
+ for(let k=0;k<2304;k++)if(out[k]&&(!whole[k-1]||!whole[k+1]||!whole[k-48]||!whole[k+48]||k%48===0||k%48===47))out[k]=0x301832ff
+ return out
+}
+function plainSprite(g,row=0,t=0,form='',only=-1){
  let data=new Uint32Array(2304),X=0,Y=0,L=0
  const n=(...a)=>a[t], [tail,hind,b,arm,e,h,v,k,m]=g,[f,s]=coats[k]
  const af=africaCast.length?[tail-23,hind-22,b-22,arm-23,e-23,h-22]:[-1,-1,-1,-1,-1,-1],isAf=af.some(v=>v>=0)

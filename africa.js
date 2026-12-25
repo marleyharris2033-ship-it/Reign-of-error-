@@ -169,181 +169,9 @@ A.named={
  stamp:['Miss Stamp','secretary','Bird',3,26,7,4,8,4,4,1,'Stamp','MissStamp']}
 /* ---- four maps to a region, 20 by 20 letters. index.html reads them through AFRICAMAPS. ---- */
 const LEG={
- sv:{'.':['earth'],',':['dry',{dry:1}],T:['dry',{dry:1,tall:1}],w:['water',{water:1}],p:['plank'],
-  M:'termite',A:'acacia',J:'jeep',L:'luggage',D:'dung',R:'rock',C:'tent',B:'barrel',S:'stool',P:'pooltable',K:'bar',H:'trough'},
- nl:{'.':['mud'],',':['swamp'],T:['swamp',{tall:1}],w:['river',{water:1}],'=':['bridge',{bridge:1}],s:['slab'],1:['bank',{flood:1}],2:['bank',{flood:2}],3:['bank',{flood:3}],4:['slab',{flood:4}],
-  G:'log',E:'bell',U:'jar',I:'pillar',Q:'pew',K:'pulpit',F:'raft',R:'rock',O:'idol'},
  gk:{'.':['sand'],',':['lawn'],o:['gold',{gold:1}],w:['pool',{water:1}],r:['carpet'],
   '#':'hedge',W:'wall',S:'statue',N:'gong',I:'pillar',X:'coffin',K:'catnip',d:'darts',F:'fountain',C:'coins',B:'bed',V:'vase'}}
 const MAPS=[
- ['sv','The Long Grass',`
-TTTT,,..,TTTTT,,TTTT
-TMTTT,..TTTTTTTT,TTT
-TTTT,,..,TTTTATT,,TT
-,TTTT,..,TTTTTTTT,,T
-,,TTT,..,,TTTTTT,,,,
-....................
-,,,TT,..,,TTTT,R,TT,
-TT,TTT,..,TTTTT,,TTT
-TTATTT,..,TTTMTT,TTT
-TTTTT,,..,,TTTTT,TTT
-,TTT,,,,.,,TTTT,,,TT
-,,TT,,,D..,,TT,,,,,,
-....................
-T,,TTTT,,..,,TTTTT,T
-TT,TTTTT,..,TTTTTT,T
-TT,,TMTT,,..,TTTATTT
-TTT,TTTT,,..,TTTTTTT
-,TT,,TT,,,..,,TTT,,T
-,,,,,,,,,...,,,,,,,,
-TTTT,,,,,...,,TTTTTT`],
- ['sv','The Last Puddle',`
-TTT,,......,,,TTTTTT
-TT,,........,,,TTMTT
-T,,...A......,,,TTTT
-,,............,,,TT,
-,......R........,,,,
-....................
-..D......,,.........
-.......,wwww,.......
-,,....,wwwwww,....,,
-T,...,wwwwwwww,...,T
-TT,...,wwwwwwH....TT
-T,......wwww......,T
-,.....H..........A,,
-....................
-,,.......M..........
-T,,.............,,,,
-TTT,,..........,,TTT
-TTTT,,...R...,,TTTTT
-TTATT,,.....,,TTTTTT
-TTTTT,,,,,,,,TTTTTTT`],
- ['sv','The Broken-Down Safari',`
-TT,,,TTTT,,..,,TTTTT
-T,,C,,TT,,..,,TT,,TT
-,,,,,,,,,..,,,,,C,,T
-,..............,,,,,
-...L.....J..........
-....................
-,,....L......C....,,
-TT,,.........,,,.,TT
-TTTT,,..D....,TTT,TT
-TTT,,,......,,TTTT,T
-,,,,..........,,TT,,
-....M......L.....,,,
-....................
-,,......C.......J...
-TT,,..........,,...,
-TTTT,,...L...,,TT,,T
-TTATT,......,TTTT,,T
-,TTT,,......,,TT,,,,
-,,,,,........,,,,,,,
-TTTT,,......,,TTTTTT`],
- ['sv',"Brenda's Watering Hole",`
-TTTTTTTTTTTTTTTTTTTT
-TTppppppppppppppppTT
-TTpBpKKKKKpppBpBppTT
-TTppppppppppppppppTT
-TTpppSpSpSpppppBppTT
-TTppppppppppppppppTT
-T,pppppppppppPppppTT
-,,ppppppppppppppp,,T
-,,...............,,,
-,......S.....S....,,
-....................
-..D..............B..
-.....,,,......,,,...
-,,..,,wwww...,,,,,..
-T,..,wwwwwH....,,A,T
-T,...,wwww......,,,T
-TT,....H.......,,TTT
-TTT,,........,,TTTTT
-TTTTT,,,..,,,TTTTTTT
-TTTTTT,,..,TTTTTTTTT`],
- ['nl','The Papyrus Swamp',`
-TTTwwwwTTTT,,,wwwwTT
-TT,,www,TTT,,,,www,T
-T,...22,,,,.....2,,,
-,..............1....
-,....G........1..T..
-....................
-,TT.....TT........,,
-TTT,1..,TTT,...1,TTT
-wT,12..,,T,,..12wTTT
-www2...........3wwww
-ww3...R...G....2wwww
-w3...............ww,
-....................
-,,T...........TT....
-TTT,..1111...,TTT..,
-TT,..2wwww2..,,TT,,T
-T,,..2wwww2...,,,,TT
-,....1.G..1.......,,
-,,T...........U..,TT
-TTTT,,......,,,TTTTT`],
- ['nl','The Drowned Temple',`
-wwwwssssssssssswwwww
-wwwIsssIsssIsssIwwww
-ww3ssssssssssssss3ww
-w3ssss..ss..sssss3ww
-3sss..........sss2..
-....................
-..I...22..22...I....
-......2wwww2........
-..U...2wwww2...U....
-......22..22........
-2..I..........I....2
-32.......O.........3
-....................
-3..G..............33
-w3....I.....I....3ww
-ww3.............3www
-www3...1111....3wwww
-www32..........3wwww
-wwww3...U......wwwww
-wwwwww......wwwwwwww`],
- ['nl','The Ferry Crossing',`
-TTT,,.........,,,TTT
-TT,.............,,TT
-T,...R......G....,,T
-,...............,,,,
-.....11...11.....,,.
-....................
-..22222.....222222..
-333333......33333333
-wwwwwww=====wwwwwwww
-wwwwwww=====wwwwwwww
-wwwwwww=====wwwwwwww
-33333.......33333333
-.222............222.
-....................
-....11....G....11...
-,,.......F........,,
-TT,,.............TTT
-TTT,...U.......R.,TT
-TTTT,...........,,TT
-TTTTTT,,.....,,TTTTT`],
- ['nl','The Church of the Open Jaw',`
-wwwIssssssssssssIwww
-wwsssssssKssssssswww
-wsssssssssssssssssww
-wssIssssssssssIsssww
-wsssssssssssssssssss
-ssssssssssssssssssss
-3ssQQQssssssQQQsss33
-3ssssssssssssssssss3
-2ssQQQssssssQQQsss32
-2ssssssssssssssssss2
-1ssQQQssssssQQQsss21
-1ssssssssssssssssss1
-s4444444ss44444444ss
-s4444444ss44444444ss
-ssssssssssssssssssss
-.1111....E...1111...
-.2222........2222...
-33333........33333ww
-wwwwwU......Uwwwwwww
-wwwwwww....wwwwwwwww`],
  ['gk','The Royal Gardens',`
 ,,##,,,,,rr,,,,,##,,
 ,,,,,,F,,rr,,F,,,,,,
@@ -428,9 +256,9 @@ oooVoooooorrooooVooo
 ooooooooorrooooooooo
 oooooooooooooooooooo
 IooooooooorrooooooooI`]]
-const PRE={sv:'savannah-',nl:'nile-',gk:'kingdom-'},WIDE=new Set(['jeep','pooltable'])
-A.maps=MAPS.map(([set,title,rows],n)=>{const L=LEG[set],cells=[],props=[];let bars=0
- rows.trim().split('\n').forEach((row,y)=>{for(let x=0;x<20;x++){let c=row[x]||'.',q=L[c],under=set==='sv'?(n===3&&y<8&&y>0&&x>1&&x<18?'plank':'earth'):set==='nl'?(n%4===1||n%4===3?'slab':'mud'):n%4===0?'lawn':n%4===1?'sand':'gold'
+const PRE={gk:'kingdom-'}
+const kingdom=MAPS.map(([set,title,rows],n)=>{const L=LEG[set],cells=[],props=[];
+ rows.trim().split('\n').forEach((row,y)=>{for(let x=0;x<20;x++){let c=row[x]||'.',q=L[c],under=n===0?'lawn':n===1?'sand':'gold'
   if(typeof q==='string'){
    if(q==='bed'){if(x===8&&y===1)props.push(['bed',8,1]);else props.push(['solid',x,y])}
    else props.push([q,x,y])
@@ -439,12 +267,15 @@ A.maps=MAPS.map(([set,title,rows],n)=>{const L=LEG[set],cells=[],props=[];let ba
  /* the back edge: a low wall or a row of growth, with a taller piece every few tiles */
  for(let j=0;j<20;j++)for(const side of [0,1])props.push([(j%5===2?'tall':'back')+(j*7+side*3)%2,side?-1:j,side?j:-1])
  return{title,pre:PRE[set],cells,props,spawn:null}})
+/* the Savannah's and the Nile's eight are Marley's kits (africamaps.js); 16 to 19 of the game's places are the Nile's */
+A.maps=(window.AFRICAMAPS||[]).map((m,n)=>({...m,kit:true,pre:n<4?'savannah-':'nile-',spawn:null})).concat(kingdom)
 A.maps[3].spawn={squad:[[8,17],[10,17],[7,15],[12,15]],brenda:[9,4],warthog:[9,9],vulture:[4,4]}
 A.maps[7].spawn={squad:[[8,16],[10,16],[7,14],[12,14]],snaps:[9,4]}
 A.maps[11].spawn={squad:[[8,17],[10,17],[6,16],[13,16]],gerald:[9,3],lioness:[6,7]}
 /* what each piece of scenery is to the rules */
-A.act={'savannah-termite':'termite','savannah-acacia':'acacia','savannah-jeep':'jeep','savannah-luggage':'luggage','savannah-dung':'dung','savannah-trough':'trough','savannah-barrel':'barrel',
- 'nile-log':'log','nile-bell':'bell','nile-jar':'jar','nile-raft':'raft','nile-pew':'pew','kingdom-statue':'statue','kingdom-gong':'gong','kingdom-pillar':'pillar','kingdom-coffin':'coffin','kingdom-catnip':'catnip','kingdom-fountain':'fountain','kingdom-vase':'jar','junk':'junk'}
+A.act={'savannah-termite-mound':'termite','savannah-acacia':'acacia','savannah-jeep':'jeep','savannah-luggage':'luggage','savannah-dung':'dung','savannah-puddle':'trough','savannah-barrel':'barrel','savannah-flaming-drink':'sambuca',
+ 'nile-log':'log','nile-church-bell':'bell','nile-burial-jar':'jar','nile-raft':'raft','nile-pew':'pew','nile-baptism-pool':'fountain','nile-donation-box':'donations',
+ 'kingdom-statue':'statue','kingdom-gong':'gong','kingdom-pillar':'pillar','kingdom-coffin':'coffin','kingdom-catnip':'catnip','kingdom-fountain':'fountain','kingdom-vase':'jar','junk':'junk'}
 A.places=['long-grass','last-puddle','broken-safari',,'papyrus-swamp','drowned-temple','ferry-crossing',,'royal-gardens','tombs','treasury']
 const sl=[[1,0],[5,0],[7,1],[3,1],[1,2],[8,2],[4,2],[6,2]]
 A.fights=[
@@ -457,14 +288,14 @@ A.fights=[
  .map(([name,intro],i)=>({name,intro,budget:i%4===3?0:6,slots:sl.map(s=>s.slice()),...(i%4===3?{bossAt:[4,0],boss:true}:{})}))
 /* ---- dialogue (drafts approved by Marley as the story, 2026-12-25; {c} is the cat's name) ---- */
 A.talk={
- nigel:{place:'Nigel',background:'garden-night',banner:'NEW ALLY',lines:[
-  ['*','The garden. The barbecue is still smoking. Something lands in the pond, badly.'],['N','I can get you anywhere in Europe, mate. Apart from Belgium. They know what I did.'],['O','I want Africa.'],['N','Is that past Belgium?'],['L','It is a continent.'],
+ nigel:{place:'Nigel',background:'nigels-landing',banner:'NEW ALLY',lines:[
+  ['*','The garden, after the party. Something lands in the flowerbed, badly. It has brought its own bin.'],['N','I can get you anywhere in Europe, mate. Apart from Belgium. They know what I did.'],['O','I want Africa.'],['N','Is that past Belgium?'],['L','It is a continent.'],
   ['N','I’ve done a continent. I was in the war.'],['O','Which war?'],['N','All of them.'],['L','You are four.'],['N','I lied about my age.'],['O','How does one fly an army to Africa?'],['N','First class or economy?'],['O','What is the difference?'],['N','In first class, we rinse the bin.'],
   ['!','Nigel has joined. His transport station is in the garden, and Africa is on the world map.']]},
  brendaIn:{place:"Brenda's Watering Hole",background:'brendas-pub',lines:[
   ['B','We’re closed.'],['O','It’s three in the afternoon.'],['B','We’re closed to you. What are you, a bin bag with a face?'],['O','I am the future ruler of Africa. I’ll have a saucer of milk.'],['*','Brenda laughs for quite a long time.'],
   ['O','What is so funny?'],['B','Nothing, love. It’s a medical condition.'],['O','I already own one landlord. He lives in a shed.'],['B','I’m the landlady, sweetheart. I’ll put you under it.']]},
- brendaOut:{place:'Barred For Life',background:'brendas-pub',banner:'BRENDA BEATEN',lines:[
+ brendaOut:{place:'Barred For Life',background:'pub-wrecked',banner:'BRENDA BEATEN',lines:[
   ['B','You’re barred.'],['O','I have just conquered your pub.'],['B','And you’re barred from it. For life. Get off my patio.'],['O','I want the river, the palace and the bastard who calls himself king.'],['B','River’s that way. Ask for the Reverend. Count your fingers after.'],
   ['O','And who is making that noise in the back?'],['B','That’s the doctor. Take him with you. He’s putting people off their pies.'],['!','The way to the river is open.']]},
  malcolm:{place:'The Back Room',background:'brendas-back-room',banner:'NEW ALLY',lines:[
@@ -473,7 +304,7 @@ A.talk={
   ['!','Dr. Malcolm has joined. His surgery is open in the garden.']]},
  snapsIn:{place:'The Church of the Open Jaw',background:'open-jaw',lines:[
   ['S','Welcome, sinner. Leave your shoes, your wallet and any small children by the water.'],['O','I don’t do church. I once sat on an altar and they called the police.'],['S','I can wash away your sins.'],['O','With water?'],['S','It is a baptism, my child.'],['O','Absolutely fuck off.'],['S','Are you afraid of the Lord?'],['O','I’m afraid of getting damp. I AM the Lord.']]},
- snapsOut:{place:'Confession',background:'open-jaw',banner:'SNAPS BEATEN',lines:[
+ snapsOut:{place:'Confession',background:'church-wrecked',banner:'SNAPS BEATEN',lines:[
   ['*','The Reverend is weeping. He has not let go of the collection plate.'],['S','Forgive me, for I have sinned.'],['O','How much?'],['S','Four hundred and twelve pounds.'],['O','I meant the sin.'],['S','I crowned Gerald. He paid cash. There is no royal blood. There is barely a receipt.'],['O','You put a crown on a cat for MONEY?'],['S','I would have put one on a bucket.'],
   ['O','I want the key to his palace. And from now on this church prays to me.'],['S','Do you take a percentage?'],['O','I take all of it.'],['!','The palace gate is open. Donations now go to {c}.']]},
  geraldIn:{place:'The Throne Room',background:'throne-room',lines:[

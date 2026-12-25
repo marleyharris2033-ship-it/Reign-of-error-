@@ -1,11 +1,12 @@
-/* The 18 African animals for the sprite generator in cast.js (2026-12-25). Stand-in art by Claude until Marley's kits arrive.
+/* The 18 African animals for the sprite generator in cast.js (2026-12-25). The first twelve are drawn by Marley's kits
+   (africaparts.js, put together in cast.js); the shapes below still draw the six from the Golden Kingdom, whose kit has not arrived.
    Each animal takes the next number in every gene, in the order below, so a kit that keeps this order drops straight in.
    Tail, hind legs, body, front legs, ears and head are drawn here from cast.js's own brushes; feet stand on row 43. */
 (function(){
 const NAMES=['Meerkat','Zebra','Warthog','Vulture','Cheetah','NakedMoleRat','Hippo','Flamingo','NileMonitor','AfricanBullfrog','SacredIbis','Shoebill','Elephant','Rhino','Baboon','Chameleon','SecretaryBird','Okapi'];
 /* first number of each gene: tail, hind, body, front, ears, head, eyes, coat, markings */
 const BASE=[23,22,22,23,23,22,21,35,22];
-const COATS=[['#d9ae6c','#a8763f'],['#f4ecdf','#b9adb4'],['#8d6f66','#5e4550'],['#8a6448','#5a3f3a'],['#e6b254','#b27a36'],['#eba79a','#bd7078'],['#8a7690','#5d4a68'],['#f58ba0','#c75c80'],['#7c8a4a','#4b5a38'],['#7a9a3c','#4a6a34'],['#f6efe2','#bfb6bd'],['#8593a8','#566079'],['#9aa0b0','#686e86'],['#a39a96','#6d6470'],['#94815c','#64533f'],['#5fc046','#2f8546'],['#c3cad8','#868ea6'],['#8a4a34','#56303a']];
+const COATS=[['#eeba62','#b77b44'],['#fff3d8','#a99bc0'],['#af7557','#784344'],['#af7557','#53435d'],['#eeba62','#b77b44'],['#ff999c','#c45169'],['#a99bc0','#736985'],['#ff999c','#c45169'],['#7f8a2a','#173d33'],['#4fa04a','#2b6b45'],['#fff3d8','#a99bc0'],['#969acc','#565689'],['#9aa0b0','#686e86'],['#a39a96','#6d6470'],['#94815c','#64533f'],['#5fc046','#2f8546'],['#c3cad8','#868ea6'],['#8a4a34','#56303a']];   // the first twelve are the kits'
 const OFFER=[3,-3,3,-1,-1,6,1,-6,7,6,-4,-4,-1,0,1,5,-7,-4];   // how far each body sits below (or above) the usual line
 const I='301832',CREAM='fff3d8',PINK='ff999c',ROSE='c45169',GOLD='ffb632',BLACK='38253b';
 const BIRD=[3,7,10,11,16],HOOF=[1,2,17];
