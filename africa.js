@@ -44,9 +44,9 @@ A.years=Object.fromEntries(ANIMALS.map(a=>[a[0],a[21]]))
 A.group=Object.fromEntries(ANIMALS.map(a=>[a[0],a[3].toLowerCase()]))
 A.cry={vulture:'bird',flamingo:'bird',ibis:'bird',shoebill:'bird',secretary:'bird',monitor:'lizard',chameleon:'lizard',snaps:'lizard',bullfrog:'frog',cheetah:'cat',gerald:'cat',brian:'cat',lioness:'cat',meerkat:'rat',molerat:'rat',dave:'bird',stamp:'bird'}
 A.perks={spot:'Lookout: enemies within 3 tiles of it cannot hide',stripes:'Stripes: attacks from 3 tiles or more miss half the time',runup:'Run-up: +2 damage after moving 3 tiles or more in its turn',
- carrion:'Carrion: can eat a body from 2 tiles away',wade:'Wader: stands in deep water without being hurt',thief:'Thief: its first hit each fight steals a supply and uses it',
+ carrion:'Carrion: can eat a body from 2 tiles away',wade:'Wader: stands in deep water without being hurt',thief:'Thief: its first hit each fight steals a snack, which heals it 4',
  gulp:'Big mouth: a tiny enemy it hits is swallowed and misses its next turn. Once a fight',quake:'Heavy: its basic attack also does 1 to everything else next to the target',
- bulldoze:'Bulldozer: walks straight through fences and crates, and wrecks them',handy:'Thumbs: can use scenery from 2 tiles away',still:'Camouflage: cannot be targeted from range after a turn spent standing still'}
+ bulldoze:'Bulldozer: walks straight through fences, crates, hedges and anything else flimsy, and wrecks it',handy:'Thumbs: can use scenery from 2 tiles away',still:'Camouflage: cannot be targeted from range after a turn spent standing still'}
 /* ---- moves ---- [name, wait, words, what it does]. The effects are the ones SPX already has, plus the few explained in index.html. */
 const n1=f=>(n,t)=>f(n,t)
 const M={

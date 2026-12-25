@@ -756,7 +756,7 @@ function medUI(){
    Positions are the kit's layout.json times DS. The kit's animation (Onyx bobbing, monocle glint, beacons, bubbles,
    the carriage on its rail, the syringe, the snack tray) is redrawn in flat palette colours with square pixels. */
 const DISP={3:new Image(),4:new Image(),cat:new Image(),icons:new Image()}
-DISP[3].src='art/menus/dispenser-3.png';DISP[4].src='art/menus/dispenser-4.png';DISP.cat.src='art/menus/dispenser-onyx.png';DISP.icons.src='art/menus/dispenser-icons.png?v=bf2'
+DISP[3].src='art/menus/dispenser-3.png';DISP[4].src='art/menus/dispenser-4.png';DISP.cat.src='art/menus/dispenser-onyx.png';DISP.icons.src='art/menus/dispenser-icons.png?v=bf2';DISP.africa=new Image();DISP.africa.src='art/menus/dispenser-africa.png'
 const DICON=["eye","stomach","roid","hide","legs","bones","venom","spikes","gut","regen","fleas","worms","rabies","mange","squits","tapeworm","heads","binjuice","paw","cone","catnip","bladder","scream","sticky","preg","haunted","glands","ticks","prolapse","hairball","dentures","botfly","poo","chem","sneeze","lid","lead","twin","stockholm","kidney","blessing","b_knees","b_bones","b_eye","b_arms","b_slug","","","ug_sewage_gills","ug_industrial_strength_arse","ug_retractable_everything","ug_sonic_bollocks","ug_prehensile_tongue","ug_rat_bastard","ug_loose_skin","ug_fungal_colony","ug_methane_sac","ug_organised_crime","bf_morning_wood","bf_arseful_of_bees","bf_rutting_season","bf_badly_stuffed","bf_bramble_pubes","bf_unfinished_business","bf_werewolf_bite","bf_hibernation","bf_stupid_antlers","bf_bad_trip"]
 const DTUBE={3:[49,112,175],4:[35,86,138,189]},DPAD=[33,86,138,190],DY=13
 function openDisp(o){S.disp={opts:o.opts.slice(0,4),squad:o.squad.slice(0,4),pick:o.pick,snacks:o.snacks,choice:-1,pad:-1,rail:112,prev:performance.now(),shot:0,snack:0,arm:0,page:0,pageAt:performance.now()}}
@@ -784,8 +784,8 @@ function dispUI(){
  const dt=Math.min(60,Math.max(0,now-d.prev))/1000;d.prev=now
  const dest=d.choice<0?112:xs[d.choice];d.rail=still?dest:d.rail+Math.sign(dest-d.rail)*Math.min(Math.abs(dest-d.rail),dt*347)
  xs.forEach((x,i)=>{const m=d.opts[i];if(!m)return
-  const k=DICON.indexOf(m.id),bob=still?0:round(sin(t*1.7+i*1.3))
-  if(k>=0&&DISP.icons.complete&&DISP.icons.naturalWidth)g.drawImage(DISP.icons,(k%8)*32,floor(k/8)*32,32,32,x-16,141+bob,32,32)
+  const af=AFRICA.mut.findIndex(q=>q.id===m.id),k=af>=0?af:DICON.indexOf(m.id),sheet=af>=0?DISP.africa:DISP.icons,bob=still?0:round(sin(t*1.7+i*1.3))
+  if(k>=0&&sheet.complete&&sheet.naturalWidth)g.drawImage(sheet,(k%8)*32,floor(k/8)*32,32,32,x-16,141+bob,32,32)
   if(!still)for(let j=0;j<6;j++){const f=(t*(.21+j%4*.095)+.618*j+i*.33)%1;if(sin(f*Math.PI)<.3)continue
    const bx=round(x+sin(j*45+i+f*4)*13),by=round(183-f*52)
    if(j%3)rect(bx,by,1,1,cream);else{rect(bx,by-1,1,1,cream);rect(bx-1,by,1,1,cream);rect(bx+1,by,1,1,cream);rect(bx,by+1,1,1,cream)}}

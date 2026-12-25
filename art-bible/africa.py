@@ -708,6 +708,31 @@ def wins():
     save(out, 'art/campaign/world-africa.png')
 
 
+# ---------------------------------------------------------------- the three heirlooms, 64 px like the rest of the gear
+def heirlooms():
+    p = P(64, 64)
+    p.ell(32, 33, 26, 25, 'rust', 'orange', 'brown')
+    for i in range(18):
+        t = i / 18 * 6.283; x, y = 32 + 24 * math.cos(t), 33 + 23 * math.sin(t)
+        p.poly([(x - 4 * math.sin(t), y + 4 * math.cos(t)), (x + 4 * math.sin(t), y - 4 * math.cos(t)), (32 + 30 * math.cos(t + .12), 33 + 29 * math.sin(t + .12))], 'rust' if i % 2 else 'orange')
+        p.line(32 + 14 * math.cos(t), 33 + 14 * math.sin(t), 32 + 22 * math.cos(t + .1), 33 + 21 * math.sin(t + .1), 'amber' if i % 2 else 'brown', 2)
+    m = Image.new('L', p.im.size, 255); ImageDraw.Draw(m).ellipse([20, 21, 44, 47], fill=0); p.im.putalpha(ImageChops.multiply(p.im.getchannel('A'), m)); p.d = ImageDraw.Draw(p.im)
+    for x in (12, 45): p.rect(x, 47, 8, 6, 'sky', 'cream', 'steel'); p.rect(x + 2, 49, 4, 2, 'steel')
+    save(p.outline(), 'art/victory/mane.png')
+    p = P(64, 64)
+    p.ell(32, 34, 27, 19, 'pink', 'salmon', 'purple'); m = Image.new('L', p.im.size, 255); ImageDraw.Draw(m).ellipse([13, 19, 51, 41], fill=0)
+    p.im.putalpha(ImageChops.multiply(p.im.getchannel('A'), m)); p.d = ImageDraw.Draw(p.im)
+    p.rect(19, 38, 27, 17, 'gold', 'lemon', 'amber')
+    for x, L in ((22, ((0, 0, 2, 5), (4, 0, 2, 5), (1, 5, 4, 2), (2, 7, 2, 2))), (31, ((0, 0, 2, 9),)), (36, ((0, 0, 2, 9), (2, 0, 3, 2), (4, 1, 2, 4), (2, 4, 3, 2)))):
+        for a, b, w, h in L: p.rect(x + a, 42 + b, w, h, 'wine')
+    for x, y in ((9, 40), (54, 40), (14, 47), (50, 47)): p.rect(x, y, 2, 2, 'lemon')
+    save(p.outline(), 'art/victory/wristband.png')
+    p = P(64, 64)
+    p.ell(32, 12, 10, 9, 'red', 'salmon', 'blood'); p.rect(28, 19, 8, 13, 'red', 'salmon', 'blood'); p.poly([(20, 32), (44, 32), (50, 42), (14, 42)], 'plank', 'tan', 'wood')
+    p.rect(12, 42, 40, 6, 'dusk', 'ash', 'plum'); p.rect(10, 52, 44, 8, 'cream', None, 'skin'); p.rect(14, 54, 36, 3, 'red'); [p.rect(x, 54, 2, 3, 'cream') for x in (20, 27, 35, 42)]
+    save(p.outline(), 'art/victory/rubberstamp.png')
+
+
 if __name__ == '__main__':
-    want = sys.argv[1:] or ['kit', 'sprites', 'places', 'people', 'icons', 'maps', 'busts', 'garden', 'wins']
+    want = sys.argv[1:] or ['kit', 'sprites', 'places', 'people', 'icons', 'maps', 'busts', 'garden', 'wins', 'heirlooms']
     for n in want: globals()[{'tiles': 'kit', 'props': 'kit'}.get(n, n)]()

@@ -46,10 +46,10 @@ window.eliteCabinet=function({items,reveal=-1,done,fit}){
   txt('STAGE '+String(slot+1).padStart(2,'0')+'   /   '+(d?d.region.toUpperCase():'UNREVEALED'),230,mint)
   if(d){
    box(108,248,104,100,'#183734',got?gold:steel);g.globalAlpha=got?1:.45;img(d.art,160,300,90);g.globalAlpha=1;if(got)crown(159,244)
-   txt(got?'OWNED':'NOT WON',293,got?gold:pale,61);txt('EUROPE',293,pale,257)
+   txt(got?'OWNED':'NOT WON',293,got?gold:pale,61);txt(d.land,293,pale,257)
    txt(d.n,358,cream);txt(d.ab.toUpperCase(),379,gold);para(d.d,396,cream);para('"'+d.say+'"',442,pale)
    txt('ELITE   /   '+d.elite,494,mint);txt(got?d.at:'BEAT THEM AT STOP 7',562,pale)
-  }else{txt('?',285,gold,160,4);txt('LOCKED',348,cream);para('Somewhere outside Europe, somebody is still wearing it.',385,pale)}
+  }else{txt('?',285,gold,160,4);txt('LOCKED',348,cream);para('Somewhere you have not been yet, somebody is still wearing it.',385,pale)}
   if(got)key(14,515,184,'REPLAY REVEAL',replay)
   key(got?200:14,515,got?106:292,'BACK',close,mint)
  }
