@@ -545,7 +545,7 @@ const perk=(u,p)=>TR(u).perks.has(p)||p==='swim'&&!!(u.flags&&(u.flags.gills||u.
 const NEWCOMERS=['raccoon','goose','newt','fox'],SEWER=['mole','bat','toad','terrapin'],FOREST=['badger','adder','deer','owl'],
  SAVANNAH=['meerkat','zebra','warthog','vulture'],NILE=['hippo','flamingo','monitor','bullfrog'],KINGDOM=['elephant','rhino','baboon','chameleon'];   // SEWER: met only in The Filthy Underground
 const WILDCOST={rat:1,pigeon:1,newt:1,cat:2,raccoon:2,dog:3,goose:3,fox:3},SEWERCOST={rat:1,bat:1,newt:1,toad:2,raccoon:2,mole:3,terrapin:3},FORESTCOST={adder:1,newt:1,rat:1,fox:2,owl:2,toad:2,badger:3,deer:3},
- SAVCOST={meerkat:1,adder:1,vulture:2,dog:2,zebra:3,warthog:3},NILECOST={flamingo:1,toad:1,adder:1,monitor:2,bullfrog:2,crocodile:3,hippo:3},KINGCOST={chameleon:1,meerkat:1,baboon:2,vulture:2,cat:2,rhino:3,elephant:3};   // who lives in the Forest besides the four new animals is Claude's pick
+ SAVCOST={meerkat:1,adder:1,vulture:2,dog:2,zebra:3,warthog:3},NILECOST={flamingo:1,toad:1,adder:1,monitor:2,bullfrog:2,crocodile:3,hippo:4},KINGCOST={chameleon:1,meerkat:1,baboon:3,vulture:2,cat:2,rhino:4,elephant:4};   // who lives in the Forest besides the four new animals is Claude's pick
 const CL={
  brawler:{n:'Brawler',role:'Melee',col:'#c8322b',tw:{hp:3,atk:1,def:1},abs:['headbutt'],key:'atk',blurb:'Stands at the front, takes the hits and shoves things about.'},
  slinger:{n:'Slinger',role:'Ranged',col:'#2f7fc2',tw:{atk:1,luck:2,hp:-1},abs:['lob'],key:'luck',blurb:'Throws rubbish from up to 4 tiles away, every turn.'},
@@ -1484,8 +1484,8 @@ function animalCard(a,extra=''){const s=baseStats(a);const sx=a.sex==='M'?'♂':
 function rollFoes(F,i,rg){const R_=REGIONS[rg||0],COST=R_.cost(),NEW=R_.first();const out=[];let b=F.budget;const slots=shuffle(F.slots.slice());if(F.boss){out.push([R_.boss,...F.bossAt]);if(R_.boss==='keith')out.push(['darren',F.bossAt[0]-1,F.bossAt[1]+1],['darrel',F.bossAt[0]+1,F.bossAt[1]+1]);const WITH={brenda:['warthog','vulture','vulture'],snaps:['flamingo','monitor','bullfrog'],gerald:['lioness','lioness','lioness']}[R_.boss];if(WITH)WITH.forEach((k,j)=>out.push([k,...(slots.pop()||[1+j*3,2])]));}if(F.elite){out.push([ELITES[F.elite].sp,...slots.pop()]);b-=ELITE_COST}let first=!F.boss;
  while(b>0&&slots.length){const opts=Object.keys(COST).filter(k=>COST[k]<=b&&(!first||NEW.includes(k))&&!(i===0&&COST[k]>2));if(!opts.length)break;const k=pick(opts);first=false;b-=COST[k];out.push([k,...slots.pop()])}
  /* More enemies (Marley 2026-12-21: "just having more enemies"): every fight fields at least ENEMY_MIN for its region and stop, one more in a tough fight; a boss brings one more.
-    The extras are the cheap ones early and anything up to cost 2 from stop 5. The numbers are provisional. */
- {const late=i>=4,pool=Object.keys(COST).filter(k=>R_.boss==='baron'&&F.boss?COST[k]>=2:COST[k]<=(late?2:1)),extra=shuffle([[3,2],[6,1],[2,1],[5,2],[0,1],[8,1],[4,2]].filter(q=>!slots.some(z=>z[0]===q[0]&&z[1]===q[1])));
+    The extras are the cheap ones early and anything up to cost 2 from stop 5, except in Africa, where they stay cheap because there is always one more of them. The numbers are provisional. */
+ {const late=i>=4,pool=Object.keys(COST).filter(k=>R_.boss==='baron'&&F.boss?COST[k]>=2:COST[k]<=(late&&rg<3?2:1)),extra=shuffle([[3,2],[6,1],[2,1],[5,2],[0,1],[8,1],[4,2]].filter(q=>!slots.some(z=>z[0]===q[0]&&z[1]===q[1])));
   const need=F.boss?out.length+({baron:2,...BOSS_MORE}[R_.boss]??1):(ENEMY_MIN[rg||0][i===0?0:late?2:1])+(F.tough?1:0)-(F.elite?1:0);
   while(out.length<need){const sl=slots.length?slots.pop():extra.pop();if(!sl)break;out.push([pick(pool),...sl])}}
  return out}
@@ -3540,7 +3540,7 @@ function mkUnit(sp,side,x,y,a){
  if(deep&&side==='e'&&RUN.region>=3&&GENES[sp]){const st=wildStar(RUN.region);if(st>1){u.star=st;u.s.hp+=st===3?8:4;for(const k of['atk','def','spd','luck'])u.s[k]+=st-1;if(st===3)u.s.mov+=1;u.hp=u.s.hp}}   // Africa's animals have real stars (Marley 2026-12-25: "Better animals and more of them")
  if(side!=='p'&&!a){u.s.hp=u.hp=Math.ceil(u.s.hp*ENEMY_TOUGH);u.s.atk=Math.round(u.s.atk*ENEMY_TOUGH);u.s.def=Math.round(u.s.def*ENEMY_TOUGH)}   // Marley 2026-12-21: "Make every enemy 10% tougher aswell" (health rounded up, Attack and Defence to the nearest whole number)
  u.look=lookOf(u);if(a&&a.quirks.includes('Greedy')||t.perks.has('gut'))u.flags.stomach=true;if(t.perks.has('regrow'))u.flags.regen=true;return u}
-const WILD_STAR={3:[.3,0],4:[.7,0],5:[.75,.25]};   // chance of 2 stars, chance of 3; the rest have 1
+const WILD_STAR={3:[.1,0],4:[.2,0],5:[.25,.05]};   // chance of 2 stars, chance of 3; the rest have 1
 function wildStar(rg){const [two,three]=WILD_STAR[rg]||[0,0],r=Math.random();return r<three?3:r<three+two?2:1}
 /* A secret animal fights with its own class, stars and quirks, and is as much tougher as any other enemy. */
 function secretUnit(a,x,y){const u=mkUnit(a.sp,'e',x,y),s=baseStats(a);u.rare=a;u.g=a.g;u.t=traits(a.g);u.look=lookOf(u);u.quirks=a.quirks;u.cls=a.cls;u.sm=a.sm;

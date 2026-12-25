@@ -163,10 +163,10 @@ A.heirlooms=[
 A.named={
  brenda:['Brenda','warthog','Mammal',4,38,8,4,6,4,4,0,'Bite','Brenda'],
  brian:["Lyin' Brian",'cheetah','Mammal',3,24,7,3,11,7,4,1,'Swipe','LyinBrian'],
- snaps:['Reverend Snaps','crocodile','Reptile',4,48,8,5,4,3,4,0,'Snap','Snaps',{swim:1}],
+ snaps:['Reverend Snaps','crocodile','Reptile',4,44,8,4,4,3,4,0,'Snap','Snaps',{swim:1}],
  dave:['Ibiza Dave','ibis','Bird',3,26,6,4,8,4,6,1,'Peck','IbizaDave'],
- gerald:['His Majesty Gerald IV','cheetah','Mammal',4,54,10,5,6,4,5,0,'Swipe','Gerald'],
- stamp:['Miss Stamp','secretary','Bird',3,30,8,4,8,4,4,1,'Stamp','MissStamp']}
+ gerald:['His Majesty Gerald IV','cheetah','Mammal',4,46,9,4,6,4,5,0,'Swipe','Gerald'],
+ stamp:['Miss Stamp','secretary','Bird',3,26,7,4,8,4,4,1,'Stamp','MissStamp']}
 /* ---- four maps to a region, 20 by 20 letters. index.html reads them through AFRICAMAPS. ---- */
 const LEG={
  sv:{'.':['earth'],',':['dry',{dry:1}],T:['dry',{dry:1,tall:1}],w:['water',{water:1}],p:['plank'],
