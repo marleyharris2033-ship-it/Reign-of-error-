@@ -1,6 +1,6 @@
 """Africa's stand-in art, drawn by Claude in code on 2026-12-25 so the continent could be built before Marley's ChatGPT kits arrived.
-The kits for the Savannah, the Nile and the shared pictures are in (africakits.py): running this whole script again puts the stand-ins back over
-them, so run africakits.py after it. Only the Golden Kingdom still needs what is drawn here.
+All four kits are in (africakits.py): running this whole script again puts the stand-ins back over them, so run africakits.py after it.
+Only board edges, tall grass and junk still come from here.
 Everything it writes is a plain PNG in the game's own sizes, so a kit picture dropped in under the same name replaces it.
 
   python3 art-bible/africa.py            writes everything
