@@ -167,115 +167,15 @@ A.named={
  dave:['Ibiza Dave','ibis','Bird',3,26,6,4,8,4,6,1,'Peck','IbizaDave'],
  gerald:['His Majesty Gerald IV','cheetah','Mammal',4,46,9,4,6,4,5,0,'Swipe','Gerald'],
  stamp:['Miss Stamp','secretary','Bird',3,26,7,4,8,4,4,1,'Stamp','MissStamp']}
-/* ---- four maps to a region, 20 by 20 letters. index.html reads them through AFRICAMAPS. ---- */
-const LEG={
- gk:{'.':['sand'],',':['lawn'],o:['gold',{gold:1}],w:['pool',{water:1}],r:['carpet'],
-  '#':'hedge',W:'wall',S:'statue',N:'gong',I:'pillar',X:'coffin',K:'catnip',d:'darts',F:'fountain',C:'coins',B:'bed',V:'vase'}}
-const MAPS=[
- ['gk','The Royal Gardens',`
-,,##,,,,,rr,,,,,##,,
-,,,,,,F,,rr,,F,,,,,,
-#,,S,,,,,rr,,,,,S,,#
-#,,,,oooorroooo,,,,#
-,,,,,oooorroooo,,,,,
-oooooooooooooooooooo
-,##,,oo,,rr,,oo,,##,
-,,,,,oo,,rr,,oo,,,,,
-,,K,,oo,S.,,,oo,,K,,
-,,,,,oo,,,,,,oo,,,,,
-#,,##oo,,FF,,oo##,,#
-#,,,,oo,,,,,,oo,,,,#
-oooooooooooooooooooo
-,,,,,oooorroooo,,,,,
-,S,,,,,,,rr,,,,,,,S,
-,,,##,,,,rr,,,,##,,,
-,,,,,,V,,rr,,V,,,,,,
-#,,,,,,,,rr,,,,,,,,#
-##,,K,,,,rr,,,,,,,##
-,,,,,,,,,rr,,,,,,,,,`],
- ['gk','The Tombs',`
-WWWW....WWWW....WWWW
-W......d....d......W
-W.X..............X.W
-W....W........W....W
-.....W........W.....
-....................
-..WW....X..X....WW..
-..W..............W..
-......I......I......
-W......d....d......W
-W..X............X..W
-W....WW......WW....W
-....................
-......I......I......
-..WW............WW..
-..W....V....V....W..
-W........dd........W
-W..X............X..W
-W..................W
-WWWW............WWWW`],
- ['gk','The Treasury',`
-oooooooooooooooooooo
-oCCooooooooooooooCCo
-oCooooSooooooSooooCo
-oooooooooooooooooooo
-ooo..oooooooooo..ooo
-oooooooooooooooooooo
-ooooooCCooooCCoooooo
-ooNoooooooooooooooNo
-oooooooooIIooooooooo
-oooCCoooooooooCCoooo
-oooooooooooooooooooo
-oooooooCooooCooooooo
-oooooooooooooooooooo
-ooIoooooooooooooooIo
-oooooo..oooo..oooooo
-oCCooooooooooooooCCo
-oooooooVooooVooooooo
-ooooooooooooooooooKo
-oCooooooooooooooooCo
-oooooooooooooooooooo`],
- ['gk','The Throne Room',`
-IooooooooooooooooooI
-ooooooooBBBBoooooooo
-ooSoooooBBBBoooooSoo
-oooooooooooooooooooo
-oooooIooorrooooIoooo
-ooooooooorrooooooooo
-oooooooodrrdoooooooo
-KoooooooorroooooooKo
-oooIoooooorrooooIooo
-ooooooooorrooooooooo
-oooooooodrrdoooooooo
-ooooooooorrooooooooo
-oNoooIooorroooIoooNo
-ooooooooorrooooooooo
-oooooooodrrdoooooooo
-ooooooooorrooooooooo
-oooVoooooorrooooVooo
-ooooooooorrooooooooo
-oooooooooooooooooooo
-IooooooooorrooooooooI`]]
-const PRE={gk:'kingdom-'}
-const kingdom=MAPS.map(([set,title,rows],n)=>{const L=LEG[set],cells=[],props=[];
- rows.trim().split('\n').forEach((row,y)=>{for(let x=0;x<20;x++){let c=row[x]||'.',q=L[c],under=n===0?'lawn':n===1?'sand':'gold'
-  if(typeof q==='string'){
-   if(q==='bed'){if(x===8&&y===1)props.push(['bed',8,1]);else props.push(['solid',x,y])}
-   else props.push([q,x,y])
-   q=[under,under==='gold'?{gold:1}:{}]}
-  cells.push([q[0],q[1]||{}])}})
- /* the back edge: a low wall or a row of growth, with a taller piece every few tiles */
- for(let j=0;j<20;j++)for(const side of [0,1])props.push([(j%5===2?'tall':'back')+(j*7+side*3)%2,side?-1:j,side?j:-1])
- return{title,pre:PRE[set],cells,props,spawn:null}})
-/* the Savannah's and the Nile's eight are Marley's kits (africamaps.js); 16 to 19 of the game's places are the Nile's */
-A.maps=(window.AFRICAMAPS||[]).map((m,n)=>({...m,kit:true,pre:n<4?'savannah-':'nile-',spawn:null})).concat(kingdom)
+/* ---- four maps to a region, from Marley's kits (africamaps.js): 12 to 15 of the game's places are the Savannah's, then the Nile's, then the Kingdom's ---- */
+A.maps=(window.AFRICAMAPS||[]).map((m,n)=>({...m,pre:['savannah-','nile-','kingdom-'][n>>2],spawn:null}))
 A.maps[3].spawn={squad:[[8,17],[10,17],[7,15],[12,15]],brenda:[9,4],warthog:[9,9],vulture:[4,4]}
 A.maps[7].spawn={squad:[[8,16],[10,16],[7,14],[12,14]],snaps:[9,4]}
-A.maps[11].spawn={squad:[[8,17],[10,17],[6,16],[13,16]],gerald:[9,3],lioness:[6,7]}
+A.maps[11].spawn={squad:[[8,17],[10,17],[6,16],[13,16]],gerald:[10,0],lioness:[9,4]}   // he starts in the bed
 /* what each piece of scenery is to the rules */
 A.act={'savannah-termite-mound':'termite','savannah-acacia':'acacia','savannah-jeep':'jeep','savannah-luggage':'luggage','savannah-dung':'dung','savannah-puddle':'trough','savannah-barrel':'barrel','savannah-flaming-drink':'sambuca',
  'nile-log':'log','nile-church-bell':'bell','nile-burial-jar':'jar','nile-raft':'raft','nile-pew':'pew','nile-baptism-pool':'fountain','nile-donation-box':'donations',
- 'kingdom-statue':'statue','kingdom-gong':'gong','kingdom-pillar':'pillar','kingdom-coffin':'coffin','kingdom-catnip':'catnip','kingdom-fountain':'fountain','kingdom-vase':'jar','junk':'junk'}
+ 'kingdom-statue':'statue','kingdom-gong':'gong','kingdom-pillar':'pillar','kingdom-coffin':'coffin','kingdom-urn':'catnip','kingdom-fountain':'fountain','kingdom-dart-trap':'darts','junk':'junk'}
 A.places=['long-grass','last-puddle','broken-safari',,'papyrus-swamp','drowned-temple','ferry-crossing',,'royal-gardens','tombs','treasury']
 const sl=[[1,0],[5,0],[7,1],[3,1],[1,2],[8,2],[4,2],[6,2]]
 A.fights=[
@@ -283,7 +183,7 @@ A.fights=[
  ['The Broken-Down Safari','Humans came here to look at animals. The animals looked back. I approve.'],["Brenda's Watering Hole",'Brenda. She runs the only pub for five hundred miles.'],
  ['The Papyrus Swamp','A swamp. It is a bath that nobody pulled the plug on. Do not splash me.'],['The Drowned Temple','A temple. They worshipped cats here. Finally, a civilisation with standards. It sank.'],
  ['The Ferry Crossing','A rope bridge over a river full of teeth. After you.'],['The Church of the Open Jaw','Reverend Snaps. He will save your soul for a small fee.'],
- ['The Royal Gardens','There are nine statues of him and not one of them is looking at me. Smash them.'],['The Tombs','They buried their kings with all their gold and all their cats. Idiots. You only need the one cat.'],
+ ['The Royal Gardens','There are twenty statues of him and not one of them is looking at me. Smash them.'],['The Tombs','They buried their kings with all their gold and all their cats. Idiots. You only need the one cat.'],
  ['The Treasury','Look at it. All that gold, and nobody has knocked it off a shelf.'],['The Throne Room','His Majesty Gerald the Fourth. A cat. Who is not me.']]
  .map(([name,intro],i)=>({name,intro,budget:i%4===3?0:6,slots:sl.map(s=>s.slice()),...(i%4===3?{bossAt:[4,0],boss:true}:{})}))
 /* ---- dialogue (drafts approved by Marley as the story, 2026-12-25; {c} is the cat's name) ---- */

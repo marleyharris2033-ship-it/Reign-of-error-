@@ -50,7 +50,7 @@ function seatEars(ears,head){
  }
  return out
 }
-/* The Savannah's and the Nile's animals are Marley's kits: africaparts.js draws those parts and this puts them together with everybody else's,
+/* Africa's animals are Marley's kits: africaparts.js draws those parts and this puts them together with everybody else's,
    one part at a time, then runs the ink round the outside. A kit part on another animal's gene gets a plain stand-in there while the rest is drawn. */
 const kitParts=typeof AFPARTS!=='undefined'&&africaCast.length?AFPARTS:null,PLAIN=[3,3,2,3,3,2]
 function sprite(g,row=0,t=0,form='',only=-1){
