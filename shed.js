@@ -66,8 +66,9 @@ const ITEMS=[
 ["Garden Centre Fairy Lights",300,2,1,"Looks lovely. Does nothing.","Warm bulbs blink."],
 ["Big Keith's Barbecue",625,2,2,"Brings Big Keith to the garden.","He is here for the sausages."],
 ["The Landlord's Deckchair",625,2,1,"Gets the Landlord off his throne.","He counts his cash in it."],
-["The Baron's Bird Table",625,2,2,"Gives the Baron somewhere to stand.","A dead pigeon keeps turning up."]
-].map((q,id)=>({id,n:q[0],price:q[1],w:q[2],h:q[3],d:q[4],say:q[5],cat:Math.floor(id/10)}));
+["The Baron's Bird Table",625,2,2,"Gives the Baron somewhere to stand.","A dead pigeon keeps turning up."],
+["Gerald's Mane",0,2,2,"A bath mat. It used to be a king. Does nothing.","It is always slightly damp."]
+].map((q,id)=>({id,n:q[0],price:q[1],w:q[2],h:q[3],d:q[4],say:q[5],cat:Math.min(5,Math.floor(id/10)),gift:id>=60}));   // gift: never on sale, it is yours once you have earned it
 const OWNER={57:'keith',58:'landlord',59:'baron'},PATHS=[50,51],TARGETED=[31,32],MAX=6,MAXCAT=2;
 const DEFAULT=()=>({owned:[],active:[],targets:{},paths:{},things:[]});
 /* All the capped totals for a list of active perks. who = an animal's id, for the perks that pick one. */
@@ -152,7 +153,7 @@ window.gardenShed=function(G){
 const S={mode:'shop',cat:0,page:0,owned:false,id:0},P=ITEMS,{$}=G,esc=G.esc;let timer=0;
 const g=()=>SHED.of(G.BANK),bossName={keith:'Big Keith',landlord:'the Landlord',baron:'the Baron'};
 const locked=id=>!!OWNER[id]&&!G.hasBoss(OWNER[id]);
-const pic=(id,x=1)=>`<i class="sh-pic" style="width:${84*x}px;height:${84*x}px;background-size:${840*x}px ${504*x}px;background-position:${-(id%10)*84*x}px ${-Math.floor(id/10)*84*x}px"></i>`;
+const pic=(id,x=1)=>`<i class="sh-pic" style="width:${84*x}px;height:${84*x}px;background-size:${840*x}px ${588*x}px;background-position:${-(id%10)*84*x}px ${-Math.floor(id/10)*84*x}px"></i>`;
 const btn=(k,label,c='',off)=>`<button type="button" class="sh-b ${c}" data-k="${k}" ${off?'disabled':''}>${label}</button>`;
 const den=()=>G.BANK.den||[],target=id=>den().find(a=>a.id===g().targets[id])||null;
 const oddsOf=active=>{const p=perks(active,{}),f=G.hasTech('fertility')?10:0;return G.BREED.odds.map((n,i)=>Math.min(100,n+f+p.odds[i])+'%')};
@@ -167,7 +168,7 @@ function change(id){const d=g(),off=d.active.filter(i=>i!==id),on=off.concat(id)
  return null}
 function head(back){const d=g(),k=G.BANK.kennel,left=k?Math.max(0,Math.ceil((k.until-Date.now())/1000)):0;
  return `<div class="sh-head">${btn('back','&lt; '+back)}<b>£${G.BANK.pounds}</b>${btn('perks','PERKS '+d.active.length+'/'+MAX,'g')}</div>${k&&d.active.includes(12)?`<div class="sh-mon" id="shmon">${left?'KENNEL '+left+'s':'LITTER READY'}</div>`:''}`}
-function shop(){const d=g(),list=S.owned?P.filter(q=>d.owned.includes(q.id)):P.filter(q=>q.cat===S.cat),n=Math.max(1,Math.ceil(list.length/4));S.page=Math.min(S.page,n-1);
+function shop(){const d=g(),list=S.owned?P.filter(q=>d.owned.includes(q.id)):P.filter(q=>q.cat===S.cat&&!q.gift),n=Math.max(1,Math.ceil(list.length/4));S.page=Math.min(S.page,n-1);
  return head('GARDEN')+`<h1>SID'S GARDEN CLEARANCE</h1><canvas id="shsid" width="448" height="199" role="img" aria-label="Sid behind his counter"></canvas>
  <p class="sh-say">Most of it's been jet-washed. Don't ask about the mattress.</p>
  <div class="sh-tabs">${CATS.map((c,i)=>btn('cat'+i,c.toUpperCase(),!S.owned&&S.cat===i?'y':'')).join('')}</div>

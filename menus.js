@@ -100,7 +100,7 @@ function navigation(){
 }
 
 /* ---- War room: pick the squad ---- */
-function squadPool(){return G.BANK.den.filter(a=>a.runs<3&&!inKennel(a))}
+function squadPool(){return G.fitPool()}
 const bunker=new Image()
 bunker.onload=()=>{if(cvs&&room===0)draw()}
 bunker.src='art/menus/war-hq.png'
@@ -170,7 +170,7 @@ function warRoom(){
   ptxt(bench.length?'OPEN POSITION':'NO RESERVES',112,317,pale)
   key(6,342,212,'ADD ANIMAL',bench.length?()=>{page=0;view='bench'}:null)
  }
- ptxt(sq.length?(a&&TR(a).aff===a.cls?'CLASS AFFINITY +1 '+CL[a.cls].key.toUpperCase():'Choose your destination next'):'No eligible animals',112,378,lilac,.75)
+ ptxt(sq.length?(a&&TR(a).aff===a.cls?'CLASS AFFINITY +1 '+CL[a.cls].key.toUpperCase():G.BANK.den.some(G.resting)?'Back from surgery: '+G.BANK.den.filter(G.resting).length+' resting':'Choose your destination next'):'No eligible animals',112,378,lilac,.75)
  key(6,392,212,'CAMPAIGN MAP  >',sq.length?()=>{stopMenu();beginRun(sq,false)}:null,!!sq.length)
  if(!view)return
  buttons=[];rect(0,174,W,250,night)

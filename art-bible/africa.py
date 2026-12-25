@@ -645,6 +645,69 @@ def busts():
         p = P(171, 180); p.ell(85, 168, 38, 8, ramp[2], ramp[4], ramp[1]); p.rect(52, 156, 67, 12, ramp[3], ramp[5], ramp[1]); p.ell(85, 156, 33, 6, ramp[4], ramp[5], ramp[2]); p.poly([(66, 154), (72, 134), (98, 134), (105, 154)], ramp[3], ramp[5], ramp[1]); p.outline(); q.alpha_composite(p.im); q.alpha_composite(b, ((171 - b.width) // 2, max(0, 142 - b.height))); save(q, 'art/museum/v2', f'gold{n}.png')
 
 
+# ---------------------------------------------------------------- the garden: Nigel's station, Malcolm's ambulance, the bath mat
+def garden():
+    def iso(p, cx, by, w, d, h, left, right, top, dk):     # a box standing on the lawn: by = its nearest corner
+        a, b, c, e = (cx, by), (cx - w, by - w / 2), (cx + d, by - d / 2), (cx + d - w, by - (w + d) / 2)
+        up = lambda q: (q[0], q[1] - h)
+        p.poly([a, b, up(b), up(a)], left, None, dk); p.poly([a, c, up(c), up(a)], right, None, dk); p.poly([up(a), up(b), up(e), up(c)], top, None, dk)
+    # the loft: a pigeon loft on stilts, a runway with a painted line, a wheelie bin for first class and a windsock
+    p = P(224, 224); r = random.Random(12)
+    p.poly([(20, 176), (92, 212), (210, 153), (138, 117)], 'stone', 'fog', 'bruise'); p.specks(r, 260, ['bruise', 'fog'], (20, 118, 210, 212), [rgb('stone')])
+    for i in range(6): x, y = 58 + i * 21, 190 - i * 10.5; p.poly([(x, y), (x + 10, y - 5), (x + 14, y - 3), (x + 4, y + 2)], 'cream')
+    for x, y in ((38, 172), (74, 190), (110, 208 - 18), (182, 162), (150, 126)): p.rect(x, y - 3, 4, 4, 'amber'); p.dot(x + 1, y - 3, 'lemon')
+    for x, y in ((74, 118), (112, 136), (150, 118)): p.rect(x, y - 24, 6, 32, 'wood', 'plank', 'bark')
+    iso(p, 114, 118, 44, 42, 46, 'wood', 'plank', 'bark', 'bark')
+    for i in range(1, 5): p.line(114 - i * 9, 118 - i * 4.5, 114 - i * 9, 73 - i * 4.5, 'bark'); p.line(114 + i * 9, 118 - i * 4.5, 114 + i * 9, 73 - i * 4.5, 'wood')
+    for j in range(2):
+        for i in range(3): x, y = 78 + i * 12, 78 + i * 6 + j * 16 - 2; p.ell(x, y, 4, 5, 'ink'); (i + j) % 3 == 1 and (p.ell(x, y + 1, 3, 3, 'fog'), p.dot(x + 1, y, 'orange'))
+    p.poly([(114, 76), (64, 51), (92, 22), (114, 32)], 'blood', 'rose', 'wine'); p.poly([(114, 76), (162, 52), (134, 20), (114, 32)], 'rust', 'orange', 'wine')
+    for i in range(1, 5): p.line(114 - i * 10, 76 - i * 5, 110 - i * 4, 34 - i * 2, 'wine'); p.line(114 + i * 10, 76 - i * 5, 116 + i * 4, 33 - i * 2, 'blood')
+    p.rect(126, 84, 34, 14, 'cream', None, 'tan')
+    for i, h in enumerate((8, 6, 8, 5, 8, 6)): p.rect(130 + i * 5, 87, 3, h, 'ruby' if 'ruby' in globals() else 'blood')
+    p.rect(186, 92, 3, 60, 'steel', 'lilac', 'slate'); p.poly([(189, 92), (212, 97), (212, 104), (189, 108)], 'orange', 'amber', 'rust'); p.poly([(196, 94), (202, 95), (202, 106), (196, 107)], 'cream')
+    p.rect(30, 150, 18, 22, 'green', 'lime', 'moss'); p.rect(27, 146, 24, 5, 'moss', 'green', 'pine'); p.ell(33, 174, 3, 3, 'ink'); p.rect(34, 157, 10, 6, 'cream')
+    save(p.outline(), 'art/garden/station.png')
+    # the surgery: a second-hand ambulance on bricks, a drip stand, a bucket nobody looks in
+    p = P(224, 224); r = random.Random(13)
+    for x, y in ((62, 176), (108, 198), (150, 180), (184, 162)): iso(p, x, y, 10, 10, 9, 'rust', 'blood', 'orange', 'wine')
+    iso(p, 106, 190, 58, 62, 64, 'cream', 'skin', 'cream', 'tan')
+    p.poly([(168, 159), (194, 146), (194, 116), (180, 100), (168, 106)], 'skin', 'cream', 'tan'); p.poly([(172, 124), (190, 115), (180, 104), (172, 108)], 'sky', 'cream', 'blue')
+    p.poly([(48, 143), (106, 172), (106, 164), (48, 135)], 'red'); p.poly([(106, 172), (194, 128), (194, 120), (106, 164)], 'blood')
+    p.poly([(56, 152), (76, 162), (76, 122), (56, 112)], 'fog', 'cream', 'lilac'); p.poly([(80, 164), (100, 174), (100, 134), (80, 124)], 'fog', 'cream', 'lilac')
+    for x, y in ((66, 128), (90, 140)): p.poly([(x - 6, y - 5), (x + 6, y + 1), (x + 6, y + 9), (x - 6, y + 3)], 'navy', 'blue')
+    x, y = 138, 138; p.poly([(x - 5, y - 13), (x + 5, y - 18), (x + 5, y + 10), (x - 5, y + 15)], 'red'); p.poly([(x - 15, y + 3), (x + 15, y - 12), (x + 15, y - 3), (x - 15, y + 12)], 'red')
+    p.rect(104, 62, 14, 8, 'blue', 'sky', 'navy'); p.rect(121, 58, 14, 8, 'red', 'rose', 'blood'); p.specks(r, 90, ['rust', 'tan', 'orange'], (50, 140, 190, 188), [rgb('cream'), rgb('skin')])
+    for x, y in ((140, 176), (180, 156)): p.ell(x, y, 9, 11, 'ink'); p.ell(x, y, 5, 6, 'stone', 'fog', 'bruise')
+    p.rect(30, 110, 3, 74, 'steel', 'lilac', 'slate'); p.rect(22, 110, 18, 3, 'steel'); p.rect(20, 114, 10, 15, 'red', 'rose', 'blood'); p.line(25, 129, 34, 170, 'blood'); p.rect(22, 182, 19, 3, 'slate')
+    p.poly([(62, 196), (80, 196), (77, 212), (65, 212)], 'steel', 'lilac', 'slate'); p.ell(71, 196, 9, 3, 'blood'); p.rect(70, 184, 4, 12, 'skin', 'cream', 'tan')
+    save(p.outline(), 'art/garden/surgery.png')
+    # Gerald's mane, a bath mat: added to Sid's two sheets as design 60
+    def mat(s):
+        p = P(s, s); r = random.Random(60); cx, cy = s / 2, s * .55; rx, ry = s * .42, s * .24
+        for a in range(0, 360, 7): t = math.radians(a); k = 1 + .13 * (a // 7 % 2); p.poly([(cx + rx * k * math.cos(t), cy + ry * k * math.sin(t)), (cx + rx * .7 * math.cos(t - .14), cy + ry * .7 * math.sin(t - .14)), (cx + rx * .7 * math.cos(t + .14), cy + ry * .7 * math.sin(t + .14))], r.choice(['rust', 'orange', 'brown']))
+        p.ell(cx, cy, rx * .86, ry * .86, 'orange', 'amber', 'rust'); p.ell(cx, cy, rx * .5, ry * .5, 'amber', 'lemon', 'orange')
+        for _ in range(int(s * 1.3)): t, q = r.random() * 6.28, r.uniform(.45, .85); x, y = cx + rx * q * math.cos(t), cy + ry * q * math.sin(t); p.line(x, y, x + 3 * math.cos(t), y + 2 * math.sin(t), r.choice(['rust', 'amber', 'brown', 'lemon']))
+        p.poly([(cx - 5, cy - 4), (cx - 5, cy - 9), (cx - 2, cy - 6), (cx + 2, cy - 6), (cx + 5, cy - 9), (cx + 5, cy - 4)], 'lemon', None, 'rust'); return p.outline()
+    for f, c, s in (('lawn', 136, 111), ('catalogue', 84, 76)):
+        im = Image.open(OUT('art/shed', f + '.png')).convert('RGBA'); w = Image.new('RGBA', (im.width, c * 7), (0, 0, 0, 0)); w.paste(im.crop((0, 0, im.width, c * 6)), (0, 0)); m = mat(s).im
+        w.paste(m, (0, 0 + c * 6) if f == 'lawn' else ((c - s) // 2, c * 6 + (c - s) // 2)); w.save(OUT('art/shed', f + '.png'))
+
+
+# ---------------------------------------------------------------- won-run pictures and Africa lit up on the world map
+def wins():
+    for n, f, y in (('savannah', 'last-puddle', 150), ('nile', 'ferry-crossing', 130), ('kingdom', 'royal-gardens', 130)):
+        save(Image.open(OUT('art/places', f + '.png')).convert('RGB').crop((40, y, 360, y + 160)).resize((640, 320), Image.NEAREST), 'art/menus', n + '-win.png')
+    im = Image.open(OUT('art/campaign/map-world.png')).convert('RGB'); m = Image.new('L', im.size, 0); d = ImageDraw.Draw(m)
+    for q in ([(130, 160), (170, 128), (230, 114), (302, 110), (305, 150), (375, 180), (450, 165), (488, 185), (484, 240), (520, 290), (545, 340), (612, 332), (602, 390), (525, 480), (525, 610), (480, 670), (474, 740), (444, 790), (412, 850), (330, 876), (288, 780), (260, 640), (270, 500), (240, 410), (130, 410), (75, 330), (88, 200)], [(590, 572), (605, 630), (540, 758), (515, 700), (535, 640)]): d.polygon([(100 + x / 8, 60 + y / 8) for x, y in q], fill=255)
+    out = Image.new('RGBA', im.size, (0, 0, 0, 0)); a, b, o = im.load(), m.load(), out.load(); sea = {rgb(c)[:3] for c in ('ink', 'navy')} | {im.getpixel((100 + 60, 60 + 80)), im.getpixel((101, 119))}
+    ramp = ['rust', 'orange', 'orange', 'amber', 'amber', 'lemon']
+    for y in range(im.height):
+        for x in range(im.width):
+            if b[x, y] and a[x, y] not in sea: v = (a[x, y][0] * .3 + a[x, y][1] * .59 + a[x, y][2] * .11) / 256; o[x, y] = rgb(ramp[min(5, int(v * 7))])
+    save(out, 'art/campaign/world-africa.png')
+
+
 if __name__ == '__main__':
-    want = sys.argv[1:] or ['kit', 'sprites', 'places', 'people', 'icons', 'maps', 'busts']
+    want = sys.argv[1:] or ['kit', 'sprites', 'places', 'people', 'icons', 'maps', 'busts', 'garden', 'wins']
     for n in want: globals()[{'tiles': 'kit', 'props': 'kit'}.get(n, n)]()
