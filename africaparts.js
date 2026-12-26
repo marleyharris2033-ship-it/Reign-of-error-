@@ -28,7 +28,7 @@ function savPart(g,j,L0,row,t,only=-1,form=""){
  const peak=(atk||skill)&&(t===2||t===3),down=fall&&t>=3,shut=(idle&&t===4)||(hurt&&t>0&&t<4)
  L=L0
  const b0=b-22,stand=b0===0,bird=b0===3,low=b0===5,d=down?1:0,step=walk?n(0,2,3,0,-2,-3):0
- const bx=19+dx+(stand?2:0),by=down?(stand?31:34):Math.min(stand?31:35,(stand?28:bird?27:low?34:28)+bob)
+ const bx=19+dx+(stand?2:0),by=down?(stand?31:34):Math.min(stand?31:35,(stand?28:bird?27:low?34:b0===4?26:28)+bob)
  X=bx;Y=by
  const dark='372943',cream='ffe593',mark=m-22,spot=mark===4,stripe=mark===1
  if(L===0){
@@ -57,14 +57,14 @@ function savPart(g,j,L0,row,t,only=-1,form=""){
  if(L===2){
  if(j===0){path(f,6,-1,5,1,-6,4,-9);path(f,4,1,-6,5,-9);F(cream,3,1,6,3,-5)}
  else{
- path(f,j===2||j===3?7:5,-6,0,1,0,7,-1);F(s,1,-7,4,4,4,8,2)
+ path(f,j===2||j===3?7:j===4?4:5,j===4?-8:-6,0,1,0,7,-1);F(s,1,-7,4,4,4,8,2)
  if(j!==5)path(f,j===1?4:3,6,-1,9,j===1?-12:-8)
  if(j===1||j===2)F(i,1,2,-6,4,-10,6,-14,8,-14)
  if(j===3){for(let x of [3,7,10])orb(x,-6,3,w)}
  if(j===5)for(let x of [-8,-4,0])F(s,0,x,-3,x-1,0,x,2)
  }
  if(stripe)for(let x of [-9,-4,1,6])P(i,x,-4,x+3,-4,x+1,4,x-1,1)
- if(spot||mark===2)for(let [x,z] of [[-8,-2],[-5,1],[-2,-3],[1,1],[4,-2]])D(x,z,1,i)
+ if(spot)F(i,0,-10,1,-7,2,-4,2);if(spot||mark===2)for(let [x,z] of [[-8,-2],[-5,1],[-2,-3],[1,1],[4,-2]])D(x,z,1,i)
  }
  X=Math.min(30,bx+(stand?5:10)+(peak?2:0))
  Y=Math.max(16,Math.min(34,down?31:by-(stand?13:b0===1?12:low?7:9)+(peak?2:0)+(skill?n(0,-1,-3,-4,-1,0):0)))
@@ -117,7 +117,7 @@ let x=20+dx,z=Math.min(34,([31,24,34,33,26,27][b]||29)+bob),hx=Math.min(30,x+9+(
 let wind=n(0,1,2,1,-1,0)
 if(l===0){
  if(j===0){path(s,0,x-9,z,x-15,z-3-wind);oval(I,x-15,z-3-wind,1)}
- if(j===2){path(s,1,x-6,z,x-13,z-1,x-15,z-9,x-12,z-15+wind,x-8,z-14+wind);for(let a of [4,9,12])line(G,0,x-16,z-a,x-14,z-a)}
+ if(j===2){path(s,1,x-6,z,x-13,z-1,x-15,z-7,x-15,z-12+wind,x-13,z-14+wind,x-10,z-15+wind);for(let a of [4,9,12])line(G,0,x-16,z-a,x-14,z-a)}
  if(j===3){orb(s,x-9,z+1,4,3);oval(f,x-10,z,2,1)}
  if([1,4,5].includes(j)){shape(j===4?K:s,x-5,z-3,x-16,z-7+wind,x-14,z-1,x-16,z+1,x-5,z+3);line(I,0,x-14,z-3+wind,x-7,z)}
 }
@@ -143,7 +143,7 @@ if(l===1||l===3){
 }
 if(l===2){
  if(j===0){path(f,8,x-5,z-1,x+4,z-2);line(s,1,x-9,z+4,x+6,z+4);oval(f,x-3,z+4,4,2)}
- if(j===2){path(f,4,x-8,z,x+4,z-1,x+9,z-6);line(G,0,x-8,z+2,x+4,z+2)}
+ if(j===2){path(f,3,x-9,z,x+4,z-1,x+9,z-6);for(let i=-8;i<4;i+=3)line(s,0,x+i,z-3,x+i+1,z-1);line(G,0,x-8,z+2,x+4,z+2)}
  if(j===3){orb(f,x,z,11,8);oval(H,x+2,z+3,7,4);if(act&&peak)orb(G,x+8,z+1,7,6)}
  if([1,4,5].includes(j)){
  path(f,6,x-5,z,x+2,z+1)
@@ -161,22 +161,22 @@ if(l===4){
 }
 if(l===5){
  let y=hy,u=hx,open=atk&&peak
- orb(j===4?K:f,u,y,j===0||j===3?10:8,j===3?7:8)
+ orb(j===4?K:f,u,y,j===0||j===3?10:8,j===3?7:j===2?5:8)
  if(j===0){
  if(open){orb('601938',u+4,y+5,10,7);oval(Q,u+5,y+8,6,3);box(W,u-2,y+6,3,5);box(W,u+9,y+6,3,5)}
  let a=y+(open?2:5);orb(s,u+4,a,10,open?3:6);oval('987289',u+4,a-1,8,open?1:3)
  for(let k of [0,9])oval(I,u+k,a-1,1);if(!open){line(I,0,u-3,a+2,u+4,a+3,u+11,a+2);for(let k of [0,7])box(W,u+k,a+3,2,2)}}
  if(j===1){shape(K,u+2,y+2,u+11,y+1,u+14,y+5,u+12,y+11,u+8,y+6,u+2,y+5);poly(W,u+3,y+2,u+10,y+2,u+12,y+5,u+9,y+6,u+3,y+5);box(Q,u+4,y+3,5,2)}
- if(j===2){shape(f,u-6,y+1,u+8,y-1,u+12,y+2,u+10,y+6,u-3,y+6);line(I,0,u,y+4,u+11,y+3);put(u+9,y+1,I);if(open||act){line(Q,0,u+8,y+4,u+14,y+4,u+16,y+2);line(Q,0,u+14,y+4,u+16,y+6)}}
+ if(j===2){shape(f,u-6,y+1,u+8,y-1,u+15,y+2,u+13,y+6,u-3,y+6);line(I,0,u,y+4,u+11,y+3);put(u+9,y+1,I);if(open||act){line(Q,0,u+8,y+4,u+14,y+4,u+16,y+2);line(Q,0,u+14,y+4,u+16,y+6)}}
  if(j===3){oval(H,u,y+4,8,3);line(I,0,u-7,y+2,u-3,y+4,u+6,y+4,u+9,y+1);if(open){path(Q,1,u+1,y+4,u+13,y-1);orb(P,u+13,y-1,3)}}
  if(j===4){path(black,1,u+3,y+3,u+11,y+5,u+14,y+10);line(V,0,u+4,y+2,u+11,y+4,u+14,y+8);if(open)line(I,0,u+4,y+5,u+9,y+8,u+11,y+12)}
- if(j===5){shape(T,u-1,y+2,u+10,y+1,u+15,y+4,u+13,y+10,u+11,y+8,u+2,y+8);line(C,0,u+1,y+5,u+12,y+5,u+14,y+7);line(H,0,u+2,y+3,u+9,y+2);put(u+8,y+3,I);if(open)line(I,1,u+4,y+7,u+12,y+6)}
+ if(j===5){shape(T,u-4,y+1,u+10,y,u+16,y+4,u+15,y+12,u+12,y+9,u+2,y+10,u-3,y+6);line(H,1,u,y+7,u+9,y+7);line(C,0,u+1,y+5,u+12,y+5,u+14,y+7);line(H,0,u+2,y+3,u+9,y+2);put(u+8,y+3,I);if(open)line(I,1,u+4,y+7,u+12,y+6)}
 }
 if(l===6)for(let d of [-1,1]){
  let a=hx+5*d,y=hy-(j===3?4:2),radius=j===3?4:d===1?3:4
  if(closed)line(I,0,a-3,y,a,y+1,a+3,y)
  else{orb(G,a,y,radius);box(black,a+(peak?1:0),y,2,2);put(a-1,y-2,H)
- if(j===5||j===2)line(I,0,a-3,y-(d===1?1:4),a+3,y-(d===1?4:1))
+ if(j===5)box(I,a-3,y-3,7,2);if(j===5||j===2)line(I,0,a-3,y-(d===1?1:4),a+3,y-(d===1?4:1))
  if(j===0||j===4)box(I,a-3,y-3,7,2)}
 }
 return im.data
@@ -196,9 +196,9 @@ function shape(c,...p){poly(c,...p);line(I,0,...p,p[0],p[1])}
 const lime='9bd34e',jade='4fa04a',green='2b6b45',teal='46c7ac',ice='c8caeb',sl='565689',grey='969acc',black='120e21',dark='20142d',sun='ee9b30'
 const n=(...a)=>a[t],walk=r===1,atk=r===2,act=r===3,hit=r===4,fall=r===5,peak=t===2||t===3,closed=(!r&&t===4)||(hit&&t>=1&&t<=3)||(fall&&t>=2)
 const move=walk?n(0,2,3,0,-3,-2):0,dx=atk?n(0,-1,3,3,1,0):hit?n(0,-2,-2,-1,0,0):0,bob=fall?n(0,1,3,6,9,11):walk?n(0,-1,-2,0,-1,-2):act?n(0,1,-2,-3,-2,0):hit?n(0,2,3,2,1,0):n(0,0,-1,-1,0,0)
-let x=20+dx,z=Math.min(33,([27,28,28,32,25,25][b]||28)+bob),hx=Math.min(30,x+9+(peak&&atk?2:0)),hy=Math.min(30,Math.max(13,z-([7,6,10,7,12,11][b]||8)+(atk&&peak?4:0)+(fall?t*2:0))),w=n(0,1,2,1,-1,0)
+let x=20+dx,z=Math.min(33,([26,30,28,32,25,24][b]||28)+bob),hx=Math.min(30,x+9+(peak&&atk?2:0)),hy=Math.min(30,Math.max(13,z-([8,3,10,7,12,14][b]||8)+(atk&&peak?4:0)+(fall?t*2:0))),w=n(0,1,2,1,-1,0)
 if(!l){
-if(j===3){orb(f,x-10,z-3,7);path(s,0,x-6,z-6,x-10,z-8,x-14,z-6,x-14,z-2,x-11,z,x-8,z-2,x-10,z-4,x-11,z-3)}
+if(j===3){orb(f,x-9,z-4,8);path(s,0,x-6,z-6,x-10,z-8,x-14,z-6,x-14,z-2,x-11,z,x-8,z-2,x-10,z-4,x-11,z-3)}
 else if(j===4)shape(K,x-5,z,x-15,z-4+w,x-12,z+1,x-16,z+5,x-5,z+4)
 else{path(f,1,x-8,z,x-14,z-3,x-15,z+(j===2?-10:4)+w);orb(K,x-15,z+(j===2?-11:5)+w,2)}}
 if(l===1||l===3){
@@ -209,34 +209,34 @@ let k=x+(l===1?-6:6)+a*2,u=k+(l===1?1:-1)*move*a,y=43-(walk&&a*move*(l===1?1:-1)
 if(j===4)k=u=x+a*(4+move)
 let c=j===4?Z:a<0?s:f
 path(c,d,k,z+1,k+(l===1?-2:1),Math.min(y-4,z+6),u,y-d-1)
-if(j===5){box(W,u-1,y-7,3,6);box(K,u-1,y-5,3,2)}
+if(j===5){box(W,u-1,y-9,3,8);for(let p of [4,7])line(K,0,u-1,y-p,u+1,y-p+1)}
 orb(j<2?A:K,u+1,y-1,d+1,1)
 if(j<2)put(u,y-1,I)
 }}
-if(l===2){let d=[10,9,8,6,7,7][j];orb(s,x,z,11,d);oval(f,x,z-1,10,d-2)
+if(l===2){let d=[10,8,8,6,7,6][j];orb(s,x,z,11,d);oval(f,x,z-1,10,d-2)
 path(f,3,x+6,z,hx-2,hy+3)
-if(m===5)for(let i=0;i<3;i++)line(W,0,x-8+i,z-3+3*i,x-4+i,z-3+3*i)
-if(m===2)oval(Q,x-8,z+1,2,3)
+if(b===5)path(f,2,x+7,z-1,hx-2,hy+2);if(m===5)for(let i=0;i<3;i++)line(W,0,x-9+i,z-3+3*i,x-4+i,z-4+3*i)
+if(m===2){orb(Q,x-9,z+1,4,5);oval(P,x-10,z,2,3);line(D,0,x-9,z-1,x-8,z+3)}
 if(m===3)for(let i=-7;i<5;i+=4)shape(s,x+i,z-4,x+i+2,z-9-w,x+i+4,z-5)}
 ox=hx;oy=hy
 if(l===4){
 if(j===3)shape(s,-10,0,-9,-10,-6,-8,-3,-11,3,-7,0,-2)
-if(j===0){orb(s,-8,0,8,10);oval(P,-10,0,4,6);oval(f,-7,2,3,7)}
+if(j===0){orb(s,-9,-1,10,11);oval(f,-10,-2,8,9);oval(P,-11,-2,5,6);line(s,0,-15,-3,-10,-6,-7,-3);oval(f,-8,4,3,5)}
 if(j===1||j===5)for(let i of [-1,1]){orb(f,i*7,-7,3,4);oval(P,i*7,-7,1,2);if(j===5)path(K,1,i*3,-5,i*3,-10)}
 if(j===2)for(let i of [-1,1])orb(P,i*8,0,4)
 if(j===4)for(let i=0;i<3;i++)path(K,1,-4,-4,-13+i*4,-5-i*2+w)}
 if(l===5){
 orb(f,0,0,9,8)
-if(j===0){let h=act?n(0,-4,-12,-15,-9,0):atk?n(0,0,-6,-7,-2,0):0;path(f,2,4,4,7,9+h/3,11,10+h,13,7+h);shape(W,0,5,3,4,5,10,2,9)}
-if(j===1){orb(f,6,5,8,4);shape(W,7,3,13,-6,13,2,11,4);box(I,10,5,2,1);line(I,0,5,7,11,7)}
-if(j===2){oval(A,1,1,8,6);orb(Q,3,4,5,4);box(P,1,-1,3,6);box(I,2,3,3,1);if(act&&peak)oval(I,3,7,3,3);else box(I,1,6,5,1)}
+if(j===0){let h=act?n(0,-4,-12,-15,-9,0):atk?n(0,0,-6,-7,-2,0):0;path(f,2,4,4,6,Math.min(12,36-hy)+h/3,11,Math.min(14,39-hy)+h,13,Math.min(10,36-hy)+h);shape(W,0,5,3,4,5,10,2,9)}
+if(j===1){orb(f,6,5,8,4);shape(W,6,3,10,-2,15,-10,14,1,12,4);box(I,10,5,2,1);line(I,0,5,7,11,7)}
+if(j===2){oval(A,1,1,8,6);orb(Q,4,5,7,5);oval(P,5,3,4,3);box(P,2,-1,3,6);box(I,4,3,2,2);box(I,8,3,2,2);if(act&&peak)oval(I,3,7,3,3);else box(I,1,6,5,1)}
 if(j===3){if(atk||act)path(P,1,4,5,n(6,8,14,14,10,6),4);line(I,0,-5,4,0,5,8,4)}
 if(j===4){shape(G,1,2,6,1,13,4,11,8,9,6,3,6);line(I,0,4,4,10,5)}
 if(j===5){orb(W,5,5,6,4);oval(K,8,5,3,2);box(I,2,7,5,1)}}
 if(l===6)for(let a of [-3,5]){
 let y=a<0?-1:-2
 if(closed)line(I,0,a-2,y,a,y+1,a+2,y)
-else{orb(G,a,y,a<0?4:3);box(I,a+(act&&j===3?-2:0),y,2,2);put(a-1,y-2,W);if(j===4||j===1)line(I,0,a-3,y-3,a+3,y-2)}}
+else{orb(G,a,y,a<0?4:3);box(I,a+(j===3?(a<0?n(-2,-1,0,1,0,-1):n(1,1,0,-1,-1,0)):0),y+(j===3&&a<0?w-1:0),2,2);put(a-1,y-2,W);if(j===4||j===1)line(I,0,a-3,y-3,a+3,y-2)}}
 return im.data}
 window.AFPARTS={count:18,draw(g,j,l,row,t,colours){coats=colours;return j<6?savPart(g,j,l,row,t):j<12?nilePart(g,j-6,l,row,t):goldPart(g,j-12,l,row,t)}}
 })()
