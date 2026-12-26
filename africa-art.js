@@ -12,7 +12,8 @@ function layer(ctx,B,isoMid,items,now,ring){
  const z=B.i-12;if(!placements[z])return
  const low=still(),s=B.G?.strip,reg=z>>2
  function anim(k,x,y,t=now){draw(ctx,'ambient/'+k,t,x-32,y-32,64,64,8,150)}
- for(let [n,x,y]of placements[z]){let [a,b]=isoMid(x,y);items.push({d:-100,f:()=>{draw(ctx,'scenery/'+n,0,a-48,b-96,96,112,1,1)
+ for(let [n,x,y]of placements[z]){let [a,b]=isoMid(x,y);const hung=/(dartboard|window|brazier|portrait|banner)$/.test(n);a+=x<0?16:-16;b+=hung?8:-2   // both sorts sit on the line of the wall: these in front of it, the rest behind it, so the wall hides their feet
+ items.push({d:hung?-100:-300,f:()=>{draw(ctx,'scenery/'+n,0,a-48,b-96,96,112,1,1)
  if(!low&&n.endsWith('brazier'))anim('torch',a-4,b-32)
  if(!low&&n.endsWith('banner'))anim('curtain',a,b-30)}})}
  let shrink=new Set((ring||[]).map(p=>p.join(',')))
@@ -23,16 +24,15 @@ function layer(ctx,B,isoMid,items,now,ring){
  if(sig)draw(ctx,'hazards/'+sig,now,px-32,py-16,64,32,6,140)
  if(low||sig)continue
  let p=t.prop||'',k
- if(!reg)k=t.fire?'embers':p.endsWith('dung')?'flies':p.endsWith('acacia')?'tree-shadow':t.dry&&a%7===0?'grass':a%89===0?'dust':a%113===0?'shimmer':null
+ if(!reg)k=t.fire?'embers':p.endsWith('dung')?'flies':t.dry&&a%7===0?'grass':a%89===0?'dust':a%113===0?'shimmer':null
  if(reg===1)k=t.water?(a%5===0?'current':a%11===0?'bubbles':a%23===0?'lilies':a%47===0?'frog':null):a%61===0?'leaves':a%97===0?'mist':null
  if(reg===2)k=p.endsWith('fountain')?'fountain':p.endsWith('coins')?'glint':p.endsWith('hedge')&&a%4===0?'petals':t.gold&&a%53===0?'glint':null
- if(k)items.push({d:x+y+.01,f:()=>anim(k,px,py-(k==='fountain'?29:k==='glint'&&p?11:3),tm)})
+ if(k)items.push({d:x+y+.01,f:()=>anim(k,px,py+(p&&window.AFRICAKIT.assets[p]?96-window.AFRICAKIT.assets[p][6]:0)-(k==='fountain'?29:k==='glint'&&p?11:3),tm)})
  }
  if(!low)for(let i=0;i<3;i++){
  let [a,b]=isoMid(3+i*6,0)
  if(!reg)anim('vulture',a,b-66,now+i*300)
  if(reg===1)anim(z===5?'rain':'mist',a,b-16,now+i*200)
- if(z===11)anim('chandelier',a,b-72,now+i*300)
  if(z===10)anim('rolling-coin',a,b,now+i*300)}
  if(B.dotPick)for(let q of B.dotPick.tiles){let [a,b]=isoMid(q.x,q.y);draw(ctx,'hazards/laser-target',now,a-32,b-16,64,32,6,140)}
  if(!low)for(let e of particles.get(B)||[]){let dt=now-e.start;if(dt<0||dt>622)continue;let [a,b]=isoMid(e.x,e.y);items.push({d:89,f:()=>draw(ctx,'fx/'+e.key,dt,a-32,b-32,64,64,8,78)})}
