@@ -984,7 +984,8 @@ function fixHeirlooms(b){for(const k in ELITES){const id=ELITES[k].item,own=!!b.
 /* First win only. Ownership, the item and the species are written in one save, before anything is shown. */
 function awardElite(k){if(!ELITES[k]||BANK.elites[k])return false;const E=ELITES[k];BANK.elites[k]=BANK.day||1;BANK.gearBox=(BANK.gearBox||[]).concat(E.item);if(!BANK.trap.includes(E.trap))BANK.trap.push(E.trap);saveBank(BANK);return true}
 function dropHeirlooms(a){const h=(a.gear||[]).filter(id=>HEIRLOOM.some(x=>x.id===id));if(h.length){a.gear=a.gear.filter(id=>!h.includes(id));BANK.gearBox=(BANK.gearBox||[]).concat(h)}return h}
-function saveBank(b){if(b===BANK)checkFaces();try{localStorage.setItem(BANK_KEY,JSON.stringify(b))}catch(e){}}
+function saveBank(b){if(b===BANK)checkFaces();if(b===BANK&&RUN&&RUN.map&&!RUN.over)return;   // on a run only keepRun writes, so the garden and the run on disk always belong together
+ try{localStorage.setItem(BANK_KEY,JSON.stringify(b))}catch(e){}}
 /* Onyx's looks (faces.js; Marley's Onyx-Complete-Kit, 2026-12-24). BANK.avatars = {equipped, unlocked, tally}. tally holds the running totals
    the save has no other record of; count() adds to it as things happen, and every save checks the lot, so a look is stored with the event that earned it. */
 function faceRec(){return BANK.avatars||(BANK.avatars=oldFaces())}
@@ -2181,6 +2182,7 @@ function arrangePanel(s){const el=$('#arrange'),home=$('#gardenHome');if(!el||!h
  const act={cancel:E.cancel,rotate:E.rotate,put:E.put,store:E.store,done:E.done,stop:()=>E.paint(null),p50:()=>E.paint(50),p51:()=>E.paint(51),p0:()=>E.paint(0),storage:()=>shedScreen({owned:true}),shop:()=>shedScreen()};
  el.querySelectorAll('button').forEach(x=>x.onclick=()=>act[x.dataset.k]())}
 function homeScreen(){
+ if(BANK&&BANK.run){resumeScreen();return}
  if(BANK&&BANK.retired&&BANK.retired.length>ROE_LIMITS.retired){restHomeFull(homeScreen);return}
  score.play('garden');
  if(BANK.takings){const n=BANK.takings;delete BANK.takings;saveBank(BANK);setTimeout(()=>{if($('#garden'))onyxSays('The morning takings: £'+n+'. Mine, obviously.')},3200)}
@@ -2661,8 +2663,37 @@ function beginRun(sq,quick,rg){rg=rg==null?(window.ROE_REGION||0):rg;if(!regionO
  RUN={row:0,from:null,node:null,gp:SHED.snapshot(GD()),pounds:(hasTech('kitchen')?15:0)+SHED.perks(GD().active).cash,gm:0,squad:sq,team:sq.slice(),fallen:[],eaten:0,seen:new Set(),kills:0,region:rg,map:makeRoute(rg),seed:R(1,99999)};countPounds(RUN);
  if(quick)enterStop(RUN.map[0][0]);else routeScreen();
 }
+/* A run is written down between stops (Marley 2026-12-26: closing the game no longer loses a run). BANK.run is the whole run as plain data and at says
+   where to pick it up: route (choosing a stop), after (an encounter already settled), stop (the start of the stop it had entered), spoils (a won fight's level-ups and mutation), patch (a lost
+   Mark Your Territory), boss (the boss is beaten) or lost. Animals are stored by id because they are the same objects as the ones in the garden. */
+function keepRun(at){if(!RUN||!RUN.map)return;const spot=nd=>nd?[nd.r,nd.k]:null,who=a=>BANK.den.includes(a)?a.id:a;
+ BANK.run=JSON.parse(JSON.stringify({...RUN,at,node:spot(RUN.node),from:spot(RUN.from),squad:RUN.squad.map(who),team:RUN.team.map(who),seen:[...RUN.seen],joined:(RUN.joined||[]).map(j=>({...j,a:who(j.a)}))}));
+ checkFaces();try{localStorage.setItem(BANK_KEY,JSON.stringify(BANK))}catch(e){}}
+function thawRun(){const S=JSON.parse(JSON.stringify(BANK.run)),spot=q=>q&&S.map[q[0]][q[1]],who=a=>{if(a&&typeof a==='object')return a;const o=BANK.den.find(x=>x.id===a);if(!o)throw Error('missing animal');return o};
+ const run={...S,node:spot(S.node),from:spot(S.from),squad:S.squad.map(who),team:S.team.map(who),seen:new Set(S.seen),joined:S.joined.map(j=>({...j,a:who(j.a)}))};
+ if(!run.squad.length&&S.at!=='lost')throw Error('empty squad');countPounds(run);return run}
+function resumeRun(){B=null;const at=RUN.at;
+ if(at==='stop')enterStop(RUN.node);else if(at==='spoils')levelUps(()=>rewardScreen());else if(at==='patch')levelUps(advance);else if(at==='after')advance();
+ else if(at==='boss'){const end=()=>levelUps(()=>endScreen(true));if(regionOf().boss==='keith')ugScreen(end);else end()}
+ else if(at==='lost')endScreen(false);else routeScreen()}
+/* Opening a save with a run still going. Calling it off brings everybody still standing home, but what the run had collected is left behind. */
+function resumeScreen(){let run;try{ensureDen();run=thawRun()}catch(e){delete BANK.run;BANK.den.forEach(a=>{delete a.dead;delete a.hpNow});saveBank(BANK);homeScreen();return}
+ if(run.at==='lost'){RUN=run;resumeRun();return}
+ song.pause();score.play('route');RUN=run;
+ const stop=(run.at==='route'?run.row:run.node.r)+1;
+ scr(`<div class="pad" id="resume" style="color:#fff3d8"><div style="display:flex;gap:12px;align-items:center"><span id="rsface"></span><h2 style="margin:0;color:#ffb632">RUN STILL GOING</h2></div>
+ <p><b class="px" style="color:#ffb632">${esc(CAT)}:</b> You left in the middle of a war. They have been standing there ever since.</p>
+ <p style="color:#c2bbe2">${esc(regionOf().name)}, stop ${stop} of ${run.map.length}. £${run.pounds} and ${run.gm} GM so far.${run.at==='stop'&&run.node.F?' The fight starts again from the beginning.':''}</p>
+ <div class="row"><button class="btn" id="fight" type="button" style="width:100%">CARRY ON</button></div>
+ <div class="cards" id="sq" style="margin:14px 0"></div>
+ <div class="row"><button class="ab" id="calloff" type="button">Call it off</button></div><p id="callnote" style="color:#ff999c" hidden>Everyone still standing comes home, but it counts as one of their runs and you lose the £ and GM from this one. Tap again to do it.</p></div>`);
+ $('#rsface').appendChild(bigOnyx(1.3,1));
+ run.squad.forEach(a=>{const d=document.createElement('div');d.className='card on';d.style.cssText='cursor:default;color:#120e21';d.appendChild(spriteCanvas(a));d.insertAdjacentHTML('beforeend',animalCard(a));$('#sq').appendChild(d)});
+ $('#fight').onclick=resumeRun;
+ $('#calloff').onclick=()=>{const n=$('#callnote');if(n.hidden){n.hidden=false;$('#calloff').textContent='Yes, call it off';n.scrollIntoView({block:'nearest'});return}
+  RUN.pounds=0;RUN.gm=0;if(RUN.gp)RUN.gp.bank=0;faceRec().tally.run=0;endScreen(false)}}
 function routeChoices(){return RUN.from?RUN.from.next.map(k=>RUN.map[RUN.row][k]):RUN.map[0]}
-function advance(){RUN.from=RUN.node;RUN.node=null;RUN.row++;routeScreen()}
+function advance(){RUN.from=RUN.node;RUN.node=null;RUN.row++;delete RUN.offer;routeScreen()}
 /* A conversation (faces.js): tap to finish a line, tap again for the next. scene is a name in SCENES there, or a scene made by story().
    after() runs once, however it ends. */
 function talkScreen(scene,after){
@@ -2692,10 +2723,10 @@ const keithIntro=done=>{score.play('big-keith');talkScreen('keith-arrives',done)
 const ugScreen=done=>talkScreen('best-of-three',done);
 /* remembers that somebody wore something on this run, even if they fell with it on */
 function dressed(){if(RUN.team.some(a=>(a.gear||[]).length))RUN.dressed=true}
-function enterStop(nd){RUN.node=nd;nd.visited=true;dressed();
+function enterStop(nd){RUN.node=nd;nd.visited=true;dressed();keepRun('stop');
  if(nd.type==='fight'&&RUN.truce){RUN.truce=false;(RUN.notes=RUN.notes||[]).push('The badger called a fight off.');   // Peace Talks: the next ordinary fight is called off and pays nothing
   scr(`<div class="card on" style="cursor:default;margin:24px 12px"><div class="nm" style="font-size:11px">Fight called off</div><p style="margin:8px 0"><b class="px">${esc(CAT)}:</b> The badger kept his word. Nobody is here. Nothing to loot, either.</p></div><button type="button" class="btn" id="fight" style="margin:0 12px">ON WE GO</button>`);$('#fight').onclick=advance;return}
- if((nd.type==='shop'||nd.type==='event')&&hasTech('urn'))RUN.squad.forEach(a=>a.hpNow=Math.min(baseStats(a).hp,a.hpNow+3));
+ if((nd.type==='shop'||nd.type==='event')&&hasTech('urn')&&!nd.urn&&(nd.urn=true))RUN.squad.forEach(a=>a.hpNow=Math.min(baseStats(a).hp,a.hpNow+3));
  if(nd.type==='rest'){   // Rest stop screen (Marley's Rest-Stop kit, 2026-12-21): heal first, then the campfire scene, then on along the route
  const team=RUN.squad.map(a=>({a,before:a.hpNow,max:baseStats(a).hp}))
  team.forEach(v=>v.a.hpNow=v.max)
@@ -2749,7 +2780,7 @@ function eventScreen(nd){
  const pages=[];{const L=wrap(ev.t,32);for(let i=0;i<L.length;i+=3)pages.push({who:'FIELD REPORT',lines:L.slice(i,i+3)});const O=wrap(ev.say,26);for(let i=0;i<O.length;i+=3)pages.push({who:CAT.toUpperCase(),onyx:true,lines:O.slice(i,i+3)})}
  const ok=ev.opts.map(o=>!o.need||o.need());
  const leave=()=>{gone=true;cancelAnimationFrame(raf)};
- const done=t=>{result=wrap(t,34);phase='done';supply=null;header();$('#evopts').innerHTML='';$('#pa').innerHTML='';$('#pickA').innerHTML='<button id="fight" type="button">Carry on</button>';$('#fight').onclick=()=>{leave();advance()}};
+ const done=t=>{result=wrap(t,34);phase='done';supply=null;keepRun('after');header();$('#evopts').innerHTML='';$('#pa').innerHTML='';$('#pickA').innerHTML='<button id="fight" type="button">Carry on</button>';$('#fight').onclick=()=>{leave();advance()}};
  const choose=k=>{if(phase!=='pick'||!ok[k])return;phase='busy';sel=k;const r=ev.opts[k].do();if(typeof r==='string'){done(r);return}
   supply=r.supply;cands=(supply.use==='revive'?RUN.team.filter(a=>a.dead):RUN.squad).slice(0,4);result=wrap(r.text+' '+supply.d,34);phase='give';header();$('#evopts').innerHTML='';
   cands.forEach((a,i)=>{const c=document.createElement('button');c.type='button';c.className='card';c.textContent=a.name;c.onclick=()=>give(i);$('#pa').appendChild(c)})};
@@ -2812,7 +2843,7 @@ function shopScreen(nd){
    if(!/^animal/.test(k)||busy)return;const a=S.ids[+k.slice(-1)];build();const v=S.stock[S.sel];   // recheck with the live numbers before paying
    if(!a||!v||v.reason||v.sold||RUN.pounds<v.price||!takersOf(v).includes(a))return;busy=true;
    RUN.pounds-=v.price;spentAt(v.price,RUN.pounds);gOnce(42);if(v.gear){nd.gearSold=true;a.gear=(a.gear||[]).concat(v.id)}else{nd.sold=(nd.sold||[]).concat(v.id);useSupply(v.it,a)}
-   header();build();S.pick=false;S.boughtAt=performance.now()/1000;S.say='Pleasure doing business. No refunds.';busy=false;keys();return}
+   header();build();S.pick=false;S.boughtAt=performance.now()/1000;S.say='Pleasure doing business. No refunds.';busy=false;keepRun('stop');keys();return}
   if(/^item/.test(k)){if(S.stock[+k.slice(-1)])S.sel=+k.slice(-1);keys();return}
   if(k==='leave'){gone=true;cancelAnimationFrame(raf);advance();return}
   if(k==='buy'&&w&&!w.reason){const list=takersOf(w).slice(0,4);if(!list.length)return;S.ids=list;S.pick=true;S.say=w.gear?'Who’s wearing it?':'Who’s having it?';
@@ -2902,6 +2933,7 @@ function routeScreen(){
  <div class="legend" id="rtLegend"></div>
  <h2 style="margin:14px 12px 0;font-size:11px;color:#fff3d8">Squad</h2><div class="cards" id="sq" style="padding:0 12px 16px"></div></div>`);
  {const odd=choices.find(nd=>nd.type==='event'&&!nd.visited&&!nd.tip);if(odd&&gOnce(41))odd.tip=true}   // Bent Aerial
+ keepRun('route');
  const view=$('#rtc'),vg=view.getContext('2d'),cv=document.createElement('canvas'),g=cv.getContext('2d'),box=$('#routemap');let S=1,U=1;
  /* The terminal is drawn whole on a hidden canvas. Upright it is shown as it is; sideways the map (its top 277 rows) goes on the left and the
     panels (the other 148) on the right, and wide.css moves the words over them by the same amount. */
@@ -2945,9 +2977,10 @@ function routeScreen(){
 
 function rewardScreen(second,left){
  score.play('mutation');
- const nOpt=B&&B.nd&&isHard(B.nd)?ROUTE.toughPicks:hasTech('sample')?4:3,here=RUN?MUT.filter(m=>!m.bad&&m.rg===RUN.region):[];
+ const nOpt=RUN&&RUN.node&&isHard(RUN.node)?ROUTE.toughPicks:hasTech('sample')?4:3,here=RUN?MUT.filter(m=>!m.bad&&m.rg===RUN.region):[];
  /* region mutations (Marley 2026-12-20): only offered in their own region; one of the picks there is always a local one, the others are 1 in 4 */
- const opts=left||shuffle(here.length?(()=>{const loc=shuffle(here),gen=shuffle(MUT.filter(m=>!m.bad&&m.rg==null)),o=[loc.pop()];while(o.length<nOpt)o.push(loc.length&&Math.random()<.25?loc.pop():gen.pop());return o})():shuffle(MUT.filter(m=>!m.bad&&m.rg==null)).slice(0,nOpt));
+ const kept=!left&&RUN.offer&&RUN.offer.map(id=>MUT.find(m=>m.id===id)).filter(Boolean),opts=left||kept&&kept.length&&kept||shuffle(here.length?(()=>{const loc=shuffle(here),gen=shuffle(MUT.filter(m=>!m.bad&&m.rg==null)),o=[loc.pop()];while(o.length<nOpt)o.push(loc.length&&Math.random()<.25?loc.pop():gen.pop());return o})():shuffle(MUT.filter(m=>!m.bad&&m.rg==null)).slice(0,nOpt));
+ if(!left&&!RUN.offer){RUN.offer=opts.map(m=>m.id);if(BANK.run&&BANK.run.at==='spoils')keepRun('spoils')}   // reopening the game shows the same tubes
  const give=(m,a)=>{const before=baseStats(a).hp;a.muts.push(m.id);sawMutation(m.id);if(m.flag)a.flags[m.flag]=true;if(m.cash){RUN.pounds+=m.cash}if(!m.bad&&hasTech('hardened'))a.hard=(a.hard||0)+1;const after=baseStats(a).hp;a.hpNow=Math.max(1,Math.min(after,a.hpNow+(after-before)+(!m.bad&&hasTech('booster')?3:0)))};
  /* the pick is made on the Mutation Dispenser screen in menus.js: three tubes, or four after a tough fight */
  menuScreen(5,{opts,squad:RUN.squad,
@@ -3300,6 +3333,7 @@ function researchScreen(){
  scr('<div id="research"></div>');render()}
 
 function endScreen(won){
+ RUN.over=true;delete BANK.run;
  if(won){const t=faceRec().tally,only=sp=>RUN.team.every(a=>a.sp===sp&&TR(a).pure);dressed();if(!RUN.dressed)t.bare=1;if(only('pigeon'))t.pigeons=1;if(only('dog'))t.dogs=1}
  score.play(won?'victory':'defeat');
  BANK.runs++;BANK.day=(BANK.day||1)+1;morning();if(won){BANK.wins++;BANK.beaten=Object.assign({},BANK.beaten,{[regionOf().boss]:((BANK.beaten||{})[regionOf().boss]||0)+1})}const gBank=RUN.gp?RUN.gp.bank:0;BANK.pounds+=RUN.pounds+gBank;count('pounds',gBank);BANK.gm+=RUN.gm;const newSeen=[...RUN.seen].filter(s=>!BANK.seen.includes(s));BANK.seen=[...new Set([...BANK.seen,...RUN.seen])];
@@ -3313,6 +3347,8 @@ function endScreen(won){
   else{const risk=feralRisk(a.runs-1,a);if(!a.feral&&Math.random()*100<risk){a.feral=true;{const h=dropHeirlooms(a);if(h.length){gearN+=h.length;gearNotes.push(`<b>${esc(a.name)}</b> is feral, so the ${h.map(id=>esc(gearBy(id).n)).join(' and ')} is back in the gear box.`)}}notes.push(`<b>${esc(a.name)}</b> came back <span class="warn">feral</span>. It will sometimes attack whoever is closest, friend or foe.`)}else notes.push(`<b>${esc(a.name)}</b> survived and is now a veteran (${a.runs} of 3 runs used).`)}
   rows.push({name:a.name,pic:spriteCanvas(a),out:a.dead?'FELL':a.runs>=3?'RETIRED':a.feral&&/feral/.test(notes[notes.length-1])?'FERAL':'READY',col:a.dead?'#c8322b':a.runs>=3?'#a62a4f':a.feral&&/feral/.test(notes[notes.length-1])?'#c8322b':'#2b6b45'});
   delete a.hpNow;delete a.on;delete a.dead;delete a.boost;delete a.boostN;delete a.queasy;delete a.rb;delete a.dazed;delete a.reek});
+ /* Safety net (Marley 2026-12-26): a run that loses everybody never leaves fewer than four animals fit to go out. Plain 1 star starters. */
+ let strays=0;if(!won&&RUN.team.every(a=>a.why&&!BANK.den.includes(a)))while(BANK.den.filter(a=>(a.runs||0)<3).length<4){const r=recruit(pick(['dog','cat','rat','pigeon']));r.pity=true;BANK.den.push(r);strays++}
  notes.push(...gearNotes);if(gearNotes.length)notes.push('Tap an animal in the garden to put gear from the box on it.');
  saveBank(BANK);
  const line=won?(RG.boss==='landlord'?LINES.landlordDown[0]:pick(LINES.win)).replace(/\{c\}/g,CAT):pick(LINES.lose).replace(/\{c\}/g,CAT).replace(/\{s\}/g,(RUN.lastFallen||'rat').toLowerCase());
@@ -3325,6 +3361,7 @@ function endScreen(won){
  if(malcolm)hl.push(['NEW ALLY','Dr. Malcolm',face('Malcolm')]);if(crowned)hl.push(['AFRICA','CONQUERED',face('GeraldBald')]);
  if(won&&hasAlly('baron')&&bossWins(RG.boss)===TROPHY_WINS){const c=document.createElement('canvas'),im=TROPHY_ART[REGIONS.indexOf(RG)];c.width=c.height=180;if(im.naturalWidth)c.getContext('2d').drawImage(im,Math.round((180-im.naturalWidth)/2),0);hl.unshift(['MUSEUM TROPHY',BOSSN[RG.boss],c])}
  (pRUN.joined||[]).forEach(j=>{let pic=null;try{pic=spriteCanvas(j.a)}catch(_){}hl.unshift([j.wait?'WAITING AT GATE':'SECRET RECRUIT',j.a.name,pic])});
+ if(strays)hl.unshift(['FREE STRAYS','+'+strays+' in the garden',null]);
  if(lvUp)hl.push(['LEVEL '+L1.l,'+'+tpGot+' Tech Point'+(tpGot===1?'':'s'),null]);
  if(gearN)hl.push(['GEAR BOX','+'+gearN+' item'+(gearN===1?'':'s'),null]);
  if(!hl.length)hl.push(['ENEMIES EATEN',String(pRUN.eaten||0),null]);
@@ -3749,6 +3786,7 @@ function draw(now){
   if(T.mode==='idle'&&!T.moved&&T.reach){for(const r of T.reach.values()){if(r.x===T.u.x&&r.y===T.u.y)continue;ctx.fillStyle='rgba(28,104,255,.62)';ctx.fillRect(r.x*TS+1,r.y*TS+1,TS-2,TS-2);ctx.strokeStyle='rgba(205,232,255,.95)';ctx.lineWidth=1.5;ctx.strokeRect(r.x*TS+2.5,r.y*TS+2.5,TS-5,TS-5)}}
   if(T.mode!=='idle'){const pulse=.4+Math.sin(now/150)*.15;for(const t of T.targets){ctx.fillStyle=T.mode==='fetch2'?`rgba(255,210,58,${pulse})`:t.ally?`rgba(90,220,120,${pulse})`:`rgba(255,70,50,${pulse})`;ctx.fillRect(t.x*TS+1,t.y*TS+1,TS-2,TS-2);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.5;ctx.strokeRect(t.x*TS+2.5,t.y*TS+2.5,TS-5,TS-5)}}
  }
+ drawReach();
  for(const u of B.units){if(u.dead)continue;const gx=(u.dx+.5)*TS,gy=(u.dy+.5)*TS;ctx.fillStyle=u.side==='p'?'rgba(80,160,255,.6)':u.side==='r'?'rgba(255,170,40,.65)':'rgba(255,70,50,.55)';ctx.beginPath();ctx.arc(gx,gy,TS*.36,0,7);ctx.fill();if(B.cur===u){ctx.strokeStyle='#ffd23a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(gx,gy,TS*.43,0,7);ctx.stroke()}}
  for(const k of B.corpses){ctx.fillStyle='rgba(150,20,20,.7)';ctx.beginPath();ctx.arc((k.x+.5)*TS,(k.y+.5)*TS,TS*.36,0,7);ctx.fill()}
  ctx.restore();
@@ -3786,6 +3824,7 @@ function draw(now){
   if(f.pic)kstamp(ctx,f.pic,f.x,f.y);
   else if(f.text){f.y-=.6;ctx.font=`${Math.round((f.size||TS*.36)*.62)}px 'Press Start 2P',monospace`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle=INK;ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.text,f.x,f.y)}
   else{f.x+=f.vx;f.y+=f.vy;f.vy+=f.g??.25;ctx.fillStyle=f.col;ctx.fillRect(f.x,f.y,f.s,f.s)}}
+ drawGuesses();
  if(B.goal)goalPointers(now);
  ctx.setTransform(1,0,0,1,0,0);
  const oc=document.getElementById('oc');if(oc){let fr=clipFrame(B.onyxRow===0?0:1,now-B.onyxT);if(B.onyxRow!==0&&now-B.onyxT>3600){B.onyxRow=0}const key2=B.onyxRow+'_'+(B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6);if(oc._k!==key2){oc._k=key2;portrait(oc,'Onyx',B.onyxRow,B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6)}}
@@ -3881,7 +3920,7 @@ async function strike(a,t,o={}){
  if(a.st.slip){a.st.slip=0;ftext(a.x,a.y-.3,'slipped','#b08a5a',TS*.26);await wait(200);return false}
  if(a.flags.heads&&!o._h&&o.flat==null){const h={...o,_h:1,mult:(o.mult||1)*.5};const r1=await strike(a,t,h);let r2=false;if(!t.dead&&!a.dead){await wait(160);r2=await strike(a,t,h)}return r1||r2}
  if(o.ranged){faceTo(a,t);setClip(a,3)}else await lunge(a,t);
- let hit=.92-dodgeOf(t,a)-(qk(a,'Clumsy')?.1:0)-(a.st.splat?.4:0)-(a.st.moths?.25:0)-(a.st.hiss?.15:0)-(B.units.some(m=>!m.dead&&m!==a&&m.flags.mange&&man(m,a)===1)?.2:0);if(o.sure)hit=1;hit=Math.max(.1,Math.min(.98,hit));
+ let hit=hitBase(a,t,o);
  if(o.ranged&&!o.sure&&t.flags.hivis&&a.side!==t.side){hit*=.5;ftext(t.x,t.y-.5,'hi-vis','#e0c23a',TS*.22)}
  if(perk(t,'feint')&&!t.feinted&&!o.sure){t.feinted=true;hit=0;ftext(t.x,t.y-.3,'feint','#fff',TS*.24)}
  hit=afHit(a,t,o,hit);
@@ -3927,6 +3966,54 @@ async function strike(a,t,o={}){
  if(t.flags.spikes&&!a.dead&&man(a,t)===1){ftext(a.x,a.y,'spikes','#ccc',TS*.25);await hurt(a,1,t)}
  await afterHit(a,t,o);
  return true}
+/* What an attack is likely to do, shown over every target before one is picked (Marley 2026-12-26). AIM lists how each move hits: the options it gives strike(),
+   or hurt for damage that never misses. Moves missing here do no direct damage. guess() repeats the sums in strike() and hurt() without doing anything,
+   so a change there needs the same change here. Ordinary critical hits are left out of the numbers. */
+const AIM={attack:()=>({}),gnaw:()=>({ignoreDef:true}),headbutt:()=>({mult:.75}),lunge:()=>({mult:1.25,sure:true}),pounce:u=>({mult:tile(u.x,u.y).t==='T'?2:1.5}),lob:()=>({mult:.75,ranged:true}),mug:()=>({mult:.6}),
+ suplex:()=>({mult:1.5,sure:true}),bellybump:()=>({mult:.5}),papercut:()=>({flat:1}),needle:()=>({flat:1}),bloodwater:(u,t)=>t.st.bleed?{mult:2}:{},siphon:()=>({mult:.5,ranged:true}),bigsuck:()=>({mult:1,ranged:true}),
+ pileon:(u,t)=>({plus:B.units.filter(o=>!o.dead&&o.side===u.side&&o!==u&&man(o,t)===1).length}),forgary:()=>({mult:2}),brick:()=>({mult:1.5,ranged:true}),headshot:()=>({ranged:true,sure:true}),bottles:()=>({mult:.5,ranged:true}),
+ backstab:(u,t)=>{const o=unitAt(2*t.x-u.x,2*t.y-u.y);return o&&!o.dead&&o.side===u.side?{mult:2}:{}},nutshot:()=>({mult:.5}),siton:()=>({mult:.5}),lastorders:u=>({flat:Math.max(1,defOf(u))}),
+ finish:(u,t)=>!TR(t).boss&&t.hp<t.s.hp/4?{hurt:t.hp+99}:{},payload:()=>({hurt:2}),spit:()=>({hurt:1}),septic:(u,t)=>({hurt:t.st.poison}),petrol:()=>({hurt:3}),leftovers:()=>({hurt:3}),chunder:u=>({hurt:Math.min(8,u.ate||0)}),dogbag:()=>({hurt:1}),trolley:()=>({hurt:2}),domino:()=>({hurt:3})};
+for(const k of['binlid','windmill','starter','kneecap','hitrun','slit','doorface','nottonight','charge'])AIM[k]=AIM.attack;
+const AIM_AREA={windmill:1,bellybump:1,bottles:4};
+function aimOf(u,ab,t){const X=SPX[ab];if(X)return X.nodmg?null:X.mult!=null?{mult:X.mult,ranged:!!X.ranged,twice:X.twice}:X.flat!=null?{hurt:X.flat}:null;return AIM[ab]?AIM[ab](u,t):null}
+function guess(u,t,ab){const o=aimOf(u,ab,t);if(!o)return null;const was=[u.x,u.y];
+ if(LEAPS.has(ab)&&man(u,t)>1){const line=ab!=='pounce'&&ab!=='lunge',dx=Math.sign(t.x-u.x),dy=Math.sign(t.y-u.y),to=line?{x:t.x-dx,y:t.y-dy}:adj(t).filter(p=>canEnd(p.x,p.y,u)).sort((a,b)=>man(a,u)-man(b,u))[0];if(to){u.x=to.x;u.y=to.y}}   // it hits from where it lands
+ try{if(t.npm&&!t.npm.dead||t.shield&&!t.shield.dead&&t.shield!==t&&!t.shield.shield)return{t,wall:true};
+  if(o.hurt!=null){const d=guessHurt(u,t,o.hurt,ab);return{t,hit:1,lo:d,hi:d}}
+  const heads=u.flags.heads&&o.flat==null,times=(heads?2:1)*(o.twice?2:1),q=heads?{...o,mult:(o.mult||1)*.5}:o,one=n=>guessHurt(u,t,guessHit(u,t,q,n,ab),ab);
+  return{t,hit:guessAim(u,t,o),lo:one(0)*times,hi:one(1)*times}}finally{[u.x,u.y]=was}}
+function hitBase(a,t,o){let hit=.92-dodgeOf(t,a)-(qk(a,'Clumsy')?.1:0)-(a.st.splat?.4:0)-(a.st.moths?.25:0)-(a.st.hiss?.15:0)-(B.units.some(m=>!m.dead&&m!==a&&m.flags.mange&&man(m,a)===1)?.2:0);if(o.sure)hit=1;return Math.max(.1,Math.min(.98,hit))}
+function guessAim(a,t,o){if(a.st.slip)return 0;let hit=hitBase(a,t,o);if(o.ranged&&!o.sure&&t.flags.hivis)hit*=.5;if(perk(t,'feint')&&!t.feinted&&!o.sure||t.flags.stripes2&&!t.stripeUsed||t.flags.mane&&!t.maneUsed)return 0;
+ if(a.st.catnip)hit*=.5;if(o.sure)return hit;if(perk(t,'stripes')&&man(a,t)>=3)hit*=.5;if(t.st.duck||t.dusty)hit*=.5;return hit}
+function guessHit(a,t,o,n,ab){const own=o.flat==null;let d=own?Math.max(1,atkOf(a)-(o.ignoreDef?0:Math.floor(defOf(t)/2))+n):o.flat;
+ if(own&&TR(a).pred&&TR(a).size>TR(t).size)d+=1;if(own&&perk(a,'hunter')&&TR(t).size<=1)d+=2;
+ if(!a.flags.eyestop&&!t.flags.eyestop&&!t.flags.box&&(t.st.gossip||a.flags.popper&&!a.popped&&own))d=Math.ceil(d*1.5);
+ if(a.flags.ratb&&own)d=t.hitR===B.round&&[...t.hitters].some(q=>q!==a&&q.side===a.side)?Math.ceil(d*1.5):Math.max(1,Math.floor(d*.75));
+ d=Math.ceil(d*(o.mult||1))+(o.plus||0);
+ if(own){if(qk(a,'Bully')&&t.hp<a.hp)d+=2;if(qk(a,'Underdog')&&t.hp>a.hp)d+=2;if(qk(a,'Spiteful')&&a.spite===t)d+=2;if(qk(a,'Grudge-Holder')&&B.grudge===t)d+=3;if(qk(a,'Pyromaniac')&&t.st.burn)d+=1;
+  if(a.lastTurn)d*=2;if(a.flags.antlers&&(a.movedN||0)>=3)d+=3}
+ if(a.flags.apron&&t.st.bleed)d+=2;
+ if(own){if(perk(a,'runup')&&(a.movedN||0)>=3)d+=2;if(a.flags.bigmouth&&!a.mouthed&&ab==='attack'&&TR(t).size<=1&&!TR(t).boss&&t.hp<t.s.hp/2)d=t.hp+99}
+ if(a.payback)d+=a.payback;if(a.possum)d*=2;if(a.ambush)d=Math.ceil(d*1.5);return d}
+function guessHurt(a,t,d,ab){if(!(d>0)||t.lastTurn||t.flags.bubble&&!t.wrapPopped||t.sp==='gerald'&&guarded(t))return 0;
+ if(a.flags.biggame&&t.s.hp>a.s.hp)d=Math.round(d*1.25);if(a.plus&&a.plus.includes(ab))d+=1;if(t.st.graffiti)d+=2;if(t.flags.neck)d+=1;if(t.st.juju)d+=2;if(t.asleep)d+=2;if(t.st.mark)d+=3;if(qk(t,'Glass Jaw'))d+=1;if(t.flags.prolapse)d+=1;
+ const near=f=>B.units.some(o=>!o.dead&&o.side===t.side&&f(o));if(d>1&&near(o=>o!==t&&o.cls==='bouncer'&&man(o,t)===1))d-=1;if(d>1&&near(o=>o.wall&&man(o,t)<=1))d=Math.ceil(d/2);if(t.flags.shin&&d>1)d-=1;return d}
+function guesses(u,ab,tg){const X=SPX[ab],r=X&&X.tg==='self'?X.area:AIM_AREA[ab];return(r?foes(u).filter(o=>man(o,u)<=r):[...new Set(tg.map(t=>t.u).filter(o=>o&&o.side!==u.side))]).map(t=>guess(u,t,ab)).filter(Boolean)}
+/* the number over each target: chance to hit, then damage. Red when it would be downed even by the weakest hit. */
+function drawGuesses(){const T=B.turn;if(!T||T.busy||!T.ab||!T.fore||T.mode!=='target'&&T.mode!=='confirm')return;const px=Math.max(TS*.2,9/B.cam.z);ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=`${px}px 'Press Start 2P',monospace`;const put=[];
+ for(const g of T.fore.slice().sort((a,b)=>a.t.x+a.t.y-b.t.x-b.t.y)){if(g.t.dead)continue;const [cx,by]=unitFoot(g.t),down=!g.wall&&g.hit>0&&g.lo>=g.t.hp,L=g.wall?['BLOCKED']:g.hit<=0?['MISS']:[Math.round(g.hit*100)+'%',down?'DOWN':g.lo===g.hi?''+g.lo:g.lo+'-'+g.hi];
+  const w=Math.max(...L.map(t=>ctx.measureText(t).width))+px,h=L.length*px*1.45+px*.5;let y=by-TS*(TR(g.t).boss?1.9:1.2)-h;
+  for(let k=0;k<8;k++){const q=put.find(q=>Math.abs(q.cx-cx)<(q.w+w)/2+2&&y<q.y+q.h+2&&y+h>q.y-2);if(!q)break;y=q.y-h-3}put.push({cx,y,w,h});   // neighbours' labels stack instead of covering each other
+  ctx.fillStyle='#120e21';ctx.fillRect(cx-w/2,y,w,h);ctx.strokeStyle=down?'#ff5a46':'#c2bbe2';ctx.lineWidth=px*.14;ctx.strokeRect(cx-w/2,y,w,h);
+  L.forEach((t,i)=>{ctx.fillStyle=i?down?'#ff8a7a':'#ffd23a':'#fff3d8';ctx.fillText(t,cx,y+px*(1+i*1.45))})}
+ ctx.textBaseline='alphabetic'}
+/* where a tapped enemy could walk on its next turn, and what it could then bite. Its ranged moves are not given away. */
+function enemyReach(e){const go=e.st.rooted?[{x:e.x,y:e.y}]:[...reach(e,e.s.mov).values(),{x:e.x,y:e.y}],walk=new Set(go.map(q=>key(q.x,q.y))),bite=new Map();
+ for(const q of go)for(const p of adj(q))if(!walk.has(key(p.x,p.y))&&!SOLID.has(tile(p.x,p.y).t))bite.set(key(p.x,p.y),p);return{walk:go,bite:[...bite.values()]}}
+function drawReach(){const e=B.inspect;if(!e||e.side==='p'||e.dead||B.turn&&B.turn.mode!=='idle')return;{const at=[e.x,e.y,e.st.rooted,B.round,B.qi,B.units.map(o=>o.dead?'':o.x+','+o.y).join()].join('|');if(e._ra!==at){e._ra=at;e._reach=enemyReach(e)}}
+ for(const q of e._reach.walk){ctx.fillStyle='rgba(255,60,40,.42)';ctx.fillRect(q.x*TS+1,q.y*TS+1,TS-2,TS-2)}
+ ctx.strokeStyle='rgba(255,110,70,.95)';ctx.lineWidth=2;for(const q of e._reach.bite)ctx.strokeRect(q.x*TS+4,q.y*TS+4,TS-8,TS-8)}
 const shieldCut=u=>Math.min(.75,defOf(u)*.05);   // Human Shield (Marley 2026-12-24: "it should reduce the damage by a percentage depending on defence")
 async function hurt(t,dmg,src,tag){
  if(t.dead||dmg<=0)return;
@@ -4901,7 +4988,7 @@ function goalCard(){return new Promise(res=>{const old=$('#goalcard');if(old){ol
  $('#bhud').appendChild(d);d.querySelector('button').onclick=()=>{d.remove();res()}})}
 async function goalIntro(){const s=BANK.goalsMet=BANK.goalsMet||{};if(s[B.goal])return;await goalCard();s[B.goal]=1;saveBank(BANK)}
 /* lost on territory: the squad lives, but the stop pays nothing */
-function goalLost(){faceRec().tally.run=0;const c=pissCount();score.play('defeat');B.log=`They out-pissed you, ${c.e} to ${c.p}.`;renderPanel();animalXP(1);saveBank(BANK);const b=B;
+function goalLost(){faceRec().tally.run=0;const c=pissCount();score.play('defeat');B.log=`They out-pissed you, ${c.e} to ${c.p}.`;renderPanel();animalXP(1);keepRun('patch');const b=B;
  setTimeout(()=>{if(B!==b)return;scr(`<div class="card on" style="cursor:default;margin:24px 12px"><div class="nm" style="font-size:11px">Out-pissed</div><p style="margin:8px 0">Them ${c.e}, you ${c.p}. It is their patch now. No £, no Genetic Material and no mutation, but everyone still standing carries on.</p></div><button type="button" class="btn" id="fight" style="margin:0 12px">ON WE GO</button>`);$('#fight').onclick=()=>levelUps(advance)},1600)}
 /* drawing: the flat marks, then the things that stand up, then what an animal is holding */
 const GOAL_ART={};
@@ -5163,7 +5250,7 @@ function finishBattle(){
  if(B.result==='fail'&&RUN.squad.length){goalLost();return}
  score.play(won?'victory':'defeat');
  {const t=faceRec().tally;t.run=won?(t.run||0)+1:0;t.streak=Math.max(t.streak||0,t.run);if(won){count('wins');if(B.F.boss){count('bosses');if(RUN.squad.length===1)t.loneBoss=1}}}
- if(!won){saveBank(BANK);say('lose',{s:(RUN.lastFallen||'rat').toLowerCase()},true);setTimeout(()=>endScreen(false),2200);return}
+ if(!won){keepRun('lost');say('lose',{s:(RUN.lastFallen||'rat').toLowerCase()},true);setTimeout(()=>endScreen(false),2200);return}
  const loot=stopLoot(B.nd),lp=loot.pounds+3*RUN.squad.filter(a=>(a.gear||[]).includes('bumbag')).length,lg=loot.gm+(gOnce(44)?1:0),due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':isHard(B.nd)?'hard':'win');animalXP(B.F.boss||isHard(B.nd)?AXP.hard:1);saveBank(BANK);header();
  for(const a of RUN.squad){const Q=a.quirks||[];if(Q.includes('Bin Diver'))a.hpNow=Math.min(baseStats(a).hp,a.hpNow+2);if(Q.includes('Kleptomaniac')&&Math.random()<.2){const it=pick(SUPPLY.filter(x=>x.use!=='revive'));useSupply(it,a);(RUN.notes=RUN.notes||[]).push(`${a.name} nicked a ${it.n} and used it.`);B.log=`${a.name} nicked a ${it.n} on the way out and used it.`}}
  if(RUN.gp){if(gOnce(40))RUN.gp.bank+=2;if(isHard(B.nd)&&gOnce(43))RUN.gp.bank+=4;if(B.F.boss&&gOnce(49))RUN.gp.bank+=12}   // paid into the bank when the run ends
@@ -5172,17 +5259,18 @@ function finishBattle(){
  const born=[];RUN.squad.forEach(a=>{if(a.flags.preg&&!a.born){a.preg=(a.preg||0)+1;if(a.preg>=3){a.born=true;const k=recruit(a.sp);k.bd=BANK.day;BANK.den.push(k);count('births');saveBank(BANK);born.push(`${esc(a.name)} was pregnant after all. <b>${esc(k.name)}</b> has joined the den.`)}}});
  (RUN.joined||[]).filter(j=>!j.told).forEach(j=>{j.told=true;born.push(`<b>${esc(j.a.name)}</b>, ${esc(TR(j.a).n.toLowerCase())}, ${j.wait?'is waiting at your gate until the garden has room.':'has joined the garden.'}`)});
  if(B.F.boss&&born.length)B.log=born.join(' ').replace(/<[^>]+>/g,'');
+ if(B.F.boss){if(B.plate)RUN.pounds+=B.plate;keepRun('boss')}
  if(B.F.boss&&regionOf().boss==='baron'){sayRaw('Baron von Bastard','Mind the face.');setTimeout(()=>levelUps(()=>endScreen(true)),2400);return}
  if(B.F.boss&&regionOf().boss==='keith'){   // Best of Three: Big Keith's defeat scene, then the usual level-ups and debrief
   const run=RUN
   setTimeout(()=>{if(RUN===run)ugScreen(()=>{if(RUN===run)levelUps(()=>endScreen(true))})},900);return
  }
- if(B.F.boss){if(B.plate){B.log=`You get the collection plate back. +£${B.plate}.`;RUN.pounds+=B.plate;B.plate=0;header()}if(regionOf().boss==='landlord')say('landlordDown',{},true);else say('win',{},true);setTimeout(()=>levelUps(()=>endScreen(true)),2400);return}
+ if(B.F.boss){if(B.plate){B.log=`You get the collection plate back. +£${B.plate}.`;B.plate=0;header()}if(regionOf().boss==='landlord')say('landlordDown',{},true);else say('win',{},true);setTimeout(()=>levelUps(()=>endScreen(true)),2400);return}
  say('win',{},true);
  RUN.squad.forEach(a=>{const mx=baseStats(a).hp;a.hpNow=Math.min(mx,a.hpNow+Math.ceil(mx*(hasTech('sickbay')?.75:.5)*(a.flags.worms?.5:1)))});
  gHeal(Math.max(gOnce(30)?1:0,isHard(B.nd)&&gOnce(33)?2:0),{bird:gOnce(35)?2:0,mammal:gOnce(36)?1:0,amphibian:gOnce(37)?2:0});
  const victoryData={cash:RUN.pounds,gm:RUN.gm,lp,lg,due,fee,mob,drop,born,squad:RUN.squad,lost:B.units.filter(u=>u.a&&u.a.dead).map(u=>u.a.name),xp:XP_AWARD[isHard(B.nd)?'hard':'win'],portrait,stats:baseStats};
- const battle=B;
+ keepRun('spoils');const battle=B;
  setTimeout(()=>{if(B===battle&&$('#panel'))window.showBattleSpoils(victoryData,()=>{const on=()=>levelUps(()=>rewardScreen());if(first)openCabinet(on,elite);else on()})},1400)}
 
 function playerTurn(u){return new Promise(res=>{B.turn={u,moved:false,acted:false,mode:'idle',ab:null,targets:[],prev:null,busy:false,res};B.turn.reach=u.st.rooted?new Map():reach(u,movOf(u));renderPanel()})}
@@ -5227,7 +5315,7 @@ const AF_ACT={termite:'Termite mound: hit it and everything next to it is bitten
 function africaNames(t){const l=(t.layers&&t.layers[0]||'').replace(/\d$/,'');return{
  g:t.bramble?'Thorns: 1 damage to anything that walks in. Flyers pass over. Fire burns them away':t.under?'River: anything that cannot swim loses 1 health a turn in it, and 1 Move':t.paint?'Wet paint: anything that steps on it slides to the end':t.mire?'Mud: the next animal in it loses 1 Move':t.gold?'Gold floor: slippery. Anything shoved keeps sliding until something stops it':t.bridge?'Rope bridge: hit it from either end to cut it':t.flood?'Low ground: the river will come up over this':{earth:'Baked earth',path:'Dusty path: will not burn',mud:'Mud',papyrus:'Papyrus',puddle:'Boggy ground: will not burn',shallow:'Shallows: ankle deep and harmless',deep:'Jetty',temple:'Temple floor',church:'Church floor',sandstone:'Sandstone','garden-path':'Garden path',tomb:'Tomb floor',lawn:'Lawn',carpet:'Red carpet',floorboards:'Pub floor'}[l]||'Ground',
  T:t.dry?'Long dry grass: hides whoever is in it from anything more than 2 tiles away. Burns very easily':'Reeds: hide whoever is in them from anything more than 2 tiles away',d:'Dry ground: burns easily',w:'Deep water: anything that cannot swim loses 1 health a turn in it, and 1 Move'+(B.i===13?'. End a turn beside it to heal 1':''),o:'Scenery: blocks the way, but flyers pass over it'}}
-function inspectAt(x,y){const u=unitAt(x,y);B.inspect=u&&u!==B.cur?u:null;const t=tile(x,y);if(!u){const names={o:'Scenery: blocks the way, but flyers pass over it',g:'Grass',T:'Tall grass: +20% dodge, Stalkers pounce from it for 2x',d:'Dry grass: burns easily',w:'Pond: most animals can\'t walk on it, and hate landing in it',p:'Paving',f:'Fence: blocks movement. Rats gnaw through it',c:'Crate: smash it for loot',B:'BBQ: attack it or fling something into it for fire',b:'Wheelie bin: rats love it',x:'Scorched ground'};const acts={car:'Parked car: hit it to set off the alarm. Everyone within 2 tiles can\'t move next turn',hydrant:'Hydrant: hit it to burst it. Shoves neighbours away, puts out fire and soaks the tiles around it',trolley:'Shopping trolley: hit it and it rolls away in a straight line. 3 damage to the first animal it meets',mower:'Lawn mower: hit it to start it. Drives 4 tiles, 4 damage to anything in the way, cuts tall grass',fountain:'Fountain: an animal that ends its turn next to it heals 1 and is cured of poison',valve:'Steam valve: hit it and everything around it takes 3. Once',drum:'Toxic drum: hit it to leave poison gas on the tiles around it for three rounds',leak:'Leaking pipe: hit it and the floor around it turns slick. Animals next to it slip and lose their attack',main:'Water main: hit it to burst it. 1 damage to its neighbours and it shoves them away',loo:'Toilet: hit it and everyone next to it gets -2 Attack for two turns',bags:'Bin bags: hit them and the flies make animals next to them miss far more for two turns',cone:'Traffic cone: hit it and it flies up to 4 tiles in a straight line. 2 damage to the first animal it meets',crate:'Crate: smash it for loot',barrier:'Barrier: two hits clear it out of the way',lamp:'Oil lamp: hit it and it falls away from you, setting the next tile on fire',loot:"Big Keith's takings: hit them for £10",hive:'Beehive: hit it and the swarm stings everything around it for 2',campfire:'Campfire: hit it and it tips over, setting everything around it alight',deadtree:'Dead tree: hit it and it falls away from you, flattening 3 tiles for 4 damage',ring:'Mushroom ring: hit it to eat one. Heals 4, or +3 Attack, or poison, or a missed turn'};
+function inspectAt(x,y){const u=unitAt(x,y);B.inspect=u&&u!==B.cur?u:null;if(B.inspect&&u.side!=='p')B.log=u.st.rooted?`${u.name} is stuck where it is next turn. Outlined tiles: what it can bite.`:`Red tiles: where ${u.name} can walk next turn. Outlined tiles: what it can bite.`;const t=tile(x,y);if(!u){const names={o:'Scenery: blocks the way, but flyers pass over it',g:'Grass',T:'Tall grass: +20% dodge, Stalkers pounce from it for 2x',d:'Dry grass: burns easily',w:'Pond: most animals can\'t walk on it, and hate landing in it',p:'Paving',f:'Fence: blocks movement. Rats gnaw through it',c:'Crate: smash it for loot',B:'BBQ: attack it or fling something into it for fire',b:'Wheelie bin: rats love it',x:'Scorched ground'};const acts={car:'Parked car: hit it to set off the alarm. Everyone within 2 tiles can\'t move next turn',hydrant:'Hydrant: hit it to burst it. Shoves neighbours away, puts out fire and soaks the tiles around it',trolley:'Shopping trolley: hit it and it rolls away in a straight line. 3 damage to the first animal it meets',mower:'Lawn mower: hit it to start it. Drives 4 tiles, 4 damage to anything in the way, cuts tall grass',fountain:'Fountain: an animal that ends its turn next to it heals 1 and is cured of poison',valve:'Steam valve: hit it and everything around it takes 3. Once',drum:'Toxic drum: hit it to leave poison gas on the tiles around it for three rounds',leak:'Leaking pipe: hit it and the floor around it turns slick. Animals next to it slip and lose their attack',main:'Water main: hit it to burst it. 1 damage to its neighbours and it shoves them away',loo:'Toilet: hit it and everyone next to it gets -2 Attack for two turns',bags:'Bin bags: hit them and the flies make animals next to them miss far more for two turns',cone:'Traffic cone: hit it and it flies up to 4 tiles in a straight line. 2 damage to the first animal it meets',crate:'Crate: smash it for loot',barrier:'Barrier: two hits clear it out of the way',lamp:'Oil lamp: hit it and it falls away from you, setting the next tile on fire',loot:"Big Keith's takings: hit them for £10",hive:'Beehive: hit it and the swarm stings everything around it for 2',campfire:'Campfire: hit it and it tips over, setting everything around it alight',deadtree:'Dead tree: hit it and it falls away from you, flattening 3 tiles for 4 damage',ring:'Mushroom ring: hit it to eat one. Heals 4, or +3 Attack, or poison, or a missed turn'};
  if(t.floor==='forest'){names.g=t.bramble?'Brambles: 1 damage to anything that walks in. Flyers pass over. Fire burns them away':t.trap?'Bear trap: 3 damage to the first animal that steps on it, and it cannot move next turn':t.hole?'A hole':'Forest floor';names.w='Stream: only swimmers and fliers can cross it';names.o=t.prop==='forest-grave'&&!t.spent?'Open grave: shove something into it and it misses a turn climbing out':'Scenery: blocks the way, but flyers pass over it'}
  else if(t.layers){names.g='Sewer floor';names.w='Sewage: only swimmers and fliers can cross it, and standing in it costs 1 health a turn';names.o='Scenery: blocks the way, but flyers pass over it'}
  if(t.floor==='africa')Object.assign(names,africaNames(t));B.log=(actOf(t)?(t.floor==='africa'&&AF_ACT[actOf(t)]||acts[actOf(t)]):t.t==='o'&&t.spent?'Scenery: used up':names[t.t]||'')+(t.line?'. Washing line: an animal under it can\'t be hit by ranged attacks':'')+(t.wet?'. Soaked: will not burn':'')+(t.fire?' (on fire)':'')+(t.shiny?' A shiny bottle cap: +£8 to whoever steps on it.':'')+(B.corpses.some(c=>c.x===x&&c.y===y&&!c.eaten)?' A corpse. Edible.':'')}renderPanel()}
@@ -5344,8 +5432,8 @@ function btn(id){const T=B.turn;if(!T||T.busy)return;
  if(T.acted||T.u.cd[id]>0||!tg.length){T.mode='idle';T.ab=null;T.targets=[];B.log=AB[id].d+' '+(T.acted?'This animal has already acted this turn.':T.u.cd[id]>0?'Ready again in '+T.u.cd[id]+(T.u.cd[id]===1?' turn.':' turns.'):T.u.carry?'It has a bin bag in its mouth. Chuck the bag first.':wolfOn(T.u)&&id!=='attack'&&id!=='eat'?'It is a werewolf this round and can only use its basic attack.':'Nothing in reach for it right now.');renderPanel();return}
  if(T.ab===id){if(NOTARGET(id)&&T.mode==='confirm'){T.busy=true;T.mode='idle';T.ab=null;B.log='';renderPanel();doAbility(T.u,id,tg[0]).then(()=>{T.busy=false;T.acted=true;afterStep()});return}
   T.mode='idle';T.ab=null;T.targets=[];B.log='';renderPanel();return}
- if(NOTARGET(id)){T.mode='confirm';T.ab=id;T.targets=[];B.log=AB[id].d+' Tap it again to use it.';renderPanel();return}
- T.mode='target';T.ab=id;T.targets=tg;B.log=AB[id].d+' Tap a highlighted tile.';renderPanel()}
+ if(NOTARGET(id)){T.mode='confirm';T.ab=id;T.targets=[];T.fore=guesses(T.u,id,tg);B.log=AB[id].d+' Tap it again to use it.';renderPanel();return}
+ T.mode='target';T.ab=id;T.targets=tg;T.fore=guesses(T.u,id,tg);B.log=AB[id].d+' Tap a highlighted tile.';renderPanel()}
 
 
 /* The lab menus (menus.js): War room, Gate, Records and Gene lab, drawn with Marley's menu kit. */
