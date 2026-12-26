@@ -63,8 +63,8 @@ function file(src){if(!pics[src]){pics[src]=new Image();pics[src].src=src}return
 const pic=name=>file('art/faces/'+name+'.png')
 const icon=id=>pic('icons/'+byId(id).id),face=id=>pic(byId(id).id)
 
-/* ---- the notice when something is earned: one at a time, over whatever is on screen, never in the way of a tap ---- */
-const queue=[];let showing=false
+/* ---- the notice when something is earned: one at a time, in the garden, never in the way of a tap ---- */
+const queue=[];let showing=false,wait=0
 function notice(ids,cat){
  if(ids.length>2)queue.push([null,ids.length+' NEW LOOKS',`${cat} has been busy. See them in Records.`])
  else ids.forEach(id=>queue.push([id,'NEW LOOK UNLOCKED',byId(id).name+' '+cat]))
@@ -72,13 +72,12 @@ function notice(ids,cat){
 }
 function next(){
  if(showing||!queue.length)return
- if(document.getElementById('debrief')){setTimeout(next,1000);return}   // not across the headline of a run's result
- showing=true;const [id,top,text]=queue.shift(),el=document.createElement('div')
+ if(!document.getElementById('gardenHome')||document.getElementById('coach')||document.querySelector('dialog[open]')){clearTimeout(wait);wait=setTimeout(next,700);return}   // it waits for the quiet of the garden: anywhere else it would cover a headline or a Back button
+ showing=true;const item=queue.shift(),[id,top,text]=item,el=document.createElement('div')
  el.id='facenote';el.setAttribute('role','status');el.innerHTML='<img alt=""><div><b></b><span></span></div>'
  el.querySelector('img').src=icon(id||'original').src;el.querySelector('b').textContent=top;el.querySelector('span').textContent=text
- /* an open dialog covers the page, so the notice goes inside the one on top */
- ;([...document.querySelectorAll('dialog[open]')].pop()||document.body).append(el)
- setTimeout(()=>{el.remove();showing=false;next()},4200)
+ document.getElementById('gardenHome').append(el)
+ setTimeout(()=>{if(!el.isConnected)queue.unshift(item);el.remove();showing=false;next()},4200)   // left the garden before it was read: shown again next time
 }
 function hush(){queue.length=0}
 
