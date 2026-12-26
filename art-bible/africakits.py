@@ -4,6 +4,7 @@
 
 The folders are the unpacked zips: 1 The Scorched Savannah, 2 Africa Shared, 3 The Crooked Nile, 4 The Golden Kingdom. Run africa.py
 first if its stand-ins have to be made again: this script takes them out and puts the kit pictures in their place.
+Run africafinish.py after it for the touch-ups from Marley's review.
 
 Pictures are copied pixel for pixel. Only the 256px mutation icons are made smaller (nearest neighbour, to the 32px the game uses).
 The animals are drawn from genes, so they are code, not pictures: africaparts.js holds the two part functions from the kits' cast.js.

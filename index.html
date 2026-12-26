@@ -119,7 +119,7 @@ html.homeapp #research .iv-head{height:66px;padding-top:6px}
 html.wide #surg{flex-direction:row;--k:min(50vw/320,100dvh/320)}
 #surg>div{position:relative;flex:none;width:calc(var(--k)*320);background:url(art/menus/surgery.png) 0 0/calc(var(--k)*320) calc(var(--k)*620);image-rendering:pixelated}
 #surg .sg-room{height:calc(var(--k)*318)}#surg .sg-desk{height:calc(var(--k)*302);background-position:0 calc(var(--k)*-318)}
-#surg canvas{position:absolute;image-rendering:pixelated;width:calc(var(--k)*var(--w));height:calc(var(--k)*var(--w));left:calc(var(--k)*(var(--x) - var(--w)/2));top:calc(var(--k)*(var(--y) - var(--w)*var(--f)))}
+#surg canvas{position:absolute;image-rendering:pixelated;width:calc(var(--k)*var(--w));height:calc(var(--k)*var(--w));left:calc(var(--k)*(var(--x) - var(--w)/2));top:calc(var(--k)*(var(--y) - var(--cut,0) - var(--w)*var(--f)))}
 #surg .sg-text{position:absolute;left:calc(var(--k)*28);top:calc(var(--k)*15);width:calc(var(--k)*264);height:calc(var(--k)*88);overflow-y:auto}
 #surg .sg-text b{font-weight:400;color:#ffb632}#surg .sg-text em{font-style:normal;color:#6fe0c0}
 #surg button{position:absolute;padding:0;border:0;border-radius:0;background:none;font:inherit;color:#120e21;cursor:pointer;touch-action:manipulation}
@@ -129,6 +129,22 @@ html.wide #surg{flex-direction:row;--k:min(50vw/320,100dvh/320)}
 #surg .sg-desk button:not(:disabled):active{transform:translateY(calc(var(--k)*2))}
 #surg #sgback{left:calc(var(--k)*12);top:calc(var(--k)*12 + env(safe-area-inset-top));padding:calc(var(--k)*8) calc(var(--k)*10);background:#173d33;color:#fff3d8;box-shadow:inset 0 0 0 calc(var(--k)*2) #46c7ac}
 html.wide #surg #sgback{top:calc(var(--k)*12)}
+/* the result of an operation: the words take the top key's place as well */
+#surg .sg-long .sg-text{height:calc(var(--k)*140);font-size:calc(var(--k)*8)}
+#surg .sg-long:before{content:'';position:absolute;left:calc(var(--k)*18);top:calc(var(--k)*98);width:calc(var(--k)*284);height:calc(var(--k)*70);background:#120e21;box-shadow:inset calc(var(--k)*3) calc(var(--k)*-3) #6e6282,inset calc(var(--k)*-3) 0 #6e6282}
+/* the same rooms with a list under them: the surgery while you choose, and Nigel's landing (his kit's backdrop) for the station and the rest-stop swap */
+#surg.pick{justify-content:flex-start;padding-top:env(safe-area-inset-top);box-sizing:border-box}
+#surg.pick .sg-room{--cut:104;height:calc(var(--k)*188);background-position:0 calc(var(--k)*-104);overflow:hidden;box-shadow:inset 0 calc(var(--k)*3) #6e6282}
+#surg.nig .sg-room{--cut:120;background:url(art/places/nigels-landing.png) 0 calc(var(--k)*-120)/calc(var(--k)*320) auto}
+#surg.pick .sg-desk{flex:1;height:auto;min-height:0;background:#382943;box-shadow:inset 0 0 0 calc(var(--k)*3) #6e6282;display:flex}
+#surg.pick #resthome{position:static;zoom:1;flex:1;min-width:0;max-width:none;margin:calc(var(--k)*3);background:none}
+#surg.pick #resthome h1{padding:12px;font-size:11px;background:#120e21;border-bottom:3px solid #6e6282}
+#surg.pick #resthome button{position:relative;left:0;height:auto;color:#fff3d8}#surg.pick #resthome .rh-row{width:100%}#surg.pick #resthome .rh-go{width:auto;padding:0}#surg.pick #resthome .rh-list+.rh-alt{margin-top:12px}#surg.pick #resthome .rh-row{padding:6px 10px;background:#120e21;border:2px solid #6e6282}#surg.pick #resthome .rh-row.on{border-color:#ffd23a;background:#493055}
+#surg.pick #resthome .rh-go{border:3px solid #ff8a75;background:#a62a4f}#surg.pick #resthome .rh-go:disabled{background:#4a3257;border-color:#76517e}#surg.pick #resthome .rh-alt{background:#173d33;border-color:#46c7ac}
+#surg.pick #resthome canvas{position:static;width:48px;height:48px}#surg.pick #resthome .rh-list>p,#surg.pick #resthome p{margin:10px 14px;color:#fff3d8}
+#surg .board{margin:10px 0;background:#120e21;border:3px solid #6e6282;box-shadow:0 3px #0f071a}#surg .board div{display:flex;gap:10px;align-items:baseline;padding:10px;border-top:2px solid #382943;font-size:9px;color:#ffb632}#surg .board div:first-child{border:0;font-size:7px;color:#c8b3d5}#surg .board b{flex:1;font-weight:400}#surg .board .go{color:#6fe0c0}#surg .board .no{color:#ff8a75}
+html.wide #surg.pick{justify-content:center;padding-top:0}html.wide #surg.pick .sg-room{--cut:0;height:calc(var(--k)*318);background-position:0 0}html.wide #surg.pick .sg-desk{flex:none;height:calc(var(--k)*318)}html.wide #surg.pick .rh-list{display:block}
+html.tab #surg.pick #resthome{font-size:12px}html.tab #surg.pick #resthome :is(h1,.rh-go){font-size:16px}html.tab #surg.pick #resthome .rh-row b,html.tab #surg .board div{font-size:14px}html.tab #surg.pick #resthome .rh-row em{font-size:11px}
 /* Sid's Corner Shop (Marley's Sids-Shop kit) */
 #sidshop{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center}
 #sidshop canvas{width:min(100vw,calc(100dvh*448/849));aspect-ratio:448/849;touch-action:manipulation;image-rendering:pixelated;cursor:pointer}
@@ -420,7 +436,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="cast.js?v=kits2"></script>
 <script src="africamaps.js?v=kits2"></script>
 <script src="africa.js?v=kits2"></script>
-<script src="africakit.js?v=kits2"></script>
+<script src="africakit.js?v=review"></script>
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
@@ -1119,8 +1135,16 @@ if(window.ISOKIT&&window.AFRICAKIT&&!window.ISOKIT._africa){const off=ISOKIT.she
 /* places 4-7 are the sewer layouts, 8-11 the forest ones: [layout, the prefix its tile names carry] */
 const kitMap=i=>i>=12?[AFRICA.maps[i-12],AFRICA.maps[i-12].pre]:i>=8?[window.FORESTMAPS[i-8],'forest-']:[window.SEWERMAPS[i-4],'sewer-'];
 const ISO=[];let KIT=null;
-function loadSheets(){const kit=window.ISOKIT;return Promise.all(['Flock','Onyx','Landlord','BigKeith','Baron','Shweinstein','BigGaz','DraineRooney','Mouse','Roach','Moths','Darren','Tapeworm','Botfly','Brenda','LyinBrian','Snaps','IbizaDave','Gerald','GeraldBed','GeraldBald','MissStamp','Lioness','Nigel','Malcolm','SmallFrog','WorshipperBird','WorshipperFrog','WorshipperRat','Wildebeest','Dust','Suburbs',...(kit?kit.sheets.map(n=>'iso/'+n):[])].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{if(n==='Suburbs')ATLAS=i;else if(n.startsWith('iso/'))ISO[kit.sheets.indexOf(n.slice(4))]=i;else SHEETS[n]=i;r()};i.onerror=()=>r();i.src='sprites/'+n+'.png'+(n==='iso/forest-scenery'?'?v=2':'')}))).then(()=>{if(kit&&kit.sheets.every((_,k)=>ISO[k]))KIT=kit.assets})}
+function loadSheets(){const kit=window.ISOKIT;return Promise.all(['Flock','Onyx','Landlord','BigKeith','Baron','Shweinstein','BigGaz','DraineRooney','Mouse','Roach','Moths','Darren','Tapeworm','Botfly','Brenda','LyinBrian','Snaps','IbizaDave','Gerald','GeraldBed','GeraldBald','MissStamp','Lioness','Nigel','Malcolm','SmallFrog','WorshipperBird','WorshipperFrog','WorshipperRat','Wildebeest','Dust','Suburbs',...(kit?kit.sheets.map(n=>'iso/'+n):[])].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{if(n==='Suburbs')ATLAS=i;else if(n.startsWith('iso/'))ISO[kit.sheets.indexOf(n.slice(4))]=i;else SHEETS[n]=i;r()};i.onerror=()=>r();i.src='sprites/'+n+'.png'+(n==='iso/forest-scenery'?'?v=2':/^iso\/(savannah|nile|kingdom)-kit$/.test(n)?'?v=review':'')}))).then(()=>{if(kit&&kit.sheets.every((_,k)=>ISO[k]))KIT=kit.assets})}
 function kstamp(g,name,x,y){const a=KIT[name];if(!a)return;g.drawImage(ISO[a[0]],a[1],a[2],a[3],a[4],Math.round(x)-a[5],Math.round(y)-a[6],a[3],a[4])}
+/* What stands in front of an animal goes see-through, so nobody is lost behind a pillar or a tree. solidOf: which pixels of a kit picture are painted.
+   covers: true when a picture stamped at x,y hides a fair bit of a body, or its health bar. */
+const SOLIDS={};
+function solidOf(name){if(name in SOLIDS)return SOLIDS[name];const a=KIT[name];if(!a)return null;const c=document.createElement('canvas');c.width=a[3];c.height=a[4];const g=c.getContext('2d');g.drawImage(ISO[a[0]],a[1],a[2],a[3],a[4],0,0,a[3],a[4]);
+ try{const d=g.getImageData(0,0,a[3],a[4]).data,m=new Uint8Array(a[3]*a[4]);for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>99?1:0;SOLIDS[name]={w:a[3],h:a[4],ax:a[5],ay:a[6],m}}catch(e){SOLIDS[name]=null}return SOLIDS[name]}
+function covers(name,x,y,body){if(Math.abs(x-body.x)>70||y<body.y-60||y>body.y+100)return false;const s=solidOf(name);if(!s)return false;const ox=Math.round(x)-s.ax,oy=Math.round(y)-s.ay;
+ const part=(l,t,w,h,step)=>{let n=0,hit=0;for(let v=t;v<t+h;v+=step)for(let u=l;u<l+w;u+=step){n++;const a=Math.round(u-ox),b=Math.round(v-oy);if(a>=0&&b>=0&&a<s.w&&b<s.h&&s.m[b*s.w+a])hit++}return hit/n};
+ return part(body.x-body.w/2,body.y-body.h,body.w,body.h,3)>.3||part(body.x-TS*.35,body.y+3,TS*.7,4,2)>.4}
 const M48={w:48,h:48,cx:24,gy:43},MFLOCK={w:96,h:64,cx:48,gy:56},M64={w:64,h:64,cx:32,gy:56};
 /* The Landlord has his own 64x64 sheet (Marley's): six frames a row, feet at (32,56), his size drawn in, and his own frame timings. */
 const LANDLORD_MS=[[350,180,200,95,170,480],[115,115,115,115,115,115],[130,155,85,140,110,180],[160,180,120,170,200,210],[100,115,140,120,110,210],[150,150,190,200,220,900]];
@@ -3041,7 +3065,7 @@ function campaignScreen(sq){
  scr(`<div id="campaign"><canvas id="campcv" width="640" height="1240" role="img" aria-label="World Domination map"></canvas><div id="campkeys" class="sr"><button type="button" id="campback">Back</button>${REGIONS.map((r,i)=>`<button type="button" data-rg="${i}">${esc(r.name)}</button>`).join('')}<button type="button" id="campgo">Continue</button></div></div>`);
  score.play('war');
  const cv=$('#campcv');Wide.spread(cv,{w:320,h:620,cut:()=>[[0,316],[316,620]]});const g=cv.getContext('2d'),A=CAMP_ART,L=CAMP_L,C=CAMP_COL;
- for(const k of CAMP_FILES)if(!A[k]){const im=new Image();im.src='art/campaign/'+k+'.png';A[k]=im}
+ for(const k of CAMP_FILES)if(!A[k]){const im=new Image();im.src='art/campaign/'+k+'.png'+(k==='world-africa'?'?v=2':'');A[k]=im}
  const squadPics=sq.slice(0,4).map(a=>spriteCanvas(a));
  const worldLine=(()=>{const out=[];let cur='';for(const w of pick(WORLD_LINES).split(' ')){if((cur+' '+w).trim().length>24){out.push(cur);cur=w}else cur=(cur+' '+w).trim()}out.push(cur);return out.slice(0,3)})();
  const pic=(k,x,y)=>{const im=A[k];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,Math.round(x),Math.round(y))};
@@ -3094,18 +3118,27 @@ function campaignScreen(sq){
 const FLIGHT=20;
 function nigelSwap(next){const spare=hasAlly('nigel')&&!RUN.flown&&RUN.pounds>=FLIGHT?fitPool().filter(a=>!RUN.team.includes(a)):[];if(!spare.length){next();return}
  let out=null,come=null;
- scr(`<div id="resthome"><h1>NIGEL'S TRANSPORT</h1><div class="rh-who"><canvas width="64" height="64"></canvas><p>“${esc(pick(['Twenty quid. One goes home, one comes out. No refunds, no parachutes.','I do a rest stop run. Sit in the bin, keep your arms in.','Somebody tired? I can have them home by teatime. Which teatime, I could not say.']))}”</p></div><div class="rh-list" id="rhl"></div><button class="rh-go" id="rhgo" type="button" disabled>CHOOSE TWO</button><button class="rh-go rh-alt" id="fight" type="button">NO THANKS</button></div>`);
- $('.rh-who canvas').getContext('2d').drawImage(SHEETS.Nigel,0,0,64,64,0,0,64,64);
+ pickRoom('nig',"NIGEL'S TRANSPORT",`“${esc(pick(['Twenty quid. One goes home, one comes out. No refunds, no parachutes.','I do a rest stop run. Sit in the bin, keep your arms in.','Somebody tired? I can have them home by teatime. Which teatime, I could not say.']))}”`,`<div class="rh-list" id="rhl"></div><button class="rh-go" id="rhgo" type="button" disabled>CHOOSE TWO</button><button class="rh-go rh-alt" id="fight" type="button">NO THANKS</button>`);
  const L=$('#rhl'),group=(t,l,set)=>{L.insertAdjacentHTML('beforeend',`<h2>${t}</h2>`);const rows=l.map(a=>{const b=restRow(a,RUN.squad.includes(a)?` · <i>${a.hpNow} HP</i>`:` · <i>${CL[a.cls].n}</i>`,'');b.onclick=()=>{set(a);rows.forEach(x=>x.classList.toggle('on',x===b));const g=$('#rhgo');g.disabled=!(out&&come);g.textContent=out&&come?'FLY FOR £'+FLIGHT:'CHOOSE TWO'};L.appendChild(b);return b})};
  group('GOING HOME',RUN.squad,a=>out=a);group('COMING OUT',spare,a=>come=a);
  $('#fight').onclick=next;
  $('#rhgo').onclick=()=>{if(!out||!come)return;RUN.pounds-=FLIGHT;RUN.flown=true;come.dead=false;come.hpNow=baseStats(come).hp;RUN.squad[RUN.squad.indexOf(out)]=come;RUN.team.push(come);(RUN.notes=RUN.notes||[]).push(`${out.name} flew home with Nigel. ${come.name} flew out.`);saveBank(BANK);next()}}
+/* A painted room with a list under it. who: 'nig' is Nigel's landing, 'mal' is the surgery, with whoever is on the table and the trolley */
+const SCRUBS={nig:['Nigel',70,296],mal:['Malcolm',160,268]};
+function pickRoom(who,title,quote,body,patient,donor){const [sheet,x,y]=SCRUBS[who];
+ scr(`<div id="surg" class="pick ${who}"><div class="sg-room"><canvas class="sg-doc" width="64" height="64" style="--w:96;--x:${x};--y:${y};--f:.875"></canvas></div><div class="sg-desk"><div id="resthome"><h1>${title}</h1><p>${quote}</p>${body}</div></div></div>`);
+ roomCast(sheet,patient,donor)}
+/* who is in the room: he idles, and has a rummage every few seconds */
+function roomCast(sheet,patient,donor){const top=$('#surg .sg-room'),doc=$('.sg-doc').getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now();
+ const lie=(a,x,y)=>{if(!a)return;const cv=document.createElement('canvas');cv.width=cv.height=48;cv.setAttribute('style',`--w:72;--x:${x};--y:${y};--f:.9`);top.appendChild(cv);portrait(cv,{g:a.g,sp:a.sp})};
+ lie(patient,79,177);lie(donor,250,170);
+ const act=()=>{if(!top.isConnected)return;const n=still?0:Math.floor((performance.now()-t0)/170),row=Math.floor(n/6)%5===4?3:0;doc.clearRect(0,0,64,64);if(SHEETS[sheet])doc.drawImage(SHEETS[sheet],n%6*64,row*64,64,64,0,0,64,64);if(!still)setTimeout(act,170)};act()}
 /* His station in the garden */
 function stationScreen(){
- scr(`<div id="resthome"><h1>NIGEL'S TRANSPORT</h1><div class="rh-who"><canvas width="64" height="64"></canvas><p>“${esc(pick(['Seat belts are a state of mind.','You will not feel a thing. I do not, any more.','I have never lost a passenger. I have put a few down and forgotten where.','First class is the green bin. Economy is on the green bin.','The runway is fine. It is the other end that is the problem.']))}”</p></div>
-  <div class="rh-list"><h2>DEPARTURES</h2><div class="rh-row"><span><b>AFRICA</b><em>${BANK.africa?'Conquered. Flights daily, rugs extra.':'Now boarding. Pick a team in the War Room, then choose Africa on the world map.'}</em></span></div><div class="rh-row"><span><b>REST STOPS</b><em>Once a run, when you stop to rest, £${FLIGHT} flies one animal home and a fresh one out. It uses up a run for both of them.</em></span></div><div class="rh-row"><span><b>BELGIUM</b><em>Cancelled. He will not discuss it.</em></span></div></div>
-  <button class="rh-go" id="rhgo" type="button">WAR ROOM</button><button class="rh-go rh-alt" id="rhback" type="button">BACK</button></div>`);
- $('.rh-who canvas').getContext('2d').drawImage(SHEETS.Nigel,0,0,64,64,0,0,64,64);$('#rhgo').onclick=()=>menuScreen(0);$('#rhback').onclick=homeScreen}
+ pickRoom('nig',"NIGEL'S TRANSPORT",`“${esc(pick(['Seat belts are a state of mind.','You will not feel a thing. I do not, any more.','I have never lost a passenger. I have put a few down and forgotten where.','First class is the green bin. Economy is on the green bin.','The runway is fine. It is the other end that is the problem.']))}”`,`<div class="rh-list"><div class="board"><div><b>DEPARTURES</b><span>STATUS</span></div><div><b>AFRICA</b><span class="go">${BANK.africa?'DAILY':'BOARDING'}</span></div><div><b>REST STOPS</b><span class="go">£${FLIGHT}</span></div><div><b>BELGIUM</b><span class="no">CANCELLED</span></div></div>
+  <p>${BANK.africa?'Africa is conquered. Flights daily, rugs extra.':'For Africa, pick a team in the War Room, then choose it on the world map.'}</p><p>Once a run, when you stop to rest, £${FLIGHT} flies one animal home and a fresh one out. It uses up a run for both of them.</p><p>He will not discuss Belgium.</p></div>
+  <button class="rh-go" id="rhgo" type="button">WAR ROOM</button><button class="rh-go rh-alt" id="rhback" type="button">BACK</button>`);
+ $('#rhgo').onclick=()=>menuScreen(0);$('#rhback').onclick=homeScreen}
 /* Dr. Malcolm's surgery (Marley 2026-12-25: all three operations, and 1 in 5 goes wrong). Prices are Claude's. Patients miss the next run. */
 const OPS=[{id:'move',n:'Transplant',gm:12,d:'Moves one mutation from one of your animals to another.',ask:'Who is giving something up?'},
  {id:'swap',n:'Second Opinion',gm:8,d:'Takes a mutation out and puts a different one in. He picks.',ask:'Who wants a second opinion?'},
@@ -3123,25 +3156,20 @@ function operate(op,c){const m=mutBy(c.mut);let t;BANK.gm-=op.gm;
  c.to.rec=BANK.runs||0;let bad=null;if(Math.random()<BOTCH){bad=pick(MUT.filter(x=>x.bad&&x.rg==null&&!c.to.muts.includes(x.id)));if(bad)mutAdd(c.to,bad)}
  saveBank(BANK);header();return{t,bad}}
 function surgeryScreen(){let op=null,c={};
- const say=(t,who)=>`<div class="rh-who"><canvas width="64" height="64"></canvas><p>“${esc(t)}”</p></div>`,face=()=>{const k=$('.rh-who canvas');if(k)k.getContext('2d').drawImage(SHEETS.Malcolm,0,0,64,64,0,0,64,64)};
  const home=a=>!inKennel(a)&&!resting(a),den=()=>BANK.den.filter(home),old=()=>BANK.retired.filter(a=>!inKennel(a));
- const page=(title,quote,body,back)=>{scr(`<div id="resthome"><h1>${title}</h1>${say(quote)}<div class="rh-list" id="rhl">${body||''}</div><button class="rh-go" id="rhgo" type="button" hidden></button><button class="rh-go rh-alt" id="rhback" type="button">BACK</button></div>`);face();$('#rhback').onclick=back};
- const row=(b,d,end,go,off)=>{const x=document.createElement('button');x.type='button';x.className='rh-row';x.disabled=!!off;x.innerHTML=`<span><b>${esc(b)}</b><em>${esc(d)}</em></span>${end?`<strong>${end}</strong>`:''}`;x.onclick=go;$('#rhl').appendChild(x)};
+ const page=(title,quote,body,back)=>{pickRoom('mal',title,'“'+esc(quote)+'”',`<div class="rh-list" id="rhl">${body||''}</div><button class="rh-go rh-alt" id="rhback" type="button">BACK</button>`,c.to||c.from,c.from!==c.to&&c.to?c.from:null);$('#rhback').onclick=back};
+ const row=(b,d,end,go,look)=>{const x=document.createElement('button');x.type='button';x.className='rh-row';x.innerHTML=`<span><b>${esc(b)}</b><em>${esc(d)}</em></span>${end?`<strong>${end}</strong>`:''}`;if(look){const cv=document.createElement('canvas');cv.width=cv.height=48;portrait(cv,look);x.prepend(cv)}x.onclick=go;$('#rhl').appendChild(x)};
  const animals=(l,none,go,extra=()=>'')=>{l.forEach(a=>{const b=restRow(a,extra(a),'');b.onclick=()=>go(a);$('#rhl').appendChild(b)});if(!l.length)$('#rhl').insertAdjacentHTML('beforeend',`<p>${none}</p>`)};
  const nM=a=>` · <i>${a.muts.length} mutation${a.muts.length===1?'':'s'}</i>`;
  /* the drawn room: patient on the table, donor on the trolley, Malcolm between them. keys: three of [name, small print, what it does], or nothing for a dead key */
- const room=(text,keys,patient,donor,back)=>{scr(`<div id="surg"><div class="sg-room"><canvas class="sg-doc" width="64" height="64" style="--w:96;--x:160;--y:268;--f:.875"></canvas>${back?'<button id="sgback" type="button">BACK</button>':''}</div><div class="sg-desk"><div class="sg-text">${text}</div>${keys.map((k,i)=>`<button type="button" style="top:calc(var(--k)*${122+i*56})" ${k&&k[2]?'':'disabled'}>${k?`<b>${esc(k[0])}</b>${k[1]?`<small>${esc(k[1])}</small>`:''}`:''}</button>`).join('')}</div></div>`);
-  const top=$('#surg .sg-room'),doc=$('.sg-doc').getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now();
-  const lie=(a,x,y)=>{if(!a)return;const cv=document.createElement('canvas');cv.width=cv.height=48;cv.setAttribute('style',`--w:72;--x:${x};--y:${y};--f:.9`);top.appendChild(cv);portrait(cv,{g:a.g,sp:a.sp})};
-  lie(patient,79,177);lie(donor,250,170);
-  /* he idles, and has a rummage every few seconds */
-  const act=()=>{if(!top.isConnected)return;const n=still?0:Math.floor((performance.now()-t0)/170),row=Math.floor(n/6)%5===4?3:0;doc.clearRect(0,0,64,64);if(SHEETS.Malcolm)doc.drawImage(SHEETS.Malcolm,n%6*64,row*64,64,64,0,0,64,64);if(!still)setTimeout(act,170)};act();
-  document.querySelectorAll('#surg .sg-desk button').forEach((b,i)=>{if(keys[i])b.onclick=keys[i][2]});if(back)$('#sgback').onclick=back};
+ const room=(text,keys,patient,donor,back)=>{scr(`<div id="surg"><div class="sg-room"><canvas class="sg-doc" width="64" height="64" style="--w:96;--x:160;--y:268;--f:.875"></canvas>${back?'<button id="sgback" type="button">BACK</button>':''}</div><div class="sg-desk${keys[0]?'':' sg-long'}"><div class="sg-text">${text}</div>${keys.map((k,i)=>i===0&&!k?'':`<button type="button" style="top:calc(var(--k)*${122+i*56})" ${k&&k[2]?'':'disabled'}>${k?`<b>${esc(k[0])}</b>${k[1]?`<small>${esc(k[1])}</small>`:''}`:''}</button>`).join('')}</div></div>`);
+  roomCast('Malcolm',patient,donor);
+  const live=keys.filter((k,i)=>i||k);document.querySelectorAll('#surg .sg-desk button').forEach((b,i)=>{if(live[i])b.onclick=live[i][2]});if(back)$('#sgback').onclick=back};
  const SMALL={move:'Move a mutation to somebody else',swap:'Swap a mutation for a new one',part:'Fit a part from the Rest Home'};
  function menu(){op=null;c={};const ill=BANK.den.filter(resting);
   room(`“${esc(pick(['Hop up. Ignore the stains.','I have washed one hand. You pick which.','It is not a scar. It is a feature.','Nobody has ever complained. Nobody has been able to.']))}”<br>You have <em>${BANK.gm} GM</em>. <b>1 in 5 goes wrong</b> and adds a bad mutation. The patient misses the next run.${ill.length?`<br>On the ward: ${ill.map(a=>esc(a.name)).join(', ')}.`:''}`,
    OPS.map(o=>[o.n+', '+o.gm+' GM',BANK.gm<o.gm?'Not enough Genetic Material':SMALL[o.id],BANK.gm<o.gm?null:()=>{op=o;first()}]),ill[0],null,homeScreen)}
- function first(){page(op.n.toUpperCase(),op.ask,'',menu);
+ function first(){c={};page(op.n.toUpperCase(),op.ask,'',menu);
   if(op.id==='move')animals(BANK.den.filter(a=>home(a)&&a.muts.length).concat(old().filter(a=>a.muts.length)),'Nobody at home has a mutation to give.',a=>{c={from:a};mutation(a)},nM);
   else if(op.id==='swap')animals(den().filter(a=>a.muts.length),'Nobody at home has a mutation.',a=>{c={to:a,from:a};mutation(a)},nM);
   else animals(old().length?den():[],'The Rest Home is empty. He needs somebody to take it off.',a=>{c={to:a};donor()})}
@@ -3151,13 +3179,13 @@ function surgeryScreen(){let op=null,c={};
  function donor(){page(op.n.toUpperCase(),'Who is it coming off? They will not mind. They are mostly asleep.','',first);animals(old().filter(b=>PARTN.some((_,i)=>withPart(c.to,b,i))),'Nobody in the Rest Home has a part that would fit.',b=>{c.from=b;part()})}
  function part(){page(op.n.toUpperCase(),'Which bit?','',donor);
   PARTN.forEach((n,i)=>{const g=withPart(c.to,c.from,i);if(!g)return;const t=traits(g),o=traits(c.to.g),d=[['health','hp'],['Defence','def'],['Attack','atk'],['Move','mov'],['Speed','spd'],['Luck','luck']].filter(([,k])=>t[k]!==o[k]).map(([w,k])=>(t[k]>o[k]?'+':'')+(t[k]-o[k])+' '+w).join(', ');
-   row(n[0].toUpperCase()+n.slice(1),`${SP[PART_SP[i][c.from.g[i]]].n.replace('Stray ','')}. ${d||'No change to the numbers'}${i===5?'. New species move':''}`,'',()=>{c.part=i;sure()})})}
+   row(n[0].toUpperCase()+n.slice(1),`${SP[PART_SP[i][c.from.g[i]]].n.replace('Stray ','')}. ${d||'No change to the numbers'}${i===5?'. New species move':''}`,'',()=>{c.part=i;sure()},{g,sp:t.sp})})}
  function sure(){const back=op.id==='move'?patient:op.id==='swap'?()=>mutation(c.to):part,m=mutBy(c.mut);
   room(`“Technically this is a consent form. It is also a menu.”<br>${op.id==='move'?`<b>${esc(m.n)}</b> moves from ${esc(c.from.name)} to <b>${esc(c.to.name)}</b>.`:op.id==='swap'?`<b>${esc(c.to.name)}</b> loses ${esc(m.n)} and gets a different mutation.`:`<b>${esc(c.to.name)}</b> gets ${esc(c.from.name)}'s ${PARTN[c.part]}, for good.`} 1 in 5 goes wrong.`,
    [['OPERATE, '+op.gm+' GM','They miss the next run',go],['SOMETHING ELSE','Go back one step',back],['CHANGED MY MIND','Nobody gets hurt',menu]],c.to,c.from===c.to?null:c.from)}
  function go(){if(BANK.gm<op.gm)return;const r=operate(op,c);
   room(`<b>${r.bad?'COMPLICATIONS':'A SUCCESS'}</b>${r.bad?'':' “'+pick(['Textbook. I have not read it.','Hardly any left over.','Better, in one place.'])+'”'}<br>${esc(r.t)}${r.bad?`<br>It also woke up with <b>${esc(r.bad.n)}</b>: ${esc(r.bad.d)}`:''}`,
-   [['CARRY ON','',menu],null,['GO HOME','',homeScreen]],c.to,c.from===c.to?null:c.from)}
+   [null,['CARRY ON','',menu],['GO HOME','',homeScreen]],c.to,c.from===c.to?null:c.from)}
  menu()}
 /* Beating the Baron: he joins as Onyx's right-hand man, Europe is conquered (1,000 Domination XP, once) and the museum opens. */
 function recruitBaron(){if(hasAlly('baron'))return false;BANK.allies=(BANK.allies||[]).concat('baron');addXP('ally');addXP('continent');BANK.europe=BANK.day||1;saveBank(BANK);return true}
@@ -3720,17 +3748,19 @@ function draw(now){
  if(B.goal)goalGround(now);if(B.i>=12)afGround(now);
  const T=B.turn;
  if(T&&T.u.side==='p'&&!T.busy){
-  if(T.mode==='idle'&&!T.moved&&T.reach){for(const r of T.reach.values()){if(r.x===T.u.x&&r.y===T.u.y)continue;ctx.fillStyle='rgba(90,170,255,.42)';ctx.fillRect(r.x*TS+1,r.y*TS+1,TS-2,TS-2);ctx.strokeStyle='rgba(220,240,255,.85)';ctx.lineWidth=1.5;ctx.strokeRect(r.x*TS+2.5,r.y*TS+2.5,TS-5,TS-5)}}
+  if(T.mode==='idle'&&!T.moved&&T.reach){for(const r of T.reach.values()){if(r.x===T.u.x&&r.y===T.u.y)continue;ctx.fillStyle='rgba(28,104,255,.62)';ctx.fillRect(r.x*TS+1,r.y*TS+1,TS-2,TS-2);ctx.strokeStyle='rgba(205,232,255,.95)';ctx.lineWidth=1.5;ctx.strokeRect(r.x*TS+2.5,r.y*TS+2.5,TS-5,TS-5)}}
   if(T.mode!=='idle'){const pulse=.4+Math.sin(now/150)*.15;for(const t of T.targets){ctx.fillStyle=T.mode==='fetch2'?`rgba(255,210,58,${pulse})`:t.ally?`rgba(90,220,120,${pulse})`:`rgba(255,70,50,${pulse})`;ctx.fillRect(t.x*TS+1,t.y*TS+1,TS-2,TS-2);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.5;ctx.strokeRect(t.x*TS+2.5,t.y*TS+2.5,TS-5,TS-5)}}
  }
  for(const u of B.units){if(u.dead)continue;const gx=(u.dx+.5)*TS,gy=(u.dy+.5)*TS;ctx.fillStyle=u.side==='p'?'rgba(80,160,255,.6)':u.side==='r'?'rgba(255,170,40,.65)':'rgba(255,70,50,.55)';ctx.beginPath();ctx.arc(gx,gy,TS*.36,0,7);ctx.fill();if(B.cur===u){ctx.strokeStyle='#ffd23a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(gx,gy,TS*.43,0,7);ctx.stroke()}}
  for(const k of B.corpses){ctx.fillStyle='rgba(150,20,20,.7)';ctx.beginPath();ctx.arc((k.x+.5)*TS,(k.y+.5)*TS,TS*.36,0,7);ctx.fill()}
  ctx.restore();
  /* everything that stands up, drawn back to front */
- const items=[];
+ const items=[],bodies=KIT?B.units.filter(u=>!u.dead).map(u=>{const [bx,by]=unitFoot(u),big=TR(u).boss?1.5:1;return{x:bx,y:by,w:TS*.7*big,h:TS*.8*big,d:u.dx+u.dy+.2}}):[];
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const t=B.map[y][x];const [px,py]=isoMid(x,y);
   const up=(KIT||ATLAS)?uprights(t,now,x,y):null;
-  if(up&&KIT)items.push({d:x+y+(t.line||ACT[t.prop]==='car'?.6:t.deco&&t.t!=='o'?-.3:0),f:()=>{if(t.line||ACT[t.prop]==='car'){for(const n of up)kstamp(ctx,n,px+16,py+8);return}if(t.t!=='T'&&t.t!=='g'&&!(t.deco&&t.t!=='o')){ctx.fillStyle='rgba(18,14,33,.29)';ctx.beginPath();ctx.ellipse(px+3,py+2,t.t==='f'?12:16,t.t==='f'?6:8,0,0,7);ctx.fill()}for(const n of up)kstamp(ctx,n,px,py)}});
+  const depth=x+y+(t.line||ACT[t.prop]==='car'?.6:t.deco&&t.t!=='o'?-.3:0);
+  if(up&&KIT&&t.t!=='T'){const off=t.line||ACT[t.prop]==='car'?[16,8]:[0,0],hide=bodies.some(b=>b.d<depth&&up.some(n=>covers(n,px+off[0],py+off[1],b)));t.see=(t.see??1)+((hide?.42:1)-(t.see??1))*.2}   // reeds and thick grass are meant to hide whoever is in them
+  if(up&&KIT)items.push({d:depth,f:()=>{ctx.globalAlpha=t.t!=='T'&&t.see<.98?t.see:1;if(t.line||ACT[t.prop]==='car'){for(const n of up)kstamp(ctx,n,px+16,py+8);ctx.globalAlpha=1;return}if(t.t!=='T'&&t.t!=='g'&&!(t.deco&&t.t!=='o')){ctx.fillStyle='rgba(18,14,33,.29)';ctx.beginPath();ctx.ellipse(px+3,py+2,t.t==='f'?12:16,t.t==='f'?6:8,0,0,7);ctx.fill()}for(const n of up)kstamp(ctx,n,px,py);ctx.globalAlpha=1}});
   else if(up)items.push({d:x+y,f:()=>{const tall=t.t==='o'?1.5:t.t==='T'?1.15:1.3,w=TS*tall;for(const n of up)atlasAt(n,px-w/2,py+TS*.3-w,w,w)}});
   else if(!ATLAS&&SOLID.has(t.t))items.push({d:x+y,f:()=>{ctx.fillStyle='#6b4a2e';ctx.fillRect(px-TS*.3,py-TS*.6,TS*.6,TS*.7)}});
   if(t.snack)items.push({d:x+y-.35,f:()=>{const q=Math.max(2,Math.round(TS/12)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(px+a*q),Math.round(py+b*q),w*q,h*q)};R(-3,-3,6,3,'#7a1414');R(-2,-4,4,1,'#b02a2a');R(-2,-3,3,1,'#d63c3c');R(1,-2,2,1,'#f2e6d6')}});
@@ -4166,7 +4196,7 @@ function bareTile(t){t.t='g';t.dry=t.damp=false;const l=t.layers&&t.layers[0],to
 const KIT_LOOK=new Set(['lilies','bones','snake']),KIT_SAFE=new Set(['path','mud','puddle','shallow','temple','church','garden-path','sandstone','tomb','gold']);
 function kitTerrain(M,pre,random){const map=[],base=(x,y)=>x<0||y<0||x>=COLS||y>=ROWS?'grass':M.cells[y*COLS+x][1].replace(/\d.*$/,'');
  const thick=(x,y)=>{for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++)if(base(x+k,y+j)!=='grass')return false;return (x*7+y*13)%9>0};
- for(let y=0;y<ROWS;y++){map.push([]);for(let x=0;x<COLS;x++){const [kind,n]=M.cells[y*COLS+x],b=base(x,y),v=Math.floor(random()*1000),tall=b==='grass'&&thick(x,y);
+ for(let y=0;y<ROWS;y++){map.push([]);for(let x=0;x<COLS;x++){const [kind,was]=M.cells[y*COLS+x],b=base(x,y),v=Math.floor(random()*1000),n=b==='puddle'?(v%5<2?'puddle':'mud')+(v>>3)%4:was,tall=b==='grass'&&thick(x,y);
   map[y].push({t:kind==='s'&&b!=='shallow'?'w':b==='burnt'?'x':tall?'T':b==='grass'?'d':'g',fire:0,v,layers:[n],orig:'.',floor:'africa',pre,kit:true,dry:b==='grass',damp:KIT_SAFE.has(b),gold:b==='gold',flood:0,water:kind==='s'})}}
  (M.floods||[]).forEach((L,k)=>{for(const [x,y] of L)map[y][x].flood=3-k});
  for(const [k,x,y] of M.props){if(x<0||y<0)continue;const t=map[y][x],wet=t.water;
