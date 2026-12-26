@@ -32,7 +32,7 @@ const LOOKS=[
 ['grim-reaper','Grim Reaper','Epic','Defeat 25 bosses','bosses',25],
 ['biblically-accurate','Biblically Accurate','Legendary','Discover every rare species','allRare',1],
 ['god','God','Legendary','Achieve world domination','world',1],
-['diamond','Diamond','Legendary','Unlock all 29 other avatars, including the secret five','other',29],
+['diamond','Diamond','Legendary','Unlock all 29 other looks, including the secret five','other',29],
 ['satanic','Satanic','Secret','Defeat 666 enemies','enemies',666],
 ['pigeon','Pigeon','Secret','Conquer a stage using only pigeons','pigeons',1],
 ['absolutely-skint','Absolutely Skint','Secret','Spend your final pound at Sid’s','lastPound',1],
@@ -68,10 +68,11 @@ const queue=[];let showing=false
 function notice(ids,cat){
  if(ids.length>2)queue.push([null,ids.length+' NEW LOOKS',`${cat} has been busy. See them in Records.`])
  else ids.forEach(id=>queue.push([id,'NEW LOOK UNLOCKED',byId(id).name+' '+cat]))
- next()
+ setTimeout(next,60)   // after whatever screen comes next is up
 }
 function next(){
  if(showing||!queue.length)return
+ if(document.getElementById('debrief')){setTimeout(next,1000);return}   // not across the headline of a run's result
  showing=true;const [id,top,text]=queue.shift(),el=document.createElement('div')
  el.id='facenote';el.setAttribute('role','status');el.innerHTML='<img alt=""><div><b></b><span></span></div>'
  el.querySelector('img').src=icon(id||'original').src;el.querySelector('b').textContent=top;el.querySelector('span').textContent=text
@@ -180,6 +181,11 @@ function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
  const meet=S.meet&&'art/encounters/'+S.meet.id+'.png',meetHead=S.meet&&'art/encounters/icons/'+S.meet.id+'.png',MET='(met)'
  const cast=meet?{...CAST,[MET]:{size:S.meet.size||158,baseline:382}}:CAST
  const art={},shade={},t0=performance.now()
+ /* A tall phone has room to spare: P of it makes the picture bigger, Q goes to the words. Everything below the picture is moved down by P, the last row by P + Q. */
+ let P=0,Q=0,z=1
+ function stretch(){const wide=window.Wide&&Wide.on,box=cv.parentNode,c=getComputedStyle(box),room=(box.clientHeight-parseFloat(c.paddingTop)-parseFloat(c.paddingBottom))*W/(cv.clientWidth||W)-H,x=wide?0:Math.max(0,Math.min(170,Math.floor(room)));P=Math.round(x*.6);Q=x-P;z=1+P/360
+  k=fit(cv,W,H+x);const h=Math.round(cv.width*(H+x)/W);if(cv.height!==h)cv.height=h}
+ const zoomed=()=>{g.translate(180*k*(1-z),37*k*(1-z));g.scale(z,z)}
  let index=0,start=0,t=0,shown=0,finished=false,asking=false,buttons=[],told='',over=false,raf=0,ready=false,k=1
  const picOf=name=>name==='Onyx'?art.Onyx:name===MET?file(meet):sheets[cast[name].asset],backOf=name=>name==='court'?pic(name):file('art/places/'+name+'.png')
  function end(){if(over)return;over=true;cancelAnimationFrame(raf);done()}
@@ -199,7 +205,7 @@ function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
  function actor(name,x,talking,mark){
   const a=cast[name],p=talking?picOf(name):washed(name),cell=a.cell||p.width,size=a.size
   const f=still?0:Math.floor(t/170)%(a.frames||1),hop=!still&&talking&&t-start<240?Math.round(4*Math.sin((t-start)*Math.PI/240)):0
-  g.save();g.scale(k,k);g.translate(x,a.baseline);if(a.flip)g.scale(-1,1)
+  g.save();g.scale(k,k);g.translate(x,37+(a.baseline-37)*z);g.scale(Math.min(z,1.12),Math.min(z,1.12));if(a.flip)g.scale(-1,1)
   g.drawImage(p,f*cell,0,cell,cell,-size/2,-size-hop,size,size);g.restore()
   if(talking&&mark){const u=x>180?x-52:x+43;box(u-23,172,46,34,ink);text(mark,u,182,14,gold,false,32)}
  }
@@ -214,31 +220,33 @@ function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
   for(const ch of words){if(ms<0)break;shown++;if(shown===pause)ms-=390;ms-='.?!'.includes(ch)?335:',;'.includes(ch)?175:33}
   if(instant||finished)shown=words.length
   if(shown===words.length&&told!==words){told=words;if(live)live.textContent=(who==='Onyx'?cat:who)+': '+words}
-  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;rect(0,0,W,H,ink)
+  g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;rect(0,0,W,H+P+Q,ink)
   g.save();if(!still&&mark==='!'&&t-start<180)g.translate(Math.round(Math.sin(t*.16)*2)*k,0)
+  g.save();zoomed()
   if(background==='court')g.drawImage(backOf(background),0,Math.round(31*k),W*k,540*k);else g.drawImage(backOf(background),0,Math.round(37*k),W*k,W*k)
   if(!still&&background==='court')water()
+  g.restore()
   actor(left&&there?who:listener||'Onyx',87,left&&there,mark);if(right)actor(right,265,!left,mark)
-  for(const p of props){const f=still?0:Math.floor(t/170)%(p.frames||1);g.drawImage(file(p.src),f*p.cell,0,p.cell,p.cell,Math.round((p.x-p.size/2)*k),Math.round((p.y-p.size)*k),p.size*k,p.size*k)}
-  g.restore();if(banner){box(32,58,296,50,'#301832');text(banner,180,76,15,gold,false,268)}
+  g.save();zoomed();for(const p of props){const f=still?0:Math.floor(t/170)%(p.frames||1);g.drawImage(file(p.src),f*p.cell,0,p.cell,p.cell,Math.round((p.x-p.size/2)*k),Math.round((p.y-p.size)*k),p.size*k,p.size*k)}
+  g.restore();g.restore();if(banner){box(32,58,296,50,'#301832');text(banner,180,76,15,gold,false,268)}
   rect(0,0,W,39,ink);rect(0,38,W,2,'#9c6a43');text(S.place.toUpperCase(),132,16,8,cream,false,250);key(267,1,90,36,'SKIP',()=>{asking=true})
   if(window.Wide&&Wide.on)rect(0,CUT,W,H-CUT,ink)   // sideways the words are a page of their own, without a strip of the picture
-  box(5,396,350,218,'#301832','#af7557');box(10,401,340,208,'#20142d','#736985');for(const x of [22,338])for(const y of [415,595])bolt(x,y)
-  const mid=left?100:260;box(mid-74,382,148,41,ink,col);const name=(who==='Onyx'?cat:who).toUpperCase()
-  if(meet){if(who==='Onyx'||!AfricaArt.portrait(g,S.meet.id,words,t,Math.round((mid-67)*k),Math.round(386*k),32*k))g.drawImage(who==='Onyx'?art.head:file(meetHead),Math.round((mid-67)*k),Math.round(386*k),32*k,32*k);text(name,mid+17,396,12,col,false,94)}else text(name,mid,396,12,col,false,126)
-  const step=Math.min(13,121/lines.length);lines.forEach((_,j)=>rect((left?199:43)+j*step,411,Math.max(1,step-3),4,j<=index?col:'#53435d'))
+  box(5,396+P,350,218+Q,'#301832','#af7557');box(10,401+P,340,208+Q,'#20142d','#736985');for(const x of [22,338])for(const y of [415+P,595+P+Q])bolt(x,y)
+  const mid=left?100:260;box(mid-74,382+P,148,41,ink,col);const name=(who==='Onyx'?cat:who).toUpperCase()
+  if(meet){if(who==='Onyx'||!AfricaArt.portrait(g,S.meet.id,words,t,Math.round((mid-67)*k),Math.round((386+P)*k),32*k))g.drawImage(who==='Onyx'?art.head:file(meetHead),Math.round((mid-67)*k),Math.round((386+P)*k),32*k,32*k);text(name,mid+17,396+P,12,col,false,94)}else text(name,mid,396+P,12,col,false,126)
+  const step=Math.min(13,121/lines.length);lines.forEach((_,j)=>rect((left?199:43)+j*step,411+P,Math.max(1,step-3),4,j<=index?col:'#53435d'))
   let row=0,x=0,pos=0   // letter by letter, because the font squeezes "fi" into one letter
-  for(const w of words.split(' ')){if(x&&(x+w.length>24||pos===pause)){row++;x=0}[...w.slice(0,Math.max(0,shown-pos))].forEach((ch,j)=>text(ch,34+(x+j)*12,449+row*25,12,cream,true));pos+=w.length+1;x+=w.length+1}
-  rect(30,554,300,2,'#53435d');if(index)key(30,560,80,39,'BACK',back)
-  const all=shown===words.length;text(!all?'TAP TO SHOW':index===lines.length-1?S.last||'FINISH':'CONTINUE',238,576,9,all?col:pale)
-  for(let i=0;i<5;i++)rect(311+i*2,571+i*2+(still?0:Math.round(Math.sin(t*.006)*2)),18-i*4,2,col)
-  if(asking){buttons=[];rect(0,0,W,H,'#120e21d9')
-   box(19,CUT+14,322,178,plum);text('SKIP THIS SCENE?',180,CUT+54,14,cream)
-   key(33,CUT+109,140,55,'RESUME',()=>{asking=false});key(187,CUT+109,140,55,'SKIP',end,'#6e203e',rose)}
+  for(const w of words.split(' ')){if(x&&(x+w.length>24||pos===pause)){row++;x=0}[...w.slice(0,Math.max(0,shown-pos))].forEach((ch,j)=>text(ch,34+(x+j)*12,449+P+Math.round(Q*.2)+row*(25+Math.round(Q*.13)),12,cream,true));pos+=w.length+1;x+=w.length+1}
+  rect(30,554+P+Q,300,2,'#53435d');if(index)key(30,560+P+Q,80,39,'BACK',back)
+  const all=shown===words.length;text(!all?'TAP TO SHOW':index===lines.length-1?S.last||'FINISH':'CONTINUE',238,576+P+Q,9,all?col:pale)
+  for(let i=0;i<5;i++)rect(311+i*2,571+P+Q+i*2+(still?0:Math.round(Math.sin(t*.006)*2)),18-i*4,2,col)
+  if(asking){buttons=[];rect(0,0,W,H+P+Q,'#120e21d9')
+   box(19,CUT+P+14,322,178,plum);text('SKIP THIS SCENE?',180,CUT+P+54,14,cream)
+   key(33,CUT+P+109,140,55,'RESUME',()=>{asking=false});key(187,CUT+P+109,140,55,'SKIP',end,'#6e203e',rose)}
  }
- function frame(){if(over)return;if(!cv.isConnected){stop();return}t=performance.now()-t0;k=fit(cv,W,H)
+ function frame(){if(over)return;if(!cv.isConnected){stop();return}t=performance.now()-t0;stretch()
   try{draw()}catch(e){console.warn(e);end();return}raf=requestAnimationFrame(frame)}
- cv.onclick=e=>{if(!ready||over)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height
+ cv.onclick=e=>{if(!ready||over)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*(H+P+Q)/r.height
   const b=buttons.find(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h);if(b)b[4]();else advance()}
  cv.onkeydown=e=>{if(e.repeat)return;if(asking&&e.key==='Enter'){e.preventDefault();end()}else if([' ','Enter','ArrowRight'].includes(e.key)){e.preventDefault();advance()}
   else if(e.key==='ArrowLeft'){e.preventDefault();back()}else if(e.key==='Escape'){e.preventDefault();asking=!asking}}

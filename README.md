@@ -2,7 +2,7 @@
 
 An unhinged tactics roguelite. A smug genius cat, the first sentient animal, sends a gene-spliced animal army out to conquer the world one biome at a time. He does not fight personally.
 
-This is the first playable test: the Overgrown Suburbs, four fights ending with The Landlord.
+Two continents are playable. Europe is the Overgrown Suburbs, the Filthy Underground and the Black Forest; Africa is the Scorched Savannah, the Crooked Nile and the Golden Kingdom. Every run is eight stops on a forking route and ends with a boss.
 
 ## Play
 
@@ -14,7 +14,7 @@ python3 -m http.server 8000
 
 Then visit http://localhost:8000. It is laid out for a phone held upright, a phone on its side, and tablets both ways (`wide.js`, `wide.css`).
 
-The title screen has **Start** and **Settings**. Start opens the save screen (three save slots, each with its own cat, den and bank), and a save opens the lab (home base): the garden where your animals live between runs, and four animated menus drawn from Marley's menu kit (`menus.js`, art in `art/menus/`): the War room to pick a squad, the Gate for the daily recruits (pick one of three, rated 1 to 3 stars), Records for every animal's file and class, and the Gene lab to pick parents and breed them. Animals can go on three runs, with a rising risk of turning feral, and then retire.
+The title screen has **Start** and **Settings**. Start opens the save screen (three save slots, each with its own cat, den and bank), and a save opens the lab (home base): the garden where your animals live between runs, and four animated menus drawn from Marley's menu kit (`menus.js`, art in `art/menus/`): the War room to pick a squad, the Gate for the daily recruits (pick one of three, rated 1 to 3 stars), Records for every animal's file and class, and the Gene lab to pick parents and breed them. Animals can go on three runs, with a rising risk of turning feral, and then retire. A run is saved at every stop and can be picked up again.
 
 ## Files
 
@@ -39,12 +39,12 @@ The title screen has **Start** and **Settings**. Start opens the save screen (th
 
 ## What is in
 
-- Squad of up to four, random names, sexes and quirks, a class chosen per animal (Brawler, Slinger, Stalker or Quack).
+- Squad of up to four, random names, sexes and quirks, a class chosen per animal (Brawler, Slinger, Stalker or Witch Doctor to start with; Tank, Necromancer and Vandal are met later).
 - Grid fights with a shared Speed turn queue, terrain that burns and breaks, eating downed enemies.
 - Special fights with another way to win, about one ordinary fight in three and marked on the route map: Bin Raid, Last Orders, Mark Your Territory, Hot Potato and Three-Way Scrap. They pay 25% more £ than an ordinary fight (`GOAL_PAY`, `GOALS` and "special fights" in `index.html`).
 - Every route ends elite (stop 7) then boss (stop 8). Beating an elite for the first time gives one permanent heirloom and puts an ordinary species in the Stray Trap: Big Gaz (chain, bulldog), Draine Rooney (hair transplant, crocodile), Shweinstein (hat, wild boar). See `ELITES` and `HEIRLOOM` in `index.html`.
 - Secret regional animals (red squirrel, fen raft spider, lynx) turn up in 5% of ordinary fights and 10% of tough and elite fights and join for good when beaten (`SECRET`).
-- Body parts decide stats, moves and perks. Eight Suburbs species: dog, cat, rat, pigeon, raccoon, goose, newt, fox.
+- Body parts decide stats, moves and perks. The Suburbs alone have dog, cat, rat, pigeon, raccoon, goose, newt and fox; every region adds its own.
 - Daily recruits: three random animals from species already met, pick one, hybrids very rare.
 - A permanent mutation after each win. £ and Genetic Material bank between runs.
 

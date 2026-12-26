@@ -81,7 +81,7 @@ function panel(ctx,t,open=true,pressed=-1,alert=true){
  cut(x-20,27,40,47,6,0);plate(x-19,y,38,44-(down?3:0),5,down?22:i===0?17:3,down?21:i===0?20:8)
  cut(x-16,y+5,32,33,3,i===0?17:1)
  g.save();g.translate(x,y+20);icon(i,f);g.restore()
- let a=names[i].split(' ');a.forEach((v,j)=>label(v,x,81+j*9,38,down?23:10))
+ let a=names[i].split(' ');a.forEach((v,j)=>label(v,x,81+j*9,37,down?23:10,5))
  }
  r(11,97,234,1,5)
 }

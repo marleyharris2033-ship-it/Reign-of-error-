@@ -54,9 +54,9 @@ window.baronMuseum=function(cv,{trophies,animals,max,fit,back,choose,start=-1}){
     for(let n=0;n<T.need;n++){const px=x-T.need*6+n*12;rect(px,284,10,10,ink);rect(px+1,285,8,8,n<T.wins?gold:'#53435d');if(n<T.wins)rect(px+2,286,3,2,paper)}}
    label(String(id+1).padStart(2,'0'),x,326,1,'#301832')
    if(on){const y=193+(still?0:Math.round(2*Math.sin(t/280)));for(let r=0;r<5;r++)rect(x-9+r*2,y+r*2,18-r*4,2,mem?teal:gold)}
-   const s=mem?(a?a.name.split(' ')[0]:'Vacant'):T.known?T.short:'Locked'
+   const s=mem?(a?shortName(a.name,11):'Vacant'):T.known?T.short:'Locked'
    panel(x-50,378,100,29,on?(mem?'#173d33':'#6e203e'):ink,on?(mem?teal:gold):rim)
-   label(s.length>11?s.slice(0,10)+'.':s,x,389,1,on?paper:dim)}
+   label(shortName(s,11),x,389,1,on?paper:dim)}
   panel(21,411,318,40,ink,rim);arrow(46,430,-1);arrow(314,430,1)
   label(mem?'GALLERY  '+(page+1)+' / '+pages:'TROPHY  '+(j+1)+' / '+won.length,180,427,1,mem?teal:gold)
   plaque()

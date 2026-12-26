@@ -178,7 +178,7 @@ function shop(){const d=g(),list=S.owned?P.filter(q=>d.owned.includes(q.id)):P.f
  <div class="sh-row">${btn('arrange','ARRANGE')}${btn('store',S.owned?'ALL DESIGNS':'MY STORAGE','g')}</div>`}
 function detail(){const id=S.id,q=P[id],d=g(),own=d.owned.includes(id),on=d.active.includes(id),left=G.BANK.pounds-q.price,n=count(d,id),path=PATHS.includes(id),ch=id<50?change(id):null,why=blocked(d,id),t=target(id),lock=locked(id)&&!own;
  return head("SID'S")+`<div class="sh-sheet"><small class="y">${CATS[q.cat].toUpperCase()}</small><h2>${esc(q.n)}</h2>${pic(id,2)}
- <p class="y">${path?'PAINT IT ANYWHERE':q.w+'x'+q.h+' TILES'}${own?path?'':', '+n+' PLACED':', £'+q.price}</p><p>${esc(q.d)}</p><p class="dim">${esc(q.say)}</p>
+ <p class="y">${path?'PAINT IT ANYWHERE':q.w*q.h===1?'1 TILE':q.w+'x'+q.h+' TILES'}${own?path?'':', '+n+' PLACED':', £'+q.price}</p><p>${esc(q.d)}</p><p class="dim">${esc(q.say)}</p>
  ${id<50?`<div class="sh-box"><small>${on?'SWITCHED ON':'IF SWITCHED ON'}</small>${ch?`<small>${ch[0]}</small><b>${ch[1]}</b>${ch[2]?`<small class="y">${ch[2]}</small>`:''}`:''}<small>${on?'EXTRA COPIES ADD NOTHING':own&&why?why:'USES 1 OF 6 PERK SLOTS'}</small></div>`:''}
  ${lock?`<p class="y">BEAT ${bossName[OWNER[id]].toUpperCase()} TO UNLOCK</p>`:!own?`<p class="${left<0?'r':''}">${left<0?'£'+-left+' SHORT':'£'+left+' LEFT AFTERWARDS'}</p>${btn('buy',left<0?'KEEP SAVING':'BUY FOR £'+q.price,'y',left<0)}`:
   `${TARGETED.includes(id)?btn('target','FOR: '+(t?esc(t.name):'NOBODY YET')+' &gt;','',!den().length):''}${n&&id<50?btn('toggle',on?'SWITCH PERK OFF':'SWITCH PERK ON','g',!on&&!!why):''}${btn('place',path?'PAINT IT':n?'PLACE ANOTHER':'PLACE IT','y')}`}</div>`}
