@@ -45,3 +45,18 @@ sheet = Image.open(path).convert('RGBA')
 for name in ('coffin', 'urn'):
     sheet.paste(Image.open(os.path.join(KIT, f'art/scenery/undefined-{name}-used.png')).convert('RGBA'), tuple(assets[f'kingdom-{name}-used'][1:3]))
 sheet.save(path, optimize=True)
+
+# The kit's scenery stops 4px below the middle of its tile whatever its size, so anything with a wide base hangs in the air. An
+# isometric base reaches a quarter of its width past the middle: move each picture down until it does. (Marley, 2026-12-26: "most stuff
+# looks like it's floating".) Worked out from the picture, so running it again changes nothing.
+sheets = {n: Image.open(os.path.join(ROOT, 'sprites', 'iso', n + '.png')).convert('RGBA') for n in ('savannah-kit', 'nile-kit', 'kingdom-kit')}
+kit = json.loads(text[text.index('{'):text.rindex('}') + 1])
+drawn = {n[:-4] for n in os.listdir(os.path.join(KIT, 'art', 'scenery'))} | {f'nile-reeds{n}' for n in range(4)} | {'kingdom-coffin-used', 'kingdom-urn-used'}
+for name, a in kit['assets'].items():
+    if name not in drawn or a[3:5] != [96, 112]:
+        continue
+    picture = sheets[kit['sheets'][a[0]]].crop((a[1], a[2], a[1] + 96, a[2] + 112)).getchannel('A').point(lambda v: 255 if v > 99 else 0)
+    bottom = picture.getbbox()[3]
+    base = picture.crop((0, bottom - 12, 96, bottom)).getbbox()
+    a[6] = bottom - max(4, min(16, round((base[2] - base[0]) / 4)))
+open(os.path.join(ROOT, 'africakit.js'), 'w').write(text[:text.index('window.')] + 'window.AFRICAKIT=' + json.dumps(kit, separators=(',', ':')) + '\n')
