@@ -122,10 +122,10 @@ function draw(){
  team.forEach(({a,before,max},i)=>{
   const yy=round(322+(i-(team.length-1)/2)*21)
   const p=still?1:clamp((t-.32-i*.16)/1.4),value=round(before+(max-before)*(1-(1-p)**2))
-  const name=shortName(a.name,10)
+  const name=shortName(a.name,12)
   label(name,10,yy-4,cream)
-  r(94,yy-5,65,10,'#583349');r(95,yy-4,63,8,'#311931')
-  const w=round(63*value/max);r(95,yy-4,w,8,green);r(95,yy-4,w,2,'#d4ffd3');r(95,yy+2,w,2,'#349875')
+  r(110,yy-5,49,10,'#583349');r(111,yy-4,47,8,'#311931')
+  const w=round(47*value/max);r(111,yy-4,w,8,green);r(111,yy-4,w,2,'#d4ffd3');r(111,yy+2,w,2,'#349875')
   label(value+'/'+max,214,yy-4,green,1,2)
  })
  panel(9,372,206,30,gold,'#ffe695','#c75d29');label('BACK TO MAP',112,381,ink,1.5,1)

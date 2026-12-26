@@ -38,7 +38,7 @@ function spark(x,y,n,c){if(n<1)return;rect(x,y-n,1,2*n+1,c);rect(x-n,y,2*n+1,1,c
 function txt(str,x,y,c=cream,z=1,align=0){str=String(str);x-=str.length*4*z*align;for(const ch of str){const bits=glyph[ch]||glyph['?'];bits.forEach((row,j)=>{for(let i=0;i<8;i++)if(row&(1<<i))rect(x+i*z,y+j*z,z,z,c)});x+=8*z}}
 /* Fit a name into a width in pixels (8 px per character). Names lose whole words, never the end of one: "Derek (Under Patio)" is
    Derek and "Damien Cumblespunk" is Damien, "Jerry's Remains" is Jerry. Only a single word that is itself too long is cut, with a dash. */
-const WEAK=/^(the|of|a|an|and|in|on|under|from|to|de|von|van|le|la|mr|mrs|miss|dr|sir|lord|lady|&)$/i
+const WEAK=/^(the|of|a|an|and|in|on|under|from|to|de|von|van|le|la|mr|mrs|miss|dr|doctor|sir|lord|lady|captain|detective|inspector|sergeant|professor|princess|duchess|uncle|auntie|reverend|saint|big|little|old|second|first|not|do|why|sadly|pc|bad|&)$/i
 function shortName(str,n){str=String(str);if(str.length<=n)return str
  str=str.replace(/\s*[("“].*$/,'')||str;if(str.length<=n)return str
  const words=str.split(/\s+/),out=[];for(const w of words){if(out.concat(w).join(' ').length>n)break;out.push(w)}
@@ -47,6 +47,10 @@ function shortName(str,n){str=String(str);if(str.length<=n)return str
  const w=words.find(w=>w.length<=n&&w.length>2&&!WEAK.test(w.replace(/\W+$/,'')));if(w)return w.replace(/([’']s|[,.:;-]+)$/,'')
  return words[0].slice(0,Math.max(1,n-1))+'-'}
 window.shortName=shortName
+/* The largest size, in whole device pixels, at which n letters fit px; never under two thirds. */
+function sizeFor(n,px){let j=K;const low=Math.ceil(K*.66);while(j>low&&n*8*j/K>px)j--;return j/K}
+/* A name in px of room: the type shrinks before any of the name is dropped. align 0 starts at x, .5 centres on it. */
+function nameTxt(str,x,y,px,c,align=0){const l=shortName(str,floor(px/8*K/Math.ceil(K*.66))),z=sizeFor(l.length,px);ptxt(l,x+(.5-align)*l.length*8*z,y+(z<1?1:0),c,z)}
 function fit(str,px){return shortName(str,floor(px/8))}
 
 /* Animated rooms: Marley's pre-drawn loops, 12 columns of 224x160 frames. Stills for reduced motion. */
@@ -86,9 +90,12 @@ function helmBar(){
  rect(0,0,W,24,plum);rect(0,23,W,1,trim)
  for(let i=0;i<5;i++)rect(10+i,12-i,1,1+i*2,gold)
  txt('BACK',18,8,cream);hit(0,0,60,24,()=>homeScreen())
- txt('DAY '+G.BANK.day,104,8,lilac,1,1)
- txt('£'+G.BANK.pounds,152,8,gold,1,1);txt(G.BANK.gm+' GM',216,8,teal,1,2)
+ funds(8)
 }
+/* Day, £ and GM share the strip beside BACK evenly, whatever they add up to. */
+function funds(y){
+ const bits=[['DAY '+G.BANK.day,lilac],['£'+G.BANK.pounds,gold],[G.BANK.gm+' GM',teal]],n=bits.reduce((t,[s])=>t+s.length,0),z=sizeFor(n+1.5,150),gap=(150-n*8*z)/2
+ let x=66;for(const [s,c] of bits){ptxt(s,x+s.length*4*z,y+(z<1?1:0),c,z);x+=s.length*8*z+gap}}
 function helm(){
  helmBar()
  rect(0,160,W,194,night);rect(0,161,W,2,oak);rect(0,164,W,1,trim)
@@ -161,7 +168,7 @@ function warRoom(){
   rect(x+2,y+2,100,45+cy,on?'#48283d':plum)
   if(b){
    const risk=G.feralRisk(b.runs,b)
-   txt(fit(b.name,64),x+6,y+7,on?lemon:cream)
+   nameTxt(b.name,x+6,y+7,70,on?lemon:cream)
    ptxt('L'+G.alv(b),x+86,y+7,pale,.75)
    rect(x+6,y+20+floor(cy/2),4,8,CLS_COL[b.cls]||blue)
    ptxt(CL[b.cls].n, x+16+CL[b.cls].n.length*3,y+21+floor(cy/2),ice,.75)
@@ -172,7 +179,7 @@ function warRoom(){
  })
  if(a){
   const c=CL[a.cls],aff=TR(a).aff===a.cls
-  ptxt(fit(a.name,80)+'  /  '+a.runs+' OF 3 RUNS',112,311+low,cream)
+  {const l=a.name+'  /  '+a.runs+' OF 3 RUNS';ptxt(l,112,311+low,cream,fitz(l,208))}
   ptxt(c.abs.map(k=>G.AB[k].n).join(' + '),112,326+low,ice,.75)
   key(6,342+low,70,'CLASS',()=>view='class')
   key(80,342+low,60,'SWAP',bench.length?()=>{page=0;view='bench'}:null)
@@ -196,13 +203,14 @@ function warRoom(){
    const c=CL[b]
    txt(c.n,13,y+5,a.cls===b?gold:cream)
    if(TR(a).aff===b)ptxt('AFFINITY +1',173,y+6,mint,.75)
-   const stats=Object.entries(c.tw).map(([n,v])=>n.toUpperCase()+(v>0?'+':'')+v).join(' ')
-   ptxt(stats,112,y+19,ice,.75)
+   const stats=Object.entries(c.tw).map(([n,v])=>(n==='luck'?'LCK':n.toUpperCase())+(v>0?'+':'')+v).join('  ')
+   ptxt(stats,13+stats.length*3,y+19,ice,.75)
   }else{
    drawAnimal(b,28,y+28,.7,t+i)
-   txt(fit(b.name,88),49,y+5,cream)
-   ptxt('LV '+G.alv(b)+'  '+CL[b.cls].n,113,y+20,pale,.75)
-   ptxt(G.feralRisk(b.runs,b)+'% RISK',181,y+6,red,.75)
+   nameTxt(b.name,49,y+5,160,cream)
+   const lv='LV '+G.alv(b)+'  '+CL[b.cls].n,risk=G.feralRisk(b.runs,b)
+   ptxt(lv,49+lv.length*3,y+20,pale,.75)
+   ptxt('RISK '+risk+'%',212-(6+String(risk).length)*3-3,y+20,risk?red:mint,.75)
   }
   hit(7,y,210,33,()=>{if(classes){a.cls=b;saveBank(G.BANK)}else team[slot]=b;view='';page=0})
  })
@@ -259,9 +267,14 @@ function trapPlate(){
  const st=baseStats(a);let ly=y+7
  ;[['SPD',st.spd,43,gold],['MOV',st.mov,112,grass],['LCK',st.luck,181,pink]].forEach(([k,v,cx,c])=>{const t=k+' '+v,x=round(cx-t.length*4);txt(k,x,ly,c);txt(v,x+(k.length+1)*8,ly,cream)})
  ly+=13;rect(12,ly-3,200,1,metal);ly+=3
- const L=[];(a.quirks||[]).forEach(q=>{L.push([q,gold]);if(G.QK[q])wrap(G.QK[q].d,24).forEach(l=>L.push([' '+l,lilac]))})
- if(!L.length)L.push(['No quirks',lilac])
- const fitn=floor((y+h-4-ly)/11);L.slice(0,fitn).forEach(([l,c],i)=>txt(fit(l,200),14,ly+i*11,c))
+ /* full size if every quirk fits; otherwise smaller type, so that the end of a sentence is never lost */
+ const room=y+h-4-ly
+ for(const z of [1,sizeFor(99,1)]){
+  const L=[],step=z<1?9:11;(a.quirks||[]).forEach(q=>{L.push([q,gold]);if(G.QK[q])wrap(G.QK[q].d,floor(24/z)).forEach(l=>L.push([' '+l,lilac]))})
+  if(!L.length)L.push(['No quirks',lilac])
+  if(L.length*step>room&&z===1&&K>2)continue
+  L.slice(0,floor(room/step)).forEach(([l,c],i)=>ptxt(l,14+l.length*4*z,ly+i*step,c,z));break
+ }
 }
 /* Stray Trap recruit reveal (Marley's Trap-Recruit kit, 2026-12-21): presentation only, the animal is already paid for and saved */
 // Stray Trap, presentation only. S.joined is already paid for and saved.
@@ -459,7 +472,7 @@ function fileDrawer(){
  list.slice(start,start+4).forEach((a,i)=>{const n=start+i,x=8+i*52,cx=x+26,on=n===S.file
   if(on){rect(x,y+2,52,h-4,shade);rect(x,y+2,52,1,gold);rect(x,y+h-3,52,1,gold);rect(x,y+2,1,h-4,gold);rect(x+51,y+2,1,h-4,gold)}
   g.save();g.beginPath();g.rect(x+1,y+3,50,h-18);g.clip();drawAnimal(a,cx,y+h-17,1,on&&!still?tick:0);g.restore()
-  {const l=fit(a.name,64);ptxt(l,cx,y+h-13,on?cream:lilac,fitz(l,50))}
+  nameTxt(a.name,cx,y+h-13,50,on?cream:lilac,.5)
   hit(x,y,52,h,()=>{S.file=n;S.kill=null;S.eulogy=null})})
 }
 function recordsUI(){
@@ -567,7 +580,7 @@ function geneUI(){
  /* top strip: back, day, money */
  for(let i=0;i<5;i++)rect(8+i,9-i,1,1+i*2,gold)
  txt('BACK',16,5,cream);hit(0,0,60,19,()=>homeScreen())
- txt('DAY '+G.BANK.day,104,5,lilac,1,1);txt('£'+G.BANK.pounds,152,5,gold,1,1);txt(G.BANK.gm+' GM',218,5,teal,1,2)
+ funds(5)
  ptxt('GENE LAB',112,33,gold,1.5,ink)
  const k=G.BANK.kennel,pool=labPool();let pa=[null,null],o=null
  if(k){const all=G.BANK.den.concat(G.BANK.retired);pa=k.ids.map(n=>all.find(a=>a.name===n))}

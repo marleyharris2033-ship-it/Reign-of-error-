@@ -296,8 +296,9 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 #goalcard{position:fixed;inset:0;z-index:9;background:#120e21b8;display:flex;align-items:center;justify-content:center;padding:14px}
 #goalcard>div{background:#301832;color:#fff3d8;border:2px solid #120e21;box-shadow:inset 0 0 0 2px var(--gc,#ffb632),0 6px 0 #120e21;padding:16px;max-width:320px;max-height:100%;overflow:auto;box-sizing:border-box;font:9px/1.8 'Press Start 2P',monospace}
 #goalcard b{display:block;font-weight:400;font-size:11px;color:var(--gc,#ffb632);margin-bottom:8px}#goalcard p{margin:0 0 10px}
-#goalcard button{display:block;width:100%;min-height:44px;border:2px solid #120e21;border-radius:0;background:#a62a4f;color:#fff3d8;box-shadow:inset 0 2px 0 #c45169,inset 0 -3px 0 #6e203e;font:10px 'Press Start 2P',monospace;cursor:pointer}
-#udetail{position:absolute;left:6px;right:6px;top:6px;background:#120e21;border:2px solid #ffb632;padding:8px;display:flex;gap:8px;align-items:flex-start;z-index:3;color:#fff3d8}
+#goalcard button{display:block;width:100%;min-height:44px;border:2px solid #120e21;border-radius:0;background:#ffb632;color:#301832;box-shadow:inset 0 2px 0 #ffe593,inset 0 -3px 0 #d8842c;font:10px 'Press Start 2P',monospace;cursor:pointer}
+#udetail{position:absolute;left:6px;right:6px;top:6px;background:#301832;border:2px solid #120e21;box-shadow:inset 0 0 0 2px #ffb632;padding:12px;z-index:3;color:#fff3d8;cursor:pointer}
+#udetail .udtop{display:flex;gap:10px;align-items:center}#udetail .udtop>div{flex:1;min-width:0}#udetail .udtop canvas{background:#20142d}#udetail .udx{align-self:flex-start;font:12px/1 'Press Start 2P',monospace;color:#ffb632;padding:2px}#udetail .tags{justify-content:flex-start}#udetail .tag.p{background:#120e21;color:#c2bbe2}#udetail .sub.warn{color:#ffb632;margin-top:8px}#udetail .tags+.sub{margin-top:8px}
 #udetail[hidden]{display:none}#udetail canvas{width:46px;height:46px;image-rendering:pixelated;flex:none}#udetail .nm{font-family:'Press Start 2P',monospace;font-size:9px;line-height:1.4}#udetail .sub{font-size:8px;line-height:1.5;color:#c2bbe2}
 #bhud #panel{position:relative;height:calc(var(--u)*158);padding:0;background:url(art/hud/console.png) 0 0/100% 100%;image-rendering:pixelated;flex:none}
 #bhud #panel.won{height:auto;background:#120e21;padding:12px;color:#fff3d8}#bhud #panel.won h2{color:#ffb632}
@@ -384,7 +385,7 @@ body .coachrow{display:flex;align-items:center;justify-content:space-between;gap
 .gardenDialog p{color:#c2bbe2;margin:2px 0 6px}
 .gardenDialog .ab,body #coachbox .ab,body #coachbox button{border-radius:0;border:2px solid #120e21;background:#493055;color:#fff3d8;box-shadow:inset 0 2px 0 #736985,inset 0 -3px 0 #372943;font:9px/1.4 'Press Start 2P',monospace;min-height:44px;padding:6px 10px}
 .gardenDialog .ab:active,body #coachbox button:active{background:#372943;box-shadow:inset 0 3px 0 #20142d}
-.gardenDialog .ab.tog,.gardenDialog form>.ab:last-child:not(.no){background:#a62a4f;box-shadow:inset 0 2px 0 #c45169,inset 0 -3px 0 #6e203e}
+.gardenDialog .ab.tog,.gardenDialog form>.ab:last-child:not(.no){background:#ffb632;color:#301832;box-shadow:inset 0 2px 0 #ffe593,inset 0 -3px 0 #d8842c}
 .gardenDialog .ab:focus-visible{outline:2px solid #ffe593;outline-offset:2px}
 body #coachbox b{color:#ffe593}
 .gardenDialog label{color:#c2bbe2}
@@ -437,7 +438,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 </style>
 <link rel="stylesheet" href="title.css?v=wide1">
 <link rel="stylesheet" href="wide.css?v=3">
-<link rel="stylesheet" href="faces.css?v=polish1">
+<link rel="stylesheet" href="faces.css?v=polish2">
 </head>
 <body>
 <div id="edgebar" aria-hidden="true"></div>
@@ -465,18 +466,20 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
-<script src="menus.js?v=polish1"></script>
-<script src="rest.js?v=polish1"></script>
+<script src="menus.js?v=polish2"></script>
+<script src="rest.js?v=polish2"></script>
 <script src="cabinet.js?v=africa1"></script>
 <script src="museum.js?v=polish1"></script>
-<script src="faces.js?v=polish1"></script>
+<script src="faces.js?v=polish2"></script>
 <script src="garden-console.js?v=polish1"></script>
 <script src="shed.js?v=polish1"></script>
 <script>
 {
 const castSprite=window.sprite;
 /* Something broke: say so in the game's own style, with the line for whoever fixes it. A tap puts it away. */
-const oops=t=>{const el=document.getElementById('err');el.style.display='block';el.innerHTML='<b>Something broke. Tap to carry on.</b>';el.append(String(t).slice(0,260));el.onclick=()=>{el.style.display='none'}};
+const oops=(t,head='Something broke. Tap to carry on.')=>{const el=document.getElementById('err');el.style.display='block';el.innerHTML='<b>'+head+'</b>';el.append(String(t).slice(0,260));el.onclick=()=>{el.style.display='none'}};
+/* The same box for something the player can put right. An open dialog covers the page, so the box goes inside it. */
+const sorry=t=>{oops(t,'Tap to close.');([...document.querySelectorAll('dialog[open]')].pop()||document.body).append(document.getElementById('err'))};
 window.addEventListener('error',e=>{if(e.message)oops(e.message+' @'+e.lineno)});
 window.addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.stack||e.reason));
 
@@ -499,7 +502,7 @@ const BODY=[
  {sp:'dog',n:'Stray dog',wild:'Wild dog',g:'Mammal',size:3,hp:11,def:3,perk:'pack',aff:'brawler'},
  {sp:'rat',n:'Rat',wild:'Wild rat',g:'Mammal',size:1,hp:7,def:2,perk:'swarm',aff:'quack'},
  {sp:'cat',n:'Alley cat',wild:'Wild cat',g:'Mammal',size:2,hp:9,def:2,perk:'loner',aff:'stalker'},
- {sp:'pigeon',n:'Pigeon flock',wild:'Wild pigeons',g:'Bird',size:1,hp:6,def:2,perk:'flock',aff:'slinger'},
+ {sp:'pigeon',n:'Pigeon flock',wild:'Wild pigeon flock',g:'Bird',size:1,hp:6,def:2,perk:'flock',aff:'slinger'},
  {sp:'raccoon',n:'Raccoon',wild:'Raccoon',g:'Mammal',size:2,hp:9,def:2,perk:'gut',aff:'slinger'},
  {sp:'goose',n:'Goose',wild:'Goose',g:'Bird',size:3,hp:12,def:3,perk:'furious',aff:'brawler'},
  {sp:'newt',n:'Newt',wild:'Newt',g:'Amphibian',size:1,hp:6,def:2,perk:'toxic',aff:'quack'},
@@ -1513,7 +1516,7 @@ function saveScreen(){
  function promptSlot(i,deleting){
   const key=SLOT_KEYS[i];
   let before;
-  try{before=localStorage.getItem(key)}catch{alert('Enable storage on this device to manage saves.');return}
+  try{before=localStorage.getItem(key)}catch{sorry('This device is not letting the game save. Turn off private browsing and try again.');return}
   const name=esc(slots[i]?.cat||'Onyx');
   form.innerHTML=deleting?
    `<strong id="archivePrompt">Delete save 0${i+1}?</strong><p>${name}'s Lab and all its progress will be lost.</p>
@@ -1525,14 +1528,14 @@ function saveScreen(){
   form.onsubmit=e=>{
    e.preventDefault();
    if(localStorage.getItem(key)!==before||!!readSlot(i)!==deleting){dlg.close();paint();return}
-   if(!deleting&&before!==null){alert('This slot contains unreadable data. Choose another slot.');return}
+   if(!deleting&&before!==null){sorry('This slot has a save in it that cannot be read. Pick another one.');return}
    if(deleting){
-    try{localStorage.removeItem(key)}catch{alert('Unable to delete this save.');return}
+    try{localStorage.removeItem(key)}catch{sorry('That save would not delete. Try again.');return}
     dlg.close();paint();return;
    }
    const nm=$('#catName').value.trim().slice(0,16)||'Onyx';
    const bank=freshBank();bank.cat=nm;
-   try{localStorage.setItem(key,JSON.stringify(bank))}catch{alert('Unable to save on this device.');return}
+   try{localStorage.setItem(key,JSON.stringify(bank))}catch{sorry('This device is not letting the game save. Turn off private browsing and try again.');return}
    BANK_KEY=key;BANK=bank;CAT=nm;usedNames.clear();Faces.hush();dlg.close();storyScreen(homeScreen);
   };
   dlg.showModal();
@@ -2962,6 +2965,8 @@ function stopLoot(nd){const rg=RUN&&RUN.region||0,more=[1,1.1,1.2,1.3,1.4,1.5][r
  return{pounds:base+extra,extra,gm:(hasTech('harvest')?1:0)+Math.max(1,Math.round((4+(nd.lootN||nd.foes.length)*2)*ROUTE.gmCut*moreGM))+(isHard(nd)?ROUTE.toughGM:0)}}
 function stopReward(nd){if(nd.type==='rest')return'full health';if(nd.type==='shop')return'things to buy';if(nd.type==='event')return'unknown';
  const l=stopLoot(nd);return nd.type==='boss'?`£${l.pounds}, ${l.gm} GM`:nd.type==='elite'?`£${l.pounds}, ${l.gm} GM (+${ROUTE.toughGM}), bonus from ${ROUTE.toughPicks}${BANK.elites[nd.F.elite]?'':', and something of theirs to keep'}`:nd.type==='tough'?`£${l.pounds}, ${l.gm} GM (+${ROUTE.toughGM}), bonus from ${ROUTE.toughPicks}, ${Math.round(toughGear()*100)}% gear`:`£${l.pounds}${l.extra?` (+${l.extra})`:''}, ${l.gm} GM, bonus from 3`}
+/* Who is waiting at a stop, each kind once: "2 x Wild rat, Raccoon". */
+function foeList(foes){const n={};foes.forEach(([k])=>{const w=SP[k]?SP[k].wild:k[0].toUpperCase()+k.slice(1);n[w]=(n[w]||0)+1});return Object.entries(n).map(([w,c])=>c>1?c+' x '+w:w).join(', ')}
 function routeScreen(){
  score.play(['route','sewer-route','forest-route','savannah-route','nile-route','kingdom-route'][RUN&&RUN.region||0]);
  const rows=RUN.map,choices=routeChoices();let sel=choices[0];
@@ -3004,7 +3009,7 @@ function routeScreen(){
    const sp=document.createElement('span');sp.appendChild(c);sp.append((STOP[k]||GOALS[k]).n);L.appendChild(sp)})}
  const info=nd=>{const st=STOP[nd.type];
   const hid=nd.F&&nd.F.boss&&!nd.visited&&!bossMet(REGIONS[RUN.region||0].boss);   // Marley 2026-12-20: an unmet boss stays secret here too
-  const body=hid?'Unknown. Whatever runs this place.':nd.type==='event'?nd.tip?'The Bent Aerial picked something up: '+EVENTS.find(e=>e.id===nd.ev).n+'.':'No telling what is here until you arrive. Could be good. Could be damp.':nd.type==='shop'?'No fight. Spend the £ from this run: '+nd.stock.map(id=>SUPPLY.find(x=>x.id===id).n).join(', ')+', and one piece of gear.':nd.type==='rest'?'No fight. The whole squad heals to full, and nobody learns anything.':nd.visited?'Conquered.':`${nd.goal?GOALS[nd.goal].d+' ':''}${nd.foes.concat(nd.foes2||[]).map(z=>SP[z[0]]?SP[z[0]].wild:z[0][0].toUpperCase()+z[0].slice(1)).join(', ')}.`;
+  const body=hid?'Unknown. Whatever runs this place.':nd.type==='event'?nd.tip?'The Bent Aerial picked something up: '+EVENTS.find(e=>e.id===nd.ev).n+'.':'No telling what is here until you arrive. Could be good. Could be damp.':nd.type==='shop'?'No fight. Spend the £ from this run: '+nd.stock.map(id=>SUPPLY.find(x=>x.id===id).n).join(', ')+', and one piece of gear.':nd.type==='rest'?'No fight. The whole squad heals to full, and nobody learns anything.':nd.visited?'Conquered.':`${nd.goal?GOALS[nd.goal].d+' ':''}${foeList(nd.foes.concat(nd.foes2||[]))}.`;
   const line=hid?(nd.hidLine||(nd.hidLine=pick(BOSS_UNKNOWN))):nd.type==='event'?'I detect an opportunity. Or a smell. The two are often related.':nd.type==='shop'?'Commerce. The lowest form of conquest, but it has snacks.':nd.type==='rest'?'A fire and five minutes off. I am timing you.':nd.type==='tough'?'They have dug in here. More of them, and more for me when they lose.':nd.F.intro;
   const prize=nd.visited?'':stopReward(nd);
   $('#rtHead').innerHTML=`<b style="color:${nd.type==='tough'?'#ea5058':nd.type==='elite'?'#ff9ae0':nd.type==='boss'?'#ffb632':'#9bd34e'}">${esc((nd.goal?GOALS[nd.goal]:st).n.toUpperCase())}</b><span>${esc(hid?'???':nd.title)}</span>`;
@@ -3308,11 +3313,13 @@ function gardenParty(after){score.play('party');let over=false,raf=0;const go=()
  scr(`<div id="gparty" style="position:fixed;inset:0;z-index:9000;background:#120e21;display:grid;place-items:center"><canvas width="640" height="960" style="width:min(100vw,66.6dvh);height:auto;image-rendering:pixelated" role="img" aria-label="A party in the garden at night. Every animal you own is dancing."></canvas><button type="button" id="gpgo" class="sr">Carry on</button></div>`);
  const root=$('#gparty'),c=root.querySelector('canvas'),g=c.getContext('2d'),bg=new Image(),bbq=new Image();bg.src='art/ending/garden-night.png';bbq.src='art/ending/barbecue.png';
  const all=(BANK.den||[]).concat(BANK.retired||[]).slice(0,24),pics=all.map(a=>{try{return spriteCanvas(a)}catch(e){return null}});const t0=performance.now();
- const spots=all.map((a,k)=>[40+(k*83+17)%245,340+(k*47+11)%110]).sort((a,b)=>a[1]-b[1]);
+ /* The dance floor, best places first. Nobody stands in front of Onyx, whose feet are at 340. */
+ const FLOOR=[[108,392],[212,392],[58,392],[82,350],[160,396],[36,350],[262,396],[134,434],[184,434],[84,434],[234,434],[34,434],[284,434],[214,350],[60,414],[110,414],[160,418],[210,414],[260,416],[60,454],[110,456],[160,456],[210,456],[260,454]];
+ const spots=all.map((a,k)=>[...FLOOR[k],pics[k]]).sort((a,b)=>a[1]-b[1]);
  function draw(now){if(over||!root.isConnected)return;raf=requestAnimationFrame(draw);const t=(now-t0)/1000;{const k=fitCanvas(c,320,480);g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false;g.fillStyle='#120e21';g.fillRect(0,0,320,480);
   if(bg.naturalWidth)g.drawImage(bg,0,0,320,480);
   if(bbq.naturalWidth)g.drawImage(bbq,64*(Math.floor(t*6)%6),0,64,64,236,318,64,64);
-  spots.forEach(([x,y],k)=>{const p=pics[k];if(!p)return;const hop=Math.abs(Math.sin(t*5+k*1.7))*7,flip=Math.floor(t*1.2+k)%2;g.save();g.translate(x,Math.round(y-hop));if(flip)g.scale(-1,1);g.drawImage(p,-24,-44);g.restore()});
+  spots.forEach(([x,y,p],k)=>{if(!p)return;const hop=Math.abs(Math.sin(t*5+k*1.7))*7,flip=Math.floor(t*1.2+k)%2;g.save();g.translate(x,Math.round(y-hop));if(flip)g.scale(-1,1);g.drawImage(p,-24,-44);g.restore()});
   if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,48*(Math.floor(t*5)%6),48*2,48,48,136,292-Math.abs(Math.sin(t*5))*5,48,48);
   g.fillStyle='#120e21cc';g.fillRect(0,0,320,44);g.fillStyle='#ffb632';g.font="13px 'Press Start 2P'";g.textAlign='center';g.fillText('EUROPE IS YOURS',160,28);
   if(t>1.2&&Math.floor(t*2)%2){g.fillStyle='#120e21cc';g.fillRect(70,450,180,22);g.fillStyle='#fff3d8';g.font="8px 'Press Start 2P'";g.fillText('TAP TO CARRY ON',160,465)}}
@@ -3419,7 +3426,7 @@ function facePlate(cv,u,now){
  x.drawImage(L.img,f*m.w+Math.round((m.w-n)/2),m.h-n,n,n,0,0,n,n)}
 /* The line under a fighter's name: side, species and class. The panel holds 18 letters, so it drops the least useful word first. */
 function classLine(u){
- const side=u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'Orange gang ':'Red gang '):'Enemy ',sp=TR(u).n,short=sp.replace(/^(Stray|Alley) | (flock|hybrid)$/g,''),cl=u.cls?CL[u.cls].n:''
+ const side=u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'Orange gang ':'Red gang '):'Enemy ',sp=TR(u).n,short=sp.replace(/^(Stray|Alley) | (flock|hybrid)$/g,'').replace(/^./,c=>c.toUpperCase()),cl=u.cls?CL[u.cls].n:''
  const [a,b]=[[side,sp],[side,short],['',sp],['',short],['','']].find(([x,y])=>(x+y+(cl&&y?' · ':'')+cl).length<=18)||['',cl?'':sp]
  return esc(a+b)+(cl?(b?' · ':'')+'<b style="color:'+(CL[u.cls].ink||CL[u.cls].col)+'">'+esc(cl)+'</b>':'')}
 /* Names on the result cards are never broken in the middle of a word: the type shrinks until the longest word fits its column (in cqw). */
@@ -3461,7 +3468,7 @@ function defeatScreen(S,done){
  .pet{background:#281c37;padding:1.5cqw 0 2cqw;border-bottom:2px solid #69465f;min-width:0}
  .pet canvas{margin:auto;width:min(100%,16cqw)}
  .pet strong{display:block;overflow-wrap:anywhere;font-size:2.1cqw;font-weight:normal;line-height:1.5;padding:0 .5cqw}
- .pet small{color:#ff999c;font-size:2.1cqw}
+ .pet small{color:#ff999c;font-size:2.1cqw}.pet.READY small{color:#74f9cd}.pet.RETIRED small{color:#f6be68}.pet.FERAL small{color:#f694de}
  p{font-size:2.3cqw;line-height:1.7;color:#e0cfe8;margin:2.5cqw 0}
  .event{border-top:1px solid #58415e;padding:2.2cqw 0;font-size:2.3cqw;color:#fff3d8}.event strong{font-weight:normal}
  .event b{color:#b8b0da;font-size:2.5cqw}
@@ -3485,7 +3492,7 @@ function defeatScreen(S,done){
  <div class="money"><div><b>£${S.cash}</b>Cash</div><div><b>${S.gm}</b>Genetic material</div><div><b>+${S.xp}</b>XP</div></div>
  <div class="level pixel">LV ${levelOf(BANK.xp).l}<div class="bar"><i style="--start:${S.levels?0:pct(S.start)}%;--end:${pct(S.fill)}%"></i></div>${pct(S.fill)}%</div>
  <h2>FIELD TEAM<span>${all?'RETIRED TO BREED':S.rows.filter(r=>r.out!=='FELL').length+' OF '+S.rows.length+' CAME HOME'}</span></h2>
- <div class="team" style="grid-template-columns:repeat(${Math.max(1,S.rows.length)},1fr)">${S.rows.map(r=>`<div class="pet"><strong style="font-size:${nameSize(r.name,S.rows.length)}cqw">${safe(r.name)}</strong><small>${safe(({FELL:'Fell',READY:'Ready',RETIRED:'Retired',FERAL:'Feral'})[r.out]||r.out)}</small></div>`).join('')}</div>
+ <div class="team" style="grid-template-columns:repeat(${Math.max(1,S.rows.length)},1fr)">${S.rows.map(r=>`<div class="pet ${safe(r.out)}"><strong style="font-size:${nameSize(r.name,S.rows.length)}cqw">${safe(r.name)}</strong><small>${safe(({FELL:'Fell',READY:'Ready',RETIRED:'Retired',FERAL:'Feral'})[r.out]||r.out)}</small></div>`).join('')}</div>
  <p>${all?'The whole team is back at the lab.':S.rows.some(r=>r.out==='FELL')?'The dead go back to the lab to breed.':'All of them made it back. Somehow.'}</p>
  ${S.hl.map(h=>`<div class="event"><b>${safe(h[0])}</b><strong>${safe(h[1])}</strong></div>`).join('')}
  </section></article><footer><button type="button">${safe(S.button)} &gt;</button></footer></main>`
@@ -3549,7 +3556,7 @@ function conquestScreen(S,done){
  .pet{background:#281c37;padding:1.5cqw 0 2cqw;border-bottom:2px solid #69465f;min-width:0}
  .pet canvas{margin:auto;width:min(100%,16cqw)}
  .pet strong{display:block;overflow-wrap:anywhere;font-size:2.1cqw;font-weight:normal;line-height:1.5;padding:0 .5cqw}
- .pet small{color:#ff999c;font-size:2.1cqw}
+ .pet small{color:#ff999c;font-size:2.1cqw}.pet.READY small{color:#74f9cd}.pet.RETIRED small{color:#f6be68}.pet.FERAL small{color:#f694de}
  p{font-size:2.3cqw;line-height:1.7;color:#e0cfe8;margin:2.5cqw 0}
  .event{border-top:1px solid #58415e;padding:1.6cqw 0;font-size:2.3cqw;color:#fff3d8}.event strong{font-weight:normal}
  .event b{color:#b8b0da;font-size:2.5cqw}
@@ -5460,16 +5467,18 @@ function renderPanel(){
  const T=B.turn;const u=B.inspect||B.cur;
  const uc=$('#ucard');
  if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(wolfOn(u))st.push('werewolf');if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.moths)st.push('covered in moths');if(u.npm)st.push('hiding behind '+u.npm.name);if(u.st.pep)st.push('pepped up +1 ATK');if(u.st.knee)st.push('kneecapped -2 MOV');if(u.st.door)st.push('door in the face -2 ATK');if(u.taunt&&!u.taunt.dead)st.push('must attack '+u.taunt.name);if(u.wall)st.push('meat wall');if(u.st.roid)st.push('roid rage');if(u.st.bleed)st.push('bleeding');if(u.st.burn)st.push('alight');if(u.st.rally)st.push('rallied +1');if(u.st.spiky)st.push('spiky');if(u.possum)st.push('playing dead');if(u.payback)st.push('payback +'+u.payback);if(u.st.juju)st.push('cursed');if(u.st.bones)st.push('+2 ATK from the bones');if(u.hidden)st.push('vanished');if(u.st.denied)st.push('DENIED: basic attack only');if(u.st.graffiti)st.push('tagged: takes 2 more');if(u.st.gossip)st.push('next hit on it is critical');if(u.st.catnip)st.push('off its face on catnip');if(u.st.duck)st.push('ducked');if(u.st.mire)st.push('muddy -1 MOV');if(u.sp==='gerald'&&guarded(u))st.push('guarded by lionesses');if(B.units.some(o=>o.hold===u))st.push('being held under');if(inDeep(u))st.push('in the river');if(u.kneel)st.push('praying');if(u.brace)st.push('braced');if(u.shield)st.push('shielded by '+u.shield.name);if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
-  const full=`<canvas width="48" height="48"></canvas><div style="flex:1"><div class="nm">${esc(u.name)}${sx} <span class="sub">${u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'orange gang':'red gang'):'enemy'}${B.inspect?' (inspecting)':''}</span></div><div class="sub">${TR(u).n}${u.cls?' · <b style="color:'+(CL[u.cls].ink||CL[u.cls].col)+'">'+CL[u.cls].n+'</b>':''}${u.a?' · Lv '+alv(u.a):u.star>1?' · '+'★'.repeat(u.star):''}${u.quirks.length?' · '+u.quirks.join(', '):''}${u.a&&u.a.muts.length?' · '+u.a.muts.map(m=>MUT.find(x=>x.id===m).n).join(', '):''}</div>
-  <div class="sub">HP ${Math.max(0,u.hp)}/${u.s.hp} · ATK ${atkOf(u)} DEF ${defOf(u)} SPD ${u.s.spd+gStat(u,'spd')} MOV ${movOf(u)} LCK ${u.s.luck}${st.length?' · <span class="warn">'+st.join(', ')+'</span>':''}</div>
-  <div class="sub">${[...TR(u).perks].map(p=>PERK[p].split(':')[0]).join(', ')}</div>${u.xm?`<div class="sub">Moves: ${B.units.some(o=>!o.dead&&o.side==='p'&&qk(o,'Nosy'))?esc([...movesOf(u),...u.xm].map(m=>AB[m]?AB[m].n:m).join(', ')):'unknown. A Nosy animal would find out.'}</div>`:''}
-  <div class="hp"><i style="width:${Math.max(0,u.hp)/u.s.hp*100}%;background:${u.side==='p'?'#4caf50':'#e0533f'}"></i></div></div>`;
+  const who=u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'Orange gang ':'Red gang '):'Enemy ',tile6=[['HP',Math.max(0,u.hp)+'/'+u.s.hp],['ATK',atkOf(u)],['DEF',defOf(u)],['SPD',u.s.spd+gStat(u,'spd')],['MOV',movOf(u)],['LCK',u.s.luck]];
+  const tags=[...u.quirks.map(q=>['',q]),...(u.a?u.a.muts.map(m=>['m',MUT.find(x=>x.id===m).n]):[]),...[...TR(u).perks].map(p=>['p',PERK[p].split(':')[0]])];
+  const full=`<div class="udtop"><canvas width="48" height="48"></canvas><div><div class="nm">${esc(u.name)}${sx}</div><div class="sub">${esc(who+TR(u).n)}${u.a?', level '+alv(u.a):u.star>1?' '+'★'.repeat(u.star):''}</div>${u.cls?`<div class="sub" style="color:${CL[u.cls].ink||CL[u.cls].col}">${CL[u.cls].n}</div>`:''}</div><span class="udx" aria-label="Close">×</span></div>
+  ${st.length?`<div class="sub warn">${esc(st.join(', ').replace(/^./,c=>c.toUpperCase()))}</div>`:''}
+  <div class="stats">${tile6.map(([k,v])=>`<span><i>${k}</i>${v}</span>`).join('')}</div>
+  <div class="tags">${tags.map(([c,t])=>`<span class="tag ${c}">${esc(t)}</span>`).join('')}</div>${u.xm?`<div class="sub">${B.units.some(o=>!o.dead&&o.side==='p'&&qk(o,'Nosy'))?'Moves: '+esc([...movesOf(u),...u.xm].map(m=>AB[m]?AB[m].n:m).join(', ')):'Moves unknown. A Nosy animal would find out.'}</div>`:''}`;
   const pips=Math.max(0,u.hp)/u.s.hp*10,low=u.hp/u.s.hp<.3;
   uc.innerHTML=`<canvas width="48" height="48" class="port"></canvas><div class="nm">${esc(u.name)}</div><div class="cl">${st.length?'<span class="warn">'+esc(st.join(', ').replace(/^./,c=>c.toUpperCase()))+'</span>':classLine(u)}</div>
   <div class="pips">${Array.from({length:10},(_,j)=>`<i><b style="width:${Math.round(Math.max(0,Math.min(1,pips-j))*100)}%;background:${u.side==='r'?'#ef843e':u.side!=='p'?'#ea5058':low?'#ef843e':'#9bd34e'}"></b></i>`).join('')}</div><div class="hpt">HP ${Math.max(0,u.hp)}/${u.s.hp} <span style="color:#9bd34e">INFO</span></div>`;
   portrait(uc.querySelector('canvas'),u);
-  uc.onclick=()=>{const d=$('#udetail');d.hidden=!d.hidden;if(!d.hidden){d.innerHTML=full+'<div class="sub" style="text-align:center;margin-top:4px">Tap to close</div>';portrait(d.querySelector('canvas'),u)}};
-  {const d=$('#udetail');if(d&&!d.hidden){d.innerHTML=full+'<div class="sub" style="text-align:center;margin-top:4px">Tap to close</div>';portrait(d.querySelector('canvas'),u)}}}
+  uc.onclick=()=>{const d=$('#udetail');d.hidden=!d.hidden;if(!d.hidden){d.innerHTML=full;portrait(d.querySelector('canvas'),u)}};
+  {const d=$('#udetail');if(d&&!d.hidden){d.innerHTML=full;portrait(d.querySelector('canvas'),u)}}}
  else uc.innerHTML='';
  $('#log').textContent=B.log||'';goalBar();
  const bt=$('#btns');
@@ -5487,7 +5496,7 @@ function renderPanel(){
   +(T.ab?keyBtn({id:'cancel',label:'Cancel',sub:'put it away',on:true},'undo'):keyBtn({id:'undo',label:'Undo move',on:!!(T.moved&&!T.acted&&T.prev&&!T.busy)},'undo'))
   +keyBtn({id:'end',label:'End turn',sub:T.moved?(T.acted?'':'skip action'):(T.acted?'skip move':'wait'),on:!T.busy},'end');
  bt.querySelectorAll('button').forEach(b=>{if(b.dataset.ab)b.onclick=()=>btn(b.dataset.ab)});
- if(!B.log&&!T.moved&&!T.acted)$('#log').textContent=me.st.rooted?`${me.name} is stunned and can't move this turn.`:`${me.name}'s turn. Tap a blue tile to move, or tap a move to read what it does.`;
+ if(!B.log&&!T.moved&&!T.acted)$('#log').textContent=me.st.rooted?`${me.name} is stunned and can't move this turn.`:`${me.name}'s turn. Tap a blue tile, or a move to read about it.`;
 }
 /* Every move is tap to read, then confirm: a move with a target is confirmed by tapping the target, a move without one by tapping its key again. */
 const NOTARGET=id=>(SPX[id]&&SPX[id].tg==='self')||['hiss','shriek','honk','windmill','roid','comeat','comeon','meatwall','bottles','vanish','bones','brace','bellybump','toughit','lads','deadmouse','cockroach','getem','notmyproblem','rally','spiky','isthatall','playdead','housedown'].includes(id);
