@@ -125,10 +125,10 @@ function open({rec,facts,cat,save,done}){
    the right, captions are told from that side, and a small head goes beside the name.
    A sheet is square cells, first row, `frames` of them; Onyx is whichever look is on. A background is art/places/<name>.png, a square
    that fills the picture above the words, except the court, which is 360 x 540. */
-const boss=(asset,more)=>({asset,cell:64,size:176,frames:6,baseline:393,shadow:-16,flip:true,...more}),lad={asset:'Darren',cell:48,size:138,frames:6,baseline:382}
+const boss=(asset,more)=>({asset,cell:64,size:176,frames:6,baseline:393,flip:true,...more}),lad={asset:'Darren',cell:48,size:138,frames:6,baseline:382}
 const CAST={
  Onyx:{size:152,baseline:382},
- 'Big Keith':boss('BigKeith',{size:192,baseline:401,shadow:-23}),Darren:lad,Darrel:{...lad,flip:true},
+ 'Big Keith':boss('BigKeith',{size:192,baseline:401}),Darren:lad,Darrel:{...lad,flip:true},
  'The Landlord':boss('Landlord'),Baron:boss('Baron'),
  'Big Gaz':boss('BigGaz'),'Draine Rooney':boss('DraineRooney'),Shweinstein:boss('Shweinstein'),
  Nigel:boss('Nigel'),'Dr. Malcolm':boss('Malcolm'),Brenda:boss('Brenda'),'Reverend Snaps':boss('Snaps'),'King Gerald':boss('Gerald'),Gerald:boss('GeraldBald'),
@@ -200,7 +200,6 @@ function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
   const a=cast[name],p=talking?picOf(name):washed(name),cell=a.cell||p.width,size=a.size
   const f=still?0:Math.floor(t/170)%(a.frames||1),hop=!still&&talking&&t-start<240?Math.round(4*Math.sin((t-start)*Math.PI/240)):0
   g.save();g.scale(k,k);g.translate(x,a.baseline);if(a.flip)g.scale(-1,1)
-  g.fillStyle='#120e21d9';g.beginPath();g.ellipse(0,a.shadow||-4,size*.42,10,0,0,7);g.fill()
   g.drawImage(p,f*cell,0,cell,cell,-size/2,-size-hop,size,size);g.restore()
   if(talking&&mark){const u=x>180?x-52:x+43;box(u-23,172,46,34,ink);text(mark,u,182,14,gold,false,32)}
  }

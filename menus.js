@@ -58,7 +58,6 @@ function drawAnimal(a,cx,footY,scale,t){
  g.imageSmoothingEnabled=false
  g.drawImage(L.img,f*m.w,0,m.w,m.h,round(cx-m.cx*k),round(footY-m.gy*k),m.w*k,m.h*k)
 }
-function shadow(cx,y,w){g.globalAlpha=.45;ellipse(cx,y,w,2,ink);g.globalAlpha=1}
 
 function panel(x,y,w,h){rect(x-1,y-1,w+2,h+2,ink);rect(x,y,w,h,trim);rect(x+1,y+1,w-2,h-2,plum)}
 function hit(x,y,w,h,fn){buttons.push({x,y,w,h,fn})}
@@ -260,7 +259,6 @@ function trapReveal(a){
  const x=round(112+(BAYS[S.gate].x+24-112)*(1-ease)),y=round(209+29*ease)
  g.save()
  g.globalAlpha=.58*ease;rect(0,124,224,124,night);g.globalAlpha=1
- shadow(x,y,round(12+16*ease))
  const L=lookOf(a)
  if(L&&L.img){
   const m=L.m,k=(1+round(ease*8)/8)/(L.flock?2:1)
@@ -345,7 +343,7 @@ function gateUI(){
  /* the strays stand in their bays, behind the shutters */
  offers.forEach((a,i)=>{const b=BAYS[i];if((S.joined&&i===S.gate)||T.shut[i]===17)return
   g.save();g.beginPath();g.rect(b.x,b.y,b.w,b.h);g.clip()
-  shadow(round(b.x+b.w/2),209,11);drawAnimal(a,round(b.x+b.w/2),209,1,t+i*4)
+  drawAnimal(a,round(b.x+b.w/2),209,1,t+i*4)
   if(open&&i!==S.gate){g.globalAlpha=.42;rect(b.x,b.y,b.w,b.h,night);g.globalAlpha=1}
   g.restore()})
  if(TRAP.sheet.complete&&TRAP.sheet.naturalWidth)BAYS.forEach((b,i)=>{const f=Math.floor(T.shut[i]);g.drawImage(TRAP.sheet,(f%6)*47,Math.floor(f/6)*59,47,59,b.x,b.y,b.w,b.h)})
@@ -448,7 +446,7 @@ function fileDrawer(){
  const start=floor(Math.min(S.file,list.length-1)/4)*4
  list.slice(start,start+4).forEach((a,i)=>{const n=start+i,x=8+i*52,cx=x+26,on=n===S.file
   if(on){rect(x,y+2,52,h-4,shade);rect(x,y+2,52,1,gold);rect(x,y+h-3,52,1,gold);rect(x,y+2,1,h-4,gold);rect(x+51,y+2,1,h-4,gold)}
-  g.save();g.beginPath();g.rect(x+1,y+3,50,h-18);g.clip();shadow(cx,y+h-18,11);drawAnimal(a,cx,y+h-17,1,on&&!still?tick:0);g.restore()
+  g.save();g.beginPath();g.rect(x+1,y+3,50,h-18);g.clip();drawAnimal(a,cx,y+h-17,1,on&&!still?tick:0);g.restore()
   txt(fit(a.name,48),cx,y+h-13,on?cream:lilac,1,1)
   hit(x,y,52,h,()=>{S.file=n;S.kill=null;S.eulogy=null})})
 }
@@ -467,7 +465,7 @@ function recordsUI(){
  g.save();g.beginPath();g.rect(31,RY+31,163,100);g.clip()
  if(e){txt(G.CAT.toUpperCase(),38,RY+38,gold);txt('+'+e.gm+' GM',187,RY+38,teal,1,2)
   wrap(e.t,19).slice(0,6).forEach((l,i)=>txt(l,38,RY+52+i*11,cream));hit(31,RY+31,163,100,()=>{S.eulogy=null})}
- else if(a){const [fx,fy]=at(512,551);shadow(round(fx),round(fy),22);drawAnimal(a,round(fx),round(fy),2,still?0:tick)
+ else if(a){const [fx,fy]=at(512,551);drawAnimal(a,round(fx),round(fy),2,still?0:tick)
   txt((S.file+1)+'/'+list.length,38,RY+36,grass);stars(a.star||1,186,RY+40)}
  else txt('NO FILES',112,RY+76,grass,1,1)
  if(!still){const y=RY+31+floor(now/60)%110;g.globalAlpha=.35;rect(31,y,163,1,grass);g.globalAlpha=1}
@@ -920,7 +918,6 @@ function equipmentLocker(G,a,returnToSheet){
  .info i{font:normal 3.4cqw/1 'Press Start 2P',monospace;color:#ffbf45;letter-spacing:.3cqw}
  .gear{gap:2cqw;padding:0 2cqw 2.4cqw;align-items:stretch;background:#2d1d38;border-bottom:3px solid #120c1e}
  .bay{flex:none;width:50cqw;height:50cqw;background:center/cover url("${path('bay')}");position:relative;image-rendering:pixelated;box-shadow:0 0 0 2px #120e21}
- .bay:before{content:'';position:absolute;left:26%;width:48%;height:6%;top:78%;background:#171026a6;border-radius:50%}
  canvas{position:absolute;inset:0;width:100%;height:100%}
  .rack{display:grid;grid-template-rows:repeat(3,1fr);gap:1.4cqw;flex:1;min-width:0}
  .socket,.cell{position:relative;background:#251832;border:2px solid #100b1a;box-shadow:inset 0 0 0 2px #624968,inset 0 -5px #392640}
@@ -941,7 +938,7 @@ function equipmentLocker(G,a,returnToSheet){
  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1cqw;padding:1.6cqw 2cqw 2cqw;background:#21142e}
  .cell{display:grid;place-items:center;aspect-ratio:1;min-width:0;background:#382747;box-shadow:inset 0 0 0 2px #745678,inset 0 -5px #493354}
  .cell:disabled{background:#1a1229;box-shadow:inset 0 0 0 2px #34233f}
- .cell img{width:14.5cqw;height:14.5cqw;filter:drop-shadow(0 2px #170e23)}
+ .cell img{width:14.5cqw;height:14.5cqw}
  img{image-rendering:pixelated}
  .cell sup{position:absolute;bottom:0;right:0;background:#160e24;color:#fff3d8;padding:.5cqw 1cqw;font:normal 2.2cqw 'Press Start 2P',monospace}
  .pick,.target{border-color:#ffbe44;box-shadow:inset 0 0 0 2px #ffe29c,inset 0 -6px #784238;background:#573342}
