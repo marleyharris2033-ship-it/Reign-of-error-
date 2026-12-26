@@ -11,7 +11,7 @@ const X=[68,180,292]
 const A={},load=()=>{for(const k of ['hall','chapel','gold0','gold1','gold2','gold3','gold4','gold5','curator'])if(!A[k]){A[k]=new Image();A[k].src='art/museum/v2/'+k+'.png'}}
 window.baronMuseum=function(cv,{trophies,animals,max,fit,back,choose,start=-1}){
  load()
- const c=cv.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches,pages=Math.ceil(max/3)
+ const c=cv.getContext('2d'),still=(window.AfricaLowMotion===true||matchMedia('(prefers-reduced-motion: reduce)').matches),pages=Math.ceil(max/3)
  const won=trophies.map(t=>t.wins>=t.need)
  let mem=start>=0,j=Math.max(0,won.lastIndexOf(true)),m=Math.max(0,start),help=false,k=1,t=0,raf=0,last=-100,dirty=true,off=false,down=null
  const at=v=>Math.round(v*k)
@@ -50,15 +50,16 @@ window.baronMuseum=function(cv,{trophies,animals,max,fit,back,choose,start=-1}){
    }else if(won[id]){const im=A['gold'+id],h=[81,84,91,88,86,91][id],w=im.naturalWidth?h*im.naturalWidth/im.naturalHeight:0
     pic(im,x-w/2,301-h,w,h);if(!still&&(t/1000+i)%3<.48)star(x-12,318-h,paper)
    }else{ // wins so far, with a pip for each one needed
+    rect(x-6,226,12,11,dim);rect(x-3,229,6,8,ink);rect(x-9,233,18,13,dim);rect(x-1,237,3,6,ink)
     label(T.wins+'/'+T.need,x,258,2,T.wins?gold:dim)
     for(let n=0;n<T.need;n++){const px=x-T.need*6+n*12;rect(px,284,10,10,ink);rect(px+1,285,8,8,n<T.wins?gold:'#53435d');if(n<T.wins)rect(px+2,286,3,2,paper)}}
    label(String(id+1).padStart(2,'0'),x,326,1,'#301832')
    if(on){const y=193+(still?0:Math.round(2*Math.sin(t/280)));for(let r=0;r<5;r++)rect(x-9+r*2,y+r*2,18-r*4,2,mem?teal:gold)}
-   const s=mem?(a?a.name.split(' ')[0]:'Vacant'):T.known?T.short:'Locked'
+   const s=mem?(a?RosterLabel(a,11,animals):'Vacant'):T.known?T.short:'Locked'
    panel(x-50,378,100,29,on?(mem?'#173d33':'#6e203e'):ink,on?(mem?teal:gold):rim)
    label(s.length>11?s.slice(0,10)+'.':s,x,389,1,on?paper:dim)}
   panel(21,411,318,40,ink,rim);arrow(46,430,-1);arrow(314,430,1)
-  label(mem?'GALLERY  '+(page+1)+' / '+pages:'TROPHY  '+(j+1)+' / '+won.length,180,427,1,mem?teal:gold)
+  label(mem?'GALLERY  '+(page+1)+' / '+pages:(page===0?'EUROPE  ':'AFRICA  ')+(j+1)+' / '+won.length,180,427,1,mem?teal:gold)
   plaque()
   if(help)about()}
  function plaque(){
@@ -90,8 +91,8 @@ window.baronMuseum=function(cv,{trophies,animals,max,fit,back,choose,start=-1}){
   if(Math.abs(dx)>35&&y>92&&y<CUT){step(dx<0?1:-1);return}
   if(y<48){if(x<90)back();else if(x>306)help=true}
   else if(y<92)mem=x>180
-  else if(y>166&&y<409){const i=x<124?0:x<236?1:2;if(mem)m=m-m%3+i;else j=i}
-  else if(y>=409&&y<CUT)step(x<180?-1:1)
+  else if(y>166&&y<409){const i=x<124?0:x<236?1:2;if(mem)m=m-m%3+i;else if(trophies[j-j%3+i])j=j-j%3+i}
+  else if(y>=409&&y<CUT){if(x<90||x>270)step(x<180?-1:1)}
   else if(y>=598&&key())choose()}
  cv.onpointerdown=e=>{down=e.clientX;if(e.isTrusted)cv.setPointerCapture(e.pointerId)}   // taps passed on by the sideways view belong to its own canvas
  cv.onpointerup=e=>{if(down===null)return;const r=cv.getBoundingClientRect(),dx=e.clientX-down;down=null;tap((e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height,dx)}

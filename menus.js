@@ -149,7 +149,7 @@ function warRoom(){
   rect(x+2,y+2,100,45,on?'#48283d':plum)
   if(b){
    const risk=G.feralRisk(b.runs,b)
-   txt(fit(b.name,64),x+6,y+7,on?lemon:cream)
+   txt(RosterLabel(b,8,fileList()),x+6,y+7,on?lemon:cream)
    ptxt('L'+G.alv(b),x+86,y+7,pale,.75)
    rect(x+6,y+20,4,8,CLS_COL[b.cls]||blue)
    ptxt(CL[b.cls].n, x+16+CL[b.cls].n.length*3,y+21,ice,.75)
@@ -160,8 +160,11 @@ function warRoom(){
  })
  if(a){
   const c=CL[a.cls],aff=TR(a).aff===a.cls
-  ptxt(fit(a.name,80)+'  /  '+a.runs+' OF 3 RUNS',112,311,cream)
-  ptxt(c.abs.map(k=>G.AB[k].n).join(' + '),112,326,ice,.75)
+  const name=String(a.name),split=name.length>26?name.lastIndexOf(' ',26):-1
+  if(name.length>26){const cut=split>0?split:26;ptxt(name.slice(0,cut),112,305,cream,.75);ptxt(name.slice(cut).trim(),112,314,cream,.75)}
+  else ptxt(name,112,309,cream)
+  ptxt(a.runs+'/3',201,326,lemon,.75)
+  ptxt(c.abs.map(k=>G.AB[k].n).join(' + '),96,326,ice,.75)
   key(6,342,70,'CLASS',()=>view='class')
   key(80,342,60,'SWAP',bench.length?()=>{page=0;view='bench'}:null)
   key(144,342,74,'REMOVE',sq.length>1?()=>{team[slot]=null}:null)
@@ -188,14 +191,14 @@ function warRoom(){
    ptxt(stats,112,y+19,ice,.75)
   }else{
    drawAnimal(b,28,y+28,.7,t+i)
-   txt(fit(b.name,88),49,y+5,cream)
+   txt(RosterLabel(b,11,fileList()),49,y+5,cream)
    ptxt('LV '+G.alv(b)+'  '+CL[b.cls].n,113,y+20,pale,.75)
    ptxt(G.feralRisk(b.runs,b)+'% RISK',181,y+6,red,.75)
   }
   hit(7,y,210,33,()=>{if(classes){a.cls=b;saveBank(G.BANK)}else team[slot]=b;view='';page=0})
  })
  if(pages>1){arrow(21,404,-1,()=>page=(page+pages-1)%pages);arrow(203,404,1,()=>page=(page+1)%pages);txt((page+1)+'/'+pages,112,400,cream,1,1)}
- else ptxt(classes?'Choose a class for '+fit(a.name,80):a?'Choose a replacement':'Choose an animal',112,400,pale,.75)
+ else ptxt(classes?'Choose a class for '+RosterLabel(a,10,fileList()):a?'Choose a replacement':'Choose an animal',112,400,pale,.75)
 }
 /* ---- Stray trap: today's strays (Marley's Stray-Trap kit; replaces the old Gate) ----
    Layout in menu pixels: top bar 0-24, the square backdrop 24-248, the metal panel 248-360.
@@ -294,7 +297,11 @@ function trapReveal(a){
  for(const xx of [7,213])for(const yy of [253,bottom-9])box(xx,yy,4,4,metal,lilac,shade)
  const title=S.born&&S.born.pa?'Born to '+S.born.pa:(a.hybrid?'Rare hybrid':TR(a).n)+' / '+CL[a.cls].n
  const row=281+round(E*.30)
- ptxt(name,112,254+round(E*.07),cream,name.length<=14?1.5:fitz(name,180),ink)
+ if(name.length>22){
+   const gap=name.lastIndexOf(' ',22),split=gap>0?gap:22
+   ptxt(name.slice(0,split),112,253+round(E*.07),cream,.75,ink)
+   ptxt(name.slice(split).trim(),112,261+round(E*.07),cream,.75,ink)
+  }else ptxt(name,112,254+round(E*.07),cream,name.length<=14?1.5:fitz(name,180),ink)
  ptxt(title,112,270+round(E*.17),gold,fitz(title,192))
  const h=24+round(E*.14)
  box(10,row,204,h,night,shade,metal)
@@ -344,7 +351,7 @@ function gateUI(){
  offers.forEach((a,i)=>{const b=BAYS[i];if((S.joined&&i===S.gate)||T.shut[i]===17)return
   g.save();g.beginPath();g.rect(b.x,b.y,b.w,b.h);g.clip()
   drawAnimal(a,round(b.x+b.w/2),209,1,t+i*4)
-  if(open&&i!==S.gate){g.globalAlpha=.42;rect(b.x,b.y,b.w,b.h,night);g.globalAlpha=1}
+  if(open&&i!==S.gate){g.globalAlpha=.30;rect(b.x,b.y,b.w,b.h,night);g.globalAlpha=1}
   g.restore()})
  if(TRAP.sheet.complete&&TRAP.sheet.naturalWidth)BAYS.forEach((b,i)=>{const f=Math.floor(T.shut[i]);g.drawImage(TRAP.sheet,(f%6)*47,Math.floor(f/6)*59,47,59,b.x,b.y,b.w,b.h)})
  /* the chosen bay gets a gold frame and a lit lamp */
@@ -419,7 +426,7 @@ function filesUI(){
  S.file=Math.min(S.file,list.length-1)
  const a=list[S.file],change=d=>S.file=(S.file+d+list.length)%list.length
  arrow(19,199,-1,()=>change(-1));arrow(205,199,1,()=>change(1))
- txt(fit(a.name,120)+'  '+(S.file+1)+'/'+list.length,112,195,cream,1,1)
+ txt(RosterLabel(a,15,fileList())+'  '+(S.file+1)+'/'+list.length,112,195,cream,1,1)
  panel(9,218,206,84);rect(15,225,3,70,CLS_COL[a.cls]||grey)
  txt('Class',25,230,lilac);txt(CL[a.cls].n,202,230,gold,1,2)
  txt('Species',25,248,lilac);txt(fit(TR(a).n+' '+a.sex,104),202,248,cream,1,2)
@@ -447,7 +454,7 @@ function fileDrawer(){
  list.slice(start,start+4).forEach((a,i)=>{const n=start+i,x=8+i*52,cx=x+26,on=n===S.file
   if(on){rect(x,y+2,52,h-4,shade);rect(x,y+2,52,1,gold);rect(x,y+h-3,52,1,gold);rect(x,y+2,1,h-4,gold);rect(x+51,y+2,1,h-4,gold)}
   g.save();g.beginPath();g.rect(x+1,y+3,50,h-18);g.clip();drawAnimal(a,cx,y+h-17,1,on&&!still?tick:0);g.restore()
-  txt(fit(a.name,48),cx,y+h-13,on?cream:lilac,1,1)
+  txt(RosterLabel(a,6,fileList()),cx,y+h-13,on?cream:lilac,1,1)
   hit(x,y,52,h,()=>{S.file=n;S.kill=null;S.eulogy=null})})
 }
 function recordsUI(){
@@ -526,7 +533,7 @@ function labUI(){
  for(let j=0;j<2;j++){const x=55+114*j,p=j?b:a
   const swap=d=>{let i=S.par[j];do{i=(i+d+pool.length)%pool.length}while(i===S.par[1-j]);S.par[j]=i;S.report=false}
   arrow(x-46,205,-1,()=>swap(-1));arrow(x+46,205,1,()=>swap(1))
-  txt('PARENT '+(j?'B':'A'),x,186,j?lavender:cyan,1,1);txt(fit(p.name,72),x,201,cream,1,1);txt(fit(spName(p),72)+' '+p.sex,x,217,lilac,1,1)}
+  txt('PARENT '+(j?'B':'A'),x,186,j?lavender:cyan,1,1);txt(RosterLabel(p,9,fileList()),x,201,cream,1,1);txt(fit(spName(p),72)+' '+p.sex,x,217,lilac,1,1)}
  panel(9,237,206,65)
  if(E)labPlate(a,b)
  const kind=o.same?'SAME SPECIES':o.grp?'SAME GROUP':'CROSS-GROUP'
@@ -592,7 +599,7 @@ function geneUI(){
  const [a,b]=pa
  for(let j=0;j<2;j++){const p=pa[j],x0=j?115:1
   const swap=d=>{let i=S.par[j];do{i=(i+d+pool.length)%pool.length}while(i===S.par[1-j]);S.par[j]=i}
-  plate(j,'PARENT '+(j?'B':'A'),fit(p.name,96),spName(p)+' '+p.sex)
+  plate(j,'PARENT '+(j?'B':'A'),RosterLabel(p,12,fileList()),spName(p)+' '+p.sex)
   hit(x0,217,35,45,()=>swap(-1));hit(x0+74,217,35,45,()=>swap(1))}
  if(!o.ok){mon([['NO MATCH',rose],['',cream],['Choose one male',cream],['and one female',cream]])
   const i=pool.findIndex((q,n)=>n!==S.par[0]&&q.sex!==a.sex);rkey('SWAP PARENT B',i<0?null:()=>{S.par[1]=i});bkey('BREED',null);return}
@@ -873,7 +880,7 @@ return function menuScreen(r=0,o){
  grid();size();addEventListener('resize',turned);Wide.spread(cvs,{w:W,h:()=>HR(),cut:()=>[[0,SEAM[room]],[SEAM[room],HR()]]});trapEnter()
  if(r===1&&o&&o.born){   // a kennel birth reuses the stray reveal with other writing (Marley 2026-12-21)
   S.born=o;S.joined=o.born;S.gate=1;T.goal=[0,0,0];T.shut=[17,36,17];T.wait=[0,780,0];T.reveal=T.last=performance.now();if(still){T.shut=[17,17,17];T.wait=[0,0,0]}}
- still=matchMedia('(prefers-reduced-motion:reduce)').matches
+ still=(window.AfricaLowMotion===true||matchMedia('(prefers-reduced-motion:reduce)').matches)
  cvs.addEventListener('click',e=>{const b0=cvs.getBoundingClientRect(),x=W*(e.clientX-b0.left)/b0.width,y=HR()*(e.clientY-b0.top)/b0.height
   const b=buttons.slice().reverse().find(b=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h);if(!b)return;S.msg=null;const was=room;b.fn();if(cvs&&room!==was&&room<4)G.roomMusic(room);if(cvs&&room===1&&was!==1)trapEnter();if(cvs)draw()})
  $('#petsheet').addEventListener('close',()=>{if(cvs)draw()})
@@ -893,7 +900,7 @@ function equipmentLocker(G,a,returnToSheet){
  const lookup=new Map(G.GEAR.map(it=>[it.id,it])),item=id=>lookup.get(id)||{n:String(id),d:'Unknown equipment.'}
  const path=k=>k==='bay'?'art/locker/bay.png':'art/victory/'+k+'.png',escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
  const img=id=>'<img alt="" src="'+path(id)+'">'
- const capacity=Math.min(3,Math.max(1,G.gearSlots(a))),still=matchMedia('(prefers-reduced-motion:reduce)').matches
+ const capacity=Math.min(3,Math.max(1,G.gearSlots(a))),still=(window.AfricaLowMotion===true||matchMedia('(prefers-reduced-motion:reduce)').matches)
  const worn=()=>a.gear||[],box=()=>G.BANK.gearBox||[],ids=()=>Array.from(new Set(box())).filter(k=>lookup.has(k))
  const per=Wide.on?(innerHeight<500?10:15):innerHeight/(Wide.tab?innerHeight*.56:Math.min(innerWidth,480))<1.96?10:15
  let page=0,selected=ids()[0],slot=selected?-1:0,swap=false,closed=false,frame=0
@@ -950,6 +957,9 @@ function equipmentLocker(G,a,returnToSheet){
  button:focus-visible.exit{outline:0;color:#ffe593}
  .panel{flex:1;gap:3cqw;border-top:2px solid #89608c;min-height:24cqw;padding:2.5cqw 3cqw;background:#2b1c38}
  .panel img{width:18cqw;flex:none}
+ .panel .old{display:flex;align-items:center;color:#ff999c}
+ .panel .old img{width:11cqw}
+ .panel:has(.old)>img{width:13cqw}
  .panel b{display:block;font-weight:normal;font-size:2.8cqw;color:#ffcf69;margin-bottom:1.6cqw}
  .panel div{font-size:2.4cqw;color:#fff3d8;line-height:1.6}
  footer{padding:2cqw 3cqw max(2cqw,env(safe-area-inset-bottom));background:#1c1227;gap:2cqw;position:sticky;bottom:0;flex-shrink:0}
@@ -998,9 +1008,9 @@ function equipmentLocker(G,a,returnToSheet){
   page=Math.min(page,pages-1)
   q('.rack').innerHTML=Array.from({length:3},(_,i)=>{
    const id=gear[i],locked=i>=capacity
-   return `<button class="socket ${swap?'target':slot===i?'pick':''}" ${locked?'disabled':''}><span class="well">${locked?'<i class="lock"></i>':id?img(id):'+'}</span><span><small class="pixel">${locked?'LOCKED':swap?'REPLACE':'SLOT 0'+(i+1)}</small><strong${id&&/\S{12}/.test(item(id).n)?' style="font-size:1.9cqw"':''}>${locked?(i+1)+' stars':id?escape(item(id).n):'Empty'}</strong></span></button>`
+   return `<button class="socket ${slot===i?'pick':swap?'target':''}" ${locked?'disabled':''}><span class="well">${locked?'<i class="lock"></i>':id?img(id):'+'}</span><span><small class="pixel">${locked?'LOCKED':swap?(slot===i?'OUT':'COMPARE'):'SLOT 0'+(i+1)}</small><strong${id&&/\S{12}/.test(item(id).n)?' style="font-size:1.9cqw"':''}>${locked?(i+1)+' stars':id?escape(item(id).n):'Empty'}</strong></span></button>`
   }).join('')
-  root.querySelectorAll('.socket').forEach((button,i)=>button.onclick=()=>{if(swap)return commit(i,false);slot=i;selected=null;draw()})
+  root.querySelectorAll('.socket').forEach((button,i)=>button.onclick=()=>{if(swap){slot=i;draw();return}slot=i;selected=null;draw()})
   q('nav span').textContent=(page+1)+'/'+pages
   root.querySelectorAll('nav button').forEach((b,i)=>{b.disabled=pages<2;b.onclick=()=>{page=(page+(i?1:-1)+pages)%pages;selected=all[page*per];slot=-1;swap=false;draw()}})
   q('.grid').innerHTML=Array.from({length:per},(_,i)=>{
@@ -1012,16 +1022,18 @@ function equipmentLocker(G,a,returnToSheet){
   root.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{selected=b.dataset.id;slot=-1;swap=false;draw()})
   const id=selected||gear[slot],full=gear.length>=capacity,duplicate=gear.includes(selected)
   const current=G.baseStats(a)
-  const projected=selected&&!full&&!duplicate?G.baseStats({...a,gear:gear.concat(selected)}):current
+  const comparing=swap&&slot>=0&&!!gear[slot]
+  const preview=comparing?gear.map((v,i)=>i===slot?selected:v):gear.concat(selected)
+  const projected=selected&&(!full||comparing)&&!duplicate?G.baseStats({...a,gear:preview}):current
   q('.stats').innerHTML=['hp','atk','def','spd','mov','luck'].map(k=>{
    const diff=projected[k]-current[k]
    return '<div><small>'+k.toUpperCase()+'</small><strong>'+current[k]+'</strong>'+(diff?'<span style="color:'+(diff>0?'#71e2c6':'#ff999c')+'">'+(diff>0?'+':'')+diff+'</span>':'')+'</div>'
   }).join('')
-  q('.panel').innerHTML=id?img(id)+'<div><b class="pixel">'+escape(item(id).n)+'</b>'+escape(item(id).d)+'</div>':'<div><b class="pixel">EMPTY SLOT</b>'+(all.length?'Choose an item from the gear box.':'Find gear in tough fights or at the Corner Shop.')+'</div>'
-  const label=swap?'TAP A SLOT ABOVE':!id?'CHOOSE GEAR':!selected?'UNEQUIP':duplicate?'ALREADY EQUIPPED':full?'SWAP GEAR':'EQUIP'
-  q('footer').innerHTML=(swap?'<button class="cancel">CANCEL</button>':'')+'<button class="act" '+(swap||!id||duplicate?'disabled':'')+'>'+label+'</button>'
-  if(swap)q('.cancel').onclick=()=>{swap=false;draw()}
-  q('.act').onclick=()=>{if(!selected)commit(slot,true);else if(full){swap=true;draw();q('main').scrollTop=0}else commit(gear.length,false)}
+  q('.panel').innerHTML=id?(comparing?'<span class="old">'+img(gear[slot])+' &gt;</span>':'')+img(id)+'<div><b class="pixel">'+escape(item(id).n)+'</b>'+(comparing?'Replaces '+escape(item(gear[slot]).n):escape(item(id).d))+'</div>':'<div><b class="pixel">EMPTY SLOT</b>'+(all.length?'Choose an item from the gear box.':'Find gear in tough fights or at the Corner Shop.')+'</div>'
+  const label=comparing?'CONFIRM SWAP':swap?'TAP A SLOT ABOVE':!id?'CHOOSE GEAR':!selected?'UNEQUIP':duplicate?'ALREADY EQUIPPED':full?'SWAP GEAR':'EQUIP'
+  q('footer').innerHTML=(swap?'<button class="cancel">CANCEL</button>':'')+'<button class="act" '+((swap&&!comparing)||!id||duplicate?'disabled':'')+'>'+label+'</button>'
+  if(swap)q('.cancel').onclick=()=>{swap=false;slot=-1;draw()}
+  q('.act').onclick=()=>{if(comparing)return commit(slot,false);if(!selected)commit(slot,true);else if(full){slot=-1;swap=true;draw();q('main').scrollTop=0}else commit(gear.length,false)}
  }
  draw()
 }

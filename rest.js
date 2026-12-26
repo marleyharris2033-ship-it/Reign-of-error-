@@ -38,7 +38,7 @@ const solos=["Right. Who the fuck just coughed?","I've made two teas again.","If
 let previous=-1
 const art=new Image();art.src='art/rest/camp.png'
 window.restStop=function({team,lookOf,finish}){
-const c=document.getElementById('restCanvas'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches
+const c=document.getElementById('restCanvas'),g=c.getContext('2d'),still=(window.AfricaLowMotion===true||matchMedia('(prefers-reduced-motion: reduce)').matches)
 const H=410,W=224,ink='#251426',cream='#fff0c6',gold='#ffbe48',green='#83eeaf',red='#ed6040',mauve='#ad8aab'
 c.width=W*4;c.height=H*4;g.scale(4,4);g.imageSmoothingEnabled=false
 const round=Math.round,sin=Math.sin,clamp=x=>Math.max(0,Math.min(1,x))
@@ -107,7 +107,7 @@ function draw(){
  for(let i=0;i<team.length;i++)animal(i,t,i===speaker)
  barrel(t)
  panel(7,194,210,65,'#352039','#a46458','#5c354b')
- label(team[speaker].a.name.slice(0,18).toUpperCase(),15,202,gold)
+ label(RosterLabel(team[speaker].a,18,team.map(v=>v.a)).toUpperCase(),15,202,gold)
  label((line+1)+'/'+lines.length,207,202,mauve,1,2)
  let rows=['']
  for(let word of lines[line].split(' ')){
@@ -122,11 +122,11 @@ function draw(){
  team.forEach(({a,before,max},i)=>{
   const yy=round(322+(i-(team.length-1)/2)*21)
   const p=still?1:clamp((t-.32-i*.16)/1.4),value=round(before+(max-before)*(1-(1-p)**2))
-  const name=a.name.length<=10?a.name:a.name.slice(0,9)+'.'
+  const name=RosterLabel(a,10,team.map(v=>v.a))
   label(name,10,yy-4,cream)
   r(94,yy-5,65,10,'#583349');r(95,yy-4,63,8,'#311931')
   const w=round(63*value/max);r(95,yy-4,w,8,green);r(95,yy-4,w,2,'#d4ffd3');r(95,yy+2,w,2,'#349875')
-  label(value+'/'+max,214,yy-4,green,1,2)
+  label(!all&&max>before?'+'+(max-before):value+'/'+max,214,yy-4,green,1,2)
  })
  panel(9,372,206,30,gold,'#ffe695','#c75d29');label('BACK TO MAP',112,381,ink,1.5,1)
  c.setAttribute('aria-label',team[speaker].a.name+' says '+lines[line]+'. Squad healed. Tap the dialogue to advance or choose Back to map.')

@@ -16,12 +16,16 @@ function layer(ctx,B,isoMid,items,now,ring){
  items.push({d:hung?-100:-300,f:()=>{draw(ctx,'scenery/'+n,0,a-48,b-96,96,112,1,1)
  if(!low&&n.endsWith('brazier'))anim('torch',a-4,b-32)
  if(!low&&n.endsWith('banner'))anim('curtain',a,b-30)}})}
+ function warn(k,x,y){
+  const ok=draw(ctx,'hazards/'+k,now,x-32,y-16,64,32,6,140)
+  VisualPass.warning(ctx,items,k,x,y,!ok)
+ }
  let shrink=new Set((ring||[]).map(p=>p.join(',')))
  for(let y=0;y<20;y++)for(let x=0;x<20;x++){
  let t=B.map[y][x],a=x*17+y*11,[px,py]=isoMid(x,y),tm=now+a*49
  let sig=(s&&(s.row!=null?Math.abs(y-s.row):Math.abs(x-s.col))<=1)?'stampede-'+(s.row!=null?s.back?'east':'west':s.back?'south':'north'):t.soon?'flood':shrink.has(x+','+y)?'shrinking':t.gold&&t.rim&&a%3===0?'slip':null
- if(t.fire&&B.wind){let [dx,dy]=B.wind;let v=B.map[y+dy]?.[x+dx];if(v&&v.dry&&!v.fire){let [u,w]=isoMid(x+dx,y+dy);draw(ctx,'hazards/fire-spread',now,u-32,w-16,64,32,6,140)}}
- if(sig)draw(ctx,'hazards/'+sig,now,px-32,py-16,64,32,6,140)
+ if(t.fire&&B.wind){let [dx,dy]=B.wind;let v=B.map[y+dy]?.[x+dx];if(v&&v.dry&&!v.fire){let [u,w]=isoMid(x+dx,y+dy);warn('fire-spread',u,w)}}
+ if(sig)warn(sig,px,py)
  if(low||sig)continue
  let p=t.prop||'',k
  if(!reg)k=t.fire?'embers':p.endsWith('dung')?'flies':t.dry&&a%7===0?'grass':a%89===0?'dust':a%113===0?'shimmer':null
@@ -34,7 +38,7 @@ function layer(ctx,B,isoMid,items,now,ring){
  if(!reg)anim('vulture',a,b-66,now+i*300)
  if(reg===1)anim(z===5?'rain':'mist',a,b-16,now+i*200)
  if(z===10)anim('rolling-coin',a,b,now+i*300)}
- if(B.dotPick)for(let q of B.dotPick.tiles){let [a,b]=isoMid(q.x,q.y);draw(ctx,'hazards/laser-target',now,a-32,b-16,64,32,6,140)}
+ if(B.dotPick)for(let q of B.dotPick.tiles){let [a,b]=isoMid(q.x,q.y);warn('laser-target',a,b)}
  if(!low)for(let e of particles.get(B)||[]){let dt=now-e.start;if(dt<0||dt>622)continue;let [a,b]=isoMid(e.x,e.y);items.push({d:89,f:()=>draw(ctx,'fx/'+e.key,dt,a-32,b-32,64,64,8,78)})}
  if(!low)for(let u of B.units){let e=transient.get(u);if(!e||now<e.start||now>=e.start+624)continue
  let [a,b]=isoMid(u.dx??u.x,u.dy??u.y);items.push({d:90,f:()=>draw(ctx,'fx/'+e.fx,now-e.start,a-32,b-70,64,64,8,78)})}}
@@ -45,9 +49,11 @@ let doc=op&&!still()&&top.querySelector('.sg-doc');if(doc){doc.style.visibility=
 let g=cv.getContext('2d'),key='regions/surgery-'+(op?'operation':'idle'),start=performance.now();asset('regions/surgery-idle')   // the curtain is drawn once, then the room goes back to idling
 function update(){if(!top.isConnected)return;let t=performance.now()-start;g.clearRect(0,0,320,320);g.save();g.beginPath();g.rect(39,35,195,104);g.rect(190,178,64,93);if(op&&!still()&&t<1360)g.rect(30,104,260,120);g.clip();draw(g,op&&(still()||t>=1360)?'regions/surgery-idle':key,t,0,0,320,320,8,170);g.restore();if(!still())setTimeout(update,170)}
 asset(key).addEventListener('load',()=>{if(still())update()},{once:true});update()}
-function portrait(g,id,words,now,x,y,w){if(!heads.includes(id))return false
+function portrait(g,id,words,now,x,y,w,mood){if(!heads.includes(id))return false
 let a=asset('encounters/'+id+'-expressions');if(!a.naturalWidth)return false
-let f=still()?0:now%3350<120?3:/[!?]/.test(words)?2:/money|pay|no |wrong|stop/i.test(words)?1:0
+let f=['neutral','annoyed','surprised'].indexOf(mood)
+ if(f<0)f=/\b(money|pay|no|wrong|stop|enough|rubbish|oi)\b/i.test(words)?1:/[!?]/.test(words)?2:0
+ if(!still()&&now%3350<120)f=3
 g.drawImage(a,f*64,0,64,64,x,y,w,w);return true}
 let particles=new WeakMap
 function fx(b,key,x,y){if(!b||still())return
@@ -56,12 +62,15 @@ function grapes(ctx,t,k){
  if(still()||t%9600>1320)return false
  let o=asset('regions/grapes');if(!o.naturalWidth)return false
  ctx.drawImage(o,Math.min(5,Math.floor((t%9600)/220))*96,0,96,64,-64*k,-57*k,96*k,64*k);return true}
-function finale(done){done()
- const im=new Image();im.alt='Nigel flies home with the spoils of Africa'
+function finale(done){
+ const im=new Image();let ended=false,timer
+ function finish(){if(ended)return;ended=true;clearTimeout(timer);im.remove();done()}
+ im.alt='Nigel flies home with the spoils of Africa'
  im.style.cssText='position:fixed;z-index:9998;inset:0;width:100%;height:100%;background:#120e21;object-fit:contain;image-rendering:pixelated;cursor:pointer'
- im.onclick=()=>im.remove()
- im.onload=()=>{document.body.appendChild(im);setTimeout(()=>im.remove(),2600)}
- im.src='art/results/africa-win.png'}
-
+ im.tabIndex=0;im.onclick=finish;im.onerror=finish
+ im.onkeydown=e=>{if(['Enter','Escape',' '].includes(e.key))finish()}
+ im.onload=()=>{if(ended)return;clearTimeout(timer);document.body.appendChild(im);im.focus();timer=setTimeout(finish,2600)}
+ timer=setTimeout(finish,4000);im.src='art/results/africa-win.png'
+}
 window.AfricaArt={fx,grapes,finale,layer,route,surgery,portrait,clip,draw,asset}
 })()
