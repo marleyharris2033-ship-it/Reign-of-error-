@@ -1,7 +1,7 @@
 /* The body parts of Africa's eighteen animals, from the cast.js in Marley's kits (2026-12-25). Written by
    art-bible/africakits.py. cast.js calls these: savPart for the first six animals in africacast.js, nilePart for the next six, goldPart for the last six. */
 (function(){
-let coats
+let coats,own={}
 function savPart(g,j,L0,row,t,only=-1,form=""){
  let data=new Uint32Array(2304),X=0,Y=0,L=0
  const n=(...a)=>a[t], [tail,hind,b,arm,e,h,v,k,m]=g,[f,s]=coats[k]
@@ -30,7 +30,7 @@ function savPart(g,j,L0,row,t,only=-1,form=""){
  const b0=b-22,stand=b0===0,bird=b0===3,low=b0===5,d=down?1:0,step=walk?n(0,2,3,0,-2,-3):0
  const bx=19+dx+(stand?2:0),by=down?(stand?31:34):Math.min(stand?31:35,(stand?28:bird?27:low?34:b0===4?26:28)+bob)
  X=bx;Y=by
- const dark='372943',cream='ffe593',mark=m-22,spot=mark===4,stripe=mark===1
+ const dark='372943',ink=own.mark||i,cream='ffe593',mark=m-22,spot=mark===4,stripe=mark===1
  if(L===0){
  let u=Math.max(3-X,-16)
  if(j===0){path(f,1,-4,3,-10,6,u,4+wind);D(u,4+wind,2,i)}
@@ -59,12 +59,12 @@ function savPart(g,j,L0,row,t,only=-1,form=""){
  else{
  path(f,j===2||j===3?7:j===4?4:5,j===4?-8:-6,0,1,0,7,-1);F(s,1,-7,4,4,4,8,2)
  if(j!==5)path(f,j===1?4:3,6,-1,9,j===1?-12:-8)
- if(j===1||j===2)F(i,1,2,-6,4,-10,6,-14,8,-14)
+ if(j===1||j===2)F(j===1?ink:i,1,2,-6,4,-10,6,-14,8,-14)
  if(j===3){for(let x of [3,7,10])orb(x,-6,3,w)}
  if(j===5)for(let x of [-8,-4,0])F(s,0,x,-3,x-1,0,x,2)
  }
- if(stripe)for(let x of [-9,-4,1,6])P(i,x,-4,x+3,-4,x+1,4,x-1,1)
- if(spot)F(i,0,-10,1,-7,2,-4,2);if(spot||mark===2)for(let [x,z] of [[-8,-2],[-5,1],[-2,-3],[1,1],[4,-2]])D(x,z,1,i)
+ if(stripe)for(let x of [-9,-4,1,6])P(ink,x,-4,x+3,-4,x+1,4,x-1,1)
+ if(spot)F(i,0,-10,1,-7,2,-4,2);if(spot||mark===2)for(let [x,z] of [[-8,-2],[-5,1],[-2,-3],[1,1],[4,-2]])D(x,z,1,ink)
  }
  X=Math.min(30,bx+(stand?5:10)+(peak?2:0))
  Y=Math.max(16,Math.min(34,down?31:by-(stand?13:b0===1?12:low?7:9)+(peak?2:0)+(skill?n(0,-1,-3,-4,-1,0):0)))
@@ -78,8 +78,8 @@ function savPart(g,j,L0,row,t,only=-1,form=""){
  if(L===5){
  orb(0,0,10,f);B(-8,1,17,5,f)
  if(j===0){D(-5,-1,5,dark);D(5,-2,4,dark)}
- if(stripe){for(let x of [-5,0,5])P(i,x-2,-7,x+1,-8,x,0)}
- if(spot){for(let x of [-5,0,5])D(x,-6,1,i);F(i,0,-6,1,-4,5,0,6);F(i,0,6,1,7,5)}
+ if(stripe){for(let x of [-5,0,5])P(ink,x-2,-7,x+1,-8,x,0)}
+ if(spot){for(let x of [-5,0,5])D(x,-6,1,ink);F(i,0,-6,1,-4,5,0,6);F(i,0,6,1,7,5)}
  if(j===3){D(0,-2,8,a);P(i,1,1,11,0,15,3,14,9,11,5,4,5);P(y,2,2,11,1,14,3,13,7,11,4,4,4)}
  else if(j===2){orb(9,3,6,s);orb(11,3,4,p);B(10,2,1,3,i);B(13,2,1,3,i);for(let x of [0,7])path(w,0,x+2,6,x,4,x-1,1)}
  else if(j===1){orb(6,5,6,dark);B(8,3,2,2,i);F(w,0,2,6,5,7,10,7)}
@@ -164,7 +164,7 @@ if(l===5){
  orb(j===4?K:f,u,y,j===0||j===3?10:8,j===3?7:j===2?5:8)
  if(j===0){
  if(open){orb('601938',u+4,y+5,10,7);oval(Q,u+5,y+8,6,3);box(W,u-2,y+6,3,5);box(W,u+9,y+6,3,5)}
- let a=y+(open?2:5);orb(s,u+4,a,10,open?3:6);oval('987289',u+4,a-1,8,open?1:3)
+ let a=y+(open?2:5);orb(s,u+4,a,10,open?3:6);oval(own.muzzle||'987289',u+4,a-1,8,open?1:3)
  for(let k of [0,9])oval(I,u+k,a-1,1);if(!open){line(I,0,u-3,a+2,u+4,a+3,u+11,a+2);for(let k of [0,7])box(W,u+k,a+3,2,2)}}
  if(j===1){shape(K,u+2,y+2,u+11,y+1,u+14,y+5,u+12,y+11,u+8,y+6,u+2,y+5);poly(W,u+3,y+2,u+10,y+2,u+12,y+5,u+9,y+6,u+3,y+5);box(Q,u+4,y+3,5,2)}
  if(j===2){shape(f,u-6,y+1,u+8,y-1,u+15,y+2,u+13,y+6,u-3,y+6);line(I,0,u,y+4,u+11,y+3);put(u+9,y+1,I);if(open||act){line(Q,0,u+8,y+4,u+14,y+4,u+16,y+2);line(Q,0,u+14,y+4,u+16,y+6)}}
@@ -238,5 +238,5 @@ let y=a<0?-1:-2
 if(closed)line(I,0,a-2,y,a,y+1,a+2,y)
 else{orb(G,a,y,a<0?4:3);box(I,a+(j===3?(a<0?n(-2,-1,0,1,0,-1):n(1,1,0,-1,-1,0)):0),y+(j===3&&a<0?w-1:0),2,2);put(a-1,y-2,W);if(j===4||j===1)line(I,0,a-3,y-3,a+3,y-2)}}
 return im.data}
-window.AFPARTS={count:18,draw(g,j,l,row,t,colours){coats=colours;return j<6?savPart(g,j,l,row,t):j<12?nilePart(g,j-6,l,row,t):goldPart(g,j-12,l,row,t)}}
+window.AFPARTS={count:18,draw(g,j,l,row,t,colours,fixed={}){coats=colours;own=fixed;return j<6?savPart(g,j,l,row,t):j<12?nilePart(g,j-6,l,row,t):goldPart(g,j-12,l,row,t)}}
 })()

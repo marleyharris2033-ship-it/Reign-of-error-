@@ -457,8 +457,8 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="forestmaps.js?v=bf2"></script>
 <script src="gardenkit.js"></script>
 <script src="africacast.js?v=kits2"></script>
-<script src="africaparts.js?v=upgrade"></script>
-<script src="cast.js?v=kits2"></script>
+<script src="africaparts.js?v=looks"></script>
+<script src="cast.js?v=looks"></script>
 <script src="africamaps.js?v=kits2"></script>
 <script src="africa.js?v=kits2"></script>
 <script src="africakit.js?v=ground"></script>
@@ -553,7 +553,7 @@ const GENES={
  adder:[[14,13,13,14,14,13,12,17,13],[14,13,13,14,14,13,12,27,13],[14,13,13,14,14,13,12,11,13],[14,13,13,14,14,13,12,18,13],[14,13,13,14,14,13,12,28,13],[14,13,13,14,14,13,12,2,13]],
  deer:[[15,14,14,15,15,14,13,18,14],[15,14,14,15,15,14,13,6,14],[15,14,14,15,15,14,13,19,14],[15,14,14,15,15,14,13,3,14],[15,14,14,15,15,14,13,2,14],[15,14,14,15,15,14,13,7,14]],
  owl:[[16,15,15,16,16,15,14,19,15],[16,15,15,16,16,15,14,18,15],[16,15,15,16,16,15,14,3,15],[16,15,15,16,16,15,14,6,15],[16,15,15,16,16,15,14,2,15],[16,15,15,16,16,15,14,7,15]],
- /* Europe kit, 2026-12-24: genes.json as supplied, one look each so far. boar is Shweinstein, the elite; wildboar is the ordinary animal. */
+ /* Europe kit, 2026-12-24: genes.json as supplied, more looks in MORE_LOOKS below. boar is Shweinstein, the elite; wildboar is the ordinary animal. */
  bulldog:[[17,16,16,17,17,16,15,29,16]],crocodile:[[18,17,17,18,18,17,16,30,17]],wildboar:[[19,18,18,19,19,18,17,31,18]],
  redsquirrel:[[20,19,19,20,20,19,18,32,19]],fenraftspider:[[21,20,20,21,21,20,19,33,20]],lynx:[[22,21,21,22,22,21,20,34,21]],
  ...AFRICA.genes,
@@ -562,6 +562,16 @@ const GENES={
    white badgers, and black and white deer are rare: a fifth as likely as the other looks. */
 const RARE_LOOKS=new Set(['1,1,1,1,1,1,1,7,1','5,4,4,5,5,4,3,7,4','8,7,7,8,8,7,6,7,7','8,7,7,8,8,7,6,2,7',
  '9,8,8,9,9,8,7,7,8','10,9,9,10,10,9,8,3,9','10,9,9,10,10,9,8,7,9','12,11,11,12,12,11,10,26,11','13,12,12,13,13,12,11,21,12','13,12,12,13,13,12,11,22,12','15,14,14,15,15,14,13,2,14','15,14,14,15,15,14,13,7,14']);
+/* Natural colours for the Europe kit's and Africa's animals: [coat, markings if they change, 1 if rare] added to each one's classic look. */
+const MORE_LOOKS={
+ bulldog:[[3],[20],[7],[53],[2,16,1],[16,16,1]],crocodile:[[11],[17],[84],[7,17,1]],wildboar:[[2],[6],[18],[7,18,1]],redsquirrel:[[57],[54],[55],[56],[58,19,1]],
+ fenraftspider:[[59],[2],[11],[18,20,1]],lynx:[[18],[6],[1],[34,1]],meerkat:[[6],[18],[1],[64]],zebra:[[60],[61,23,1],[62,26,1]],
+ warthog:[[6],[20],[2],[3,24,1]],vulture:[[65],[2],[11],[66,25,1]],cheetah:[[18],[64],[39,23,1],[63,26,1]],molerat:[[67],[68],[69]],
+ hippo:[[6],[16],[69],[70,28,1]],flamingo:[[71],[72],[73],[2,29,1]],monitor:[[6],[11],[15],[2,30,1]],bullfrog:[[17],[85],[50],[11]],
+ ibis:[[74],[75]],shoebill:[[16],[6],[76]],elephant:[[6],[20],[16],[36],[40,34,1]],rhino:[[16],[1],[36]],
+ baboon:[[3],[85],[18],[16],[4]],chameleon:[[11],[77],[8],[78,37,1],[71,37,1]],secretary:[[81],[80],[79]],okapi:[[83],[82],[20]],
+};
+for(const sp in MORE_LOOKS)for(const [coat,mark,rare] of MORE_LOOKS[sp]){const g=GENES[sp][0].slice();g[7]=coat;if(mark!=null)g[8]=mark;GENES[sp].push(g);if(rare)RARE_LOOKS.add(g.join(','))}
 function pickLook(sp){const L=GENES[sp],w=L.map(g=>RARE_LOOKS.has(g.join(','))?.2:1);let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<L.length;i++){r-=w[i];if(r<0)return L[i]}return L[0]}
 const traitCache={};
 function traits(g){const k=g.join(',');if(traitCache[k])return traitCache[k];const [tl,lg,bd,ar,er,hd]=g;const B_=BODY[bd],H=HEAD[hd],A=ARM[ar],L=LEG[lg],T_=TAIL[tl],E=EAR[er];
