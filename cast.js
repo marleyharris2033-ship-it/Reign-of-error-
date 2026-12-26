@@ -37,6 +37,17 @@ coats.push(['#d28c5c','#985444'],['#85ae51','#406a40'],['#985444','#592f39'],['#
 const africaCast=typeof AFCAST==='undefined'?[]:AFCAST.names
 africaCast.forEach((name,j)=>{roster[name]=AFCAST.base.map(v=>v+j);roster[name].forEach((v,index)=>{options[index][v]=name+' '+parts[index]})})
 if(africaCast.length)coats.push(...AFCAST.coats)
+// Natural colours for the Europe kit's and Africa's animals. As above, a look that changes a fixed part has its own coat number.
+// tail: squirrel's tail light, band: spider's pale bands, brindle: bulldog's stripes, mark: colour of spots and stripes, muzzle: hippo's
+const newLooks=[['Brindle','9c6a43','6b3f2f',{brindle:'372943'}],['Dark brown squirrel','784344','372943',{tail:'af7557'}],['Black squirrel','53435d','372943',{tail:'736985'}],
+ ['Buff squirrel','eeba62','b77b44',{tail:'ffe593'}],['Blond tail','ec6534','a5322a',{tail:'fff3d8'}],['White squirrel','fff6d9','bcb2bc',{tail:'fff3d8'}],['Cream bands','694041','38253b',{band:'fff3d8'}],
+ ['Brown stripes','fff3d8','dcb39d',{mark:'784344'}],['Golden zebra','fff3d8','ffe593',{mark:'eeba62'}],['Dark spotted zebra','53435d','372943',{mark:'fff3d8'}],['White cheetah','fff3d8','c8caeb',{mark:'565689'}],
+ ['Pale sand','ffe593','dcb39d'],['Cream, dark wings','dcb39d','53435d'],['White, black wings','fff3d8','372943'],['Brownish pink','e3967e','bd5135'],['Plum','ad6086','75486b'],['Dusky mauve','987289','75486b'],
+ ['Pink hippo','ff999c','c45169',{muzzle:'dc779d'}],['Hot red','ea5058','a62a4f'],['Blush','fff3d8','ff999c'],['Salmon','e3967e','ea5058'],['Stained cream','ffe593','dcb39d'],['Muddy cream','dcb39d','af7557'],
+ ['Pale silver blue','c8caeb','969acc'],['Lemon','efe345','ee9b30'],['Bright blue','6a9ff5','375bd2'],['Buff wash','fff3d8','dcb39d'],['Slate back','fff3d8','565689'],['Pale back','fff3d8','c8caeb'],
+ ['Purple red','6e203e','372943'],['Dark chocolate','784344','372943'],['Swamp green','2b6b45','173d33'],['Olive grey','7f8a2a','4a4a1c']]
+const fixedParts={}
+if(africaCast.length)for(const [name,f,s,fixed] of newLooks){if(fixed)fixedParts[coats.length]=fixed;options[7][coats.length]=name;coats.push(['#'+f,'#'+s])}
 const clips=['Idle','Move','Attack','Special','Hurt','Faint'],emotes=['Idle','Plot','Laugh','Order','Shock','Sulking']
 /* somebody else's ears: heads sit at different heights, so slide the ears down until each piece touches the head */
 function seatEars(ears,head){
@@ -58,7 +69,7 @@ function sprite(g,row=0,t=0,form='',only=-1){
  if(form||!kitParts||!g.slice(0,6).some((v,k)=>kit(k)>=0))return plainSprite(g,row,t,form,only)
  const out=new Uint32Array(2304),safe=g.map((v,k)=>k<6&&kit(k)>=0?PLAIN[k]:v)
  // eyes belong to the head they sit in
- const layer=l=>{const j=kit(l===6?5:l);return j<0?plainSprite(safe,row,t,form,l):kitParts.draw(g,j,l,row,t,coats)}
+ const layer=l=>{const j=kit(l===6?5:l);return j<0?plainSprite(safe,row,t,form,l):kitParts.draw(g,j,l,row,t,coats,fixedParts[g[7]])}
  for(let l=0;l<7;l++){
   if(only>=0&&only!==l)continue
   let px=layer(l)
@@ -70,7 +81,7 @@ function sprite(g,row=0,t=0,form='',only=-1){
  return out
 }
 function plainSprite(g,row=0,t=0,form='',only=-1){
- let data=new Uint32Array(2304),X=0,Y=0,L=0
+ let data=new Uint32Array(2304),X=0,Y=0,L=0,own=fixedParts[g[7]]||{}
  const n=(...a)=>a[t], [tail,hind,b,arm,e,h,v,k,m]=g,[f,s]=coats[k]
  const af=africaCast.length?[tail-23,hind-22,b-22,arm-23,e-23,h-22]:[-1,-1,-1,-1,-1,-1],isAf=af.some(v=>v>=0)
  const i='301832',w='fff3d8',a='dcb39d',p='ff999c',q='c45169',y='ffb632',hi='ffe593',up=[1,3,4,5,9,19].includes(b)||af[2]===0,base=m?f:w,shade=m?s:a
@@ -151,7 +162,7 @@ function plainSprite(g,row=0,t=0,form='',only=-1){
  if(tail===17){path(f,1,-7,0,-12,-3,-11,-6+wind,-9,-5+wind)}
  if(tail===18){P(i,-3,-3,-11,-2,-17,-8+wind,-15,2,-10,5,-2,5);P(s,-4,-2,-12,-1,-16,-6+wind,-14,1,-10,4,-4,4);F(f,1,-12,0,-6,1);B(-13,-2,2,2,i);B(-10,-3,2,2,i)}
  if(tail===19){path(s,0,-7,0,-14,-4,-14,-9+wind);D(-14,-9+wind,2,i)}
- if(tail===20){let u=wind;F(i,5,-5,1,-10,-3,-12,-9+u,-10,-17+u);F(f,4,-5,1,-10,-3,-12,-9+u,-10,-17+u);F(s,2,-5,1,-9,-4,-10,-11);F('ffad57',0,-15,-5,-15,-13+u,-13,-19+u);F('ffad57',0,-14,-9,-14,-14+u,-12,-19+u)}
+ if(tail===20){let u=wind;F(i,5,-5,1,-10,-3,-12,-9+u,-10,-17+u);F(f,4,-5,1,-10,-3,-12,-9+u,-10,-17+u);F(s,2,-5,1,-9,-4,-10,-11);F(own.tail||'ffad57',0,-15,-5,-15,-13+u,-13,-19+u);F(own.tail||'ffad57',0,-14,-9,-14,-14+u,-12,-19+u)}
  if(tail===21){path(a,0,-9,0,-13,1,-15,-2+wind)}
  if(tail===22){path(f,2,-7,-1,-13,-5+wind);D(-14,-6+wind,2,i)}
  if(tail===0){path(f,1,tx,0,tx-4,-4,tx-4+wind,-10);D(tx-4+wind,-10,1,w);B(tx-5+wind,-9,3,2,w)}
@@ -273,7 +284,7 @@ function plainSprite(g,row=0,t=0,form='',only=-1){
  L=2
  if(af[2]>=0)AFCAST.body(af[2],afc())
  else if(b>=16){
- if(b===20){orb(-6,0,8,s);D(-6,-1,6,f);F('ffe6a6',1,-11,-3,-6,-5,-2,-4);orb(3,0,6,f);B(-9,0,2,2,a);B(-5,2,2,2,a)}
+ if(b===20){orb(-6,0,8,s);D(-6,-1,6,f);F('ffe6a6',1,-11,-3,-6,-5,-2,-4);orb(3,0,6,f);B(-9,0,2,2,a);B(-5,2,2,2,a);if(own.band)F(own.band,0,-12,2,-9,4,-4,4,0,2)}
  else if(b===19){orb(-2,0,9,f);orb(2,-5,7,f);D(2,-1,6,w);D(-4,2,5,f)}
  else{
  path(f,b===17||b===21?5:7,-6,0,1,-1,7,-2);F(s,1,-8,4,1,4,8,2)
@@ -282,7 +293,8 @@ function plainSprite(g,row=0,t=0,form='',only=-1){
  if(b===17){F('e0d584',1,-6,3,4,3,9,1);for(let j=-10;j<=5;j+=4)P(s,j,-4,j+1,-9,j+4,-5)}
  if(b===18)P(s,-11,-4,-9,-9,-6,-7,-5,-11,-1,-8,3,-12,6,-5)
  }
- if(m===21||m===16)for(let [x,z] of [[-8,-2],[-3,-4],[1,-2],[-5,1]])B(x,z,2,2,m===21?ink:w)
+ if(own.brindle&&b===16)for(let x of [-10,-6,-2,2])P(own.brindle,x,-6,x+2,-6,x+1,2,x,2)
+ else if(m===21||m===16)for(let [x,z] of [[-8,-2],[-3,-4],[1,-2],[-5,1]])B(x,z,2,2,m===21?ink:w)
  }else if(b===13){
  path(f,4,-8,2,1,1,6,-7,9,-13);path(f,3,-7,3,9,3);F(a,1,7,-1,10,-10)
  F(adderZigzag[k]||s,1,-8,0,-5,2,-1,-1,3,1,6,-3,3,-7,8,-8,6,-12)
@@ -447,7 +459,7 @@ function plainSprite(g,row=0,t=0,form='',only=-1){
  path(f,5,-5,0,2,-2,6,1);path('dcd884',2,0,5,12,6,15,4);path(f,3,1,2,13,2,15,0);B(12,-1,1,2,i);B(15,-2,1,2,i)
  for(let xx of [3,8,13]){P(i,xx-2,5,xx+2,5,xx,9);B(xx-1,5,2,2,w)}
  }else if(h===20){
- path(f,6,-4,0,4,0);F('efc078',0,-8,-4,-5,-6,2,-6,7,-5)
+ path(f,6,-4,0,4,0);F(own.band||'efc078',own.band?1:0,-8,-4,-5,-6,2,-6,7,-5)
  for(let x of [-9,9])orb(x,0,2,y)
  for(let x of [-2,3]){path(s,1,x,4,x,7);B(x,7,1,2,w)}
  }else{
