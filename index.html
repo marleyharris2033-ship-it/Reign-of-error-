@@ -141,7 +141,7 @@ html.wide #surg #sgback{top:calc(var(--k)*12)}
 #surg.pick #resthome{position:static;zoom:1;flex:1;min-width:0;max-width:none;margin:calc(var(--k)*3);background:none}
 #surg.pick #resthome h1{padding:12px;font-size:11px;background:#120e21;border-bottom:3px solid #6e6282}
 #surg.pick #resthome button{position:relative;left:0;height:auto;color:#fff3d8}#surg.pick #resthome .rh-row{width:100%}#surg.pick #resthome .rh-go{width:auto;padding:0}#surg.pick #resthome .rh-list+.rh-alt{margin-top:12px}#surg.pick #resthome .rh-row{padding:6px 10px;background:#120e21;border:2px solid #6e6282}#surg.pick #resthome .rh-row.on{border-color:#ffd23a;background:#493055}
-#surg.pick #resthome .rh-go{border:3px solid #ff8a75;background:#a62a4f}#surg.pick #resthome .rh-go:disabled{background:#4a3257;border-color:#76517e}#surg.pick #resthome .rh-alt{background:#173d33;border-color:#46c7ac}
+#surg.pick #resthome .rh-go{border:3px solid #ff8a75;background:#a62a4f}#surg.pick #resthome .rh-go:disabled{background:#4a3257;border-color:#76517e}#resthome .rh-go:not(.rh-alt,.bad,:disabled),#surg.pick #resthome .rh-go:not(.rh-alt,.bad,:disabled){background:#ffb632;color:#301832;border-color:#ffe593;box-shadow:inset 0 -4px #d8842c}#surg.pick #resthome .rh-alt{background:#173d33;border-color:#46c7ac}
 #surg.pick #resthome canvas{position:static;width:48px;height:48px}#surg.pick #resthome .rh-list>p,#surg.pick #resthome p{margin:10px 14px;color:#fff3d8}
 #surg .board{margin:10px 0;background:#120e21;border:3px solid #6e6282;box-shadow:0 3px #0f071a}#surg .board div{display:flex;gap:10px;align-items:baseline;padding:10px;border-top:2px solid #382943;font-size:9px;color:#ffb632}#surg .board div:first-child{border:0;font-size:7px;color:#c8b3d5}#surg .board b{flex:1;font-weight:400}#surg .board .go{color:#6fe0c0}#surg .board .no{color:#ff8a75}
 html.wide #surg.pick{justify-content:center;padding-top:0}html.wide #surg.pick .sg-room{--cut:0;height:calc(var(--k)*318);background-position:0 0}html.wide #surg.pick .sg-desk{flex:none;height:calc(var(--k)*318)}html.wide #surg.pick .rh-list{display:block}
@@ -1802,11 +1802,12 @@ function gardenScene(cv,pick){
   if(KIT&&KIT['gene-kennel0'])kstamp(g,'gene-kennel'+Math.floor(now/240)%4,0,0);else{g.fillStyle='#a04a3a';g.fillRect(-60,-110,120,110)}
   g.restore()}
  function kennelLabels(now){const left=busy?busy.until-Date.now():0;const rocking=now-rock<1500||!!busy;
+  if(rocking)for(let j=0;j<5;j++){const z=(now/8+j*37)%110;g.fillStyle='#ff614b';g.font='10px '+PX;g.textAlign='center';g.fillText('♥',KU-44+j*22,KV-70-z)}   // behind the sign
   if(rocking){
-  g.save();g.translate(KU-106,KV-198);g.fillStyle='#301832';g.fillRect(0,0,212,46);g.fillStyle='#f3d9a4';g.fillRect(2,2,208,42);g.fillStyle='#c8322b';g.fillRect(2,2,208,3);
+  const sx=KU>cam.x&&KU<cam.x+VW&&VW>=216?Math.max(cam.x+2,Math.min(cam.x+VW-214,KU-106)):KU-106;   // the sign slides along so that all of it can be read while the kennel is in view
+  g.save();g.translate(Math.round(sx),KV-198);g.fillStyle='#301832';g.fillRect(0,0,212,46);g.fillStyle='#f3d9a4';g.fillRect(2,2,208,42);g.fillStyle='#c8322b';g.fillRect(2,2,208,3);
   g.font='8px '+PX;g.textAlign='center';g.fillStyle='#301832';g.fillText("IF THE KENNEL'S ROCKIN'",106,21);g.fillStyle='#c8322b';g.fillText("♥ DON'T COME KNOCKIN' ♥",106,38);g.restore();}
   if(busy){const t=Math.max(0,Math.ceil(left/1000));tag('BUSY '+(t/60|0)+':'+String(t%60).padStart(2,'0'),KU,KV+70,true)}
-  if(rocking)for(let j=0;j<5;j++){const z=(now/8+j*37)%110;g.fillStyle='#ff614b';g.font='10px '+PX;g.fillText('♥',KU-44+j*22,KV-70-z)}
   if(kennel.length===1&&!drag)tag('DRAG A PARTNER HERE',KU,KV+94,true)}
  let busy=null;
  if(BANK.kennel){if(BANK.kennel.until>Date.now()){busy=BANK.kennel;actors.forEach(o=>{if(busy.ids.includes(o.a.name)&&kennel.length<2){o.inK=o.inside=true;kennel.push(o)}})}else{setTimeout(()=>{if(!dead)pick('done')},300)}}
@@ -2208,7 +2209,7 @@ function restHomeFull(next){
  const over=()=>BANK.retired.length-ROE_LIMITS.retired,pay=a=>((window.ROE_DESTROY_GM||{})[a.star||1]||3*(a.star||1))*(hasTech('glue')?2:1);let sel=null,last='';
  const onward=()=>{sel=null;if(over()>0)paint();else{BANK.retired.forEach(x=>x.rhSeen=1);saveBank(BANK);next()}};
  const paint=()=>{const n=over();
-  scr(`<div id="resthome"><h1>THE REST HOME IS FULL</h1><p>It holds ${ROE_LIMITS.retired} retired animals and ${BANK.retired.length} have retired. Choose <b>${n===1?'one':n}</b> to destroy for Genetic Material${hasAlly('baron')?', or to stand in the museum for good':''}.</p><div class="rh-list" id="rhl"></div><button class="rh-go" id="rhgo" type="button" disabled>CHOOSE AN ANIMAL</button>${hasAlly('baron')?'<button class="rh-go rh-alt" id="rhmus" type="button" disabled>PUT IN THE MUSEUM</button>':''}</div>`);
+  scr(`<div id="resthome"><h1>THE REST HOME IS FULL</h1><p>It holds ${ROE_LIMITS.retired} retired animals and ${BANK.retired.length} have retired. Choose <b>${n===1?'one':n}</b> to destroy for Genetic Material${hasAlly('baron')?', or to stand in the museum for good':''}.</p><div class="rh-list" id="rhl"></div><button class="rh-go bad" id="rhgo" type="button" disabled>CHOOSE AN ANIMAL</button>${hasAlly('baron')?'<button class="rh-go rh-alt" id="rhmus" type="button" disabled>PUT IN THE MUSEUM</button>':''}</div>`);
   BANK.retired.slice().reverse().forEach((a,i)=>{const b=restRow(a,i<n&&!a.rhSeen?' · <i>NEW ARRIVAL</i>':'',`<strong>+${pay(a)} GM</strong>`);
    b.onclick=()=>{sel=a;document.querySelectorAll('#resthome .rh-row').forEach(x=>x.classList.toggle('on',x===b));const g=$('#rhgo');g.disabled=false;g.textContent='DESTROY +'+pay(a)+' GM';if($('#rhmus'))$('#rhmus').disabled=!canMount(a)};$('#rhl').appendChild(b)});
   $('#rhgo').onclick=()=>{if(!sel||!BANK.retired.includes(sel))return;const a=sel;sel=null;BANK.retired=BANK.retired.filter(x=>x!==a);if(a.gear&&a.gear.length){BANK.gearBox=(BANK.gearBox||[]).concat(a.gear);a.gear=[]}
@@ -2837,7 +2838,7 @@ function eventScreen(nd){
   text('FIELD COMMS',53,16,C.mint,7);text('ENCOUNTER',290,16,C.paper,7,'right');fit(ev.n,160,193,C.gold,11,280,'center');
   if(!still&&pages.length>1&&now-pageAt>5200){page=(page+1)%pages.length;pageAt=now}
   {const P=pages[page];pic(P.onyx?'dialogue-onyx':'dialogue',0,0);const x=P.onyx?86:32;if(P.onyx)onyxHead(g,28,238,54,still?0:now);
-   text(P.who,x,232,P.onyx?C.gold:C.mint,8);P.lines.forEach((t,i)=>text(t,x,249+i*16,C.paper,8));if(pages.length>1)text((page+1)+'/'+pages.length,296,285,C.muted,6,'right')}
+   text(P.who,x,232,P.onyx?C.gold:C.mint,8);P.lines.forEach((t,i)=>text(t,x,249+i*16,C.paper,8));if(pages.length>1)text((page+1)+'/'+pages.length,296,233,C.muted,6,'right')}
   if(phase==='pick'||phase==='busy'){pic('choices-'+N,0,0);text(sel>=0?'TAP AGAIN TO CONFIRM':'YOUR RESPONSE',160,315,C.paper,7,'center');
    ev.opts.slice(0,N).forEach((o,i)=>{const y=331+i*rowH,h=rowH-4,col=ok[i]?C.paper:C.muted;if(i===sel)pic('selected-'+N,13,y);
     const lim=N===2?4:N===3?3:2,lines=ok[i]?wrap(o.d,31).slice(0,lim):wrap(o.d,31).slice(0,lim-1).concat('Not possible right now.'),lh=N===4?9:N===3?10:11,top=y+Math.round((h-(12+lines.length*lh))/2);
