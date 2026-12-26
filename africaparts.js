@@ -1,5 +1,5 @@
 /* The body parts of Africa's eighteen animals, from the cast.js in Marley's kits (2026-12-25). Written by
-   art-bible/africakits.py. cast.js calls these: savPart for the first six animals in africacast.js, nilePart for the next six, goldPart for the last six. */
+   art-bible/africakits.py. Edited by hand since (own colours, the elephant), so don't run that again over it. cast.js calls these: savPart for the first six animals in africacast.js, nilePart for the next six, goldPart for the last six. */
 (function(){
 let coats,own={}
 function savPart(g,j,L0,row,t,only=-1,form=""){
@@ -197,6 +197,34 @@ const lime='9bd34e',jade='4fa04a',green='2b6b45',teal='46c7ac',ice='c8caeb',sl='
 const n=(...a)=>a[t],walk=r===1,atk=r===2,act=r===3,hit=r===4,fall=r===5,peak=t===2||t===3,closed=(!r&&t===4)||(hit&&t>=1&&t<=3)||(fall&&t>=2)
 const move=walk?n(0,2,3,0,-3,-2):0,dx=atk?n(0,-1,3,3,1,0):hit?n(0,-2,-2,-1,0,0):0,bob=fall?n(0,1,3,6,9,11):walk?n(0,-1,-2,0,-1,-2):act?n(0,1,-2,-3,-2,0):hit?n(0,2,3,2,1,0):n(0,0,-1,-1,0,0)
 let x=20+dx,z=Math.min(33,([26,30,28,32,25,24][b]||28)+bob),hx=Math.min(30,x+9+(peak&&atk?2:0)),hy=Math.min(30,Math.max(13,z-([8,3,10,7,12,14][b]||8)+(atk&&peak?4:0)+(fall?t*2:0))),w=n(0,1,2,1,-1,0)
+if(b===0){hx=Math.min(29,hx);z=Math.min(31,z)}
+// The elephant (Claude's redraw, picked by Marley 2026-12-26): head turned to you, both ears out, trunk down the front
+if(j===0){
+const own=b===0,hi=f==='969acc'?ice:f
+if(l===0){const u=x-(own?14:9);path(s,0,u,z,u-3,z+5,u-3,z+9+w);oval(I,u-3,z+10+w,1)}
+if(l===1||l===3)for(const far of [1,0]){
+const front=l===3,step=walk?move*(far?-1:1)*(front?1:-1):0,lift=walk&&step>0?2:front&&!far&&atk&&peak?4:0
+const u=x+(front?(far?10:2):(far?-9:-14)+(own?0:4))+step,wide=far?5:6,top=Math.min(40,z+7),y=43-lift,c=far?s:f
+box(I,u-1,top,wide+2,y-top+1);box(c,u,top,wide,y-top)
+if(!far)box(f,u+1,top-2,wide-2,3)
+for(let q=0;q<wide-1;q+=3)box(A,u+q,y-2,2,2)}
+if(l===2){orb(f,x-2,z+1,14,11);line(s,1,x-12,z+7,x-6,z+9,x+4,z+9);line(hi,0,x-10,z-7,x-6,z-8);if(g[5]!==34)path(f,3,x+6,z-2,hx-2,hy+3)}
+ox=hx;oy=hy
+if(l===4){const flap=act?n(0,1,2,2,1,0):0
+orb(s,11+flap,-3,7,9);oval(P,12+flap,-3,4,6)
+orb(f,-14-flap,-3,9,10);oval(P,-15-flap,-3,6,7);line(Q,0,-19-flap,-6,-15-flap,-8)}
+if(l===5){
+orb(f,-1,-3,10,10);line(hi,0,-6,-10,-2,-11)
+shape(W,-7,5,-4,6,-5,12,-8,10);if(!act&&!atk)shape(W,5,5,8,4,9,9,6,11)
+const up=act?n(0,5,11,14,9,3):atk?n(0,0,4,4,2,0):0,ty=14+Math.min(0,20-hy)
+if(up){path(f,3,1,2,3,7);path(f,2,3,8,8,10,13,7,14,7-up)}
+else{path(f,3,1,2,1,Math.min(8,ty-4),2,Math.min(13,ty));path(f,2,2,Math.min(13,ty+1),5,ty+4,9,ty+3,10,ty-1)}
+for(const y of [6,9])if(y<ty&&(!up||y<8))line(s,0,-1,y,3,y)}
+if(l===6)for(const [u,y,r] of [[-5,-2,4],[6,-3,3]]){
+if(closed)line(I,0,u-2,y,u,y+1,u+2,y)
+else{orb(G,u,y,r);box(I,u,y,2,2);put(u-1,y-2,W)}
+line(I,0,u-3,y-(hit?r+2:r+1),u+2,y-r-1)}
+return im.data}
 if(!l){
 if(j===3){orb(f,x-9,z-4,8);path(s,0,x-6,z-6,x-10,z-8,x-14,z-6,x-14,z-2,x-11,z,x-8,z-2,x-10,z-4,x-11,z-3)}
 else if(j===4)shape(K,x-5,z,x-15,z-4+w,x-12,z+1,x-16,z+5,x-5,z+4)
@@ -221,13 +249,11 @@ if(m===3)for(let i=-7;i<5;i+=4)shape(s,x+i,z-4,x+i+2,z-9-w,x+i+4,z-5)}
 ox=hx;oy=hy
 if(l===4){
 if(j===3)shape(s,-10,0,-9,-10,-6,-8,-3,-11,3,-7,0,-2)
-if(j===0){orb(s,8,-4,8,9);oval(P,10,-5,4,5);line(s,0,8,-9,12,-6,13,-3);orb(s,-9,-1,10,11);oval(f,-10,-2,8,9);oval(P,-11,-2,5,6);line(s,0,-15,-3,-10,-6,-7,-3);oval(f,-8,4,3,5)}
 if(j===1||j===5)for(let i of [-1,1]){orb(f,i*7,-7,3,4);oval(P,i*7,-7,1,2);if(j===5)path(K,1,i*3,-5,i*3,-10)}
 if(j===2)for(let i of [-1,1])orb(P,i*8,0,4)
 if(j===4)for(let i=0;i<3;i++)path(K,1,-4,-4,-13+i*4,-5-i*2+w)}
 if(l===5){
 orb(f,0,0,9,8)
-if(j===0){let h=act?n(0,-4,-12,-15,-9,0):atk?n(0,0,-6,-7,-2,0):0;path(f,2,4,4,6,Math.min(12,36-hy)+h/3,11,Math.min(14,39-hy)+h,13,Math.min(10,36-hy)+h);shape(W,0,5,3,4,5,10,2,9)}
 if(j===1){orb(f,6,5,8,4);shape(W,6,3,10,-2,15,-10,14,1,12,4);box(I,10,5,2,1);line(I,0,5,7,11,7)}
 if(j===2){oval(A,1,1,8,6);orb(Q,4,5,7,5);oval(P,5,3,4,3);box(P,2,-1,3,6);box(I,4,3,2,2);box(I,8,3,2,2);if(act&&peak)oval(I,3,7,3,3);else box(I,1,6,5,1)}
 if(j===3){if(atk||act)path(P,1,4,5,n(6,8,14,14,10,6),4);line(I,0,-5,4,0,5,8,4)}
