@@ -107,7 +107,7 @@ function draw(){
  for(let i=0;i<team.length;i++)animal(i,t,i===speaker)
  barrel(t)
  panel(7,194,210,65,'#352039','#a46458','#5c354b')
- label(team[speaker].a.name.slice(0,18).toUpperCase(),15,202,gold)
+ label(shortName(team[speaker].a.name,18).toUpperCase(),15,202,gold)
  label((line+1)+'/'+lines.length,207,202,mauve,1,2)
  let rows=['']
  for(let word of lines[line].split(' ')){
@@ -122,7 +122,7 @@ function draw(){
  team.forEach(({a,before,max},i)=>{
   const yy=round(322+(i-(team.length-1)/2)*21)
   const p=still?1:clamp((t-.32-i*.16)/1.4),value=round(before+(max-before)*(1-(1-p)**2))
-  const name=a.name.length<=10?a.name:a.name.slice(0,9)+'.'
+  const name=shortName(a.name,10)
   label(name,10,yy-4,cream)
   r(94,yy-5,65,10,'#583349');r(95,yy-4,63,8,'#311931')
   const w=round(63*value/max);r(95,yy-4,w,8,green);r(95,yy-4,w,2,'#d4ffd3');r(95,yy+2,w,2,'#349875')

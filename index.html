@@ -16,8 +16,8 @@
 <meta name="claude:search" content="A playable prototype of Reign of Error, a turn-based grid tactics roguelite in pixel art. A smug genius cat sends a squad of lab animals (a stray dog, an alley cat, a rat and a pigeon flock) through four fights in an overgrown suburb, ending with a boss house cat. Players move animals on a grid, use species and class abilities, eat downed enemies, set barbecues on fire and pick mutations between fights.">
 <style>
 @font-face{font-family:'Press Start 2P';src:url('art-bible/fonts/PressStart2P-Regular.ttf') format('truetype');font-display:block}
-:root{color-scheme:light dark;--bg:light-dark(#f4e9d0,#1b1424);--ink:light-dark(#2a1838,#f4e9d0);--card:light-dark(#fff8e6,#2a2035);--line:light-dark(#d4c196,#4a3b58);--soft:light-dark(#6b5a78,#b9a8c8);--red:#c8322b;--gold:#e2b23a;--foe:#b8463a;--ally:#3d7fb0}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* One look, whatever the phone's own light or dark setting is: the game's palette. */
+:root{color-scheme:dark;--bg:#120e21;--ink:#fff3d8;--card:#301832;--line:#53435d;--soft:#c2bbe2;--red:#a62a4f;--gold:#ffb632;--foe:#ea5058;--ally:#46c7ac}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:8px/1.7 'Press Start 2P',monospace;overflow-x:clip;touch-action:manipulation;-webkit-user-select:none;user-select:none}
@@ -109,6 +109,7 @@ html.homeapp #research .iv-head{height:66px;padding-top:6px}
 #resthome .rh-go{flex:none;margin:12px;min-height:50px;font-size:10px;color:#fff3d8;background:#a62a4f;border:3px solid #ff8a75;box-shadow:inset 0 -5px #6e203e,0 3px #0d0718}
 #resthome .rh-go:disabled{background:#4a3257;color:#c8b3d5;border-color:#76517e;box-shadow:inset 0 -4px #36213d;cursor:default}
 #resthome .rh-alt{margin-top:0;background:#173d33;border-color:#46c7ac;box-shadow:inset 0 -5px #120e21,0 3px #0d0718}#resthome .rh-row:disabled{opacity:.55;cursor:default}
+dialog:focus,dialog>canvas:focus{outline:0}
 #museum{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#120e21}
 #museum canvas{display:block;outline:0;image-rendering:pixelated;touch-action:none;cursor:pointer;width:min(100vw,calc(100dvh*360/656));aspect-ratio:360/656}
 #resthome h2{font:9px/1.6 'Press Start 2P',monospace;color:#ffb632;margin:12px 2px 2px}#resthome .rh-list p{margin:10px 2px}#resthome .rh-who{flex:none;display:flex;align-items:center;gap:8px;margin:10px 14px 0;padding:6px 10px 6px 4px;background:#ffefcb;box-shadow:0 4px #ba8160}#resthome .rh-who p{flex:1;min-width:0;margin:0;color:#301832;line-height:1.7}#resthome .rh-who canvas{flex:none;width:72px;height:72px;image-rendering:pixelated}#resthome div.rh-row{cursor:default}#resthome .rh-pics{display:flex;align-items:center;justify-content:center;gap:14px;padding:12px;background:#342041;border:2px solid #66436e}#resthome .rh-pics canvas{width:112px;height:112px;image-rendering:pixelated}#resthome .rh-go[hidden]{display:none}
@@ -169,9 +170,11 @@ h1{font-family:'Press Start 2P',monospace;font-size:26px;line-height:1.55;margin
 h2{font-family:'Press Start 2P',monospace;font-size:15px;line-height:1.4;margin:4px 0 8px}
 p{margin:6px 0}
 .muted{color:var(--soft);font-size:8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--red);color:#fff8e6;font-family:'Press Start 2P',monospace;font-size:10px;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
-.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.btn.alt{background:var(--card);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:8px 16px 10px;border-radius:0;border:2px solid #120e21;background:#ffb632;color:#301832;font:10px/1.5 'Press Start 2P',monospace;cursor:pointer;box-shadow:inset 0 3px #ffe593,inset 0 -5px #ee9b30;touch-action:manipulation}
+.btn:active{transform:translateY(2px);box-shadow:inset 0 2px #ffe593,inset 0 -3px #ee9b30}
+.btn.alt,.btn.small{background:#493055;color:#fff3d8;box-shadow:inset 0 2px #736985,inset 0 -3px #372943}
+.btn.small{min-height:44px;font-size:8px}
+.btn:disabled{background:#372943;color:#987289;box-shadow:inset 0 2px #493055;cursor:default}
 .btn:focus-visible,.ab:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-radius:0;border:2px solid var(--ink);background:var(--card);color:var(--ink);width:100%}
 .hero{background:var(--red);color:#fff8e6;padding:18px 16px 8px;display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -181,29 +184,37 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 .lineup{display:flex;gap:4px;justify-content:center;align-items:flex-end;margin-top:-6px}
 .lineup canvas{width:76px;height:76px;image-rendering:pixelated}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;position:relative;cursor:pointer;text-align:left;display:block;width:100%}
-.card.on{border-color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+/* An animal's card, and the sheets built like one: plum plate, square corners, one gold line. */
+.card{background:#301832;color:#fff3d8;border:2px solid #120e21;border-radius:0;box-shadow:inset 0 0 0 2px #53435d;padding:12px;position:relative;cursor:pointer;text-align:left;display:block;width:100%}
+.card.on{box-shadow:inset 0 0 0 2px #736985,0 4px #0b0815}
 .card.off{opacity:.45}
-.card .nm{font-family:'Press Start 2P',monospace;font-size:9px;line-height:1.4}
-.card .sp{font-size:8px;color:var(--soft)}
-.card canvas{width:52px;height:52px;image-rendering:pixelated;position:absolute;top:6px;right:6px}
-.card .nm,.card .sp{padding-right:50px}
-.stats{display:grid;grid-template-columns:repeat(3,auto);gap:0 8px;font-size:8px;margin-top:4px;clear:both}
-.tag{display:inline-block;font-size:8px;padding:1px 6px;border-radius:20px;background:var(--line);margin:3px 3px 0 0}
-.tag.m{background:var(--gold);color:#2a1838}
+.card>.nm,.nm.title{color:#ffb632;font-size:9px;line-height:1.5;overflow-wrap:break-word}
+.nm.title{font-size:12px;margin-bottom:8px}
+.card .sp{font-size:8px;line-height:1.5;color:#c2bbe2;margin-top:3px}
+.card canvas{image-rendering:pixelated}
+.who{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 8px 11px}
+.who>canvas{width:72px;height:72px;margin:-2px 0 4px}
+.who>.nm{min-height:27px;display:flex;align-items:center;justify-content:center}
+.who .cls{display:flex;align-items:center;gap:6px;font-size:8px;margin-top:7px}.who .cls canvas,.clsline canvas{flex:none;width:18px;height:18px}
+.who .life{width:100%;height:10px;margin-top:8px;padding:2px;background:#120e21}.who .life i{display:block;height:100%;background:#46c7ac;box-shadow:inset 0 2px #7bf1c1}.who .life.low i{background:#ea5058;box-shadow:inset 0 2px #ff999c}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 4px;width:100%;font-size:8px;line-height:1.2;margin-top:8px}
+.stats span{display:flex;justify-content:space-between;gap:4px;background:#20142d;padding:5px 4px 4px;color:#fff3d8;white-space:nowrap}.stats i{font-style:normal;color:#987289}
+.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px}
+.tag{display:inline-block;font-size:7px;line-height:1.4;padding:4px 5px 3px;background:#493055;color:#fff3d8}
+.tag.m{background:#173d33;color:#7bf1c1}.tag.f{background:#a62a4f}
 .cards.one{grid-template-columns:minmax(0,1fr)}
 .ctl{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .ctl label{font-size:8px;color:var(--soft)}
-.ctl select{flex:1;min-width:150px;font:16px 'Press Start 2P',monospace;min-height:44px;border-radius:9px;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:4px 8px}
+.ctl select{flex:1;min-width:150px;font:16px 'Press Start 2P',monospace;min-height:44px;border-radius:0;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:4px 8px}
 .ctl .tog{min-height:44px;padding:4px 12px}
 .card.off .tog{background:var(--line)}
-.stars{color:#c8901a;letter-spacing:1px;font-family:'Press Start 2P',monospace;font-size:8px}
+.stars{color:#ffb632;letter-spacing:1px;font-family:'Press Start 2P',monospace;font-size:8px}
 .rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.room{text-align:left;min-height:84px;padding:10px;border-radius:12px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--ink)}.room b{font-family:'Press Start 2P',monospace;font-size:10px;display:block}.room small{color:var(--soft);font-size:8px;display:block;line-height:1.55}.room.main{grid-column:1/-1;background:var(--red);color:#fff8e6}.room.main small{color:#ffe1d6}.room:disabled{opacity:.5;box-shadow:none;cursor:default;border-style:dashed}
 .back{background:none;border:0;color:var(--soft);font-size:8px;min-height:40px;padding:0;cursor:pointer;text-decoration:underline}
 .clsline{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:8px;margin-top:3px}.clsline b{font-family:'Press Start 2P',monospace;font-size:8px}.clsline span{color:var(--soft);font-size:8px}
 .clsline.big{align-items:flex-start;margin-top:10px}.clsline.big b{font-size:9px}.clsline.big .muted b{font-family:inherit;font-size:8px;color:var(--ink)}
 .clsgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
-.clsb{display:flex;gap:6px;align-items:flex-start;text-align:left;min-height:44px;padding:6px;border-radius:9px;border:2px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
+.clsb{display:flex;gap:6px;align-items:flex-start;text-align:left;min-height:44px;padding:6px;border-radius:0;border:2px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink)}
 .clsb b{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--c);display:block;line-height:1.4}.clsb small{display:block;font-size:8px;color:var(--soft);line-height:1.5}
 .clsb.sel{border-color:var(--c);box-shadow:inset 0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card))}
 .pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pool .ab{padding:4px 2px 6px;font-size:8px}.pool canvas{width:44px;height:44px;image-rendering:pixelated;display:block;margin:0 auto}
@@ -224,7 +235,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 #boardwrap{position:relative;background:#1c1430;display:flex;justify-content:center}
 #board{touch-action:none;display:block}
 #zoom{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;gap:6px}
-#zoom button{width:38px;height:38px;border-radius:10px;border:2px solid #1a1020;background:rgba(46,25,58,.85);color:#fff4bb;font:11px 'Press Start 2P',monospace;padding:0;line-height:1}
+#zoom button{width:38px;height:38px;border-radius:0;border:2px solid #120e21;background:#301832e8;box-shadow:inset 0 0 0 2px #eeba62;color:#fff3d8;font:12px/1 'Press Start 2P',monospace;padding:0;display:grid;place-items:center;cursor:pointer}#zoom button:active{background:#493055}#zoom #zmid i{display:block;width:12px;height:12px;border:2px solid #fff3d8;box-shadow:inset 0 0 0 2px #301832,inset 0 0 0 6px #fff3d8}
 #board{display:block;touch-action:none;image-rendering:pixelated}
 #garden{display:block;width:100%;height:auto;touch-action:none;image-rendering:pixelated;border-radius:10px;background:#120e21}
 #onyx{display:flex;align-items:center;gap:6px;padding:5px 8px 0;min-height:56px}
@@ -243,7 +254,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 .warn{color:var(--red);font-weight:600}
 #log{font-size:8px;min-height:18px;margin:5px 2px;color:var(--soft)}
 #btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.ab{min-height:46px;border-radius:9px;border:2px solid var(--ink);background:var(--card);font-family:'Press Start 2P',monospace;font-size:8px;line-height:1.55;padding:4px;cursor:pointer;color:var(--ink)}
+.ab{min-height:46px;border-radius:0;border:2px solid #120e21;background:#493055;box-shadow:inset 0 2px #736985,inset 0 -3px #372943;font-family:'Press Start 2P',monospace;font-size:8px;line-height:1.55;padding:4px;cursor:pointer;color:var(--ink)}
 .ab small{display:block;font-family:'Press Start 2P',monospace;font-size:8px;color:var(--soft)}
 .ab.sel{background:var(--gold);color:#2a1838}
 .ab.sel small{color:#2a1838}
@@ -273,7 +284,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 #bhud .lamp{position:absolute;top:calc(var(--u)*139.7);width:calc(var(--u)*3.4);height:calc(var(--u)*3.6);background:#601938;animation:lamp 1s steps(2) infinite}
 @keyframes lamp{0%{opacity:0}50%{opacity:.85}100%{opacity:0}}
 #bhud #boardwrap{flex:1;overflow:hidden;align-items:center}
-#bhud #onyx{position:absolute;left:0;right:0;bottom:0;min-height:calc(var(--u)*26);box-sizing:border-box;padding:calc(var(--u)*3.5) calc(var(--u)*14) calc(var(--u)*3.5) calc(var(--u)*38);display:block;background:url(art/hud/radio.png) 0 0/100% 100%;image-rendering:pixelated;transform:translateY(101%);transition:transform .3s ease-out;gap:0}
+#bhud #onyx{position:absolute;left:0;right:0;bottom:0;min-height:calc(var(--u)*26);box-sizing:border-box;padding:calc(var(--u)*3.5) calc(var(--u)*14) calc(var(--u)*3.5) calc(var(--u)*38);display:flex;align-items:center;background:url(art/hud/radio.png) 0 0/100% 100%;image-rendering:pixelated;transform:translateY(101%);transition:transform .3s ease-out;gap:0}
 #bhud #onyx.on{transform:none}
 #bhud #onyx canvas{position:absolute;left:calc(var(--u)*13);top:50%;margin-top:calc(var(--u)*-9.5);width:calc(var(--u)*19);height:calc(var(--u)*19)}
 #bhud #onyx .say,#bhud #log{display:none;opacity:1;background:none;border:0;box-shadow:none;border-radius:0;padding:0;margin:0;min-height:0;color:#fff3d8;font-size:calc(var(--u)*4.5);line-height:1.45}
@@ -294,6 +305,7 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 #bhud #ucard>*{position:absolute;margin:0}
 #bhud #ucard canvas{left:calc(var(--u)*21.5);top:calc(var(--u)*18.5);width:calc(var(--u)*26);height:calc(var(--u)*23);object-fit:contain;border:0;border-radius:0;background:none}
 #bhud #ucard .nm{left:calc(var(--u)*62);top:calc(var(--u)*19);width:calc(var(--u)*72);font-size:calc(var(--u)*5);line-height:1.25;max-height:calc(var(--u)*12.5);overflow:hidden}
+#bhud #ucard .cl:has(.warn){white-space:normal;max-height:calc(var(--u)*9.4)}
 #bhud #ucard .cl{left:calc(var(--u)*62);top:calc(var(--u)*33);width:calc(var(--u)*72);font-size:calc(var(--u)*3.9);line-height:1.2;color:#9bd34e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bhud #ucard .cl .warn{color:#ffb632}
 #bhud #ucard .pips{left:calc(var(--u)*136.5);top:calc(var(--u)*21.5);display:flex;gap:calc(var(--u)*.75)}
@@ -304,9 +316,9 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 #bhud .key small{font-size:calc(var(--u)*3.7);color:#f2d0f5;margin-top:calc(var(--u)*1.5)}
 #bhud .key:nth-child(3n+1){left:calc(var(--u)*11.2)}#bhud .key:nth-child(3n+2){left:calc(var(--u)*79.2)}#bhud .key:nth-child(3n){left:calc(var(--u)*148)}
 #bhud .key:nth-child(-n+3){top:calc(var(--u)*57.6)}#bhud .key:nth-child(n+4){top:calc(var(--u)*92.7)}
-#bhud .key.normal{background-image:url(art/hud/normal.png)}#bhud .key.selected{background-image:url(art/hud/selected.png);color:#ffe593}#bhud .key.disabled{background-image:url(art/hud/disabled.png);color:#987289}#bhud .key.disabled small{color:#736985}
+#bhud .key.normal{background-image:url(art/hud/normal.png)}#bhud .key.selected{background-image:url(art/hud/selected.png);color:#ffe593}#bhud .key.disabled{background-image:url(art/hud/disabled.png);color:#c0abc6}#bhud .key.disabled small{color:#a08cb2}
 #bhud .key.undo{background-image:url(art/hud/undo.png);color:#120e21}#bhud .key.undo small{color:#173d33}#bhud .key.end{background-image:url(art/hud/end.png);color:#fff3d8}
-#bhud .key.undo.off{background-image:url(art/hud/disabled.png);color:#736985}
+#bhud .key.undo.off{background-image:url(art/hud/disabled.png);color:#a08cb2}
 #bhud .key:active:not(.off){background-position:0 calc(var(--u)*2);padding-top:calc(var(--u)*4)}
 #bhud .key[style*="--cc"]:not(.disabled):not(.selected){box-shadow:inset 0 calc(var(--u)*-1.5) 0 var(--cc)}
 @media (prefers-reduced-motion:reduce){#bhud .tube,#bhud .lamp,#qarrow,#bhud #queue.slide .q{animation:none}#bhud #onyx{transition:none}}
@@ -327,9 +339,21 @@ input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-ra
 #routemap .stop{cursor:pointer;opacity:.55}#routemap .stop.can,#routemap .stop.was{opacity:1}#routemap .stop.can circle{stroke:#ffd23a;stroke-width:4}#routemap .stop.sel circle{stroke:#fff;stroke-width:5;filter:drop-shadow(0 0 4px #c8322b)}#routemap text{pointer-events:none;font-family:'Press Start 2P',monospace}
 .legend{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:8px}.legend i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff4bb;font-style:normal;font-size:8px;margin-right:4px}
 .node .n{width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;font-family:'Press Start 2P',monospace;flex:none}
-#err{position:fixed;left:0;right:0;bottom:0;background:#900;color:#fff;font:8px monospace;padding:6px;display:none;z-index:9;white-space:pre-wrap}
+#err{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);max-width:420px;margin:0 auto;background:#301832;color:#c2bbe2;border:2px solid #120e21;box-shadow:inset 0 0 0 2px #ea5058;font:7px/1.7 'Press Start 2P',monospace;padding:12px;display:none;z-index:9900;overflow-wrap:anywhere;cursor:pointer}#err b{display:block;font-weight:400;font-size:9px;color:#ff999c}
 @media (prefers-reduced-motion:reduce){#onyx{transition:none}}
 
+/* pop-up sheets: the kennel report, deaths in the night, a full museum */
+dialog.sheet{width:min(94vw,430px);max-width:none;max-height:min(92vh,760px);max-height:min(92dvh,760px);padding:4px 4px 8px;border:0;background:none;color:#fff3d8;overflow-y:auto;overscroll-behavior:contain;font:8px/1.8 'Press Start 2P',monospace}
+dialog.sheet::backdrop{background:#120e21d9}
+dialog.sheet>.card{box-shadow:inset 0 0 0 2px #eeba62,inset 0 0 0 4px #20142d,0 4px #0b0815;padding:18px 16px}
+dialog.sheet>.btn,dialog.sheet>.ab{width:100%;min-height:48px;margin-top:8px;font-size:9px}
+dialog.sheet h3{font:9px/1.6 'Press Start 2P',monospace;color:#ffb632;margin:14px 0 6px}
+.pairrow{display:grid;grid-template-columns:1fr 32px 1fr;align-items:center;justify-items:center;background:#20142d;padding:8px 6px}.pairrow canvas{display:block;width:96px;height:96px}.pairrow>:last-child canvas{transform:scaleX(-1)}
+.heart{font-size:18px;line-height:1;color:#ea5058}
+.pairnames{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:8px;line-height:1.6;background:#20142d;padding:0 6px 10px}
+.oddsrow{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:4px;text-align:center}.oddsrow div{background:#20142d;padding:10px 4px 8px}.oddsrow b{display:block;font-weight:400;font-size:14px;line-height:1.2;color:#7bf1c1;margin-bottom:6px}.oddsrow div:nth-child(2) b{color:#ff999c}.oddsrow div:nth-child(3) b{color:#ffe593}.oddsrow small{display:block;font-size:7px;line-height:1.5;color:#c2bbe2}
+.kids{display:flex;justify-content:center;gap:10px;background:#20142d;padding:8px;margin-bottom:6px}.kids canvas{width:72px;height:72px}
+.gen .part{display:grid;grid-template-columns:78px 1fr;gap:6px;padding:5px 0;border-top:2px solid #20142d;color:#fff3d8}.gen .part b{font-weight:400;color:#c2bbe2}.gen i{font-style:normal;color:#987289}
 .inGarden #app{min-height:0;color-scheme:dark}
 body #coach{color-scheme:dark}
 .inGarden #top,.inGarden:has(#coach) #gQuip{display:none}
@@ -413,7 +437,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 </style>
 <link rel="stylesheet" href="title.css?v=wide1">
 <link rel="stylesheet" href="wide.css?v=3">
-<link rel="stylesheet" href="faces.css?v=1">
+<link rel="stylesheet" href="faces.css?v=polish1">
 </head>
 <body>
 <div id="edgebar" aria-hidden="true"></div>
@@ -441,18 +465,20 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
-<script src="menus.js?v=ground2"></script>
-<script src="rest.js?v=wide1"></script>
+<script src="menus.js?v=polish1"></script>
+<script src="rest.js?v=polish1"></script>
 <script src="cabinet.js?v=africa1"></script>
-<script src="museum.js?v=kits2"></script>
-<script src="faces.js?v=ground2"></script>
-<script src="garden-console.js?v=faces1"></script>
-<script src="shed.js?v=kits2"></script>
+<script src="museum.js?v=polish1"></script>
+<script src="faces.js?v=polish1"></script>
+<script src="garden-console.js?v=polish1"></script>
+<script src="shed.js?v=polish1"></script>
 <script>
 {
 const castSprite=window.sprite;
-window.addEventListener('error',e=>{const el=document.getElementById('err');el.style.display='block';el.textContent='Error: '+e.message+' @'+e.lineno});
-window.addEventListener('unhandledrejection',e=>{const el=document.getElementById('err');el.style.display='block';el.textContent='Error: '+(e.reason&&e.reason.stack||e.reason)});
+/* Something broke: say so in the game's own style, with the line for whoever fixes it. A tap puts it away. */
+const oops=t=>{const el=document.getElementById('err');el.style.display='block';el.innerHTML='<b>Something broke. Tap to carry on.</b>';el.append(String(t).slice(0,260));el.onclick=()=>{el.style.display='none'}};
+window.addEventListener('error',e=>{if(e.message)oops(e.message+' @'+e.lineno)});
+window.addEventListener('unhandledrejection',e=>oops(e.reason&&e.reason.stack||e.reason));
 
 const $=s=>document.querySelector(s);
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -538,7 +564,7 @@ const traitCache={};
 function traits(g){const k=g.join(',');if(traitCache[k])return traitCache[k];const [tl,lg,bd,ar,er,hd]=g;const B_=BODY[bd],H=HEAD[hd],A=ARM[ar],L=LEG[lg],T_=TAIL[tl],E=EAR[er];
  const perks=new Set([B_.perk,A.perk,L.perk,T_.perk].filter(Boolean));if(perks.has('fly')&&B_.size>2)perks.delete('fly');
  const pure=GENES[B_.sp].some(x=>x.slice(0,6).join()===g.slice(0,6).join());
- return traitCache[k]={sp:B_.sp,n:pure?B_.n:B_.n.replace('Stray ','').replace('Alley ','').replace(' flock','')+' hybrid',wild:B_.wild,g:B_.g,size:B_.size,hp:B_.hp,def:B_.def,atk:A.atk,mov:L.mov+(perks.has('fly')?0:0),spd:L.spd,luck:E.luck,pred:!!H.pred,bite:H.bite,fly:perks.has('fly'),moves:[H.move,T_.move].filter(Boolean),tmove:T_.move||null,perks,aff:B_.aff,inst:B_.inst,pure,
+ return traitCache[k]={sp:B_.sp,n:pure?B_.n:B_.n.replace('Stray ','').replace('Alley ','').replace(' flock','').replace(/^./,c=>c.toUpperCase())+' hybrid',wild:B_.wild,g:B_.g,size:B_.size,hp:B_.hp,def:B_.def,atk:A.atk,mov:L.mov+(perks.has('fly')?0:0),spd:L.spd,luck:E.luck,pred:!!H.pred,bite:H.bite,fly:perks.has('fly'),moves:[H.move,T_.move].filter(Boolean),tmove:T_.move||null,perks,aff:B_.aff,inst:B_.inst,pure,
   parts:[['Head',H.n,H.move?('Move: '+H.move):'No head move'],['Body',B_.n+' body',PERK[B_.perk]||'Nothing special'],['Front legs',A.n,'Attack '+A.atk+(A.perk?'. '+PERK[A.perk]:'')],['Hind legs',L.n,'Move '+L.mov+', Speed '+L.spd+(L.perk?'. '+PERK[L.perk]:'')],['Tail',T_.n,T_.move?('Move: '+T_.move):PERK[T_.perk]||'Just a tail'],['Ears',E.n,'Luck '+E.luck]]}}
 const SP={};for(const k in GENES){if(k!=='landlord')SP[k]=traits(GENES[k][0])}
 SP.landlord=Object.assign({},traits(GENES.landlord[0]),{sp:'landlord',n:'The Landlord',wild:'The Landlord',size:4,hp:30,atk:6,def:4,spd:3,mov:2,luck:3,boss:true,bite:'Swat',moves:[],perks:new Set(['balance'])});
@@ -582,22 +608,32 @@ const NEWCOMERS=['raccoon','goose','newt','fox'],SEWER=['mole','bat','toad','ter
 const WILDCOST={rat:1,pigeon:1,newt:1,cat:2,raccoon:2,dog:3,goose:3,fox:3},SEWERCOST={rat:1,bat:1,newt:1,toad:2,raccoon:2,mole:3,terrapin:3},FORESTCOST={adder:1,newt:1,rat:1,fox:2,owl:2,toad:2,badger:3,deer:3},
  SAVCOST={meerkat:1,adder:1,vulture:2,dog:2,zebra:3,warthog:3},NILECOST={flamingo:1,toad:1,adder:1,monitor:2,bullfrog:2,crocodile:3,hippo:4},KINGCOST={chameleon:1,meerkat:1,baboon:3,vulture:2,cat:2,rhino:4,elephant:4};   // who lives in the Forest besides the four new animals is Claude's pick
 const CL={
- brawler:{n:'Brawler',role:'Melee',col:'#c8322b',tw:{hp:3,atk:1,def:1},abs:['headbutt'],key:'atk',blurb:'Stands at the front, takes the hits and shoves things about.'},
- slinger:{n:'Slinger',role:'Ranged',col:'#2f7fc2',tw:{atk:1,luck:2,hp:-1},abs:['lob'],key:'luck',blurb:'Throws rubbish from up to 4 tiles away, every turn.'},
- stalker:{n:'Stalker',role:'Fast assassin',col:'#8a4fc8',tw:{spd:2,mov:1,luck:1},abs:['pounce'],key:'spd',blurb:'Acts first, gets anywhere, and pounces for big damage.'},
- quack:{n:'Witch Doctor',role:'Healer, buffs and debuffs',col:'#2f9e5a',tw:{hp:2,def:1,luck:1},abs:['regurg','shriek'],key:'def',blurb:'Heals and pumps up allies, stuns and weakens enemies.'},
+ brawler:{n:'Brawler',role:'Melee',col:'#c8322b',tw:{hp:3,atk:1,def:1},abs:['headbutt'],key:'atk',ink:'#ff999c',blurb:'Stands at the front, takes the hits and shoves things about.'},
+ slinger:{n:'Slinger',role:'Ranged',col:'#2f7fc2',tw:{atk:1,luck:2,hp:-1},abs:['lob'],key:'luck',ink:'#8cc6ea',blurb:'Throws rubbish from up to 4 tiles away, every turn.'},
+ stalker:{n:'Stalker',role:'Fast assassin',col:'#8a4fc8',tw:{spd:2,mov:1,luck:1},abs:['pounce'],key:'spd',ink:'#d3a7ff',blurb:'Acts first, gets anywhere, and pounces for big damage.'},
+ quack:{n:'Witch Doctor',role:'Healer, buffs and debuffs',col:'#2f9e5a',tw:{hp:2,def:1,luck:1},abs:['regurg','shriek'],key:'def',ink:'#7bf1c1',blurb:'Heals and pumps up allies, stuns and weakens enemies.'},
  /* Class 5 (Marley 2026-12-20: "introduce the tank in here with the terrapin"), called Bouncer until Marley renamed it Tank 2026-12-24; the key stays 'bouncer' so saves keep working. Unlocked the first time one is met; see clsKeys. Numbers and the Bodyguard rule are PROVISIONAL. */
  bouncer:{n:'Tank',role:'Takes the hits',col:'#736985',tw:{hp:4,def:4,spd:-1},abs:['comeon','shield'],key:'def',locked:true,blurb:'Bodyguard: allies standing next to a Tank take 1 less damage from every hit.'},
  /* Class 6 (Marley 2026-12-22 10:12: "I want the class to actually be necromancer, and to be able to re animate dead bodies.. including spawning your own minions and doing a light health siphon attack"; design approved 10:19 "Yes, all of it"). Met through wild deer in The Black Forest. Cooldowns not in the plan are Claude's. */
- necro:{n:'Necromancer',role:'Summoner',col:'#9bd34e',tw:{hp:1,luck:2,atk:-1},abs:['siphon','getup','deadmouse'],key:'luck',locked:true,blurb:'Never Alone: starts every fight with a dead mouse beside it. Up to two minions at once.'},
+ necro:{n:'Necromancer',role:'Summoner',col:'#47703a',ink:'#9bd34e',tw:{hp:1,luck:2,atk:-1},abs:['siphon','getup','deadmouse'],key:'luck',locked:true,blurb:'Never Alone: starts every fight with a dead mouse beside it. Up to two minions at once.'},
  vandal:AFRICA.vandal,   // class 7, met through wild warthogs in the Savannah
 };
 const clsKeys=()=>Object.keys(CL).filter(k=>!CL[k].locked||((BANK&&BANK.classes)||[]).includes(k));
 const STATN={hp:'HP',atk:'Attack',def:'Defence',spd:'Speed',mov:'Move',luck:'Luck'};
 const boosts=k=>Object.entries(CL[k].tw).map(([s,v])=>(v>0?'+':'')+v+' '+STATN[s]).join(', ');
-const ICONP={brawler:'M5 5L15 15M15 5L5 15',slinger:'M10 4a6 6 0 1 0 .01 0M10 8.5a1.5 1.5 0 1 0 .01 0',stalker:'M10 3L13 12H7ZM10 12V17M7.5 13.5H12.5',quack:'M10 4V16M4 10H16',bouncer:'M5 5H15V10Q15 15 10 17Q5 15 5 10Z',necro:'M5 9a5 5 0 0 1 10 0V13H13V16H7V13H5ZM8 9V10M12 9V10',vandal:AFRICA.vandalIcon};
-const clsIcon=(k,sz=20)=>`<svg viewBox="0 0 20 20" width="${sz}" height="${sz}" aria-hidden="true" style="flex:none;border-radius:50%;background:${CL[k].col}"><path d="${ICONP[k]}" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const clsPaths={};
+/* Small signs in pixels: a class's badge (cards and fights) and the marks over an animal that something is wrong with. 7 x 7 each. */
+const SIGN={brawler:['XX...XX','XXX.XXX','.XXXXX.','..XXX..','.XXXXX.','XXX.XXX','XX...XX'],slinger:['..XXX..','.X...X.','X..X..X','X.XXX.X','X..X..X','.X...X.','..XXX..'],stalker:['...X...','..XXX..','..XXX..','..XXX..','.XXXXX.','...X...','...X...'],
+ quack:['..XXX..','..XXX..','XXXXXXX','XXXXXXX','XXXXXXX','..XXX..','..XXX..'],bouncer:['XXXXXXX','XXXXXXX','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'],necro:['.XXXXX.','XXXXXXX','X..X..X','X..X..X','XXX.XXX','.XXXXX.','.X.X.X.'],vandal:['.XXX...','XXXXX..','XXXXXX.','.XXXXX.','...XXX.','....XXX','.....XX'],
+ hiss:['...XX..','..XX...','.XX....','XXXXXX.','...XX..','..XX...','.XX....'],stink:['.X..X..','X..X..X','X..X..X','.X..X..','..X..X.','..X..X.','.X..X..'],splat:['...X...','..XX...','..XXX..','.XXXX..','.XXXXX.','XXXXXXX','XXXXXXX'],moths:['XX...XX','XXX.XXX','XXXXXXX','.XXXXX.','..XXX..','.XX.XX.','.X...X.'],
+ rooted:['...X...','X..X..X','.X.X.X.','..XXX..','.X.X.X.','X..X..X','...X...'],poison:['...X...','...X...','..XXX..','.XXXXX.','.X.XXX.','.XX.XX.','..XXX..'],mark:['...X...','.XXXXX.','.X...X.','XX.X.XX','.X...X.','.XXXXX.','...X...'],up:['...X...','..XXX..','.XXXXX.','XXXXXXX','..XXX..','..XXX..','..XXX..'],down:['..XXX..','..XXX..','..XXX..','XXXXXXX','.XXXXX.','..XXX..','...X...'],
+ denied:['XX...XX','XXX.XXX','.XXXXX.','..XXX..','.XXXXX.','XXX.XXX','XX...XX'],graffiti:['..XX...','..XX.X.','.XXXX..','.X..X.X','.XXXX..','.XXXX..','.XXXX..'],gossip:['.XXXXX.','XXXXXXX','X.X.X.X','XXXXXXX','.XXXXX.','..XX...','.XX....'],leaf:['...X...','..XXX..','XX.X.XX','XXXXXXX','.XXXXX.','...X...','...X...'],hold:['..XXX..','.X...X.','.X...X.','XXXXXXX','XXX.XXX','XXX.XXX','XXXXXXX'],
+ shout:['..XXX..','..XXX..','..XXX..','..XXX..','.......','..XXX..','..XXX..'],flame:['...X...','..XX...','..XXX..','.XXXXX.','XXX.XXX','XX...XX','.XX.XX.'],knee:['.XXX...','.XXX...','.XXX...','.XXX...','.XXXXX.','.XXXXXX','.XXXXXX']};
+const signs={};
+function sign(k,col,round,ink='#fff3d8'){const id=[k,col,round,ink].join();if(signs[id])return signs[id];const n=round?13:11,p=PX(n,n);
+ if(round){p.ell(6.5,6.5,6.5,6.5,'#120e21');p.ell(6.5,6.5,5.5,5.5,col)}else{p.rect(0,0,n,n,'#120e21');p.rect(1,1,n-2,n-2,col)}
+ const o=(n-7)/2;SIGN[k].forEach((l,y)=>{for(let x=0;x<7;x++)if(l[x]==='X')p.set(x+o,y+o,ink)});return signs[id]=p.done()}
+const signURL={};
+const clsIcon=(k,sz=26)=>`<img src="${signURL[k]||(signURL[k]=sign(k,CL[k].col,true).toDataURL())}" width="${sz}" height="${sz}" alt="" style="flex:none;image-rendering:pixelated">`;
 const AB={
  tongue:{n:'Prehensile Tongue',cd:2,d:'Pull an enemy in a straight line, 2 to 4 tiles away, up to three tiles towards you. 1 time in 5 it pulls you to them instead.'},
  hairball:{n:'Hairball Cannon',cd:0,d:'Once a fight. 5 damage to everything on and around the tile, friends included. Then it loses its next turn.'},
@@ -1324,10 +1360,12 @@ let sayT=0,lastSay=0;
 function say(kind,vars={},force=false){
  const now=Date.now();if(!force&&now-lastSay<2200)return;lastSay=now;
  let line=pick(LINES[kind]);line=line.replace(/\{c\}/g,CAT).replace(/\{n\}/g,vars.n||'that one').replace(/\{s\}/g,vars.s||'animal');
- const o=$('#onyx');if(!o)return;if(B){B.onyxRow=({start:3,kill:2,crit:2,win:2,poop:2,pond:2,eat:1,shiny:1,landlordDown:2,allyDown:4,fire:4,boom:4,stolen:4,fart:4,lose:5,miss:5})[kind]||1;B.onyxT=performance.now()}o.querySelector('.say').innerHTML='<b>'+esc(vars.who||CAT)+':</b> '+esc(line);o.classList.add('show');
+ const o=$('#onyx');if(!o)return;if(B){B.onyxRow=({start:3,kill:2,crit:2,win:2,poop:2,pond:2,eat:1,shiny:1,landlordDown:2,allyDown:4,fire:4,boom:4,stolen:4,fart:4,lose:5,miss:5})[kind]||1;B.onyxT=performance.now();B.voice=voiceOf(vars.who||CAT)}o.querySelector('.say').innerHTML='<b>'+esc(vars.who||CAT)+':</b> '+esc(line);o.classList.add('show');
  clearTimeout(sayT);sayT=setTimeout(()=>o.classList.remove('show'),3800*Math.max(.6,SPEEDF));
 }
-function sayRaw(who,text){lastSay=Date.now();const o=$('#onyx');if(!o)return;o.querySelector('.say').innerHTML='<b>'+esc(who)+':</b> '+esc(text);o.classList.add('show');clearTimeout(sayT);sayT=setTimeout(()=>o.classList.remove('show'),4200*Math.max(.6,SPEEDF))}
+/* Who is talking on the fight's message strip: the enemy with that name, or nobody, which leaves Onyx's face there. */
+const voiceOf=who=>B&&who!==CAT&&B.units.find(u=>u.side!=='p'&&(u.name===who||TR(u).n===who||(NAMED[u.sp]&&BOSSN[u.sp]===who)))||null;
+function sayRaw(who,text){lastSay=Date.now();if(B)B.voice=voiceOf(who);const o=$('#onyx');if(!o)return;o.querySelector('.say').innerHTML='<b>'+esc(who)+':</b> '+esc(text);o.classList.add('show');clearTimeout(sayT);sayT=setTimeout(()=>o.classList.remove('show'),4200*Math.max(.6,SPEEDF))}
 
 /* ---------------- header ---------------- */
 let gardenHUD=null,gardenOpen=true;
@@ -1525,10 +1563,13 @@ function saveScreen(){
 
 function statLine(s){return`<span>HP ${s.hp}</span><span>ATK ${s.atk}</span><span>DEF ${s.def}</span><span>SPD ${s.spd}</span><span>MOV ${s.mov}</span><span>LCK ${s.luck}</span>`}
 function partsHTML(g){return `<details class="parts"><summary>Parts</summary>${traits(g).parts.map(p=>`<div><b>${esc(p[0])}:</b> ${esc(p[1])}. ${esc(p[2].replace(/^Move: (\w+)$/,(m,k)=>AB[k].n+': '+AB[k].d))}</div>`).join('')}</details>`}
-function animalCard(a,extra=''){const s=baseStats(a);const sx=a.sex==='M'?'♂':'♀';
- return`<div class="nm">${esc(a.name)} <span style="opacity:.7">${sx}</span> <span class="stars" title="${a.star||1} star">${starStr(a)}</span></div><div class="sp">${TR(a).n}${a.runs?' · veteran, '+a.runs+' of 3 runs used':''}</div><div class="clsline" style="color:${CL[a.cls].col}">${clsIcon(a.cls,18)}<b>${CL[a.cls].n}</b><span>${CL[a.cls].role}${TR(a).aff===a.cls?' · affinity ★':''}</span></div>
- <div>${a.feral?'<span class="tag" style="background:#c8322b;color:#fff">Feral</span>':''}${a.quirks.map(q=>`<span class="tag" title="${esc(QK[q].d)}">${esc(q)}</span>`).join('')}${a.muts.map(m=>`<span class="tag m">${esc(MUT.find(x=>x.id===m).n)}</span>`).join('')}</div>
- <div class="stats">${a.hpNow!=null?`<span>HP ${a.hpNow}/${s.hp}</span><span>ATK ${s.atk}</span><span>DEF ${s.def}</span><span>SPD ${s.spd}</span><span>MOV ${s.mov}</span><span>LCK ${s.luck}</span>`:statLine(s)}</div>${extra}`}
+/* The squad's cards on a run. extra goes underneath. */
+function animalCard(a,extra=''){const s=baseStats(a),hp=a.hpNow==null?s.hp:a.hpNow,st=(k,v)=>`<span><i>${k}</i>${v}</span>`,c=CL[a.cls];
+ return`<div class="nm">${esc(a.name)}</div><div class="sp"><span class="stars">${starStr(a)}</span> ${esc(TR(a).n)} ${a.sex==='M'?'♂':'♀'}</div><div class="cls" style="color:${c.ink||c.col}">${clsIcon(a.cls)}${c.n}</div>
+ <div class="life${hp/s.hp<.34?' low':''}"><i style="width:${Math.max(0,Math.min(100,hp/s.hp*100))}%"></i></div>
+ <div class="stats">${st('HP',hp===s.hp?hp:hp+'/'+s.hp)}${st('ATK',s.atk)}${st('DEF',s.def)}${st('SPD',s.spd)}${st('MOV',s.mov)}${st('LCK',s.luck)}</div>
+ <div class="tags">${a.feral?'<span class="tag f">Feral</span>':''}${a.quirks.map(q=>`<span class="tag">${esc(q)}</span>`).join('')}${a.muts.map(m=>`<span class="tag m">${esc(MUT.find(x=>x.id===m).n)}</span>`).join('')}</div>${extra}`}
+function squadCards(el,list){list.forEach(a=>{const d=document.createElement('div');d.className='card who';d.style.cursor='default';d.appendChild(spriteCanvas(a));d.insertAdjacentHTML('beforeend',animalCard(a));el.appendChild(d)})}
 
 function rollFoes(F,i,rg){const R_=REGIONS[rg||0],COST=R_.cost(),NEW=R_.first();const out=[];let b=F.budget;const slots=shuffle(F.slots.slice());if(F.boss){out.push([R_.boss,...F.bossAt]);if(R_.boss==='keith')out.push(['darren',F.bossAt[0]-1,F.bossAt[1]+1],['darrel',F.bossAt[0]+1,F.bossAt[1]+1]);const WITH={brenda:['warthog','vulture','vulture'],snaps:['flamingo','monitor','bullfrog'],gerald:['lioness','lioness','lioness']}[R_.boss];if(WITH)WITH.forEach((k,j)=>out.push([k,...(slots.pop()||[1+j*3,2])]));}if(F.elite){out.push([ELITES[F.elite].sp,...slots.pop()]);b-=ELITE_COST}let first=!F.boss;
  while(b>0&&slots.length){const opts=Object.keys(COST).filter(k=>COST[k]<=b&&(!first||NEW.includes(k))&&!(i===0&&COST[k]>2));if(!opts.length)break;const k=pick(opts);first=false;b-=COST[k];out.push([k,...slots.pop()])}
@@ -1565,7 +1606,7 @@ function oldAgeDeaths(){const busy=BANK.kennel?BANK.kennel.ids:[],out=[];
   if(a.gear&&a.gear.length){BANK.gearBox=(BANK.gearBox||[]).concat(a.gear);a.gear=[]}out.push({a,age:ageOf(a),was:k});return false});
  if(out.length)saveBank(BANK);return out}
 function oldAgeSheet(list){const dlg=$('#oldage');if(!dlg||!list.length)return;
- dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm" style="font-size:11px">Died of old age</div>
+ dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm title">Died of old age</div>
  <p style="margin:4px 0 8px"><b class="px">${esc(CAT)}:</b> ${esc(list.length===1?list[0].a.name+' died in the night. Old age.':'There were deaths in the night. Old age.')} My mind control overclocks the nervous system a touch. A fair price. For them.</p>
  ${list.map((d,i)=>`<p class="muted" style="margin:4px 0"><b>${esc(d.a.name)}</b>, ${esc(TR(d.a).n.toLowerCase())}, ${d.age} days old.</p>${hasAlly('baron')?`<button type="button" class="btn small" data-mount="${i}" style="margin:2px 0 8px">${d.mounted?'MOUNTED':'MOUNT IN THE MUSEUM'}</button>`:''}`).join('')}
  <p class="muted" style="margin:8px 0 0">Any gear they wore is back in the gear box.</p></div><button type="button" class="btn" id="oax" style="margin-top:12px">Back to the garden</button>`;
@@ -1584,7 +1625,7 @@ function mount(d,down){const a=d.a,M=BANK.museum=BANK.museum||[],k=down==null?M.
 /* Finds d a plinth, asking who comes down when all are taken. done(k) runs once it is up; nothing happens if the player backs out. */
 function plinthFor(d,done,orElse){const M=BANK.museum||[],up=k=>{const at=mount(d,k);if(d.taken)d.taken();saveBank(BANK);done(at)};if(M.length<MUSEUM_MAX){up();return}
  const dlg=document.createElement('dialog');dlg.className='sheet';dlg.id='plinths';
- dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm" style="font-size:11px">The museum is full</div><p style="margin:4px 0 8px"><b class="px">Baron von Bastard:</b> Twelve plinths, twelve occupants. Somebody comes down, or ${esc(d.a.name)} ${orElse}.</p>
+ dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm title">The museum is full</div><p style="margin:4px 0 8px"><b class="px">Baron von Bastard:</b> Twelve plinths, twelve occupants. Somebody comes down, or ${esc(d.a.name)} ${orElse}.</p>
   ${M.map((m,k)=>`<button type="button" class="btn small" data-down="${k}" style="margin:3px 0;display:block;width:100%">TAKE DOWN ${esc(m.name.toUpperCase())}</button>`).join('')}</div><button type="button" class="btn" id="plx" style="margin-top:12px">Leave them all up</button>`;
  document.body.append(dlg);dlg.onclose=()=>dlg.remove();$('#plx').onclick=()=>dlg.close();
  dlg.querySelectorAll('[data-down]').forEach(x=>x.onclick=()=>{dlg.close();up(+x.dataset.down)});openSheet(dlg)}
@@ -1817,7 +1858,7 @@ function gardenScene(cv,pick){
   if(!moving)kennelLabels(now);
 
   {const placed=[];g.font='10px '+PX;actors.filter(o=>!o.inside&&(o===drag||now-o.react<1500)).map(o=>({o,p:iso(o.x,o.y)})).sort((p,q)=>p.p[1]-q.p[1]).forEach(({o,p})=>{const w=(g.measureText(o.a.name).width+10)*far();let x=Math.max(w/2+1,Math.min(W-w/2-1,p[0])),y=p[1]+21;for(let k=0;k<4&&placed.some(r=>Math.abs(r.x-x)<(r.w+w)/2&&Math.abs(r.y-y)<17*far());k++)y+=17*far();placed.push({x,y,w});nameTag(o.a.name,x,y,o===drag?'#ffd23a':o.a.feral?'#ff8a75':o.a.sex==='F'?(o.retired?'#d9a9bd':'#ffc9dc'):(o.retired?'#a3bcd6':'#bfe0ff'))})}
-  if(moving){if(!ED.ghost&&ED.paint==null)for(const id in PNAME){const [u,v]=iso(...P[id]);tag(mv&&mv.id===id&&!mv.ok?'NO ROOM HERE':PNAME[id],u,v-(id==='research'&&hasAlly('landlord')?196:id==='gate'?128:id==='rest'?140:180),mv&&mv.id===id&&!mv.ok)}}
+  if(moving){if(!ED.ghost&&ED.paint==null)for(const id in PNAME){const [u,v]=iso(...P[id]);tag(mv&&mv.id===id&&!mv.ok?'NO ROOM HERE':PNAME[id],u,v-(id==='research'&&hasAlly('landlord')?196:id==='gate'?128:id==='rest'?116:id==='kennel'?124:140),mv&&mv.id===id&&!mv.ok)}}
   else tag(hasAlly('landlord')?(techFree()>0?'RESEARCH!':'RESEARCH'):'LOCKED',SU,SV-(hasAlly('landlord')?196:150),hasAlly('landlord')&&techFree()>0);
   if(toast&&now<toast.until)tag(toast.s,toast.x,toast.y);
   // Keep the small pan indicators at the viewport edges.
@@ -1908,15 +1949,15 @@ function dossierHTML(a,retired){const t=TR(a);const left=3-(a.runs||0);
 function openSheet(dlg){if(!dlg.open)dlg.showModal();dlg.scrollTop=0;if(document.activeElement&&dlg.contains(document.activeElement))document.activeElement.blur();setTimeout(()=>{dlg.scrollTop=0},0)}
 function pairSheet(pair,after,start){
  const[a,b]=pair,dlg=$('#petsheet'),ta=TR(a),tb=TR(b);const{same,grp,ga,gb,ok,odds,bad,cost,ms,first,full}=breedOdds(a,b);const can=BANK.gm>=cost&&!full;
- const slots=ta.parts.map((p,i)=>{const q=tb.parts[i];return `<div><b>${p[0]}:</b> ${p[1]===q[1]?esc(p[1]):esc(p[1])+' <i>or</i> '+esc(q[1])}</div>`}).join('');
+ const slots=ta.parts.map((p,i)=>{const q=tb.parts[i];return `<div class="part"><b>${p[0]}</b><span>${p[1]===q[1]?esc(p[1]):esc(p[1])+' <i>or</i> '+esc(q[1])}</span></div>`}).join('');
  const sx=x=>x.sex==='M'?'♂':'♀';
- dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm" style="font-size:11px;text-align:center">Kennel report</div>
+ dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm title" style="text-align:center">KENNEL REPORT</div>
  <div class="pairrow"><div id="pr0"></div><div class="heart">${ok?'♥':'✕'}</div><div id="pr1"></div></div>
  <div class="pairnames"><span>${esc(a.name)} ${sx(a)}</span><span>${esc(b.name)} ${sx(b)}</span></div>
  ${ok?`<div class="oddsrow"><div><b>${odds}%</b><small>chance of offspring</small></div><div><b>${bad}%</b><small>bad mutation risk</small></div><div><b>${Math.round(ms/1000)}s</b><small>time in the kennel</small></div></div>
  <div class="gen" style="margin-top:4px"><h3>What the young could look like</h3><div class="kids" id="kids"></div><div class="muted">${same?'A pure '+esc(ta.n)+'.':'Examples only. Each body part comes from one parent or the other.'}</div></div>
- <button type="button" class="btn" id="psgo" style="width:100%;margin-top:10px" ${can?'':'disabled'}>${full?'The garden is full ('+ROE_LIMITS.den+' animals)':first?'Breed them (first litter is free)':can?'Breed them for '+cost+' Genetic Material':'Needs '+cost+' Genetic Material, you have '+BANK.gm}</button>
- ${first?'<p class="muted" style="margin:6px 0 0">Your first litter is free and certain to succeed. After that the odds above apply and each attempt costs Genetic Material.</p>':can?'<p class="muted" style="margin:6px 0 0">You have '+BANK.gm+' Genetic Material. It is spent whether or not there are offspring.</p>':'<p class="muted" style="margin:6px 0 0">You earn Genetic Material by winning fights on runs.</p>'}
+ <button type="button" class="btn" id="psgo" style="width:100%;margin-top:10px" ${can?'':'disabled'}>${full?'The garden is full ('+ROE_LIMITS.den+' animals)':first?'BREED THEM, FREE':can?'BREED THEM FOR '+cost+' GM':'NEEDS '+cost+' GM, YOU HAVE '+BANK.gm}</button>
+ ${first?'<p class="muted" style="margin:8px 0 0">The first litter always works. After that every attempt costs Genetic Material, and nothing is promised.</p>':can?'<p class="muted" style="margin:6px 0 0">You have '+BANK.gm+' Genetic Material. It is spent whether or not there are offspring.</p>':'<p class="muted" style="margin:6px 0 0">You earn Genetic Material by winning fights on runs.</p>'}
  <div class="gen"><h3>The match</h3><div>${same?'Same species: '+esc(ta.n)+'. The safest pairing.':grp?'Same group: both '+ga+'s. Decent odds.':'Cross-group: '+ga+' with '+gb+'. Risky, cheaper, and occasionally magnificent.'}</div>
  <h3>Body parts the young could get</h3>${slots}</div>
  <p style="margin-bottom:0"><b class="px">${esc(CAT)}:</b> ${esc(same?'Predictable. I approve of predictable.':grp?'A sensible union. How dull. Proceed.':'Science does not ask whether it should. Science asks how many legs.')}</p>`
@@ -2145,7 +2186,7 @@ function bornSheet(r){if(r.kid){showNursery(r);return}
  if(k){const badm=k.muts.map(id=>MUT.find(m=>m.id===id)).filter(m=>m&&m.bad);
   dlg.innerHTML=`<div class="card on" style="cursor:default" id="psc"><div class="nm" style="font-size:11px">A new arrival</div><p style="margin:4px 0 8px"><b class="px">${esc(CAT)}:</b> ${esc(badm.length?'It lives. It is also wrong, in at least one measurable way. Welcome, '+k.name+'.':pick(['Behold, '+k.name+'. Mine. I did this. They helped a little.','It has the correct number of most things. Welcome, '+k.name+'.','Another soldier for the cause. Do stop licking that, '+k.name+'.']))}</p><p class="muted" style="margin:0 0 8px">Offspring of ${names}. It has joined the garden.${r.twin?' <b>Twins!</b> '+esc(r.twin.name)+' came out as well and is waiting in the garden.':''}</p></div><button type="button" class="btn" id="psx" style="margin-top:12px">Back to the garden</button>`;
   const d=$('#psc');d.appendChild(spriteCanvas(k));d.insertAdjacentHTML('beforeend',animalCard(k,`${dossierHTML(k,false)}${geneticsHTML(k)}${partsHTML(k.g)}`))}
- else dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm" style="font-size:11px">No offspring this time</div><p style="margin:4px 0 0"><b class="px">${esc(CAT)}:</b> ${esc(pick(['All that rocking, and nothing to show for it. I want my Genetic Material back.','No offspring. They assure me they tried. I have my doubts.','A complete waste of a kennel. Try again, and this time mean it.']))}</p><p class="muted" style="margin:8px 0 0">No offspring this time. ${names} had a ${r.odds}% chance and it did not come off. ${r.refund?'The Spare Change Jar coughed up 1 Genetic Material. The rest is spent.':'The Genetic Material is spent.'} You can try the same pair again.</p></div><button type="button" class="btn" id="psx" style="margin-top:12px">Back to the garden</button>`;
+ else dlg.innerHTML=`<div class="card on" style="cursor:default"><div class="nm title">No offspring this time</div><p style="margin:4px 0 0"><b class="px">${esc(CAT)}:</b> ${esc(pick(['All that rocking, and nothing to show for it. I want my Genetic Material back.','No offspring. They assure me they tried. I have my doubts.','A complete waste of a kennel. Try again, and this time mean it.']))}</p><p class="muted" style="margin:8px 0 0">No offspring this time. ${names} had a ${r.odds}% chance and it did not come off. ${r.refund?'The Spare Change Jar coughed up 1 Genetic Material. The rest is spent.':'The Genetic Material is spent.'} You can try the same pair again.</p></div><button type="button" class="btn" id="psx" style="margin-top:12px">Back to the garden</button>`;
  $('#psx').onclick=()=>dlg.close();openSheet(dlg)}
 let lastPerv='';
 /* Economics research: money that turns up each morning */
@@ -2178,7 +2219,7 @@ function arrangePanel(s){const el=$('#arrange'),home=$('#gardenHome');if(!el||!h
  const b=(k,l,c='',off)=>`<button type="button" class="${c}" data-k="${k}" ${off?'disabled':''}>${l}</button>`,q=s.id!=null?SHED.ITEMS[s.id]:null;
  el.innerHTML=q?`<p class="y">${esc(q.n)}</p><p class="${s.err?'r':'g'}">${s.err||'CLEAR. TAP OR DRAG TO MOVE IT'}</p><div>${b('cancel','CANCEL')}${b('rotate','ROTATE')}${b('put','PLACE','g',!!s.err)}</div>${s.was?`<div>${b('store','PUT IN STORAGE')}</div>`:''}`
   :s.paint!=null?`<p class="y">${s.paint?'PAINTING '+(s.paint===50?'PAVING':'BARE EARTH'):'RUBBING OUT PATHS'}</p><p>Drag to paint. Two fingers to look around.</p><div>${own.includes(50)?b('p50','PAVING',s.paint===50?'y':''):''}${own.includes(51)?b('p51','EARTH',s.paint===51?'y':''):''}${b('p0','RUB OUT',s.paint===0?'y':'')}</div><div>${b('stop','DONE','g')}</div>`
-  :`<p class="y">ARRANGE THE GARDEN</p><p>Drag a building. Tap a decoration to pick it up.</p><div>${b('storage','YOUR STUFF '+own.length)}${own.some(i=>SHED.PATHS.includes(i))?b(own.includes(50)?'p50':'p51','PATHS'):''}${b('shop',"SID'S",'y')}</div><div>${b('done','DONE','g')}</div>`;
+  :`<p class="y">ARRANGE THE GARDEN</p><p>Drag a building. Tap a decoration to move it.</p><div>${b('storage','YOUR STUFF '+own.length)}${own.some(i=>SHED.PATHS.includes(i))?b(own.includes(50)?'p50':'p51','PATHS'):''}${b('shop',"SID'S",'y')}</div><div>${b('done','DONE','g')}</div>`;
  const act={cancel:E.cancel,rotate:E.rotate,put:E.put,store:E.store,done:E.done,stop:()=>E.paint(null),p50:()=>E.paint(50),p51:()=>E.paint(51),p0:()=>E.paint(0),storage:()=>shedScreen({owned:true}),shop:()=>shedScreen()};
  el.querySelectorAll('button').forEach(x=>x.onclick=()=>act[x.dataset.k]())}
 function homeScreen(){
@@ -2219,7 +2260,7 @@ function homeScreen(){
  if(!BANK.tut?.garden&&!BANK.tut?.off)gardenOpen=true;
  gardenHUD=mountOnyxConsole($('#gardenHome'),key=>{
    if(key in rooms)menuScreen(rooms[key]);else if(key==='shed')shedScreen();
-   else $(key==='sleep'?'#gardenSleep':'#gardenSettings').showModal();
+   else openSheet($(key==='sleep'?'#gardenSleep':'#gardenSettings'));
  },{day:BANK.day,pounds:BANK.pounds,gm:BANK.gm,alert:!BANK.offers.taken,open:gardenOpen,onOpen:v=>gardenOpen=v});
  $('#gardenMusic').onclick=e=>{score.toggle(!score.enabled());e.currentTarget.textContent=score.enabled()?'Music on':'Music off'};
  $('#gardenEffects').onclick=e=>{score.toggleEffects(!score.effectsOn());e.currentTarget.textContent='Fight sounds '+(score.effectsOn()?'on':'off')};
@@ -2243,7 +2284,7 @@ const TUT={
  garden:[['#garden','This is the back garden. My army lives out here between missions. Every animal you own wanders about in it, and the retired ones doze at the rest home.'],
   ['#garden','The garden is bigger than the screen. Drag the grass to look around. The arrows at the edges show where there is more.'],
   ['#garden','Tap any animal to look it over: its stats, body parts, quirks and class. You can change its class from there. They enjoy the attention. I do not care either way.'],
-  ['#gardenFunds','Your funds. £ is money, for upgrades later on. GM is Genetic Material, which pays for new recruits. You earn both on runs.'],
+  ['#gardenFunds','Your funds. £ is money: research and garden tat. GM is Genetic Material: new recruits and breeding. You earn both on runs.'],
   ['#garden','Strays turn up at the Free Food gate at the bottom of the garden. Tap it. Three arrive each day and you may keep one, for GM. Sleep until tomorrow to bring a new three. Stars mean better stats: most have 1, some have 2, and 3 is rare. Only species you have met on a run will turn up.'],
   ['#garden','Tap the rest home for Records, which holds a file on every animal you own. Tap a file for the full dossier, or change its class: Brawler hits up close, Slinger throws from range, Stalker is a fast assassin and Witch Doctor heals.'],
   ['#garden','When you are ready, tap my house to go through the back door to the war room and pick a squad.'],
@@ -2254,14 +2295,14 @@ const TUT={
   ['#cards details','Parts lists what each body part does. Heads, legs, tails and the rest each give stats or a move.'],
   [null,'An animal can go on three runs in its life. After its first, every further run risks it turning feral, and a feral animal sometimes ignores orders and attacks whoever is closest, friend or foe. After its third run, or if it falls in battle, it retires to the garden.'],
   ['#start','Then send them out.']],
- route:[['#routemap','A run is six stops, and the last one is a boss. The route forks: tap a stop to see what is waiting there, then choose. You can only go forward, never back.'],
-  ['#routemap','A skull is a tough fight: more enemies, but extra Genetic Material, four bonuses to pick from instead of three, and a chance of gear. A star is the local elite, waiting at stop 7 whichever way you go. A heart is a rest stop: no fight, and the whole squad heals to full. A £ is a shop, where the money from this run buys supplies. A question mark is an event: a small gamble with two choices.'],
-  ['#sq','Your squad and their health. Damage carries over from fight to fight. Survivors heal half their health after each win.'],
+ route:[['#routemap','A run is eight stops, and the last one is a boss. The route forks: tap a stop to see what is waiting there, then choose. You can only go forward, never back.'],
+  ['#routemap','A skull is a tough fight: more enemies, but extra Genetic Material, four bonuses to pick from instead of three, and a chance of gear. A star is the local elite, waiting at stop 7 whichever way you go. A heart is a rest stop: no fight, and the whole squad heals to full. A £ is a shop, where the money from this run buys supplies. A question mark is anybody\'s guess. You get a choice when you arrive.'],
+  ['#sq','Your squad and their health. Damage carries over from fight to fight. Survivors get some of it back after a win.'],
   ['#fight','Send them in when you have finished admiring them.']],
  battle:[['#queue','The turn queue. Everyone acts in order of Speed, yours and theirs mixed together. The animal on the left goes now.'],
   ['#board','On your animal\'s turn, blue squares show where it can walk. Tap one to move. You can also tap any animal on the board to inspect it.'],
   ['#board','The battlefield is bigger than the screen. Drag to look around, pinch or use the + and - buttons to zoom, and tap the round button to jump back to whoever\'s turn it is.'],
-  ['#panel','Tap a move to read what it does in the strip above. Then tap a highlighted target to use it, or tap the move again if it has no target. Each animal has a basic attack, moves from its body parts and a move from its class. Some moves need a few turns to recharge.'],
+  ['#panel','Tap a move to read what it does in the strip above. Then tap a highlighted target to use it, or tap the move again if it has no target. The numbers over a target are the chance to hit and the damage. Each animal has a basic attack, moves from its body parts and a move from its class. Some moves need a few turns to recharge.'],
   ['#panel','Eat lets an animal standing next to a downed enemy eat it to heal. Undo move takes back a step. End turn passes to the next in the queue.'],
   ['#board','Use the ground. Fences and crates block the way, barbecues can be tipped to set dry grass on fire, and things flung into the pond regret it.'],
   ['#board','Some scenery can be used. Attack a parked car, a hydrant, a shopping trolley or a lawn mower and see what happens. Stand under a washing line to be safe from ranged attacks, and end a turn by a fountain to heal. Tap any object to read what it does.'],
@@ -2688,7 +2729,7 @@ function resumeScreen(){let run;try{ensureDen();run=thawRun()}catch(e){delete BA
  <div class="cards" id="sq" style="margin:14px 0"></div>
  <div class="row"><button class="ab" id="calloff" type="button">Call it off</button></div><p id="callnote" style="color:#ff999c" hidden>Everyone still standing comes home, but it counts as one of their runs and you lose the £ and GM from this one. Tap again to do it.</p></div>`);
  $('#rsface').appendChild(bigOnyx(1.3,1));
- run.squad.forEach(a=>{const d=document.createElement('div');d.className='card on';d.style.cssText='cursor:default;color:#120e21';d.appendChild(spriteCanvas(a));d.insertAdjacentHTML('beforeend',animalCard(a));$('#sq').appendChild(d)});
+ squadCards($('#sq'),run.squad);
  $('#fight').onclick=resumeRun;
  $('#calloff').onclick=()=>{const n=$('#callnote');if(n.hidden){n.hidden=false;$('#calloff').textContent='Yes, call it off';n.scrollIntoView({block:'nearest'});return}
   RUN.pounds=0;RUN.gm=0;if(RUN.gp)RUN.gp.bank=0;faceRec().tally.run=0;endScreen(false)}}
@@ -2725,7 +2766,7 @@ const ugScreen=done=>talkScreen('best-of-three',done);
 function dressed(){if(RUN.team.some(a=>(a.gear||[]).length))RUN.dressed=true}
 function enterStop(nd){RUN.node=nd;nd.visited=true;dressed();keepRun('stop');
  if(nd.type==='fight'&&RUN.truce){RUN.truce=false;(RUN.notes=RUN.notes||[]).push('The badger called a fight off.');   // Peace Talks: the next ordinary fight is called off and pays nothing
-  scr(`<div class="card on" style="cursor:default;margin:24px 12px"><div class="nm" style="font-size:11px">Fight called off</div><p style="margin:8px 0"><b class="px">${esc(CAT)}:</b> The badger kept his word. Nobody is here. Nothing to loot, either.</p></div><button type="button" class="btn" id="fight" style="margin:0 12px">ON WE GO</button>`);$('#fight').onclick=advance;return}
+  scr(`<div class="card on" style="cursor:default;margin:24px 12px;width:auto"><div class="nm title">Fight called off</div><p style="margin:8px 0"><b class="px">${esc(CAT)}:</b> The badger kept his word. Nobody is here. Nothing to loot, either.</p></div><button type="button" class="btn" id="fight" style="margin:0 12px">ON WE GO</button>`);$('#fight').onclick=advance;return}
  if((nd.type==='shop'||nd.type==='event')&&hasTech('urn')&&!nd.urn&&(nd.urn=true))RUN.squad.forEach(a=>a.hpNow=Math.min(baseStats(a).hp,a.hpNow+3));
  if(nd.type==='rest'){   // Rest stop screen (Marley's Rest-Stop kit, 2026-12-21): heal first, then the campfire scene, then on along the route
  const team=RUN.squad.map(a=>({a,before:a.hpNow,max:baseStats(a).hp}))
@@ -2931,13 +2972,13 @@ function routeScreen(){
   <div class="rt" id="rtHead"></div><div class="rt" id="rtTab">INTEL</div><div class="rt" id="stopinfo"></div>
   <button type="button" class="rt" id="fight">SEND THEM IN</button></div>
  <div class="legend" id="rtLegend"></div>
- <h2 style="margin:14px 12px 0;font-size:11px;color:#fff3d8">Squad</h2><div class="cards" id="sq" style="padding:0 12px 16px"></div></div>`);
+ <h2 style="margin:18px 12px 10px;font-size:11px;color:#ffb632">YOUR SQUAD</h2><div class="cards" id="sq" style="padding:0 12px 24px"></div></div>`);
  {const odd=choices.find(nd=>nd.type==='event'&&!nd.visited&&!nd.tip);if(odd&&gOnce(41))odd.tip=true}   // Bent Aerial
  keepRun('route');
  const view=$('#rtc'),vg=view.getContext('2d'),cv=document.createElement('canvas'),g=cv.getContext('2d'),box=$('#routemap');let S=1,U=1;
  /* The terminal is drawn whole on a hidden canvas. Upright it is shown as it is; sideways the map (its top 277 rows) goes on the left and the
     panels (the other 148) on the right, and wide.css moves the words over them by the same amount. */
- const show=()=>{if(!Wide.on){vg.drawImage(cv,0,0);return}const c=Math.round(277*S);vg.clearRect(0,0,view.width,view.height);vg.drawImage(cv,0,0,cv.width,c,0,0,cv.width,c);vg.drawImage(cv,0,c,cv.width,cv.height-c,Math.round(230*S),Math.round(64.5*S),cv.width,cv.height-c)};
+ const show=()=>{if(!cv.width||!cv.height||!view.width||!view.height)return;if(!Wide.on){vg.drawImage(cv,0,0);return}const c=Math.round(277*S);vg.clearRect(0,0,view.width,view.height);vg.drawImage(cv,0,0,cv.width,c,0,0,cv.width,c);vg.drawImage(cv,0,c,cv.width,cv.height-c,Math.round(230*S),Math.round(64.5*S),cv.width,cv.height-c)};
  const X=nd=>Math.round(112+(nd.k-(rows[nd.r].length-1)/2)*52),Y=nd=>Math.round(250-nd.r*170/(rows.length-1));
  const P=(x,y,w,h,c)=>{g.fillStyle=c;const x0=Math.round(x*S),y0=Math.round(y*S);g.fillRect(x0,y0,Math.round((x+w)*S)-x0,Math.round((y+h)*S)-y0)};
  const disc=(cx,cy,r,c)=>{for(let dy=-r;dy<=r;dy++){const w=Math.floor(Math.sqrt(r*r+r-dy*dy));P(cx-w,cy+dy,w*2+1,1,c)}};
@@ -2953,7 +2994,7 @@ function routeScreen(){
    badge(nd.goal||nd.type,x,y,nd.visited);
    if(nd===RUN.from){P(x-2,y-16,5,1,'#fff3d8');P(x-1,y-15,3,1,'#fff3d8');P(x,y-14,1,1,'#fff3d8')}}));show()};
  const size=()=>{if(!view.isConnected){removeEventListener('resize',size);return}const on=Wide.on,bw=on?454:224,bh=on?277:425,d=Math.min(3,devicePixelRatio||1);
-  const w=Math.floor(Math.min(innerWidth,on||Wide.tab?innerWidth:520,innerHeight*bw/bh));U=w/bw;
+  const w=Math.max(1,Math.floor(Math.min(innerWidth,on||Wide.tab?innerWidth:520,innerHeight*bw/bh)));U=w/bw;
   box.style.width=w+'px';box.style.height=Math.round(bh*U)+'px';box.style.setProperty('--u',U+'px');S=U*d;cv.width=Math.round(224*S);cv.height=Math.round(425*S);view.width=Math.round(bw*S);view.height=Math.round(bh*S);paint()};
  addEventListener('resize',size);RT_IMG.onload=paint;RT_UG.onload=paint;RT_BF.onload=paint;RT_AF.forEach(im=>im.onload=paint);
  const timer=setInterval(()=>{if(!view.isConnected){clearInterval(timer);return}paint()},450);
@@ -2970,7 +3011,7 @@ function routeScreen(){
   $('#stopinfo').innerHTML=`<div>${esc(body)}</div>${prize?`<div class="prize">PRIZE: ${esc(prize)}</div>`:''}<div class="say"><b>${esc(CAT)}:</b> ${esc(line)}</div>`;$('#stopinfo').scrollTop=0;
   const can=choices.includes(nd);$('#fight').disabled=!can;$('#fight').textContent=!can?(nd.visited?'ALREADY DONE':'OUT OF REACH'):nd.type==='rest'?'REST HERE':nd.type==='shop'?'GO SHOPPING':nd.type==='event'?'GO AND LOOK':'SEND THEM IN';paint()};
  size();info(sel);scrollTo(0,0);
- RUN.squad.forEach(a=>{const d=document.createElement('div');d.className='card on';d.style.cursor='default';d.appendChild(spriteCanvas(a));d.insertAdjacentHTML('beforeend',animalCard(a));$('#sq').appendChild(d)});
+ squadCards($('#sq'),RUN.squad);
  $('#fight').onclick=()=>{if(choices.includes(sel))enterStop(sel)};
  tutor('route');
 }
@@ -3371,6 +3412,18 @@ function endScreen(won){
 /* Run debrief. Marley's Run-Debrief kit: the panel never moves; the stamp lands, the totals count up, the XP bar fills and
    the highlight fades in. It only shows the settled result: nothing is awarded here. Positions are the kit's layout.json
    (863 wide) scaled to the converted 448-wide art. The button works on release, at once, and from the keyboard. */
+/* Somebody else's turn on the message strip: their idle animation, cropped to a square standing on its feet. */
+function facePlate(cv,u,now){
+ const L=lookOf(u);if(!L||!L.img)return;const m=L.m,f=Math.floor(now/170)%6,n=Math.min(m.w,m.h),k='v'+u.id+'_'+f;if(cv._k===k)return
+ cv._k=k;cv._v=1;cv.width=cv.height=n;const x=cv.getContext('2d');x.imageSmoothingEnabled=false
+ x.drawImage(L.img,f*m.w+Math.round((m.w-n)/2),m.h-n,n,n,0,0,n,n)}
+/* The line under a fighter's name: side, species and class. The panel holds 18 letters, so it drops the least useful word first. */
+function classLine(u){
+ const side=u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'Orange gang ':'Red gang '):'Enemy ',sp=TR(u).n,short=sp.replace(/^(Stray|Alley) | (flock|hybrid)$/g,''),cl=u.cls?CL[u.cls].n:''
+ const [a,b]=[[side,sp],[side,short],['',sp],['',short],['','']].find(([x,y])=>(x+y+(cl&&y?' · ':'')+cl).length<=18)||['',cl?'':sp]
+ return esc(a+b)+(cl?(b?' · ':'')+'<b style="color:'+(CL[u.cls].ink||CL[u.cls].col)+'">'+esc(cl)+'</b>':'')}
+/* Names on the result cards are never broken in the middle of a word: the type shrinks until the longest word fits its column (in cqw). */
+function nameSize(name,n){const w=Math.max(...String(name).split(/\s+/).map(x=>x.length));return Math.min(2.1,Math.floor((90/Math.max(1,n)-2)/w*100)/100)}
 const DBART={};['panel','top-win','win','loss'].forEach(k=>{(DBART[k]=new Image()).src='art/debrief/'+k+'.png'});
 /* Defeat screen (Marley's Battle-Defeat kit, 2026-12-20): a lost run's debrief */
 function defeatScreen(S,done){
@@ -3431,9 +3484,9 @@ function defeatScreen(S,done){
  <section><h2>RUN TOTALS<span>KEPT IN FULL</span></h2>
  <div class="money"><div><b>£${S.cash}</b>Cash</div><div><b>${S.gm}</b>Genetic material</div><div><b>+${S.xp}</b>XP</div></div>
  <div class="level pixel">LV ${levelOf(BANK.xp).l}<div class="bar"><i style="--start:${S.levels?0:pct(S.start)}%;--end:${pct(S.fill)}%"></i></div>${pct(S.fill)}%</div>
- <h2>FIELD TEAM<span>${all?'RETIRED TO BREED':'RUN COMPLETE'}</span></h2>
- <div class="team" style="grid-template-columns:repeat(${Math.max(1,S.rows.length)},1fr)">${S.rows.map(r=>`<div class="pet"><strong>${safe(r.name)}</strong><small>${safe(({FELL:'Fell',READY:'Ready',RETIRED:'Retired',FERAL:'Feral'})[r.out]||r.out)}</small></div>`).join('')}</div>
- <p>${all?'The whole team is back at the lab.':'Fallen animals return to the lab to breed.'}</p>
+ <h2>FIELD TEAM<span>${all?'RETIRED TO BREED':S.rows.filter(r=>r.out!=='FELL').length+' OF '+S.rows.length+' CAME HOME'}</span></h2>
+ <div class="team" style="grid-template-columns:repeat(${Math.max(1,S.rows.length)},1fr)">${S.rows.map(r=>`<div class="pet"><strong style="font-size:${nameSize(r.name,S.rows.length)}cqw">${safe(r.name)}</strong><small>${safe(({FELL:'Fell',READY:'Ready',RETIRED:'Retired',FERAL:'Feral'})[r.out]||r.out)}</small></div>`).join('')}</div>
+ <p>${all?'The whole team is back at the lab.':S.rows.some(r=>r.out==='FELL')?'The dead go back to the lab to breed.':'All of them made it back. Somehow.'}</p>
  ${S.hl.map(h=>`<div class="event"><b>${safe(h[0])}</b><strong>${safe(h[1])}</strong></div>`).join('')}
  </section></article><footer><button type="button">${safe(S.button)} &gt;</button></footer></main>`
  ui.querySelectorAll('.pet').forEach((el,j)=>{if(S.rows[j].pic)el.prepend(S.rows[j].pic)})
@@ -3532,8 +3585,8 @@ function conquestScreen(S,done){
  <div class="money"><div><b></b>Cash</div><div><b></b>Genetic material</div><div><b></b>XP</div></div>
  <div class="level pixel">LV ${levelOf(BANK.xp).l}<div class="bar"><i style="--start:${S.levels?0:pct(S.start)}%;--end:${pct(S.fill)}%"></i></div>${pct(S.fill)}%</div>
  <h2>FIELD TEAM<span>${ready}/${S.rows.length} READY</span></h2>
- <div class="team" style="grid-template-columns:repeat(${Math.max(1,S.rows.length)},1fr)">${S.rows.map(r=>`<div class="pet ${safe(r.out)}"><strong>${safe(r.name)}</strong><small>${safe(({FELL:'Fell',READY:'Ready',RETIRED:'Retired',FERAL:'Feral'})[r.out]||r.out)}</small></div>`).join('')}</div>
- ${S.rows.some(r=>r.out==='FELL')?'<p>Fallen animals return to the lab to breed.</p>':''}
+ <div class="team" style="grid-template-columns:repeat(${Math.max(1,S.rows.length)},1fr)">${S.rows.map(r=>`<div class="pet ${safe(r.out)}"><strong style="font-size:${nameSize(r.name,S.rows.length)}cqw">${safe(r.name)}</strong><small>${safe(({FELL:'Fell',READY:'Ready',RETIRED:'Retired',FERAL:'Feral'})[r.out]||r.out)}</small></div>`).join('')}</div>
+ ${S.rows.some(r=>r.out==='FELL')?'<p>The dead go back to the lab to breed.</p>':''}
  <h2>HIGHLIGHTS</h2>
  ${S.hl.map(h=>`<div class="event"><b>${safe(h[0])}</b><strong>${safe(h[1])}</strong></div>`).join('')}
  </section></article><footer><div class="more" hidden>SCROLL FOR MORE</div><button type="button">${safe(S.button)} &gt;</button></footer></main>`
@@ -3681,7 +3734,7 @@ function startBattle(nd){
  /* Battle HUD (Marley's Battle-HUD kit, 2026-12-19): art/hud/*.png is the kit at 224 game pixels wide on the palette.
     The rail holds the turn queue, the radio strip slides up over the board with Onyx's lines and the log, the console holds the card and six keys. 1u = one art pixel. */
  scr(`<div id="bhud"><div id="hudTop"><i class="tube"></i><i id="qarrow"></i><div id="queue"></div></div>
- <div id="boardwrap"><canvas id="board"></canvas>${nd.goal?`<button type="button" id="goalbar" style="--gc:${GOALS[nd.goal].col}"></button>`:''}${i>=12?'<div id="afbar"></div>':''}<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zmid" aria-label="Back to the animal whose turn it is">&#9678;</button></div>
+ <div id="boardwrap"><canvas id="board"></canvas>${nd.goal?`<button type="button" id="goalbar" style="--gc:${GOALS[nd.goal].col}"></button>`:''}${i>=12?'<div id="afbar"></div>':''}<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button><button id="zmid" aria-label="Back to the animal whose turn it is"><i></i></button></div>
   <div id="udetail" hidden></div>
   <div id="onyx"><canvas width="48" height="48" id="oc"></canvas><div class="say">…</div><div id="log"></div></div></div>
  <div id="panel"><div id="ucard"></div><div id="btns"></div>${[0,1,2,3,4,5].map(i=>`<i class="lamp" style="left:calc(var(--u)*${((i<3?73:713)+(i%3)*32)*.2596});animation-delay:${-(i%3)*.33}s"></i>`).join('')}<i class="tube"></i></div></div>`);
@@ -3787,9 +3840,10 @@ function draw(now){
   if(T.mode!=='idle'){const pulse=.4+Math.sin(now/150)*.15;for(const t of T.targets){ctx.fillStyle=T.mode==='fetch2'?`rgba(255,210,58,${pulse})`:t.ally?`rgba(90,220,120,${pulse})`:`rgba(255,70,50,${pulse})`;ctx.fillRect(t.x*TS+1,t.y*TS+1,TS-2,TS-2);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=1.5;ctx.strokeRect(t.x*TS+2.5,t.y*TS+2.5,TS-5,TS-5)}}
  }
  drawReach();
- for(const u of B.units){if(u.dead)continue;const gx=(u.dx+.5)*TS,gy=(u.dy+.5)*TS;ctx.fillStyle=u.side==='p'?'rgba(80,160,255,.6)':u.side==='r'?'rgba(255,170,40,.65)':'rgba(255,70,50,.55)';ctx.beginPath();ctx.arc(gx,gy,TS*.36,0,7);ctx.fill();if(B.cur===u){ctx.strokeStyle='#ffd23a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(gx,gy,TS*.43,0,7);ctx.stroke()}}
- for(const k of B.corpses){ctx.fillStyle='rgba(150,20,20,.7)';ctx.beginPath();ctx.arc((k.x+.5)*TS,(k.y+.5)*TS,TS*.36,0,7);ctx.fill()}
  ctx.restore();
+ const lay=(k,px,py,a=1)=>{const im=mess(k);ctx.globalAlpha=a;ctx.drawImage(im,Math.round(px-im.width/2),Math.round(py-im.height/2));ctx.globalAlpha=1};
+ for(const u of B.units)if(!u.dead){const [px,py]=isoMid(u.dx,u.dy);if(B.cur===u)lay('ring'+Math.floor(now/260)%2,px,py);lay('side-'+u.side,px,py)}
+ for(const k of B.corpses){const [px,py]=isoMid(k.x,k.y);lay('blood'+(k.x+k.y)%2,px,py)}
  /* everything that stands up, drawn back to front */
  const items=[],bodies=KIT?B.units.filter(u=>!u.dead).map(u=>{const [bx,by]=unitFoot(u),big=TR(u).boss?1.5:1;return{x:bx,y:by,w:TS*.7*big,h:TS*.8*big,d:u.dx+u.dy+.2}}):[];
  if(B.i>=12&&B.i<24&&KIT)AfricaArt.layer(ctx,B,isoMid,items,now,kitMap(B.i)[0].rings?.[DRY_ROUNDS.indexOf(B.round+1)]);
@@ -3802,11 +3856,11 @@ function draw(now){
   else if(!ATLAS&&SOLID.has(t.t))items.push({d:x+y,f:()=>{ctx.fillStyle='#6b4a2e';ctx.fillRect(px-TS*.3,py-TS*.6,TS*.6,TS*.7)}});
   if(t.snack)items.push({d:x+y-.35,f:()=>{const q=Math.max(2,Math.round(TS/12)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(px+a*q),Math.round(py+b*q),w*q,h*q)};R(-3,-3,6,3,'#7a1414');R(-2,-4,4,1,'#b02a2a');R(-2,-3,3,1,'#d63c3c');R(1,-2,2,1,'#f2e6d6')}});
   if(t.shroom)items.push({d:x+y-.35,f:()=>{const q=Math.max(2,Math.round(TS/12)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(px+a*q),Math.round(py+b*q),w*q,h*q)};R(-1,-3,2,4,'#fff3d8');R(-4,-6,8,3,'#c8322b');R(-3,-7,6,1,'#c8322b');R(-3,-6,1,1,'#fff3d8');R(1,-5,1,1,'#fff3d8');R(-1,-7,1,1,'#fff3d8')}});
-  if(t.holy>0)items.push({d:x+y+.05,f:()=>{ctx.globalAlpha=.5;ctx.fillStyle='#e0c23a';ctx.beginPath();ctx.ellipse(px,py,TS*.42,TS*.2,0,0,7);ctx.fill();ctx.globalAlpha=1}});
+  if(t.holy>0)items.push({d:x+y+.05,f:()=>lay('holy'+Math.floor(now/260)%2,px,py-6)});
   if(t.bramble&&t.ownBr&&KIT)items.push({d:x+y-.45,f:()=>kstamp(ctx,'forest-bramble'+t.v%4,px,py)});
-  if(t.hole)items.push({d:x+y-.4,f:()=>{ctx.fillStyle='#6b3f2f';ctx.beginPath();ctx.ellipse(px,py,TS*.34,TS*.17,0,0,7);ctx.fill();ctx.fillStyle='#120e21';ctx.beginPath();ctx.ellipse(px,py+1,TS*.26,TS*.12,0,0,7);ctx.fill()}});
-  if(t.gas>0)items.push({d:x+y+.3,f:()=>{ctx.globalAlpha=.45;ctx.fillStyle='#9bd34e';for(const [a,b,r] of [[-.2,-.25,.2],[.15,-.35,.24],[0,-.12,.22]]){ctx.beginPath();ctx.ellipse(px+a*TS,py+b*TS+Math.sin(performance.now()/400+a*9)*2,TS*r,TS*r*.7,0,0,7);ctx.fill()}ctx.globalAlpha=1}});
-  if(t.slick||t.wee||t.mire)items.push({d:x+y-.4,f:()=>{ctx.globalAlpha=.8;ctx.fillStyle=t.slick||t.mire?'#6b4a2a':'#e0c23a';ctx.beginPath();ctx.ellipse(px,py,TS*.3,TS*.15,0,0,7);ctx.fill();ctx.globalAlpha=1}});
+  if(t.hole)items.push({d:x+y-.4,f:()=>lay('hole',px,py)});
+  if(t.gas>0)items.push({d:x+y+.3,f:()=>lay('gas'+(Math.floor(now/320)+x+y)%2,px,py-10,.82)});
+  if(t.slick||t.wee||t.mire)items.push({d:x+y-.4,f:()=>lay((t.slick||t.mire?'mud':'wee')+(x+y)%2,px,py)});
   if(t.shiny&&KIT)items.push({d:x+y+.1,f:()=>kstamp(ctx,'coin'+(Math.floor(now/230)+x)%4,px,py)});
   else if(t.shiny)items.push({d:x+y+.1,f:()=>{const tw=Math.sin(now/200+x)*.5+.5,by=py-4-Math.abs(Math.sin(now/300+x))*4;ctx.fillStyle='#f2c230';ctx.beginPath();ctx.arc(px,by,TS*.13,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.stroke();ctx.fillStyle=`rgba(255,255,255,${tw})`;ctx.fillRect(px+2,by-5,3,3)}});
   if(t.fire>0&&t.kit);
@@ -3827,8 +3881,21 @@ function draw(now){
  drawGuesses();
  if(B.goal)goalPointers(now);
  ctx.setTransform(1,0,0,1,0,0);
- const oc=document.getElementById('oc');if(oc){let fr=clipFrame(B.onyxRow===0?0:1,now-B.onyxT);if(B.onyxRow!==0&&now-B.onyxT>3600){B.onyxRow=0}const key2=B.onyxRow+'_'+(B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6);if(oc._k!==key2){oc._k=key2;portrait(oc,'Onyx',B.onyxRow,B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6)}}
+ const oc=document.getElementById('oc');if(oc&&B.voice)facePlate(oc,B.voice,now);else if(oc){if(oc._v){oc._v=0;oc.width=oc.height=48;oc._k=''}let fr=clipFrame(B.onyxRow===0?0:1,now-B.onyxT);if(B.onyxRow!==0&&now-B.onyxT>3600){B.onyxRow=0}const key2=B.onyxRow+'_'+(B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6);if(oc._k!==key2){oc._k=key2;portrait(oc,'Onyx',B.onyxRow,B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6)}}
 }
+/* What lies on the ground in a fight, in pixels: the discs under the animals, blood, puddles, holes and gas. One pixel is one of the ground's. */
+const MESS={};
+function mess(k){if(MESS[k])return MESS[k];const p=PX(44,24),C={p:['#2f7fc2','#8cc6ea'],e:['#a62a4f','#ff8a75'],r:['#bd5135','#ffb632']},blob=(cols,n)=>{const S=n?[[21,12,13,6],[31,10,6,3],[12,14,6,3]]:[[22,12,12,6],[12,10,6,3],[31,15,7,3]];S.forEach(([x,y,a,b])=>p.ell(x,y+1,a,b,cols[0]));S.forEach(([x,y,a,b])=>p.ell(x,y,a-1,b-1,cols[1]));p.rect(n?16:18,9,6,1,cols[2]);p.rect(n?24:26,10,2,1,cols[2]);for(const [x,y] of n?[[5,8],[38,16],[36,6]]:[[4,15],[39,9],[8,5]])p.rect(x,y,3,2,cols[1])};
+ if(k.startsWith('side-')){const [a,b]=C[k.slice(5)]||C.e;p.ell(22,12,16.5,8.2,b);p.ell(22,12,14.5,6.8,a)}
+ else if(k.startsWith('ring')){const w=k==='ring1'?1:0;p.ell(22,12,20.5+w,10.4+w/2,'#120e21');p.ell(22,12,19.5+w,9.8+w/2,'#ffb632');p.ell(22,11.6,18+w,9+w/2,'#ffe593')}
+ else if(k.startsWith('blood'))blob(['#6e203e','#a62a4f','#ea5058'],k==='blood1');
+ else if(k.startsWith('mud'))blob(['#46301f','#6b4a2a','#af7557'],k==='mud1');
+ else if(k.startsWith('wee'))blob(['#a57b22','#e0c23a','#fff3a8'],k==='wee1');
+ else if(k==='hole'){p.ell(22,12,15,7.4,'#46301f');p.ell(22,12,14,6.6,'#784344');p.ell(22,12.8,11.5,5,'#120e21');for(const [x,y] of [[7,8],[36,7],[34,18]])p.rect(x,y,3,2,'#784344')}
+ else if(k.startsWith('holy')){const w=k==='holy1';p.ell(22,17,15,5,'#af7a2a');p.ell(22,17,13.5,4,'#ffe593');for(const [x,y] of w?[[9,8],[20,2],[33,6]]:[[13,4],[25,6],[35,10]]){p.rect(x,y-1,1,3,'#fff3d8');p.rect(x-1,y,3,1,'#fff3d8')}}
+ else if(k.startsWith('gas')){const w=k==='gas1'?1:0;for(const [x,y,a] of [[12,14-w,7],[30,13+w,8],[21,9-w,8],[23,17,7]])p.ell(x,y,a,a*.72,'#47703a');for(const [x,y,a] of [[12,13-w,5.4],[30,12+w,6.4],[21,8-w,6.4],[23,16,5]])p.ell(x,y,a,a*.7,'#7ab33a');for(const [x,y] of [[10,11-w],[28,9+w],[19,5-w]])p.rect(x,y,4,2,'#c9ec7d')}
+ else if(k==='point'){const q=PX(15,10);for(let y=0;y<8;y++)q.rect(y,y,15-2*y,1,'#120e21');q.rect(0,0,15,2,'#120e21');for(let y=0;y<6;y++)q.rect(y+2,y+1,11-2*y,1,y?'#ffb632':'#ffe593');return MESS[k]=q.done()}
+ return MESS[k]=p.done()}
 function unitFoot(u){const [px,py]=isoMid(u.dx,u.dy);return[px+KX*(u.lx-u.ly),py+TS*.14+KY*(u.lx+u.ly)]}
 function drawUnit(u,now){
  const big=TR(u).size>=4?1.5:1.12;const sz=TS*big;const [cx,by]=unitFoot(u);const cur=B.cur===u;
@@ -3841,11 +3908,12 @@ function drawUnit(u,now){
  if(u.dead||u.ghost)return;
  const top=u.look&&u.look.own?by-TS*1.75:by-sz*(TR(u).boss?1.5:1)-TS*.1;
  const hw=TS*.7,hx=cx-hw/2,hy=by+3;ctx.fillStyle=INK;ctx.fillRect(hx-1,hy-1,hw+2,6);ctx.fillStyle='#4a2a3a';ctx.fillRect(hx,hy,hw,4);ctx.fillStyle=u.side==='p'?'#5fd16a':u.side==='r'?'#ffa63a':'#ff5a46';ctx.fillRect(hx,hy,hw*Math.max(0,u.hp)/u.s.hp,4);
- if(u.cls){const bx=hx-TS*.1,byy=hy+1,r=TS*.13;ctx.fillStyle=CL[u.cls].col;ctx.beginPath();ctx.arc(bx,byy,r,0,7);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.stroke();ctx.save();ctx.translate(bx-r*.8,byy-r*.8);ctx.scale(r*1.6/20,r*1.6/20);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke(clsPaths[u.cls]||(clsPaths[u.cls]=new Path2D(ICONP[u.cls])));ctx.restore()}
- let ix=cx-TS*.45;const icons=[];if(u.st.hiss)icons.push(['#b65ae0','H']);if(u.st.stink)icons.push(['#7ab33a','S']);if(u.st.splat)icons.push(['#e8e2d0','P']);if(u.st.moths)icons.push(['#e8e2d0','M']);if(u.st.rooted)icons.push(['#e0a020','R']);if(u.st.poison)icons.push(['#5ac04a','V']);if(u.st.trophy)icons.push(['#ff5a46','!']);if(u.st.mark)icons.push(['#ffb632','+']);if(u.st.pep)icons.push(['#7dff8a','↑']);if(u.st.denied)icons.push(['#ff5a46','X']);if(u.st.graffiti)icons.push(['#ff85a3','G']);if(u.st.gossip)icons.push(['#ffb632','?']);if(u.st.catnip)icons.push(['#9bd34e','C']);if(u.hold)icons.push(['#8cc6ea','O']);if(u.scav)icons.push(['#ff9a3a','+'+u.scav]);
- ctx.font=`${Math.round(TS*.16)}px 'Press Start 2P',monospace`;ctx.textAlign='center';ctx.textBaseline='middle';
- for(const [col,tx] of icons){ctx.fillStyle=col;ctx.fillRect(ix,top,TS*.24,TS*.24);ctx.fillStyle=INK;ctx.fillText(tx,ix+TS*.12,top+TS*.13);ix+=TS*.26}
- if(cur){ctx.fillStyle='#ffd23a';const ty=top-TS*.05+Math.sin(now/150)*3;ctx.beginPath();ctx.moveTo(cx-7,ty-9);ctx.lineTo(cx+7,ty-9);ctx.lineTo(cx,ty);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.stroke()}
+ if(u.cls)ctx.drawImage(sign(u.cls,CL[u.cls].col,true),Math.round(hx-11),Math.round(hy-5));
+ const st=u.st,icons=[];for(const [on,k,col] of [[st.hiss,'hiss','#8a4fc8'],[st.stink,'stink','#47703a'],[st.splat,'splat','#987289'],[st.moths,'moths','#987289'],[st.rooted,'rooted','#bd5135'],[st.poison,'poison','#2f7a3a'],[st.bleed,'splat','#a62a4f'],[st.burn,'flame','#ef843e'],[st.knee,'knee','#bd5135'],[st.trophy,'shout','#a62a4f'],[st.mark,'mark','#a62a4f'],[st.pep||st.rally||st.roid,'up','#2b6b45'],[st.door,'down','#a62a4f'],[st.denied,'denied','#a62a4f'],[st.graffiti,'graffiti','#ad6086'],[st.gossip,'gossip','#bd5135'],[st.catnip,'leaf','#47703a'],[u.hold,'hold','#565689']])if(on)icons.push([k,col]);
+ let ix=Math.round(cx-(icons.length*12+(u.scav?24:0))/2);const iy=Math.round(top);
+ for(const [k,col] of icons){ctx.drawImage(sign(k,col),ix,iy);ix+=12}
+ if(u.scav){ctx.fillStyle='#120e21';ctx.fillRect(ix,iy,24,11);ctx.fillStyle='#ffb632';ctx.font="8px 'Press Start 2P',monospace";ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('+'+u.scav,ix+12,iy+2)}
+ if(cur){const im=mess('point');ctx.drawImage(im,Math.round(cx-im.width/2),Math.round(top-TS*.05-10+Math.floor(now/260)%2*2))}
  ctx.textBaseline='alphabetic';
  if(B.goal)goalHeld(u,cx,top,now)}
 /* Fight sounds (Marley picked the wet set, 2026-12-23). Words that name a noise make it, so any move that shouts SPLAT splats.
@@ -4989,7 +5057,7 @@ function goalCard(){return new Promise(res=>{const old=$('#goalcard');if(old){ol
 async function goalIntro(){const s=BANK.goalsMet=BANK.goalsMet||{};if(s[B.goal])return;await goalCard();s[B.goal]=1;saveBank(BANK)}
 /* lost on territory: the squad lives, but the stop pays nothing */
 function goalLost(){faceRec().tally.run=0;const c=pissCount();score.play('defeat');B.log=`They out-pissed you, ${c.e} to ${c.p}.`;renderPanel();animalXP(1);keepRun('patch');const b=B;
- setTimeout(()=>{if(B!==b)return;scr(`<div class="card on" style="cursor:default;margin:24px 12px"><div class="nm" style="font-size:11px">Out-pissed</div><p style="margin:8px 0">Them ${c.e}, you ${c.p}. It is their patch now. No £, no Genetic Material and no mutation, but everyone still standing carries on.</p></div><button type="button" class="btn" id="fight" style="margin:0 12px">ON WE GO</button>`);$('#fight').onclick=()=>levelUps(advance)},1600)}
+ setTimeout(()=>{if(B!==b)return;scr(`<div class="card on" style="cursor:default;margin:24px 12px;width:auto"><div class="nm title">Out-pissed</div><p style="margin:8px 0">Them ${c.e}, you ${c.p}. It is their patch now. No £, no Genetic Material and no mutation, but everyone still standing carries on.</p></div><button type="button" class="btn" id="fight" style="margin:0 12px">ON WE GO</button>`);$('#fight').onclick=()=>levelUps(advance)},1600)}
 /* drawing: the flat marks, then the things that stand up, then what an animal is holding */
 const GOAL_ART={};
 function goalArt(k){if(GOAL_ART[k])return GOAL_ART[k];const p=PX(26,28);
@@ -5000,14 +5068,14 @@ const PXS=TS_=>TS_*1.3/46;   // one art pixel, the size the animals use
 function goalThing(k,px,py,now){const s=PXS(TS),im=goalArt(k);ctx.drawImage(im,Math.round(px-13*s),Math.round(py-27*s),26*s,28*s);
  if(k==='bomb'){const f=Math.floor(now/90)%3;ctx.fillStyle=['#ffd23a','#ff8a3a','#fff3d8'][f];for(const [x,y] of [[18,1],[20,0],[19+f%2,3],[21,f+1],[18,-1]])ctx.fillRect(px+(x-13)*s,py+(y-27)*s,s*1.6,s*1.6)}}
 function fuseTag(px,py,n){ctx.font=`${Math.round(TS*.3)}px 'Press Start 2P',monospace`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle=INK;ctx.strokeText(n,px,py);ctx.fillStyle=n<=3?'#ff5a46':'#ffd23a';ctx.fillText(n,px,py)}
-function goalNudge(x,y){ctx.fillStyle=GOALS[B.goal].col;ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-6,y-8);ctx.lineTo(x+6,y-8);ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.stroke()}
+function goalNudge(x,y){const im=mess('point');ctx.drawImage(im,Math.round(x-7),Math.round(y-9))}
 /* the map is bigger than the screen: a badge at the side of the view points at each bag, or the bomb, that is out of sight */
 function goalPointers(now){const G=B.G,c=B.cam;if(!G)return;const at=(G.bags||[]).map(b=>['bag',b.x,b.y]);if(G.bomb){const q=bombAt();at.push(['bomb',q.x,q.y])}
  ctx.setTransform(DPR,0,0,DPR,0,0);const L=FREE.l+24,T=FREE.t+78,Rt=FREE.r-66,Bt=FREE.b-76;
  for(const [k,gx,gy] of at){const [ix,iy]=isoMid(gx,gy),x=(ix-c.x)*c.z+VCX,y=(iy-c.y)*c.z+VCY;if(x>FREE.l+6&&x<FREE.r-6&&y>FREE.t+16&&y<FREE.b-50)continue;
   const px=Math.max(L,Math.min(Rt,x)),py=Math.max(T,Math.min(Bt,y)),a=Math.atan2(y-py,x-px);
-  ctx.fillStyle='#120e21';ctx.strokeStyle=GOALS[B.goal].col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,16,0,7);ctx.fill();ctx.stroke();
-  ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle=GOALS[B.goal].col;ctx.beginPath();ctx.moveTo(24,0);ctx.lineTo(17,-6);ctx.lineTo(17,6);ctx.fill();ctx.restore();goalThing(k,px,py+14,now)}}
+  ctx.fillStyle=GOALS[B.goal].col;ctx.fillRect(px-17,py-17,34,34);ctx.fillStyle='#120e21';ctx.fillRect(px-15,py-15,30,30);
+  ctx.save();ctx.translate(px,py);ctx.rotate(a);ctx.fillStyle=GOALS[B.goal].col;ctx.beginPath();ctx.moveTo(31,0);ctx.lineTo(23,-7);ctx.lineTo(23,7);ctx.fill();ctx.restore();goalThing(k,px,py+14,now)}}
 function goalGround(now){const G=B.G;if(!G)return;
  if(G.strip)for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(inStrip(G.strip,x,y)){ctx.fillStyle=`rgba(224,150,60,${.34+Math.sin(now/130+x+y)*.12})`;ctx.fillRect(x*TS+1,y*TS+1,TS-2,TS-2)}
  if(B.goal==='bins'){const hot=!!(B.cur&&B.cur.carry),a=hot?.4+Math.sin(now/200)*.15:.2;ctx.fillStyle=`rgba(155,211,78,${a})`;for(const q of G.ok)if(isEdge(q.x,q.y))ctx.fillRect(q.x*TS+2,q.y*TS+2,TS-4,TS-4)}
@@ -5123,7 +5191,7 @@ function levelUps(done){
   text(P?'CHOOSE A NEW MOVE':'WHICH MOVE GOES?',170,251,C.paper,9,'center');
   R.forEach((m,i)=>{const y=y0+i*h,on=i===sel;pic((P?'level-':'replace-')+(on?'selected':'idle'),12,y);fit(MV(m).n,29,y+(P?11:8),on?C.gold:C.paper,10,170);text(cdText(m),310,y+(P?13:10),C.mint,7,'right');
    const E=effect(m,P?4:3);E.L.forEach((t,j)=>text(t,29,y+(P?30:24)+j*(P?11:10),C.paper,E.size))});
-  {const lab=sel<0?(P?'PICK A MOVE':'PICK ONE TO FORGET'):P?(pool[sel].endsWith('+')?'UPGRADE TO ':'LEARN ')+MV(pool[sel]).n.toUpperCase():MV(R[sel]).n.toUpperCase()+' > '+MV(incoming).n.toUpperCase();fit(lab,170,540,sel<0?'#2b6b45':C.ink,11,290,'center')}
+  {const lab=sel<0?(P?'PICK A MOVE':'PICK ONE TO FORGET'):P?(pool[sel].endsWith('+')?'UPGRADE TO ':'LEARN ')+MV(pool[sel]).n.toUpperCase():MV(R[sel]).n.toUpperCase()+' > '+MV(incoming).n.toUpperCase();fit(lab,170,540,C.ink,11,290,'center')}
   text(P?'LEARN NOTHING':'KEEP CURRENT MOVES',170,583,C.paper,8,'center');
   raf=requestAnimationFrame(paint)}
  const hit=(x,y,[q,w,e,r])=>x>=q&&y>=w&&x<q+e&&y<w+r;
@@ -5149,7 +5217,7 @@ window.showBattleSpoils=function(data,next){
  :host{display:block;container-type:inline-size;font:9px/1.6 'Press Start 2P',monospace;color:#fff3d8;background:#130e22;text-align:left;letter-spacing:normal}
  *{box-sizing:border-box}
  main{height:100dvh;display:flex;flex-direction:column;max-height:100dvh;background:linear-gradient(#241331,#120e21);font:2.3cqw/1.6 'Press Start 2P',monospace}
- .scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#775a89 #120e21;flex:1}
+ .scroll{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#775a89 #120e21;flex:1;outline:0}
  h1,h2,b,button,.pix{font:normal 2.7cqw/1.45 'Press Start 2P',monospace;margin:0}
  h1{display:flex;justify-content:center;gap:4cqw;align-items:center;font-size:8.4cqw;color:#ffe593;text-shadow:0 1cqw #c56925,0 1.8cqw #120e21;background:#301040;padding:4cqw 0 2cqw;line-height:1.2}
  h1:before,h1:after{content:'';width:10cqw;height:5cqw;background:linear-gradient(#ffb632 0 35%,transparent 35% 52%,#ffb632 52%);clip-path:polygon(0 0,100% 0,100% 100%,45% 100%)}
@@ -5206,7 +5274,7 @@ window.showBattleSpoils=function(data,next){
  ${drop?`<div class="gear"><img src="${path}${safe(drop.id)}.png" alt=""><div><div class="pix">GEAR SENT HOME</div><b>${safe(drop.n)}</b>${safe(drop.d)}</div></div>`:''}
  <h2>FIELD TEAM<span>AFTER HEALING</span></h2><div class="team" style="--n:${squad.length}">${squad.map(a=>{
  const mx=stats(a).hp
- return `<div class="pet"><canvas width="48" height="48"></canvas>${a.pend?'<em aria-label="Level up">LV+</em>':''}<strong>${safe(a.name)}</strong><div class="bar"><i style="width:${Math.min(100,100*a.hpNow/mx)}%"></i></div><small>${a.hpNow}/${mx} HP</small></div>`}).join('')}</div>
+ return `<div class="pet"><canvas width="48" height="48"></canvas>${a.pend?'<em aria-label="Level up">LV+</em>':''}<strong style="font-size:${nameSize(a.name,squad.length)}cqw">${safe(a.name)}</strong><div class="bar"><i style="width:${Math.min(100,100*a.hpNow/mx)}%"></i></div><small>${a.hpNow}/${mx} HP</small></div>`}).join('')}</div>
  ${lost.length?`<p>Back at the lab for breeding · ${lost.map(safe).join(', ')}</p>`:''}
  ${born.map(html=>'<p>'+html+'</p>').join('')}
  </div></div><footer><div class="pix" style="text-align:center;color:#e0cdec;margin:0 0 2.5cqw">RUN TOTAL &nbsp; £${cash} &nbsp; ${gm} GM</div><button type="button">${pending?'LEVEL UP':'CARRY ON'} &gt;</button></footer></main>`
@@ -5391,13 +5459,13 @@ function renderPanel(){
  if(!B||!$('#ucard'))return;
  const T=B.turn;const u=B.inspect||B.cur;
  const uc=$('#ucard');
- if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(wolfOn(u))st.push('werewolf');if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.moths)st.push('covered in moths');if(u.npm)st.push('hiding behind '+u.npm.name);if(u.st.pep)st.push('pepped up +1 ATK');if(u.st.knee)st.push('kneecapped -2 MOV');if(u.st.door)st.push('door in the face -2 ATK');if(u.taunt&&!u.taunt.dead)st.push('must attack '+u.taunt.name);if(u.wall)st.push('meat wall');if(u.st.roid)st.push('roid rage');if(u.st.bleed)st.push('bleeding');if(u.st.burn)st.push('alight');if(u.st.rally)st.push('rallied +1');if(u.st.spiky)st.push('spiky');if(u.possum)st.push('playing dead');if(u.payback)st.push('payback +'+u.payback);if(u.st.juju)st.push('cursed');if(u.st.bones)st.push('+2 ATK from the bones');if(u.hidden)st.push('vanished');if(u.st.denied)st.push('DENIED: basic attack only');if(u.st.graffiti)st.push('tagged: takes 2 more');if(u.st.gossip)st.push('next hit on it is critical');if(u.st.catnip)st.push('off its face on catnip');if(u.st.duck)st.push('ducked');if(u.st.mire)st.push('muddy -1 MOV');if(u.sp==='gerald'&&guarded(u))st.push('guarded by lionesses');if(B.units.some(o=>o.hold===u))st.push('being held under');if(inDeep(u))st.push('in the river');if(u.kneel)st.push('praying');if(u.brace)st.push('braced');if(u.shield)st.push('shielded by '+u.shield.name);if(u.taunt)st.push('must go for '+u.taunt.name);if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
-  const full=`<canvas width="48" height="48"></canvas><div style="flex:1"><div class="nm">${esc(u.name)}${sx} <span class="sub">${u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'orange gang':'red gang'):'enemy'}${B.inspect?' (inspecting)':''}</span></div><div class="sub">${TR(u).n}${u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':''}${u.a?' · Lv '+alv(u.a):u.star>1?' · '+'★'.repeat(u.star):''}${u.quirks.length?' · '+u.quirks.join(', '):''}${u.a&&u.a.muts.length?' · '+u.a.muts.map(m=>MUT.find(x=>x.id===m).n).join(', '):''}</div>
+ if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(wolfOn(u))st.push('werewolf');if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.moths)st.push('covered in moths');if(u.npm)st.push('hiding behind '+u.npm.name);if(u.st.pep)st.push('pepped up +1 ATK');if(u.st.knee)st.push('kneecapped -2 MOV');if(u.st.door)st.push('door in the face -2 ATK');if(u.taunt&&!u.taunt.dead)st.push('must attack '+u.taunt.name);if(u.wall)st.push('meat wall');if(u.st.roid)st.push('roid rage');if(u.st.bleed)st.push('bleeding');if(u.st.burn)st.push('alight');if(u.st.rally)st.push('rallied +1');if(u.st.spiky)st.push('spiky');if(u.possum)st.push('playing dead');if(u.payback)st.push('payback +'+u.payback);if(u.st.juju)st.push('cursed');if(u.st.bones)st.push('+2 ATK from the bones');if(u.hidden)st.push('vanished');if(u.st.denied)st.push('DENIED: basic attack only');if(u.st.graffiti)st.push('tagged: takes 2 more');if(u.st.gossip)st.push('next hit on it is critical');if(u.st.catnip)st.push('off its face on catnip');if(u.st.duck)st.push('ducked');if(u.st.mire)st.push('muddy -1 MOV');if(u.sp==='gerald'&&guarded(u))st.push('guarded by lionesses');if(B.units.some(o=>o.hold===u))st.push('being held under');if(inDeep(u))st.push('in the river');if(u.kneel)st.push('praying');if(u.brace)st.push('braced');if(u.shield)st.push('shielded by '+u.shield.name);if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
+  const full=`<canvas width="48" height="48"></canvas><div style="flex:1"><div class="nm">${esc(u.name)}${sx} <span class="sub">${u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'orange gang':'red gang'):'enemy'}${B.inspect?' (inspecting)':''}</span></div><div class="sub">${TR(u).n}${u.cls?' · <b style="color:'+(CL[u.cls].ink||CL[u.cls].col)+'">'+CL[u.cls].n+'</b>':''}${u.a?' · Lv '+alv(u.a):u.star>1?' · '+'★'.repeat(u.star):''}${u.quirks.length?' · '+u.quirks.join(', '):''}${u.a&&u.a.muts.length?' · '+u.a.muts.map(m=>MUT.find(x=>x.id===m).n).join(', '):''}</div>
   <div class="sub">HP ${Math.max(0,u.hp)}/${u.s.hp} · ATK ${atkOf(u)} DEF ${defOf(u)} SPD ${u.s.spd+gStat(u,'spd')} MOV ${movOf(u)} LCK ${u.s.luck}${st.length?' · <span class="warn">'+st.join(', ')+'</span>':''}</div>
   <div class="sub">${[...TR(u).perks].map(p=>PERK[p].split(':')[0]).join(', ')}</div>${u.xm?`<div class="sub">Moves: ${B.units.some(o=>!o.dead&&o.side==='p'&&qk(o,'Nosy'))?esc([...movesOf(u),...u.xm].map(m=>AB[m]?AB[m].n:m).join(', ')):'unknown. A Nosy animal would find out.'}</div>`:''}
   <div class="hp"><i style="width:${Math.max(0,u.hp)/u.s.hp*100}%;background:${u.side==='p'?'#4caf50':'#e0533f'}"></i></div></div>`;
   const pips=Math.max(0,u.hp)/u.s.hp*10,low=u.hp/u.s.hp<.3;
-  uc.innerHTML=`<canvas width="48" height="48" class="port"></canvas><div class="nm">${esc(u.name)}</div><div class="cl">${st.length?'<span class="warn">'+esc(st.join(', '))+'</span>':(u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'Orange gang ':'Red gang '):'Enemy ')+esc(TR(u).n)+(u.cls?' · <b style="color:'+CL[u.cls].col+'">'+CL[u.cls].n+'</b>':'')}</div>
+  uc.innerHTML=`<canvas width="48" height="48" class="port"></canvas><div class="nm">${esc(u.name)}</div><div class="cl">${st.length?'<span class="warn">'+esc(st.join(', ').replace(/^./,c=>c.toUpperCase()))+'</span>':classLine(u)}</div>
   <div class="pips">${Array.from({length:10},(_,j)=>`<i><b style="width:${Math.round(Math.max(0,Math.min(1,pips-j))*100)}%;background:${u.side==='r'?'#ef843e':u.side!=='p'?'#ea5058':low?'#ef843e':'#9bd34e'}"></b></i>`).join('')}</div><div class="hpt">HP ${Math.max(0,u.hp)}/${u.s.hp} <span style="color:#9bd34e">INFO</span></div>`;
   portrait(uc.querySelector('canvas'),u);
   uc.onclick=()=>{const d=$('#udetail');d.hidden=!d.hidden;if(!d.hidden){d.innerHTML=full+'<div class="sub" style="text-align:center;margin-top:4px">Tap to close</div>';portrait(d.querySelector('canvas'),u)}};

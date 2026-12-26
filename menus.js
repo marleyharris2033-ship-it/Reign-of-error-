@@ -16,7 +16,7 @@ const BASEH=()=>room===5?DISPH:room===4?MEDH:room===3?Math.max(LABH-30,Math.min(
 /* Tall phones: the rooms grow downwards to fill the screen (Marley: too much black space at the bottom).
    E is the extra height in menu pixels for the room on show; each room spends it on something useful. */
 let E=0
-const XMIN=[49,44,80,92,0,0],XMAX=[98,110,100,104,0,0]
+const XMIN=[49,44,60,92,0,0],XMAX=[98,110,100,104,0,0]
 function spare(){const avW=wideCap(),top=cvs?cvs.getBoundingClientRect().top+scrollY:0
  return floor(Math.max(300,innerHeight-top)*W/avW)-BASEH()}
 function extra(){const r=room;if(r===4)return 30;if(r>4)return 0
@@ -25,7 +25,9 @@ function extra(){const r=room;if(r===4)return 30;if(r>4)return 0
  if(Wide.on)return XMAX[r]   // sideways there is always room for the extra panel: it goes on the right
  const s=spare();if(s<XMIN[r])return 0
  return r===0?Math.min(XMAX[0],floor(s/49)*49):Math.min(s,XMAX[r])}
-const HR=()=>room===0?424:BASEH()+E
+/* The War Room spends its spare height on taller cards and more room between the rows. */
+const WARX=()=>Wide.on?0:Math.max(0,Math.min(48,availH()-424))
+const HR=()=>room===0?424+WARX():BASEH()+E
 
 /* Drawing helpers, from the kit's scenes.js */
 function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(round(x),round(y),round(w),round(h))}
@@ -34,8 +36,18 @@ function ellipse(x,y,w,h,c){for(let j=-h;j<=h;j++){const a=round(w*Math.sqrt(1-(
 function box(x,y,w,h,c,l=c,s=c,edge=ink){rect(x-1,y-1,w+2,h+2,edge);rect(x,y,w,h,c);rect(x,y,w,1,l);rect(x,y,1,h,l);rect(x+w-1,y,1,h,s);rect(x,y+h-1,w,1,s)}
 function spark(x,y,n,c){if(n<1)return;rect(x,y-n,1,2*n+1,c);rect(x-n,y,2*n+1,1,c);if(n>2)rect(x-1,y-1,3,3,cream)}
 function txt(str,x,y,c=cream,z=1,align=0){str=String(str);x-=str.length*4*z*align;for(const ch of str){const bits=glyph[ch]||glyph['?'];bits.forEach((row,j)=>{for(let i=0;i<8;i++)if(row&(1<<i))rect(x+i*z,y+j*z,z,z,c)});x+=8*z}}
-/* Cut text to fit a width in pixels (8 px per character). */
-function fit(str,px){str=String(str);const n=floor(px/8);return str.length<=n?str:str.slice(0,Math.max(1,n-1)).trimEnd()+'.'}
+/* Fit a name into a width in pixels (8 px per character). Names lose whole words, never the end of one: "Derek (Under Patio)" is
+   Derek and "Damien Cumblespunk" is Damien, "Jerry's Remains" is Jerry. Only a single word that is itself too long is cut, with a dash. */
+const WEAK=/^(the|of|a|an|and|in|on|under|from|to|de|von|van|le|la|mr|mrs|miss|dr|sir|lord|lady|&)$/i
+function shortName(str,n){str=String(str);if(str.length<=n)return str
+ str=str.replace(/\s*[("“].*$/,'')||str;if(str.length<=n)return str
+ const words=str.split(/\s+/),out=[];for(const w of words){if(out.concat(w).join(' ').length>n)break;out.push(w)}
+ while(out.length&&WEAK.test(out[out.length-1].replace(/\W+$/,'')))out.pop()
+ if(out.length)return out.join(' ').replace(/([’']s|[,.:;-]+)$/,'')
+ const w=words.find(w=>w.length<=n&&w.length>2&&!WEAK.test(w.replace(/\W+$/,'')));if(w)return w.replace(/([’']s|[,.:;-]+)$/,'')
+ return words[0].slice(0,Math.max(1,n-1))+'-'}
+window.shortName=shortName
+function fit(str,px){return shortName(str,floor(px/8))}
 
 /* Animated rooms: Marley's pre-drawn loops, 12 columns of 224x160 frames. Stills for reduced motion. */
 const ROOMS=[['WAR ROOM','War-room',72],['STRAY TRAP','Gate',120],['RECORDS','Records',144],['GENE LAB','Gene-lab',120]]
@@ -117,7 +129,8 @@ function warRoom(){
   txt(label,x+w/2,y+9,bright?night:fn?cream:grey,1,1)
   if(fn)hit(x-1,y-1,w+2,28,fn)
  }
- rect(0,0,W,424,night)
+ const ex=WARX(),cy=floor(ex/4),low=2*cy+floor((ex-2*cy)/2)
+ rect(0,0,W,424+ex,night)
  if(bunker.naturalWidth)g.drawImage(bunker,0,24,224,150)
  const track=[[73,75],[91,65],[109,68],[127,75],[146,67]]
  for(let i=0;i<4;i++){
@@ -131,7 +144,6 @@ function warRoom(){
  line(31,117,31+3*sin(t*.6),114,ruby)
  team.forEach((b,i)=>{
   const x=34+i*52
-  ellipse(x,159,21,4,plum);ellipse(x,158,20,3,i===slot?gold:slate);ellipse(x,157,18,2,night)
   if(b)drawAnimal(b,x,158,1,t+i*3)
   else txt('+',x,141,cream,1,1)
   if(i===slot)for(let j=0;j<5;j++)rect(x-4+j,109+j+round(sin(t*.5)),9-2*j,1,gold)
@@ -144,35 +156,35 @@ function warRoom(){
  txt('FIELD TEAM',8,182,cream);txt(sq.length+'/4',184,182,mint,1,2)
  for(let i=0;i<4;i++)rect(190+i*7,181,5,9,team[i]?mint:slate)
  team.forEach((b,i)=>{
-  const x=6+i%2*108,y=199+Math.floor(i/2)*53,on=i===slot
-  box(x,y,104,49,on?gold:slate,on?lemon:mauve, on?orange:metal,night)
-  rect(x+2,y+2,100,45,on?'#48283d':plum)
+  const x=6+i%2*108,y=199+Math.floor(i/2)*(53+cy),on=i===slot
+  box(x,y,104,49+cy,on?gold:slate,on?lemon:mauve,on?orange:metal,night)
+  rect(x+2,y+2,100,45+cy,on?'#48283d':plum)
   if(b){
    const risk=G.feralRisk(b.runs,b)
    txt(fit(b.name,64),x+6,y+7,on?lemon:cream)
    ptxt('L'+G.alv(b),x+86,y+7,pale,.75)
-   rect(x+6,y+20,4,8,CLS_COL[b.cls]||blue)
-   ptxt(CL[b.cls].n, x+16+CL[b.cls].n.length*3,y+21,ice,.75)
-   ptxt('FERAL '+risk+'%',x+35,y+35,risk?red:mint,.75)
-   for(let j=0;j<3;j++)rect(x+74+j*8,y+34,6,7,j<b.runs?orange:slate)
-  }else txt('+ ADD',x+52,y+21,lilac,1,1)
-  hit(x,y,104,49,()=>{slot=i;view=b?'':'bench';page=0})
+   rect(x+6,y+20+floor(cy/2),4,8,CLS_COL[b.cls]||blue)
+   ptxt(CL[b.cls].n, x+16+CL[b.cls].n.length*3,y+21+floor(cy/2),ice,.75)
+   ptxt('FERAL '+risk+'%',x+35,y+35+cy,risk?red:mint,.75)
+   for(let j=0;j<3;j++)rect(x+74+j*8,y+34+cy,6,7,j<b.runs?orange:slate)
+  }else txt('+ ADD',x+52,y+21+floor(cy/2),lilac,1,1)
+  hit(x,y,104,49+cy,()=>{slot=i;view=b?'':'bench';page=0})
  })
  if(a){
   const c=CL[a.cls],aff=TR(a).aff===a.cls
-  ptxt(fit(a.name,80)+'  /  '+a.runs+' OF 3 RUNS',112,311,cream)
-  ptxt(c.abs.map(k=>G.AB[k].n).join(' + '),112,326,ice,.75)
-  key(6,342,70,'CLASS',()=>view='class')
-  key(80,342,60,'SWAP',bench.length?()=>{page=0;view='bench'}:null)
-  key(144,342,74,'REMOVE',sq.length>1?()=>{team[slot]=null}:null)
+  ptxt(fit(a.name,80)+'  /  '+a.runs+' OF 3 RUNS',112,311+low,cream)
+  ptxt(c.abs.map(k=>G.AB[k].n).join(' + '),112,326+low,ice,.75)
+  key(6,342+low,70,'CLASS',()=>view='class')
+  key(80,342+low,60,'SWAP',bench.length?()=>{page=0;view='bench'}:null)
+  key(144,342+low,74,'REMOVE',sq.length>1?()=>{team[slot]=null}:null)
  }else{
-  ptxt(bench.length?'OPEN POSITION':'NO RESERVES',112,317,pale)
-  key(6,342,212,'ADD ANIMAL',bench.length?()=>{page=0;view='bench'}:null)
+  ptxt(bench.length?'OPEN POSITION':'NO RESERVES',112,317+low,pale)
+  key(6,342+low,212,'ADD ANIMAL',bench.length?()=>{page=0;view='bench'}:null)
  }
- ptxt(sq.length?(a&&TR(a).aff===a.cls?'CLASS AFFINITY +1 '+CL[a.cls].key.toUpperCase():G.BANK.den.some(G.resting)?'Back from surgery: '+G.BANK.den.filter(G.resting).length+' resting':'Choose your destination next'):'No eligible animals',112,378,lilac,.75)
- key(6,392,212,'CAMPAIGN MAP  >',sq.length?()=>{stopMenu();beginRun(sq,false)}:null,!!sq.length)
+ ptxt(sq.length?(a&&TR(a).aff===a.cls?'CLASS AFFINITY +1 '+CL[a.cls].key.toUpperCase():G.BANK.den.some(G.resting)?'Back from surgery: '+G.BANK.den.filter(G.resting).length+' resting':'Choose your destination next'):'No eligible animals',112,378+low,lilac,.75)
+ key(6,392+ex-(ex>12?4:0),212,'CAMPAIGN MAP  >',sq.length?()=>{stopMenu();beginRun(sq,false)}:null,!!sq.length)
  if(!view)return
- buttons=[];rect(0,174,W,250,night)
+ buttons=[];rect(0,174,W,250+ex,night)
  const classes=view==='class',list=classes?G.clsKeys():bench
  txt(classes?'ASSIGN CLASS':'RESERVES',8,184,gold)
  key(159,177,59,'CLOSE',()=>view='')
@@ -447,7 +459,7 @@ function fileDrawer(){
  list.slice(start,start+4).forEach((a,i)=>{const n=start+i,x=8+i*52,cx=x+26,on=n===S.file
   if(on){rect(x,y+2,52,h-4,shade);rect(x,y+2,52,1,gold);rect(x,y+h-3,52,1,gold);rect(x,y+2,1,h-4,gold);rect(x+51,y+2,1,h-4,gold)}
   g.save();g.beginPath();g.rect(x+1,y+3,50,h-18);g.clip();drawAnimal(a,cx,y+h-17,1,on&&!still?tick:0);g.restore()
-  txt(fit(a.name,48),cx,y+h-13,on?cream:lilac,1,1)
+  {const l=fit(a.name,64);ptxt(l,cx,y+h-13,on?cream:lilac,fitz(l,50))}
   hit(x,y,52,h,()=>{S.file=n;S.kill=null;S.eulogy=null})})
 }
 function recordsUI(){
@@ -1015,7 +1027,7 @@ function equipmentLocker(G,a,returnToSheet){
   const projected=selected&&!full&&!duplicate?G.baseStats({...a,gear:gear.concat(selected)}):current
   q('.stats').innerHTML=['hp','atk','def','spd','mov','luck'].map(k=>{
    const diff=projected[k]-current[k]
-   return '<div><small>'+k.toUpperCase()+'</small><strong>'+current[k]+'</strong>'+(diff?'<span style="color:'+(diff>0?'#71e2c6':'#ff999c')+'">'+(diff>0?'+':'')+diff+'</span>':'')+'</div>'
+   return '<div><small>'+(k==='luck'?'LCK':k.toUpperCase())+'</small><strong>'+current[k]+'</strong>'+(diff?'<span style="color:'+(diff>0?'#71e2c6':'#ff999c')+'">'+(diff>0?'+':'')+diff+'</span>':'')+'</div>'
   }).join('')
   q('.panel').innerHTML=id?img(id)+'<div><b class="pixel">'+escape(item(id).n)+'</b>'+escape(item(id).d)+'</div>':'<div><b class="pixel">EMPTY SLOT</b>'+(all.length?'Choose an item from the gear box.':'Find gear in tough fights or at the Corner Shop.')+'</div>'
   const label=swap?'TAP A SLOT ABOVE':!id?'CHOOSE GEAR':!selected?'UNEQUIP':duplicate?'ALREADY EQUIPPED':full?'SWAP GEAR':'EQUIP'
