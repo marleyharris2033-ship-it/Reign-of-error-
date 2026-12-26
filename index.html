@@ -452,6 +452,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="wide.js?v=2"></script>
 <script src="isokit.js"></script>
 <script src="sewerkit.js"></script>
+<script src="suburbmaps.js"></script>
 <script src="sewermaps.js"></script>
 <script src="forestkit.js?v=ground2"></script>
 <script src="forestmaps.js?v=bf2"></script>
@@ -1187,11 +1188,15 @@ if(window.ISOKIT&&window.AFRICAKIT&&!window.ISOKIT._africa){const off=ISOKIT.she
 const kitMap=i=>i>=12?[AFRICA.maps[i-12],AFRICA.maps[i-12].pre]:i>=8?[window.FORESTMAPS[i-8],'forest-']:[window.SEWERMAPS[i-4],'sewer-'];
 const ISO=[];let KIT=null;
 function loadSheets(){const kit=window.ISOKIT;return Promise.all(['Flock','Onyx','Landlord','BigKeith','Baron','Shweinstein','BigGaz','DraineRooney','Mouse','Roach','Moths','Darren','Tapeworm','Botfly','Brenda','LyinBrian','Snaps','IbizaDave','Gerald','GeraldBed','GeraldBald','MissStamp','Lioness','Nigel','Malcolm','SmallFrog','WorshipperBird','WorshipperFrog','WorshipperRat','Wildebeest','Dust','Suburbs',...(kit?kit.sheets.map(n=>'iso/'+n):[])].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{if(n==='Suburbs')ATLAS=i;else if(n.startsWith('iso/'))ISO[kit.sheets.indexOf(n.slice(4))]=i;else SHEETS[n]=i;r()};i.onerror=()=>r();i.src='sprites/'+n+'.png'+(/^(iso\/(forest|africa)-scenery|Suburbs)$/.test(n)?'?v=noshadow':/^iso\/(savannah|nile|kingdom)-kit$/.test(n)?'?v=upgrade':'')}))).then(()=>{if(kit&&kit.sheets.every((_,k)=>ISO[k]))KIT=kit.assets})}
-function kstamp(g,name,x,y){const a=KIT[name];if(!a)return;g.drawImage(ISO[a[0]],a[1],a[2],a[3],a[4],Math.round(x)-a[5],Math.round(y)-a[6],a[3],a[4])}
+/* a name ending in ~ is the same picture turned the other way, so a bar, a pew or a hedge can run along either side of the board */
+function kstamp(g,name,x,y){if(name.endsWith('~')){const a=KIT[name.slice(0,-1)];if(!a)return;g.save();g.translate(Math.round(x),Math.round(y));g.scale(-1,1);g.drawImage(ISO[a[0]],a[1],a[2],a[3],a[4],-a[5],-a[6],a[3],a[4]);g.restore();return}
+ const a=KIT[name];if(!a)return;g.drawImage(ISO[a[0]],a[1],a[2],a[3],a[4],Math.round(x)-a[5],Math.round(y)-a[6],a[3],a[4])}
 /* What stands in front of an animal goes see-through, so nobody is lost behind a pillar or a tree. solidOf: which pixels of a kit picture are painted.
    covers: true when a picture stamped at x,y hides a fair bit of a body, or its health bar. */
 const SOLIDS={};
-function solidOf(name){if(name in SOLIDS)return SOLIDS[name];const a=KIT[name];if(!a)return null;const c=document.createElement('canvas');c.width=a[3];c.height=a[4];const g=c.getContext('2d');g.drawImage(ISO[a[0]],a[1],a[2],a[3],a[4],0,0,a[3],a[4]);
+function solidOf(name){if(name in SOLIDS)return SOLIDS[name];
+ if(name.endsWith('~')){const s=solidOf(name.slice(0,-1));if(!s)return null;const m=new Uint8Array(s.m.length);for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++)m[y*s.w+x]=s.m[y*s.w+s.w-1-x];return SOLIDS[name]={w:s.w,h:s.h,ax:s.w-s.ax,ay:s.ay,m}}
+ const a=KIT[name];if(!a)return null;const c=document.createElement('canvas');c.width=a[3];c.height=a[4];const g=c.getContext('2d');g.drawImage(ISO[a[0]],a[1],a[2],a[3],a[4],0,0,a[3],a[4]);
  try{const d=g.getImageData(0,0,a[3],a[4]).data,m=new Uint8Array(a[3]*a[4]);for(let i=0;i<m.length;i++)m[i]=d[i*4+3]>99?1:0;SOLIDS[name]={w:a[3],h:a[4],ax:a[5],ay:a[6],m}}catch(e){SOLIDS[name]=null}return SOLIDS[name]}
 function covers(name,x,y,body){if(Math.abs(x-body.x)>70||y<body.y-60||y>body.y+100)return false;const s=solidOf(name);if(!s)return false;const ox=Math.round(x)-s.ax,oy=Math.round(y)-s.ay;
  const part=(l,t,w,h,step)=>{let n=0,hit=0;for(let v=t;v<t+h;v+=step)for(let u=l;u<l+w;u+=step){n++;const a=Math.round(u-ox),b=Math.round(v-oy);if(a>=0&&b>=0&&a<s.w&&b<s.h&&s.m[b*s.w+a])hit++}return hit/n};
@@ -1216,51 +1221,32 @@ function portrait(c,who,row=0,fr=0){const x=c.getContext('2d');{const f=who==='O
 function onyxHead(g,x,y,w,now){const f=faceIcon();if(f)g.drawImage(f,x,y,w,w);else if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,Math.floor(now/160)%6*48,0,48,48,x,y,w,w)}
 /* Suburbs art kit: 32px atlas, three battlefield layouts per encounter */
 const TILENAMES=["lawn0","lawn1","lawn2","lawn3","lawn4","meadow0","meadow1","meadow2","meadow3","meadow4","clover0","clover1","clover2","clover3","clover4","dirt0","dirt1","dirt2","dirt3","dirt4","gravel0","gravel1","gravel2","gravel3","gravel4","asphalt0","asphalt1","asphalt2","asphalt3","asphalt4","charcoal0","charcoal1","charcoal2","charcoal3","charcoal4","straw0","straw1","straw2","straw3","straw4","mud0","mud1","mud2","mud3","mud4","brick0","brick1","brick2","brick3","slab0","slab1","slab2","slab3","terrace0","terrace1","terrace2","terrace3","plank0","plank1","plank2","plank3","blueTile0","blueTile1","blueTile2","blueTile3","flagstone0","flagstone1","flagstone2","flagstone3","pond0","verge0","pond1","verge1","pond2","verge2","pond3","verge3","pond4","verge4","pond5","verge5","pond6","verge6","pond7","verge7","pond8","verge8","pond9","verge9","pond10","verge10","pond11","verge11","pond12","verge12","pond13","verge13","pond14","verge14","pond15","verge15","ripples0","reeds0","embers0","ripples1","reeds1","embers1","ripples2","reeds2","embers2","ripples3","reeds3","embers3","lily0","lily1","lily2","lily3","daisies","buttercups","poppies","clover-patch","violets","toadstools","pebbles","fallen-leaves","bricks","paper","oil","twig","footprints","feathers","drain","grate","road-stripe","chalk-heart","road-crack","paint","fishbones","torn-flyer","can","carrot","bone","tennis-ball","socks","paw-prints","rubber-duck","bottle","pizza","bandage","fence-oak","fence-oak-hit","crate-oak","fence-white","fence-white-hit","crate-white","fence-blue","fence-blue-hit","crate-blue","fence-red","fence-red-hit","crate-red","bin-green","bin-green-used","bin-blue","bin-blue-used","bin-brown","bin-brown-used","bin-black","bin-black-used","bbq-kettle","bbq-charcoal","bbq-sunny","hedge","roses","hydrangea","brambles","topiary","lemon-tree","sunflowers","cactus","fern","mushroom-log","birdbath","statue","doghouse","postbox","hydrant","cone","roadblock","tyres","rubbish","trolley","bench","sofa","gnome","mower","bowl","cushion","scratching-post","fountain","dolly","toolbox","sacks","stump","rockery","pumpkins","compost"];
-const WORLDS=[[{"title":"Back garden","rows":[".T..d.TT.","..T.dd...","ff.ff.fff","...s..d..",".dd..Bdd.","..ww...cT",".www..T..","..w..s...",".T....dd.","........."],"objects":{}},{"title":"Compost corner","rows":["o..ppp.To",".T..p..T.","o.ffpff.o","..d.p..c.","TdB.p.ww.","Tdd.s.ww.","o...p..T.","..c.p...o",".o..p..o.","...ppp..."],"objects":{"0,0":"doghouse","8,0":"roses","0,2":"mower","8,2":"gnome","0,6":"compost","8,7":"mushroom-log","1,8":"hedge","7,8":"pumpkins"}},{"title":"The duck pond","rows":["o...p...o","..T.p..T.",".c..p..c.","o.wwpww.o","..wwpww..","..w.p.w..","o.s.p.s.o","T.ff.ff.T",".d..B..d.","o.d...d.o"],"objects":{"0,0":"sunflowers","8,0":"postbox","0,3":"brambles","8,3":"birdbath","0,6":"stump","8,6":"rockery","0,9":"hydrangea","8,9":"bench"}}],[{"title":"Bin alley","rows":["pppbpppbp","p.c.p.c.p","pp.ppp.pp","ddd.B.ddd",".T.....T.","f.ff.ff.f","..s......",".ww.c.TT.",".ww...TT.","........."],"objects":{}},{"title":"Fly tipping","rows":["bppoppppb","ppppppppo","pocpppcpp","ppppopppp","opddpddpo","ppp.B.ppp","pcpspppcp","pppopoppp","pTTpppTTp","o.ppppp.o"],"objects":{"3,0":"tyres","8,1":"trolley","1,2":"rubbish","4,3":"sofa","0,4":"roadblock","8,4":"cone","3,7":"sacks","5,7":"toolbox","0,9":"tyres","8,9":"trolley"}},{"title":"Loading bay","rows":["oppbppbpo","ppppppppp","ppccppcop","opppppppp",".Topppod.",".TpppBpd.","pppcpppsp","poppopppp","ppppppppo","opp...ppo"],"objects":{"0,0":"rubbish","8,0":"roadblock","7,2":"trolley","0,3":"tyres","2,4":"toolbox","6,4":"cone","1,7":"sofa","4,7":"sacks","8,8":"rubbish","0,9":"roadblock","8,9":"trolley"}}],[{"title":"Cul-de-sac","rows":["..TT.TT..",".T.dd.T..","...dBd...",".c.ddd.c.","....s....","wwf...fww","ww.....ww","...T.T...",".dd...dd.","........."],"objects":{}},{"title":"Roundabout","rows":["o.TpppT.o","..ppppp..","c.ppoppc.","oppdd.ppp","ppdBBddpp","ppsdddspp","ppppopppp","oTpppppTo","...ppp...","o..ppp..o"],"objects":{"0,0":"postbox","8,0":"hydrant","4,2":"cone","0,3":"bench","4,6":"mower","0,7":"hedge","8,7":"roadblock","0,9":"doghouse","8,9":"postbox"}},{"title":"Street party","rows":[".T.ppp.T.","...ppp..o","ocpppppc.",".ffpppff.","..dpppd..","o.BpspB.o",".ddpppdd.","..opppo..","oT.ppp.To","...ppp..."],"objects":{"8,1":"bench","0,2":"dolly","0,5":"postbox","8,5":"tyres","2,7":"cone","6,7":"roadblock","0,8":"hydrant","8,8":"gnome"}}],[{"title":"The Landlord's conservatory","rows":["ppppppppp","pc.ppp.cp","p..pBp..p","TT.....TT","dd.s.s.dd",".ff...ff.","...T.T...",".ww...ww.",".ww.s.ww.","........."],"objects":{}},{"title":"Orchid house","rows":["oppopoppo","ppppppppp","pocpBpcop","TpppppppT","TddpspddT","o.fpppf.o","..wpppw..","o.wpppw.o","T..ppp..T","o..ppp..o"],"objects":{"0,0":"fern","3,0":"topiary","5,0":"sunflowers","8,0":"birdbath","1,2":"statue","7,2":"cactus","0,5":"lemon-tree","8,5":"fountain","0,7":"cushion","8,7":"scratching-post","0,9":"fern","8,9":"topiary"}},{"title":"Royal terrace","rows":["opppopppo","ppppppppp","pcpppppcp","pTpppppTp","pwo.p.owp","pwwpppwwp","oppdBdppo","..fpspf..","oT..p..To","...opop.."],"objects":{"0,0":"statue","4,0":"scratching-post","8,0":"topiary","2,4":"bowl","6,4":"cushion","0,6":"fountain","8,6":"fern","0,8":"roses","8,8":"hydrangea","3,9":"lemon-tree","5,9":"statue"}}]];
+const WORLDS=window.SUBURBMAPS.map(w=>w.map(m=>({title:m.title})));
 WORLDS.push([{title:'Crossflow'}],[{title:'The Outfall'}],[{title:'The Sump'}],[{title:"Big Keith's court"}]);
 WORLDS.push([{title:'Deep woods'}],[{title:'Hunting camp'}],[{title:'Castle graveyard'}],[{title:"The Baron's great hall"}],...AFRICA.maps.map(m=>[{title:m.title}]));
 let ATLAS=null;const atlasIndex=Object.fromEntries(TILENAMES.map((name,i)=>[name,i]));
-const scatter=['daisies buttercups poppies clover-patch violets toadstools twig tennis-ball carrot bone fallen-leaves rubber-duck','oil grate paper bottle fishbones torn-flyer can socks pizza footprints bandage bricks','drain road-crack chalk-heart paint can paw-prints paper fallen-leaves pebbles tennis-ball','violets daisies feathers paw-prints clover-patch fallen-leaves buttercups poppies pebbles'].map(s=>s.split(' '));
-/* Each hand-made layout is 9x10. It is grown to 20x20: every cell becomes a 2x2 block (plus a one-tile margin left and right).
-   Floors fill the block, fences stay one tile thick, and single things (crates, BBQs, bins, scenery, bottles) land on one tile of their block. */
+/* Every board is 20x20 and laid out by hand: the Suburbs here, the rest through kitMap. Pieces that take two tiles or four mark the others as part of them. */
+const BIG={'blue-car':[16,8,.6],'red-car':[16,8,.6],'potting-shed':[0,16,1]};
+function suburbTerrain(i,variant,random){const M=window.SUBURBMAPS[i][variant],map=[];
+ for(let y=0;y<ROWS;y++){map.push([]);for(let x=0;x<COLS;x++){const [ty,floor]=M.cells[y*COLS+x],t={t:ty,fire:0,v:Math.floor(random()*1000),orig:ty==='g'?'.':ty,floor};
+  if('gp'.includes(ty)&&random()<.05)t.detail=M.litter[Math.floor(random()*M.litter.length)];map[y].push(t)}}
+ for(const [x,a,b] of M.stripes)for(let y=a;y<=b;y+=2)if(map[y][x].t==='p')map[y][x].detail='road-stripe';
+ for(const [k,x,y,turn] of M.props){const t=map[y][x],part=(a,b)=>{map[b][a].t='o';map[b][a].prop=null;map[b][a].part=true;map[b][a].detail=null};
+  if(k==='coin'){t.shiny=true;continue}
+  t.detail=null;if(turn)t.flip=true;
+  if(k==='laundry'){t.line=1;map[y][x+1].line=2;continue}
+  if(k==='fence'){t.t='f';t.hp=2;t.orig='f'}else if(k==='crate'){t.t='c';t.hp=1;t.orig='c'}else if(k==='bbq')t.t='B';else if(k==='bin')t.t='b';
+  else{t.t='o';t.prop=k==='car'?random()<.5?'blue-car':'red-car':k;if(k==='car')turn?part(x,y+1):part(x+1,y);if(k==='potting-shed'){part(x+1,y);part(x,y+1);part(x+1,y+1)}}}
+ return map}
 function makeTerrain(i,variant,seed){
  if(i>=12)return africaTerrain(i,seed);
  if(i>=4){ /* the sewers: straight from the kit's layout. Sewage is deep water (swimmers and fliers only), bridges and grates are floor, props block. */
   const [M,pre]=kitMap(i),random=seeded(seed+41+i*927),map=[];
   for(let y=0;y<ROWS;y++){map.push([]);for(let x=0;x<COLS;x++){const c=M.cells[y*COLS+x];map[y].push({t:c[0]==='s'?'w':'g',fire:0,v:Math.floor(random()*1000),layers:c.slice(1),bridge:c[0]==='b',orig:'.',floor:i>=8?'forest':'sewer',pre,bramble:i>=8&&c.slice(1).some(n=>n.startsWith('bramble'))})}}
   /* a bear trap lies flat, so animals can walk onto it; everything else stands in the way */
-  for(const [k,x,y] of M.props)if(x>=0&&y>=0&&x<COLS&&y<ROWS&&map[y][x].t==='g'){if(k==='trap'){map[y][x].trap=true;continue}map[y][x].t='o';map[y][x].prop=pre+k}
+  for(const [k,x,y,turn] of M.props)if(x>=0&&y>=0&&x<COLS&&y<ROWS&&map[y][x].t==='g'){if(turn)map[y][x].flip=true;if(k==='trap'){map[y][x].trap=true;continue}map[y][x].t='o';map[y][x].prop=pre+k}
   return map}
- const plan=WORLDS[i][variant],random=seeded(seed+41+i*927+variant*301);
- const pavedSrc=(ch,x,y)=>'pBb'.includes(ch)||ch==='c'&&(i===1||i===3&&y<4)||ch==='o'&&(i===1||i===3&&y<4||i===2&&x>1&&x<7);
- const cells=[];for(let y=0;y<ROWS;y++){cells.push([]);for(let x=0;x<COLS;x++)cells[y].push(null)}
- plan.rows.forEach((row,sy)=>[...row].forEach((ch,sx)=>{const bx=1+sx*2,by=sy*2,paved=pavedSrc(ch,sx,sy),base=paved?'p':'.';const pickCell=Math.floor(random()*4);
-  for(let k=0;k<4;k++){const x=bx+k%2,y=by+(k>>1);let c=ch,prop;
-   if(ch==='f')c=k<2?'f':base;
-   else if('scBbo'.includes(ch)){c=k===pickCell?ch:base;if(c==='o')prop=plan.objects[sx+','+sy]}
-   cells[y][x]={ch:c,sx,sy,paved:c===ch?paved:base==='p',prop}}}));
- for(let y=0;y<ROWS;y++)for(const[x,nx]of[[0,1],[COLS-1,COLS-2]]){const n=cells[y][nx];cells[y][x]={ch:'.pd'.includes(n.ch)?n.ch:n.paved?'p':'.',sx:n.sx,sy:n.sy,paved:n.paved}}
- const map=cells.map((row,y)=>row.map((c,x)=>{const ch=c.ch,sx=c.sx,sy=c.sy;
-  const t={t:ch==='.'||ch==='s'?'g':ch,fire:0,v:Math.floor(random()*1000),shiny:ch==='s',prop:c.prop,orig:ch};
-  if(ch==='f')t.hp=2;if(ch==='c')t.hp=1;
-  const paved=c.paved;
-  t.floor=paved?[variant===2?'plank':'dirt',variant===2?'slab':'brick',variant?'asphalt':'slab',variant===2?'blueTile':'terrace'][i]:['lawn','clover','meadow','clover'][i];
-  if(i===1&&paved&&sx>1&&sx<7)t.floor=variant===1?'gravel':'flagstone';
-  if(i===0&&variant===1&&sx===0&&sy>4&&'.o'.includes(ch))t.floor='mud';
-  if('p.'.includes(ch)&&random()<.1)t.detail=scatter[i][Math.floor(random()*scatter[i].length)];
-  if(ch==='p'&&i===2&&sx===4&&y%4===0&&x%2===1)t.detail='road-stripe';
-  return t}));
- /* scenery you can use (approved by Marley 2026-12-19): two extra pieces per map, picked to suit the place */
- const free=(x,y)=>{const t=map[y]&&map[y][x];return t&&t.t==='g'&&'.p'.includes(t.orig)&&!t.shiny&&!t.line};
- for(const kind of shuffled(EXTRAS[i],random).slice(0,2)){
-  for(let tries=0;tries<60;tries++){const x=2+Math.floor(random()*15),y=3+Math.floor(random()*14),wide=kind==='car'||kind==='line';
-   if(!free(x,y)||(wide&&!free(x+1,y)))continue;
-   if(kind==='line'){map[y][x].line=1;map[y][x+1].line=2}
-   else if(kind==='car'){if(!KIT)break;map[y][x].t='o';map[y][x].prop=random()<.5?'blue-car':'red-car';map[y][x+1].t='o';map[y][x+1].prop=null;map[y][x+1].part=true}
-   else{map[y][x].t='o';map[y][x].prop=kind}
-   break}}
- return map}
-const EXTRAS=[['line','mower','hydrant','fountain'],['car','trolley','hydrant'],['car','hydrant','trolley'],['fountain','line','mower']];
+ return suburbTerrain(i,variant,seeded(seed+41+i*927+variant*301))}
 const ACT={hydrant:'hydrant',trolley:'trolley',mower:'mower',fountain:'fountain','blue-car':'car','red-car':'car',
  /* sewer scenery (Marley 2026-12-20: "Decide what it does"; all of these effects and numbers are Claude's) */
  'sewer-valve':'valve','sewer-drum':'drum','sewer-leak':'leak','sewer-main0':'main','sewer-main1':'main','sewer-loo':'loo','sewer-bags':'bags','sewer-cone':'cone','sewer-crate':'crate','sewer-barrier0':'barrier','sewer-barrier1':'barrier','sewer-lamp':'lamp','sewer-loot':'loot',
@@ -1289,7 +1275,8 @@ function groundNames(t,x,y,now){
  return out}
 function paintGround(t,x,y,now){for(const n of groundNames(t,x,y,now))atlasAt(n,x*TS-.5,y*TS-.5,TS+1,TS+1)}
 /* things that stand up: returned as atlas names, drawn upright and depth-sorted with the animals */
-function uprights(t,now,x,y){
+function uprights(t,now,x,y){const up=uprights0(t,now,x,y);return up&&t.flip&&(t.t==='o'||t.deco)?up.map(n=>n+'~'):up}
+function uprights0(t,now,x,y){
  const type=t.t,v=t.v,i=B.i,frame=(Math.floor(now/230)+v)%4;
  if(type==='T')return[(t.floor==='africa'?t.pre:'')+'reeds'+frame];
  if(t.prop===BED&&unitAt(x,y))return null;   // Gerald's own sheet has the bed in it while he is lying there
@@ -3805,7 +3792,7 @@ const GOX=800,GOY=120;let GISO=null,gisoKey=-1;
 function sceneryFor(i,v){const k=i,floor=[],stand=[];
  if(i>=4){const [M,pre]=kitMap(i);for(const [key,x,y] of M.props)if(x<0||y<0)stand.push({k:pre+key,x,y,d:i>=8?(/^(west|east)\d+$/.test(key)?-200:-100)+x+y:x+y});return{floor,stand}}   // forest: the wall first, then what hangs on it, so the next wall piece cannot cover half a banner
  for(let x=-3;x<COLS;x++)for(let y=-3;y<ROWS;y++)if(x<0||y<0)floor.push([k===1?'brick1':k===2?'asphalt0':k===3?'terrace2':'lawn'+((x*x+2*y*y+x*y+150)%5),x,y]);
- for(let j=0;j<COLS;j++)for(let side=0;side<2;side++){const put=(name,d=-1)=>stand.push(side?{k:name,x:d,y:j}:{k:name,x:j,y:d});
+ for(let j=0;j<COLS;j++)for(let side=0;side<2;side++){const put=(name,d=-1)=>stand.push(side?{k:name+(/house|shop|shed|car/.test(name)?'~':''),x:d,y:j}:{k:name,x:j,y:d});
   if(j!==9&&j!==10)put((k===3?'fence-white':k===1?'fence-red':'fence-oak')+(side?'-y':''));
   if(j%4===2&&j<18){const back=[['terrace-house','apple-tree','potting-shed','old-oak','corner-shop','laundry0','terrace-house','apple-tree'],['corner-shop','blue-car','terrace-house','phone-box','old-oak','red-car','corner-shop','terrace-house'],['terrace-house','red-car','corner-shop','autumn-tree','phone-box','terrace-house','blue-car','old-oak'],['glasshouse','apple-tree','glasshouse','topiary','old-oak','glasshouse','terrace-house','lemon-tree']][k];put(back[(Math.floor(j/4)+side*4+v)%8],-2.7)}
   if(j===18)put(k===3?'topiary':k===2?'phone-box':'old-oak',-2.5);
@@ -3867,9 +3854,9 @@ function draw(now){
  if(B.i>=12&&B.i<24&&KIT)AfricaArt.layer(ctx,B,isoMid,items,now,kitMap(B.i)[0].rings?.[DRY_ROUNDS.indexOf(B.round+1)]);
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const t=B.map[y][x];const [px,py]=isoMid(x,y);
   const up=(KIT||ATLAS)?uprights(t,now,x,y):null;
-  const depth=x+y+(t.line||ACT[t.prop]==='car'?.6:t.deco&&t.t!=='o'?-.3:0);
-  if(up&&KIT&&t.t!=='T'){const off=t.line||ACT[t.prop]==='car'?[16,8]:[0,0],hide=bodies.some(b=>b.d<depth&&up.some(n=>covers(n,px+off[0],py+off[1],b)));t.see=(t.see??1)+((hide?.42:1)-(t.see??1))*.2}   // reeds and thick grass are meant to hide whoever is in them
-  if(up&&KIT)items.push({d:depth,f:()=>{ctx.globalAlpha=t.t!=='T'&&t.see<.98?t.see:1;if(t.line||ACT[t.prop]==='car'){for(const n of up)kstamp(ctx,n,px+16,py+8);ctx.globalAlpha=1;return}for(const n of up)kstamp(ctx,n,px,py);ctx.globalAlpha=1}});
+  const big=t.line?[16,8,.6]:t.t==='o'&&BIG[t.prop],off=big?[t.flip?-big[0]:big[0],big[1]]:[0,0],depth=x+y+(big?big[2]:t.deco&&t.t!=='o'?-.3:0);
+  if(up&&KIT&&t.t!=='T'){const hide=bodies.some(b=>b.d<depth&&up.some(n=>covers(n,px+off[0],py+off[1],b)));t.see=(t.see??1)+((hide?.42:1)-(t.see??1))*.2}   // reeds and thick grass are meant to hide whoever is in them
+  if(up&&KIT)items.push({d:depth,f:()=>{ctx.globalAlpha=t.t!=='T'&&t.see<.98?t.see:1;for(const n of up)kstamp(ctx,n,px+off[0],py+off[1]);ctx.globalAlpha=1}});
   else if(up)items.push({d:x+y,f:()=>{const tall=t.t==='o'?1.5:t.t==='T'?1.15:1.3,w=TS*tall;for(const n of up)atlasAt(n,px-w/2,py+TS*.3-w,w,w)}});
   else if(!ATLAS&&SOLID.has(t.t))items.push({d:x+y,f:()=>{ctx.fillStyle='#6b4a2e';ctx.fillRect(px-TS*.3,py-TS*.6,TS*.6,TS*.7)}});
   if(t.snack)items.push({d:x+y-.35,f:()=>{const q=Math.max(2,Math.round(TS/12)),R=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(px+a*q),Math.round(py+b*q),w*q,h*q)};R(-3,-3,6,3,'#7a1414');R(-2,-4,4,1,'#b02a2a');R(-2,-3,3,1,'#d63c3c');R(1,-2,2,1,'#f2e6d6')}});
@@ -4251,7 +4238,7 @@ async function fireTick(){const lit=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS
  for(const [x,y] of lit){const t=B.map[y][x];t.fire--;if(t.fire<=0){t.fire=0;if(t.lit)t.lit=false;else{t.t='x';t.dry=false}}}
  for(const [x,y] of spread)await ignite(x,y,2)}
 /* a trolley or mower moves from tile to tile: the prop is lifted off one tile and set down on the next */
-function shiftProp(x,y,nx,ny){const t=tile(x,y),n=tile(nx,ny);n.t='o';n.prop=t.prop;n.spent=t.spent;t.t='g';t.prop=null;t.spent=false}
+function shiftProp(x,y,nx,ny){const t=tile(x,y),n=tile(nx,ny);n.t='o';n.prop=t.prop;n.flip=t.flip;n.spent=t.spent;t.t='g';t.prop=null;t.spent=false}
 /* Who a piece of scenery would catch if `a` used it from (ax,ay). The sewer effects and the enemies' choice both read this, so they can't disagree. */
 function sceneryVictims(kind,x,y,a,ax,ay){const dx=Math.sign(x-ax),dy=Math.sign(y-ay),live=B.units.filter(o=>!o.dead&&o!==a);
  if(['valve','drum','leak','loo','bags'].includes(kind))return live.filter(o=>Math.abs(o.x-x)<=1&&Math.abs(o.y-y)<=1);
@@ -4308,7 +4295,7 @@ async function useScenery0(a,x,y){const t=tile(x,y),kind=actOf(t),dx=Math.sign(x
  if(ACT[t.prop]&&t.prop.startsWith('sewer-')){await useSewer(a,x,y,kind);return}
  if(ACT[t.prop]&&t.prop.startsWith('forest-')){await useForest(a,x,y,kind);return}
  if(kind==='car'){t.spent=true;ftext(x,y,'WEE-OO WEE-OO','#ffd23a',TS*.42);B.shake=8;B.log='The car alarm goes off. Everyone nearby is too startled to move next turn.';
-  for(const o of B.units.filter(o=>!o.dead&&(man(o,{x,y})<=2||man(o,{x:x+1,y})<=2))){if(o.flags.foil){ftext(o.x,o.y-.3,'foil hat','#cfd3dc',TS*.24);continue}o.st.rooted=o===a?2:1;ftext(o.x,o.y-.3,'startled','#fff',TS*.24)}await wait(350);return}
+  for(const o of B.units.filter(o=>!o.dead&&(man(o,{x,y})<=2||man(o,t.flip?{x,y:y+1}:{x:x+1,y})<=2))){if(o.flags.foil){ftext(o.x,o.y-.3,'foil hat','#cfd3dc',TS*.24);continue}o.st.rooted=o===a?2:1;ftext(o.x,o.y-.3,'startled','#fff',TS*.24)}await wait(350);return}
  if(kind==='hydrant'){t.spent=true;ftext(x,y,'SPLOOSH','#8cc6ea',TS*.46);B.shake=8;burst(x,y,['#8cc6ea','#ffffff','#3f86c2'],40,6);B.log='The hydrant bursts. Everything around it is soaked.';
   for(let j=-2;j<=2;j++)for(let k=-2;k<=2;k++){const q=tile(x+k,y+j);if(!q)continue;if(q.fire>0)q.fire=0;if(Math.abs(j)<=1&&Math.abs(k)<=1&&(j||k))q.wet=true}
   await wait(200);for(const o of B.units.filter(o=>!o.dead&&man(o,{x,y})===1))await push(o,o.x-x,o.y-y,a);return}
@@ -4371,7 +4358,7 @@ function kitTerrain(M,pre,random){const map=[],base=(x,y)=>x<0||y<0||x>=COLS||y>
  for(let y=0;y<ROWS;y++){map.push([]);for(let x=0;x<COLS;x++){const [kind,was]=M.cells[y*COLS+x],b=base(x,y),v=Math.floor(random()*1000),n=b==='puddle'?(v%5<2?'puddle':'mud')+(v>>3)%4:was,tall=b==='grass'&&thick(x,y);
   map[y].push({t:kind==='s'&&b!=='shallow'?'w':b==='burnt'?'x':tall?'T':b==='grass'?'d':'g',fire:0,v,layers:[n],orig:'.',floor:'africa',pre,kit:true,dry:b==='grass',damp:KIT_SAFE.has(b),gold:b==='gold',flood:0,water:kind==='s'})}}
  (M.floods||[]).forEach((L,k)=>{for(const [x,y] of L)map[y][x].flood=3-k});
- for(const [k,x,y] of M.props){if(x<0||y<0)continue;const t=map[y][x],wet=t.water;
+ for(const [k,x,y,turn] of M.props){if(x<0||y<0)continue;const t=map[y][x],wet=t.water;if(turn)t.flip=true;
   if(k==='reeds'){if(t.t==='w')t.deco=k;else{t.t='T';t.damp=true}}
   else if(k==='rope-bridge'){t.bridge=true;t.deco=k}
   else if(k==='jetty')t.deco=k;
@@ -4503,7 +4490,7 @@ function africaVictims(kind,x,y,a,ax,ay){const dx=Math.sign(x-ax),dy=Math.sign(y
  if(ROLLS[kind]){for(const q of lineFrom(x,y,dx,dy,ROLLS[kind])){const o=unitAt(q.x,q.y);if(o)return o===a?[]:[o];if(SOLID.has(tile(q.x,q.y).t)||tile(q.x,q.y).t==='w')break}}
  return[]}
 /* roll a loose piece along until it hits something; hit(o) is what it does to an animal */
-async function rollProp(x,y,dx,dy,n,hit){let cx=x,cy=y;const was=tile(x,y).spent;tile(x,y).spent=false;for(const q of lineFrom(x,y,dx,dy,n)){const t=tile(q.x,q.y),o=unitAt(q.x,q.y);if(o){await hit(o);break}if(SOLID.has(t.t)||t.t==='w')break;const s=tile(cx,cy);t.t=s.t;t.prop=s.prop;t.hp=s.hp;s.t='g';s.prop=null;cx=q.x;cy=q.y;await wait(75)}
+async function rollProp(x,y,dx,dy,n,hit){let cx=x,cy=y;const was=tile(x,y).spent;tile(x,y).spent=false;for(const q of lineFrom(x,y,dx,dy,n)){const t=tile(q.x,q.y),o=unitAt(q.x,q.y);if(o){await hit(o);break}if(SOLID.has(t.t)||t.t==='w')break;const s=tile(cx,cy);t.t=s.t;t.prop=s.prop;t.flip=s.flip;t.hp=s.hp;s.t='g';s.prop=null;cx=q.x;cy=q.y;await wait(75)}
  tile(cx,cy).spent=was;return tile(cx,cy)}
 async function useAfrica(a,x,y,kind){const t=tile(x,y),dx=Math.sign(x-a.x),dy=Math.sign(y-a.y),vs=africaVictims(kind,x,y,a,a.x,a.y),mine=a.side==='p',clear=()=>{t.t='g';t.prop=null;t.spent=false};t.spent=true;
  if(kind==='darts'){await darts(x,y,a);return}
@@ -4537,8 +4524,8 @@ async function cutBridge(a){const on=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COL
  ftext(a.x,a.y-.6,'SNAP','#e0c080',TS*.46);B.shake=12;score.effect('smash');B.log='The bridge goes, and so does everyone on it. What is left of it is just under the water.';await wait(250);
  for(const o of on)if(!o.dead&&!TR(o).fly){ftext(o.x,o.y,'SPLOSH','#8cc6ea',TS*.4);if(!perk(o,'swim'))await hurt(o,3,a)}}
 /* ---- the Vandal ---- */
-const kickable=t=>!!t&&(t.t==='c'||t.t==='b'||t.t==='o'&&!!t.prop&&!/jeep|car|bar$|table|bed|pulpit|hedge|wall|fountain|main|arch|steps|pool|puddle|tent/.test(t.prop));
-const smashable=t=>!!t&&(['c','f','B','b'].includes(t.t)||t.t==='o'&&!!t.prop&&!/bed|pulpit|wall$|arch|steps|pool$|puddle/.test(t.prop)&&!t.spent);
+const kickable=t=>!!t&&(t.t==='c'||t.t==='b'||t.t==='o'&&!!t.prop&&!/jeep|car|bar$|table|bed|pulpit|hedge|wall|fountain|main|arch|steps|pool|puddle|tent|-shed|-oak|apple-tree|autumn-tree|phone-box/.test(t.prop));
+const smashable=t=>!!t&&(['c','f','B','b'].includes(t.t)||t.t==='o'&&!!t.prop&&!/bed|pulpit|wall$|arch|steps|pool$|puddle|-shed/.test(t.prop)&&!t.spent);
 function vandalTargets(u,ab){const near=(n,f)=>{const out=[];for(let y=u.y-n;y<=u.y+n;y++)for(let x=u.x-n;x<=u.x+n;x++){const d=Math.abs(x-u.x)+Math.abs(y-u.y);if(inb(x,y)&&d>=1&&d<=n&&f(tile(x,y),x,y,d))out.push({x,y,obj:true})}return out};
  if(ab==='bootit')return near(1,t=>kickable(t));
  if(ab==='smashup')return near(3,t=>smashable(t));

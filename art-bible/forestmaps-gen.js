@@ -69,26 +69,26 @@ const MAPS=[
 '...#......ooo.#.....',
 '##........ooo....###']},
 {title:"The Baron's great hall",def:'stone',rows:[
-'ooooooooocccoooooooo',
-'ooooooooocccoooooooo',
-'ooooZooZocccoZooZooo',
-'ooooooooocccoooooooo',
-'ooooooooocccoooooooo',
-'ooZooooZocccoZooooZo',
-'ooooooooocccoooooooo',
-'ooooootoocccootooooo',
-'ooooZooZocccoZooZooo',
-'ooocccccccccccccccoo',
-'ooocccccccccccccccoo',
-'ooooZooZoctcoZooZooo',
-'ooooooooocccoooooooo',
-'ooooooooocccoooooooo',
-'ooZoooooocccooooooZo',
-'oooooooZocccoZoooooo',
-'ooooooooocccoooooooo',
-'ooooZoooocccooooZooo',
-'oooooooZocccoZoooooo',
-'ooooooooocccoooooooo']}];
+'ooooooooccccoooooooo',
+'ooooooooccccoooooooo',
+'oooZoooZccccZoooZooo',
+'ooooooooccccoooooooo',
+'ooooooooccccoooooooo',
+'oooZoooZccccZoooZooo',
+'ooooooooccccoooooooo',
+'oooootooccccootooooo',
+'oooooooZccccZooooooo',
+'ooccccccccccccccccoo',
+'ooccccccccccccccccoo',
+'oooooooZccccZooooooo',
+'ooooooooctccoooooooo',
+'ooooooooccccoooooooo',
+'oooZoooZccccZoooZooo',
+'ooooooooccccoooooooo',
+'ooooooooccccoooooooo',
+'oooZoooZccccZoooZooo',
+'ooooooooccccoooooooo',
+'ooooooooccccoooooooo']}];
 const out=MAPS.map((m,mi)=>{const R=m.rows;if(R.length!==20||R.some(r=>r.length!==20))throw new Error(m.title+' bad size '+R.map(r=>r.length));
  const ch=(x,y)=>x<0||y<0||x>19||y>19?null:R[y][x];const water=(x,y)=>{const c=ch(x,y);return c===null||c==='~'||c==='='};
  const floorOf=(x,y)=>{const c=ch(x,y);if(FLOOR[c])return FLOOR[c];const n=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>FLOOR[ch(x+a,y+b)]).filter(f=>f&&f!=='bramble');const cnt={};n.forEach(f=>cnt[f]=(cnt[f]||0)+1);const best=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];return best||m.def};
@@ -97,7 +97,7 @@ const out=MAPS.map((m,mi)=>{const R=m.rows;if(R.length!==20||R.some(r=>r.length!
   if(c==='~'){const b=(water(x-1,y)?0:1)+(water(x,y-1)?0:2)+(water(x+1,y)?0:4)+(water(x,y+1)?0:8);cells.push(['s','stream'+r4(),'bank'+b]);continue}
   if(c==='='){cells.push(['b','plank'+Math.floor(rnd()*2)]);continue}
   cells.push(['f',floorOf(x,y)+r4()]);
-  if(PROP[c])props.push([PROP[c](),x,y]);
+  if(PROP[c])props.push(c==='L'&&(ch(x-1,y)==='L'||ch(x+1,y)==='L')?[PROP[c](),x,y,1]:[PROP[c](),x,y]);   // logs laid end to end
   if(FEAT[c]){props.push([FEAT[c],x,y]);features.push({key:FEAT[c],x,y,after:FEAT[c]+'-used'})}}
  props.sort((a,b)=>(a[1]+a[2])-(b[1]+b[2]));
  return{title:m.title,cells,props,features}});
