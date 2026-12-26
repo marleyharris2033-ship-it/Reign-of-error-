@@ -5293,7 +5293,12 @@ function animalXP(m){const rgx=Math.pow(AXP.region,RUN.region||0);   // each reg
  for(const a of RUN.squad){if(!a.dead)gainXP(a,Math.round(rgx*m*(AXP.base+(a.did?AXP.act:0)+AXP.ko*Math.min(AXP.koMax,a.kos||0))*((a.gear||[]).includes('badge')?1.5:1)*((a.quirks||[]).includes("Teacher's Pet")?1.25:1)));delete a.did;delete a.kos}}   // m = 2 for a tough fight or boss
 const learnable=a=>(LMOVES[a.cls]||[]).filter(m=>!(a.learn||[]).includes(m)&&!CL[a.cls].abs.includes(m));
 const learnableWild=a=>WMOVES.filter(m=>!(a.learn||[]).includes(m));
-function learnPool(a){const c=shuffle(learnable(a)),w=shuffle(learnableWild(a)),u=shuffle(upgradable(a)).map(m=>m+'+');const out=c.slice(0,u.length?1:2).concat(w.slice(0,1),u.slice(0,1));for(const m of c.slice(u.length?1:2).concat(w.slice(1),u.slice(1)))if(out.length<3)out.push(m);return shuffle(out)}   // one class move, one any-class move and one + version where there are enough (two class moves while nothing can be upgraded)
+/* What a level up offers: a class move, an any-class move, and a third card. The third is a + version only from level 4, and more often the higher the
+   level (Marley 2026-12-26: "only start showing up when the animals get higher level and more frequently the higher level they get"); otherwise it is another
+   class move. The 4, the 25% and the 15% a level are Claude's: 25% at 4, 40, 55, 70, 85, then every time from 9. */
+const PLUS_FROM=4,plusOdds=l=>l<PLUS_FROM?0:Math.min(1,.25+.15*(l-PLUS_FROM));
+function learnPool(a){const c=shuffle(learnable(a)),w=shuffle(learnableWild(a)),lv=alv(a)-Math.max(0,(a.pend||0)-1),odds=plusOdds(lv),u=odds?shuffle(upgradable(a)).map(m=>m+'+'):[];   // lv: the level this pick is for, when several are waiting
+ const plus=u.length>0&&Math.random()<odds,out=[...c.splice(0,plus?1:2),...w.splice(0,1),...(plus?u.splice(0,1):[])];for(const m of [...c,...w,...u])if(out.length<3)out.push(m);return shuffle(out)}
 /* Combat Academy (Marley's Combat-Academy kit, 2026-12-20): one screen per pending level, pick 1 of 3 moves from the class; with four
    already learned, a second screen asks which one goes. Layout is the kit's START-HERE.txt on a 340 x 650 canvas at 2x; art/academy/*.png
    are the kit's pieces on the palette (art-bible/academy.py). Tap a card to highlight it, then the big button. Hidden buttons mirror it. */
