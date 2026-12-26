@@ -226,7 +226,7 @@ function talk(cv,{scene,look,cat,sheets,instant,fit,live,done}){
   if(window.Wide&&Wide.on)rect(0,CUT,W,H-CUT,ink)   // sideways the words are a page of their own, without a strip of the picture
   box(5,396,350,218,'#301832','#af7557');box(10,401,340,208,'#20142d','#736985');for(const x of [22,338])for(const y of [415,595])bolt(x,y)
   const mid=left?100:260;box(mid-74,382,148,41,ink,col);const name=(who==='Onyx'?cat:who).toUpperCase()
-  if(meet){g.drawImage(who==='Onyx'?art.head:file(meetHead),Math.round((mid-67)*k),Math.round(386*k),32*k,32*k);text(name,mid+17,396,12,col,false,94)}else text(name,mid,396,12,col,false,126)
+  if(meet){if(who==='Onyx'||!AfricaArt.portrait(g,S.meet.id,words,t,Math.round((mid-67)*k),Math.round(386*k),32*k))g.drawImage(who==='Onyx'?art.head:file(meetHead),Math.round((mid-67)*k),Math.round(386*k),32*k,32*k);text(name,mid+17,396,12,col,false,94)}else text(name,mid,396,12,col,false,126)
   const step=Math.min(13,121/lines.length);lines.forEach((_,j)=>rect((left?199:43)+j*step,411,Math.max(1,step-3),4,j<=index?col:'#53435d'))
   let row=0,x=0,pos=0   // letter by letter, because the font squeezes "fi" into one letter
   for(const w of words.split(' ')){if(x&&(x+w.length>24||pos===pause)){row++;x=0}[...w.slice(0,Math.max(0,shown-pos))].forEach((ch,j)=>text(ch,34+(x+j)*12,449+row*25,12,cream,true));pos+=w.length+1;x+=w.length+1}
