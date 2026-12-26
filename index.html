@@ -428,7 +428,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="isokit.js"></script>
 <script src="sewerkit.js"></script>
 <script src="sewermaps.js"></script>
-<script src="forestkit.js?v=bf1"></script>
+<script src="forestkit.js?v=ground2"></script>
 <script src="forestmaps.js?v=bf2"></script>
 <script src="gardenkit.js"></script>
 <script src="africacast.js?v=kits2"></script>
@@ -441,11 +441,11 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
-<script src="menus.js?v=kits2"></script>
+<script src="menus.js?v=ground2"></script>
 <script src="rest.js?v=wide1"></script>
 <script src="cabinet.js?v=africa1"></script>
 <script src="museum.js?v=kits2"></script>
-<script src="faces.js?v=upgrade"></script>
+<script src="faces.js?v=ground2"></script>
 <script src="garden-console.js?v=faces1"></script>
 <script src="shed.js?v=kits2"></script>
 <script>
@@ -1136,7 +1136,7 @@ if(window.ISOKIT&&window.AFRICAKIT&&!window.ISOKIT._africa){const off=ISOKIT.she
 /* places 4-7 are the sewer layouts, 8-11 the forest ones: [layout, the prefix its tile names carry] */
 const kitMap=i=>i>=12?[AFRICA.maps[i-12],AFRICA.maps[i-12].pre]:i>=8?[window.FORESTMAPS[i-8],'forest-']:[window.SEWERMAPS[i-4],'sewer-'];
 const ISO=[];let KIT=null;
-function loadSheets(){const kit=window.ISOKIT;return Promise.all(['Flock','Onyx','Landlord','BigKeith','Baron','Shweinstein','BigGaz','DraineRooney','Mouse','Roach','Moths','Darren','Tapeworm','Botfly','Brenda','LyinBrian','Snaps','IbizaDave','Gerald','GeraldBed','GeraldBald','MissStamp','Lioness','Nigel','Malcolm','SmallFrog','WorshipperBird','WorshipperFrog','WorshipperRat','Wildebeest','Dust','Suburbs',...(kit?kit.sheets.map(n=>'iso/'+n):[])].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{if(n==='Suburbs')ATLAS=i;else if(n.startsWith('iso/'))ISO[kit.sheets.indexOf(n.slice(4))]=i;else SHEETS[n]=i;r()};i.onerror=()=>r();i.src='sprites/'+n+'.png'+(n==='iso/forest-scenery'?'?v=2':/^iso\/(savannah|nile|kingdom)-kit$/.test(n)?'?v=upgrade':'')}))).then(()=>{if(kit&&kit.sheets.every((_,k)=>ISO[k]))KIT=kit.assets})}
+function loadSheets(){const kit=window.ISOKIT;return Promise.all(['Flock','Onyx','Landlord','BigKeith','Baron','Shweinstein','BigGaz','DraineRooney','Mouse','Roach','Moths','Darren','Tapeworm','Botfly','Brenda','LyinBrian','Snaps','IbizaDave','Gerald','GeraldBed','GeraldBald','MissStamp','Lioness','Nigel','Malcolm','SmallFrog','WorshipperBird','WorshipperFrog','WorshipperRat','Wildebeest','Dust','Suburbs',...(kit?kit.sheets.map(n=>'iso/'+n):[])].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{if(n==='Suburbs')ATLAS=i;else if(n.startsWith('iso/'))ISO[kit.sheets.indexOf(n.slice(4))]=i;else SHEETS[n]=i;r()};i.onerror=()=>r();i.src='sprites/'+n+'.png'+(/^(iso\/(forest|africa)-scenery|Suburbs)$/.test(n)?'?v=noshadow':/^iso\/(savannah|nile|kingdom)-kit$/.test(n)?'?v=upgrade':'')}))).then(()=>{if(kit&&kit.sheets.every((_,k)=>ISO[k]))KIT=kit.assets})}
 function kstamp(g,name,x,y){const a=KIT[name];if(!a)return;g.drawImage(ISO[a[0]],a[1],a[2],a[3],a[4],Math.round(x)-a[5],Math.round(y)-a[6],a[3],a[4])}
 /* What stands in front of an animal goes see-through, so nobody is lost behind a pillar or a tree. solidOf: which pixels of a kit picture are painted.
    covers: true when a picture stamped at x,y hides a fair bit of a body, or its health bar. */
@@ -1749,7 +1749,7 @@ function gardenScene(cv,pick){
   g.fillStyle='#301832';g.fillRect(l-2,t-2,w+4,26);g.fillRect(x-5,t+24,10,2);g.fillRect(x-3,t+26,6,2);g.fillRect(x-1,t+28,2,2);
   g.fillStyle=hot?'#c8322b':'#fff4bb';g.fillRect(l,t,w,22);g.fillStyle=hot?'#8f1f2b':'#e8c98a';g.fillRect(l,t+20,w,2);g.fillStyle=hot?'#fff4bb':'#301832';g.fillText(s,x,y)})};
  const nameTag=(s,x,y,col)=>{g.font='10px '+PX;g.textAlign='center';const half=(g.measureText(s).width/2+4)*far();enlarge(Math.round(Math.max(half,Math.min(W-half,x))),y,(x,y)=>{g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#301832';g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)})};
- const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,shade=(u,v,w)=>{g.fillStyle='rgba(18,14,33,.29)';g.beginPath();g.ellipse(Math.round(u),Math.round(v),w,w*.36,0,0,7);g.fill()};
+ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let last=performance.now(),raf2=0,dead=false,toast=null;
  const kennel=[];let rock=-1e9,drag=null;const kslot=i=>[lim(P.kennel[0]+.1+i*1.4),lim(P.kennel[1]+2.4)];
  const overKennel=(u,v)=>u>=KU-104&&u<KU+104&&v>=KV-180&&v<KV+70;
@@ -1771,7 +1771,6 @@ function gardenScene(cv,pick){
  function drawActor(o,now){const [u0,v0]=iso(o.x,o.y),u=Math.round(u0),v=Math.round(v0);const L=lookOf(o.a);const moving=!o.retired&&!o.inK&&o!==drag&&o.wait<=0;const rt=now-o.react;let row=moving?1:0,fr=clipFrame(row,now+u0*40);
   if(rt<700){row=3;fr=clipFrame(3,rt);if(fr<0){row=0;fr=0}}
   if(o===drag){row=4;fr=2}
-  g.fillStyle='rgba(18,14,33,.29)';g.beginPath();g.ellipse(u+2,v+2,15,7,0,0,7);g.fill();
   if(L){const m=L.m,k=(L.flock?.75:1)*1.5;g.save();g.translate(u,v);g.scale(o.flip?-k:k,k);if(o.retired)g.globalAlpha=.85;g.drawImage(L.img,fr*m.w,row*m.h,m.w,m.h,-m.cx,-m.gy,m.w,m.h);g.restore()}
   g.font='10px '+PX;g.textAlign='center';
   if(o.retired&&now%2400<1200){g.fillStyle='#fff';g.fillText('z',u+16,v-40)}
@@ -1793,18 +1792,18 @@ function gardenScene(cv,pick){
    if(ED.ghost){g.fillStyle=err()?'rgba(200,50,43,.6)':'rgba(111,224,192,.6)';SHED.cells(ED.ghost).forEach(c=>{const [u,v]=iso(...c);g.beginPath();g.moveTo(u,v-16);g.lineTo(u+32,v);g.lineTo(u,v+16);g.lineTo(u-32,v);g.fill()})}}
   else if(moving)for(const id in PNAME){const [u,v]=iso(...P[id]),on=mv&&mv.id===id;g.fillStyle=on?(mv.ok?'rgba(111,224,192,.55)':'rgba(200,50,43,.6)'):'rgba(255,244,187,.28)';g.beginPath();g.moveTo(u,v-48);g.lineTo(u+96,v);g.lineTo(u,v+48);g.lineTo(u-96,v);g.fill()}
   const items=props.map(p=>({d:p.d,p}));actors.forEach(o=>{if(!o.inside)items.push({d:o===drag?99:o.x+o.y,o})});
-  const has=id=>GP.things.find(t=>t.id===id&&t!==ED.was),sit=(id,name,x,y,z=64)=>{const t=has(id),im=SHEETS[name];if(!t||!im)return;const m=SHED.middle(t),X=m[0]+x,Y=m[1]+y;items.push({d:X+Y+.3,draw(){const [u,v]=iso(X,Y);shade(u,v,15);g.drawImage(im,calm?0:Math.floor(now/170)%6*64,0,64,64,Math.round(u-z/2),Math.round(v-z*.875),z,z)}})};
+  const has=id=>GP.things.find(t=>t.id===id&&t!==ED.was),sit=(id,name,x,y,z=64)=>{const t=has(id),im=SHEETS[name];if(!t||!im)return;const m=SHED.middle(t),X=m[0]+x,Y=m[1]+y;items.push({d:X+Y+.3,draw(){const [u,v]=iso(X,Y);g.drawImage(im,calm?0:Math.floor(now/170)%6*64,0,64,64,Math.round(u-z/2),Math.round(v-z*.875),z,z)}})};
   const shift=calm||now%40000<20000;   // the Landlord and the Baron split their time between work and their own furniture
   const llOut=shift&&!!has(58)&&hasAlly('landlord'),baOut=shift&&!!has(59)&&hasAlly('baron');
   if((BANK.beaten||{}).keith)sit(57,'BigKeith',1.5,.3);if(llOut)sit(58,'Landlord',.4,.4,48);if(baOut)sit(59,'Baron',1.4,.2,48);
-  GP.things.filter(t=>t!==ED.was).concat(ED.ghost||[]).forEach(t=>{const gh=t===ED.ghost;items.push({d:gh?98:depth(t)+.1,draw(){const [u,v]=iso(...SHED.middle(t)),s=SHED.lawnSize(t.id);if(t.id!==37)shade(u,v+s*.04,s*.4);
+  GP.things.filter(t=>t!==ED.was).concat(ED.ghost||[]).forEach(t=>{const gh=t===ED.ghost;items.push({d:gh?98:depth(t)+.1,draw(){const [u,v]=iso(...SHED.middle(t)),s=SHED.lawnSize(t.id);
    if(gh)g.globalAlpha=.9;else if(!moving&&s>80&&actors.some(o=>{if(o.inside||o.x+o.y>=depth(t))return false;const [a,b]=iso(o.x,o.y);return Math.abs(a-u)<s*.34&&b<v&&b>v-s*.66}))g.globalAlpha=.6;   // see the animal behind it
    SHED.drawThing(g,t,u,v,moving?0:tt);g.globalAlpha=1;
    if(t.id===59&&baOut&&!calm&&now%12000<5000&&SHEETS.Flock){g.globalAlpha=.55;g.drawImage(SHEETS.Flock,Math.floor(now/150)%6*MFLOCK.w,0,MFLOCK.w,MFLOCK.h,Math.round(u)-54,Math.round(v)-86,MFLOCK.w*.75,MFLOCK.h*.75);g.globalAlpha=1}}})});
   items.sort((p,q)=>p.d-q.d).forEach(it=>{if(it.o){g.globalAlpha=ED.ghost?.4:1;drawActor(it.o,now);g.globalAlpha=1;return}if(it.draw)return it.draw();const p=it.p,[u,v]=iso(p.x,p.y);
    if(p.k==='gene-kennel0')return drawKennel(now);
    if(YARD[p.k]){const im=YARD[p.k];if(im.complete&&im.naturalWidth)g.drawImage(im,calm?0:Math.floor(now/260)%4*224,0,224,224,Math.round(u)-112,Math.round(v)-170,224,224);const [who,x,y]=p.k==='station'?['Nigel',46,30]:['Malcolm',-62,34];
-    if(SHEETS[who]){shade(u+x,v+y,13);g.drawImage(SHEETS[who],calm?0:Math.floor(now/170)%6*64,0,64,64,Math.round(u)+x-24,Math.round(v)+y-42,48,48)}return}
+    if(SHEETS[who]){g.drawImage(SHEETS[who],calm?0:Math.floor(now/170)%6*64,0,64,64,Math.round(u)+x-24,Math.round(v)+y-42,48,48)}return}
    if(p.k==='museum'){if(MUSEUM.complete&&MUSEUM.naturalWidth)g.drawImage(MUSEUM,Math.floor(now/1550)%4*224,0,224,224,Math.round(u)-112,Math.round(v)-170,224,224);
     if(SHEETS.Baron&&!baOut){const ph=(now/9000)%1,tri=ph<.5?ph*2:2-ph*2,bx=Math.round(u)-58+Math.round(tri*116),left=ph>=.5;g.save();g.translate(bx,Math.round(v)+36);if(left)g.scale(-1,1);g.drawImage(SHEETS.Baron,Math.floor(now/160)%6*64,0,64,64,-24,-42,48,48);g.restore()}return}   // the Baron paces up and down outside his museum
    if(p.k==='potting-shed'){   // a padlocked shed until The Landlord joins, then his Ivory Tower with him on the throne
@@ -3239,7 +3238,7 @@ function gardenParty(after){score.play('party');let over=false,raf=0;const go=()
  function draw(now){if(over||!root.isConnected)return;raf=requestAnimationFrame(draw);const t=(now-t0)/1000;{const k=fitCanvas(c,320,480);g.setTransform(k,0,0,k,0,0)}g.imageSmoothingEnabled=false;g.fillStyle='#120e21';g.fillRect(0,0,320,480);
   if(bg.naturalWidth)g.drawImage(bg,0,0,320,480);
   if(bbq.naturalWidth)g.drawImage(bbq,64*(Math.floor(t*6)%6),0,64,64,236,318,64,64);
-  spots.forEach(([x,y],k)=>{const p=pics[k];if(!p)return;const hop=Math.abs(Math.sin(t*5+k*1.7))*7,flip=Math.floor(t*1.2+k)%2;g.fillStyle='#120e2166';g.beginPath();g.ellipse(x,y,14,4,0,0,7);g.fill();g.save();g.translate(x,Math.round(y-hop));if(flip)g.scale(-1,1);g.drawImage(p,-24,-44);g.restore()});
+  spots.forEach(([x,y],k)=>{const p=pics[k];if(!p)return;const hop=Math.abs(Math.sin(t*5+k*1.7))*7,flip=Math.floor(t*1.2+k)%2;g.save();g.translate(x,Math.round(y-hop));if(flip)g.scale(-1,1);g.drawImage(p,-24,-44);g.restore()});
   if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,48*(Math.floor(t*5)%6),48*2,48,48,136,292-Math.abs(Math.sin(t*5))*5,48,48);
   g.fillStyle='#120e21cc';g.fillRect(0,0,320,44);g.fillStyle='#ffb632';g.font="13px 'Press Start 2P'";g.textAlign='center';g.fillText('EUROPE IS YOURS',160,28);
   if(t>1.2&&Math.floor(t*2)%2){g.fillStyle='#120e21cc';g.fillRect(70,450,180,22);g.fillStyle='#fff3d8';g.font="8px 'Press Start 2P'";g.fillText('TAP TO CARRY ON',160,465)}}
@@ -3408,8 +3407,7 @@ function defeatScreen(S,done){
  function paint(){
   if(!host.isConnected){clearInterval(timer);return}
   g.clearRect(0,0,320,160)
-  if(!S.afName){g.fillStyle='#100921aa';g.beginPath();g.ellipse(75,140,46,6,0,0,7);g.fill()
-  portrait(cat,'Onyx',0,Math.floor(frame/6)%6);g.drawImage(cat,19,35,112,112)
+  if(!S.afName){  portrait(cat,'Onyx',0,Math.floor(frame/6)%6);g.drawImage(cat,19,35,112,112)
   g.fillStyle='#c2bbe2'
   for(let j=0;j<3;j++)if(still||frame%72>7*j)g.fillRect(91+8*j,30,4,4)}
   for(let j=0;j<74;j++){
@@ -3525,8 +3523,7 @@ function conquestScreen(S,done){
    if(progress===1)sums[0].dataset.settled='1'
   }
   g.clearRect(0,0,320,160)
-  if(!S.afName){g.fillStyle='#100921aa';g.beginPath();g.ellipse(68,143,44,6,0,0,7);g.fill()
-  portrait(cat,'Onyx',frame<12&&!still?2:0,Math.floor(frame/3)%6)
+  if(!S.afName){  portrait(cat,'Onyx',frame<12&&!still?2:0,Math.floor(frame/3)%6)
   g.drawImage(cat,12,38,112,112)}
   for(let j=0;j<42;j++){
    const y=(j*51+frame*(1+j%3))%182-14,x=Math.round((j*73+50+Math.sin(j+frame*.09)*10)%320)
@@ -4930,7 +4927,7 @@ function goalGround(now){const G=B.G;if(!G)return;
  if(B.goal==='piss')for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const t=B.map[y][x];if(!t.mark||SOLID.has(t.t))continue;const mine=t.mark==='p';
   ctx.fillStyle=mine?'rgba(255,214,60,.5)':'rgba(190,70,40,.5)';ctx.fillRect(x*TS+1,y*TS+1,TS-2,TS-2);ctx.strokeStyle=mine?'#5aaaff':'#ff5a46';ctx.lineWidth=2;ctx.strokeRect(x*TS+3,y*TS+3,TS-6,TS-6)}
  if(G.bomb&&G.bomb.fuse<=3){const c=bombAt();ctx.fillStyle=`rgba(255,90,40,${.22+Math.sin(now/110)*.1})`;ctx.fillRect((c.x-1)*TS,(c.y-1)*TS,TS*3,TS*3)}}
-function goalItems(items,now){const G=B.G;if(!G)return;const put=(k,x,y,n)=>{const [px,py]=isoMid(x,y);items.push({d:x+y+.1,f:()=>{ctx.fillStyle='rgba(18,14,33,.35)';ctx.beginPath();ctx.ellipse(px,py+2,TS*.24,TS*.11,0,0,7);ctx.fill();goalThing(k,px,py+3,now);if(n==null)goalNudge(px,py-TS*.88+Math.sin(now/170)*3);if(n!=null)fuseTag(px,py-TS*.88,n)}})};
+function goalItems(items,now){const G=B.G;if(!G)return;const put=(k,x,y,n)=>{const [px,py]=isoMid(x,y);items.push({d:x+y+.1,f:()=>{goalThing(k,px,py+3,now);if(n==null)goalNudge(px,py-TS*.88+Math.sin(now/170)*3);if(n!=null)fuseTag(px,py-TS*.88,n)}})};
  if(G.bags)for(const b of G.bags)put('bag',b.x,b.y);
  if(G.bomb&&!G.bomb.holder&&!G.fly)put('bomb',G.bomb.x,G.bomb.y,G.bomb.fuse);
  if(G.fly){const f=G.fly,k=Math.min(1,(now-f.t0)/f.ms),[ax,ay]=isoMid(f.x0,f.y0),[bx,by]=isoMid(f.x1,f.y1);items.push({d:999,f:()=>goalThing(f.k,ax+(bx-ax)*k,ay+(by-ay)*k-TS*.5-Math.sin(k*Math.PI)*TS,now)})}}
@@ -5084,7 +5081,7 @@ window.showBattleSpoils=function(data,next){
  .line span{overflow-wrap:anywhere}.line strong{white-space:nowrap;color:#ffe593;font-weight:normal}
  .fee strong{color:#ff999c}
  .gear{display:flex;align-items:center;gap:3cqw;border:2px solid #9963ba;box-shadow:inset 0 0 0 2px #301832;background:linear-gradient(105deg,#4b2965,#281c39);padding:3cqw;margin:3cqw 0;animation:pop .4s .3s backwards}
- .gear img{width:20cqw;image-rendering:pixelated;filter:drop-shadow(0 3px #160d24)}
+ .gear img{width:20cqw;image-rendering:pixelated;}
  .gear b{display:block;font-size:3cqw;margin:1.5cqw 0;color:#fff3d8}
  .gear .pix{font-size:2.3cqw;color:#e4b3ff}
  .gear div{font-size:2.3cqw;line-height:1.6;color:#e9dff3}
