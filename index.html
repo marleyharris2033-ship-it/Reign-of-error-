@@ -4316,7 +4316,7 @@ async function afEnd(u){for(const k of['gossip','graffiti','denied','catnip','mi
  if(u.flags.leech&&!u.leeched){ftext(u.x,u.y-.3,'leeches','#ff5a5a',TS*.24);await hurt(u,1,null)}
  if(!u.dead&&u.flags.gout&&u.movedN>2){ftext(u.x,u.y-.3,'gout','#ff5a5a',TS*.24);await hurt(u,1,null)}
  if(!u.dead&&(u.hp<u.s.hp||u.st.poison)){const q=adj(u).map(p=>tile(p.x,p.y)).find(q=>q.drinks>0&&actOf(q)==='trough');if(q){q.drinks--;if(!q.drinks)q.spent=true;u.st.poison=0;ftext(u.x,u.y-.3,'SLURP','#8cc6ea',TS*.28);await heal(u,2)}
-  else if(u.hp<u.s.hp&&kitMap(B.i)[0].rings&&adj(u).some(p=>tile(p.x,p.y).t==='w')){ftext(u.x,u.y-.3,'SLURP','#8cc6ea',TS*.28);await heal(u,1)}}
+  else if(u.hp<u.s.hp&&kitMap(B.i)[0]?.rings&&adj(u).some(p=>tile(p.x,p.y).t==='w')){ftext(u.x,u.y-.3,'SLURP','#8cc6ea',TS*.28);await heal(u,1)}}
  if(!u.dead&&B.decree&&u.side==='p'&&!u.auto)await decreeCheck(u)}
 /* ---- scenery ---- */
 const lineFrom=(x,y,dx,dy,n)=>{const out=[];for(let k=1;k<=n;k++){if(!inb(x+dx*k,y+dy*k))break;out.push({x:x+dx*k,y:y+dy*k})}return out};
