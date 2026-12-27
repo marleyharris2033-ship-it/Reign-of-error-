@@ -175,7 +175,7 @@ function shop(){const d=g(),list=S.owned?P.filter(q=>d.owned.includes(q.id)):P.f
  <div class="sh-grid">${list.slice(S.page*4,S.page*4+4).map(q=>{const own=d.owned.includes(q.id),on=d.active.includes(q.id);
   return `<button type="button" class="sh-card" data-k="item${q.id}"><b>${esc(q.n)}</b><span class="sh-mid">${pic(q.id)}<small>${q.w}x${q.h}</small></span><em class="${locked(q.id)&&!own?'l':on?'a':own?'o':''}">${locked(q.id)&&!own?'LOCKED':on?'ACTIVE':own?'OWNED':'£'+q.price}</em></button>`}).join('')||'<p class="sh-none">Nothing in storage yet. Buy a design once and place as many copies as you like.</p>'}</div>
  <div class="sh-row">${btn('prev','&lt;','',n<2)}<span>${S.page+1} / ${n}</span>${btn('next','&gt;','',n<2)}</div>
- <div class="sh-row">${btn('arrange','ARRANGE')}${btn('store',S.owned?'ALL DESIGNS':'MY STORAGE','g')}</div>`}
+ <div class="sh-row">${btn('arrange','ARRANGE')}${btn('store',S.owned?'ALL DESIGNS':'MY STORAGE','g')}${btn('bins','GEAR BINS','y')}</div>`}
 function detail(){const id=S.id,q=P[id],d=g(),own=d.owned.includes(id),on=d.active.includes(id),left=G.BANK.pounds-q.price,n=count(d,id),path=PATHS.includes(id),ch=id<50?change(id):null,why=blocked(d,id),t=target(id),lock=locked(id)&&!own;
  return head("SID'S")+`<div class="sh-sheet"><small class="y">${CATS[q.cat].toUpperCase()}</small><h2>${esc(q.n)}</h2>${pic(id,2)}
  <p class="y">${path?'PAINT IT ANYWHERE':q.w*q.h===1?'1 TILE':q.w+'x'+q.h+' TILES'}${own?path?'':', '+n+' PLACED':', £'+q.price}</p><p>${esc(q.d)}</p><p class="dim">${esc(q.say)}</p>
@@ -186,11 +186,40 @@ function perkList(){const d=g(),ids=[...new Set(d.things.map(t=>t.id))].filter(i
  return head("SID'S")+`<h1>GARDEN PERKS</h1><p class="sh-say">Six at a time, two from each category.</p><div class="sh-list">${ids.map(i=>{const on=d.active.includes(i);
   return `<div class="sh-line"><button type="button" data-k="item${i}">${pic(i,.5)}<span><b>${esc(P[i].n)}</b><small>${CATS[P[i].cat]}${TARGETED.includes(i)?', '+(target(i)?esc(target(i).name):'nobody yet'):''}</small></span></button>${btn('tog'+i,on?'ON':'OFF',on?'g':'',!on&&!!blocked(d,i))}</div>`}).join('')||'<p class="sh-none">Buy a design and place it on the lawn to use its perk.</p>'}</div>
  <div class="sh-box"><small>OFFSPRING: SAME / MIXED / CROSS</small><b>${oddsOf(d.active).join(' ')}</b><small>TIME -${p.time}%, BAD MUTATIONS -${p.bad}%, START £${p.cash}</small></div>`}
+/* ---- the bins: a piece of equipment for banked cash, and three the same into the next grade (rules in grades.js) ---- */
+const R=window.Grades,binArt=(k,how)=>`art/bins/${k}-${how}.png?v=1`,icon=id=>`<img src="art/victory/${R.base(id)}.png" alt="">`,col=id=>`style="--c:${R.frame(id)}"`;
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,box=()=>G.BANK.gearBox||[];
+function bins(){const B=G.BANK,had=B.bins,st=R.stock(B,G.GEAR.map(x=>x.id),G.shuffle),runs=R.left(B),n=R.sets(box());if(st!==had)G.saveBank(B);
+ const mine=Object.keys(n).filter(id=>G.gearBy(id)&&R.grade(id)<3&&R.UP[R.base(id)]&&n[id]>1).sort((a,b)=>(n[b]>=R.NEED)-(n[a]>=R.NEED)||R.grade(b)-R.grade(a)||n[b]-n[a]),see=S.see&&st.ids.includes(R.base(S.see))?S.see:null,it=see&&G.gearBy(see);
+ return head("SID'S")+`<h1>SID'S BINS</h1><p class="sh-say">One piece of gear in every bin. I've not looked. I've smelled.</p>
+ <div class="bn-row">${R.BINS.map((b,i)=>{const o=[100-b.odds[0]-b.odds[1],...b.odds],off=B.pounds<b.price;return `<button type="button" class="bn-bin" data-k="bin${i}" style="--c:${R.COL[i+1]}" ${off?'disabled':''}><b>${b.n.toUpperCase().replace(' ','<br>')}</b><img src="${binArt(b.k,'closed')}" alt=""><span class="bn-odds">${['COM','RARE','LEG'].map((t,j)=>`<span>${t}</span><i>${o[j]}%</i>`).join('')}</span><em>£${b.price}</em></button>`}).join('')}</div>
+ <p class="bn-t">IN THE BINS NOW<br><small>NEW STOCK IN ${runs} RUN${runs===1?'':'S'}</small></p>
+ <div class="bn-in">${st.ids.map(id=>`<button type="button" class="bn-it ${see&&R.base(see)===id?'on':''}" data-k="see:${id}" aria-label="${esc(G.gearBy(id).n)}">${icon(id)}</button>`).join('')}</div>
+ ${it?`<div class="sh-box"><b>${esc(it.bn)}</b>${[1,2,3].map(g=>`<span><small style="color:${['','#c2bbe2','#5fd3e8','#ffb632'][g]}">${R.NAMES[g].toUpperCase()}</small><br>${esc(G.gearBy(R.at(it.base,g)).d)}</span>`).join('')}</div>`:''}
+ <p class="bn-t">COMBINE<br><small>THREE THE SAME MAKE THE NEXT GRADE</small></p><div style="height:6px"></div>
+ ${mine.map(id=>`<div class="bn-line" ${col(id)}>${icon(id)}<span>${esc(G.gearBy(id).n)}<small>${n[id]} OF ${R.NEED}</small></span>${btn('mix:'+id,n[id]>=R.NEED?'COMBINE':'NEED '+(R.NEED-n[id])+' MORE','g',n[id]<R.NEED)}</div>`).join('')||'<p class="sh-none">No matching pieces in your gear box yet. Gear your animals are wearing does not count.</p>'}`}
+function mixing(){const id=S.mix,up=R.at(id,R.grade(id)+1),a=G.gearBy(id),b=G.gearBy(up);
+ return head('BINS')+`<div class="sh-sheet bn-sheet"><h2>THREE INTO ONE</h2><div class="bn-in" style="grid-template-columns:repeat(3,64px)">${[0,1,2].map(()=>`<span class="bn-it" ${col(id)}>${icon(id)}</span>`).join('')}</div>
+ <p>${esc(a.n)}<br><span class="dim">${esc(a.d)}</span></p><p class="y">BECOMES</p><div class="bn-in" style="grid-template-columns:72px"><span class="bn-it" ${col(up)}>${icon(up)}</span></div><p class="y">${esc(b.n)}</p><p>${esc(b.d)}</p>
+ <p class="dim">There is no undoing it.</p>${btn('mixgo','COMBINE THEM','y')}${btn('mixno','KEEP ALL THREE')}</div>`}
+/* what came out: of a bin (with the lid flying off) or of combining three */
+function prize(){const w=S.won,it=G.gearBy(w.id),n=R.sets(box())[w.id]||0,b=w.bin!=null?R.BINS[w.bin]:null,out=S.out;
+ return head('BINS')+`<div class="sh-sheet bn-sheet"><h2 style="color:${out?['','#fff3d8','#5fd3e8','#ffb632'][it.g]:'#fff3d8'}">${out?(b?'':'NEW! ')+R.NAMES[it.g].toUpperCase():b.n.toUpperCase()}</h2>
+ ${b?`<div class="bn-open ${out?'out':'shake'}"><img src="${binArt(b.k,out?'open':'rattle')}" alt=""><img class="prize" src="art/victory/${it.base}.png" alt=""></div>`:`<div class="bn-in" style="grid-template-columns:96px"><span class="bn-it" ${col(w.id)}>${icon(w.id)}</span></div>`}
+ ${out?`<p class="y">${esc(it.bn)}</p><p>${esc(it.d)}</p><p class="dim">In your gear box.${it.g<3?' You have '+n+' of the '+R.NEED+' needed for '+(it.g===1?'a rare':'a legendary')+'.':''}</p>
+ ${n>=R.NEED&&it.g<3?btn('mix:'+w.id,'COMBINE THREE','g'):''}${b?btn('bin'+w.bin,G.BANK.pounds<b.price?'£'+(b.price-G.BANK.pounds)+' SHORT':'ANOTHER, £'+b.price,'y',G.BANK.pounds<b.price):''}${btn('binsback','BACK TO THE BINS')}`:'<p class="dim">Something is moving in there.</p>'}</div>`}
+/* paid for and in the gear box before the lid moves, so closing the game loses nothing */
+function openBin(i){const b=R.BINS[i],B=G.BANK;if(!b||B.pounds<b.price||S.mode==='prize'&&!S.out)return;const st=R.stock(B,G.GEAR.map(x=>x.id),G.shuffle);
+ B.pounds-=b.price;const id=R.at(st.ids[Math.floor(Math.random()*st.ids.length)],R.roll(b));B.gearBox=box().concat(id);G.spentAt(b.price,B.pounds);G.saveBank(B);
+ S.won={id,bin:i};S.mode='prize';S.out=calm();if(!S.out){G.score.effect('trap');const w=S.won;setTimeout(()=>{if(S.won!==w||S.mode!=='prize'||!$('#shed'))return;S.out=true;G.score.effect('bonk');render()},900)}}
 function buy(id){const d=g(),q=P[id];if(d.owned.includes(id)||locked(id)||G.BANK.pounds<q.price)return;   // checked again against the live save before paying
  G.BANK.pounds-=q.price;d.owned.push(id);G.spentAt(q.price,G.BANK.pounds);G.saveBank(G.BANK);G.arrange(id)}
 function toggle(id){const d=g();if(d.active.includes(id))d.active=d.active.filter(i=>i!==id);else if(!blocked(d,id))d.active.push(id);G.saveBank(G.BANK)}
-function act(k){const m=/^(\D+)(\d*)$/.exec(k),n=+m[2],d=g();switch(m[1]){
- case'back':if(S.mode==='shop'){G.homeScreen();return}S.mode='shop';break;
+function act(k){if(k.includes(':')){const [w,id]=k.split(':');if(w==='see')S.see=S.see===id?null:id;else{S.mix=id;S.mode='mix'}render(w!=='see');return}const m=/^(\D+)(\d*)$/.exec(k),n=+m[2],d=g();switch(m[1]){
+ case'back':if(S.mode==='shop'){G.homeScreen();return}S.mode=S.mode==='mix'||S.mode==='prize'?'bins':'shop';break;
+ case'bins':case'binsback':case'mixno':S.mode='bins';break;
+ case'bin':openBin(n);break;
+ case'mixgo':{const id=R.combine(G.BANK,S.mix);if(!id){S.mode='bins';break}G.saveBank(G.BANK);G.score.effect('bonk');S.won={id};S.out=true;S.mode='prize';break}
  case'perks':S.mode=S.mode==='perks'?'shop':'perks';break;
  case'cat':S.cat=n;S.page=0;S.owned=false;break;
  case'item':S.id=n;S.mode='detail';break;
@@ -201,7 +230,7 @@ function act(k){const m=/^(\D+)(\d*)$/.exec(k),n=+m[2],d=g();switch(m[1]){
  case'toggle':toggle(S.id);break;case'tog':toggle(n);break;
  case'target':{const l=den(),i=l.findIndex(a=>a.id===d.targets[S.id]);d.targets[S.id]=l[(i+1)%l.length].id;G.saveBank(G.BANK);break}}
  render(m[1]!=='toggle'&&m[1]!=='tog'&&m[1]!=='target')}
-function render(up=true){const el=$('#shed');if(!el)return;const y=el.scrollTop;el.innerHTML=S.mode==='detail'?detail():S.mode==='perks'?perkList():shop();el.scrollTop=up?0:y;
+function render(up=true){const el=$('#shed');if(!el)return;const y=el.scrollTop;el.innerHTML=S.mode==='detail'?detail():S.mode==='perks'?perkList():S.mode==='bins'?bins():S.mode==='mix'?mixing():S.mode==='prize'?prize():shop();el.scrollTop=up?0:y;
  el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>act(b.dataset.k));sidDraw()}
 /* Sid blinks and one bulb is on its way out: the lit pixels in those spots swap to a dark colour */
 const BLINK=[[183,95,22,14],[228,83,20,14]],BULB=[355,38,20,18];let spots=null;

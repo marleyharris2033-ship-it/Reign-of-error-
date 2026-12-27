@@ -90,4 +90,5 @@ canvas.spreadsrc{position:fixed!important;left:0!important;top:0!important;margi
 /* one of Sid's designs: its picture on the left, everything about it on the right */
 .wide #shed .sh-sheet{width:calc(100% - 12px);display:grid;grid-template-columns:minmax(180px,38%) minmax(0,1fr);gap:8px 14px;justify-items:center;align-content:center}
 .wide #shed .sh-sheet>*{grid-column:2}.wide #shed .sh-sheet>.sh-pic{grid-column:1;grid-row:1/12}
+.wide #shed .bn-sheet>.bn-open{grid-column:1;grid-row:1/12;align-self:center}.wide #shed .bn-sheet:not(:has(.bn-open)){display:flex;gap:5px}.wide #shed .bn-bin img{width:80px}
 .tab #gardenHome #arrange,.tab #gardenHome #arrange button{font-size:12px}.tab #gardenHome #arrange p.y{font-size:14px}.tab #gardenHome #arrange button{min-height:52px}
