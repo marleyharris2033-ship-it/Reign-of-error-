@@ -133,7 +133,7 @@ window.createGameScore = function(settings, save) {
     try {
       let buffer = cache.get(name)
       if (!buffer) {
-        const response = await fetch('music/' + name + '.mp3', {signal:job.signal})
+        const response = await fetch(name === 'shop' ? 'music/shop.mp3?v=sid48' : 'music/' + name + '.mp3', {signal:job.signal})
         if (!response.ok) throw Error(response.status)
         buffer = await context.decodeAudioData(await response.arrayBuffer())
         if (token !== request) return
