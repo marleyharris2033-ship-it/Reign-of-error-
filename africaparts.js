@@ -1,7 +1,8 @@
 /* The body parts of Africa's eighteen animals, from the cast.js in Marley's kits (2026-12-25). Written by
    art-bible/africakits.py. Edited by hand since (own colours, the elephant), so don't run that again over it. cast.js calls these: savPart for the first six animals in africacast.js, nilePart for the next six, goldPart for the last six. */
 (function(){
-let coats,own={}
+let coats,own={},side=0   // side: 1 the near legs only, 2 the far ones, 0 both
+const skip=far=>side>0&&(far?2:1)!==side
 function savPart(g,j,L0,row,t,only=-1,form=""){
  let data=new Uint32Array(2304),X=0,Y=0,L=0
  const n=(...a)=>a[t], [tail,hind,b,arm,e,h,v,k,m]=g,[f,s]=coats[k]
@@ -42,11 +43,12 @@ function savPart(g,j,L0,row,t,only=-1,form=""){
  }
  if(L===1||L===3){
  let front=L===3
- if(front&&j===3){let lift=skill?n(0,5,10,12,6,0):walk?wind*3:0
+ if(front&&j===3){if(skip(0))return data;let lift=skill?n(0,5,10,12,6,0):walk?wind*3:0
  for(let k=0;k<3;k++)path(k?s:f,1,0,-4+k*2,-10-k,-4+k*4-lift)
  path(f,2,1,-4,-6,-5,-11,-5-lift);B(-6,-4,3,1,s)}
- else if(front&&j===0){for(let x of [-4,5])path(f,1,x,-4,x+2,1,x+(peak?9:4),peak?(skill?-10:-2):4)}
+ else if(front&&j===0){for(let x of [-4,5])if(!skip(x>0))path(f,1,x,-4,x+2,1,x+(peak?9:4),peak?(skill?-10:-2):4)}
  else for(let z of [1,0]){
+ if(skip(z))continue
  let x=front?(z?11:6):j===0||j===3?(z?4:-3):(z?-2:-7),k=(front===!!z?1:-1),end=x+step*k,yy=42-by-(walk&&k*step>0?2:0)
  if(atk&&peak&&front&&!z){end+=6;yy-=5}
  let col=j===3?y:z?s:f
@@ -124,11 +126,13 @@ if(l===0){
 if(l===1||l===3){
  let front=l===3,bird=[1,4,5].includes(j)
  if(front&&bird){
+ if(skip(0))return im.data
  let h=act?n(0,4,11,14,7,0):walk?Math.abs(move)*2:wind
  for(let a=0;a<3;a++)path(j===4?K:s,1,x+1,z-3+a*2,x-11-a,z+5-a*4-h)
  shape(f,x-11,z-3-h,x-5,z-6-h,x+3,z-4,x+4,z+1,x-1,z+4,x-8,z+2-h)
  line(s,0,x-8,z-h,x-3,z+1)
  }else for(let d of [1,-1]){
+ if(skip(d===1))continue
  let u=x+(bird?0:front?8:-6)+d*(bird?4:3),end=u+move*d*(front?1:-1),v=42-(walk&&move*d>0?3:0)
  if(j===1&&d===1&&!walk&&!fall){path(Q,0,u,z,u+5,z+9,u-1,z+12,u-3,z+9);continue}
  if(bird){path(j===1?P:j===4?Q:B,0,u,z+2,u-1,z+7,end,v-1,end+4,v);line(I,0,end,v+1,end+4,v+1)}
@@ -203,6 +207,7 @@ if(j===0){
 const own=b===0,hi=f==='969acc'?ice:f
 if(l===0){const u=x-(own?14:9);path(s,0,u,z,u-3,z+5,u-3,z+9+w);oval(I,u-3,z+10+w,1)}
 if(l===1||l===3)for(const far of [1,0]){
+if(skip(far))continue
 const front=l===3,step=walk?move*(far?-1:1)*(front?1:-1):0,lift=walk&&step>0?2:front&&!far&&atk&&peak?4:0
 const u=x+(front?(far?10:2):(far?-9:-14)+(own?0:4))+step,wide=far?5:6,top=Math.min(40,z+7),y=43-lift,c=far?s:f
 box(I,u-1,top,wide+2,y-top+1);box(c,u,top,wide,y-top)
@@ -230,9 +235,9 @@ if(j===3){orb(f,x-9,z-4,8);path(s,0,x-6,z-6,x-10,z-8,x-14,z-6,x-14,z-2,x-11,z,x-
 else if(j===4)shape(K,x-5,z,x-15,z-4+w,x-12,z+1,x-16,z+5,x-5,z+4)
 else{path(f,1,x-8,z,x-14,z-3,x-15,z+(j===2?-10:4)+w);orb(K,x-15,z+(j===2?-11:5)+w,2)}}
 if(l===1||l===3){
-if(j===4&&l===3){let h=act?n(0,-5,-14,-16,-8,0):0;shape(s,x+5,z-4,x-2,z-6,x-14,z+h,x-12,z+h+5,x-6,z+h+6,x+1,z+5);line(K,1,x-12,z+h+4,x-6,z+h+4,x-3,z+3)}
+if(j===4&&l===3){if(skip(0))return im.data;let h=act?n(0,-5,-14,-16,-8,0):0;shape(s,x+5,z-4,x-2,z-6,x-14,z+h,x-12,z+h+5,x-6,z+h+6,x+1,z+5);line(K,1,x-12,z+h+4,x-6,z+h+4,x-3,z+3)}
 else for(let a of [-1,1]){
-
+if(skip(a<0))continue
 let k=x+(l===1?-6:6)+a*2,u=k+(l===1?1:-1)*move*a,y=43-(walk&&a*move*(l===1?1:-1)>0?3:0),d=[3,3,2,1,1,2][j]
 if(j===4)k=u=x+a*(4+move)
 let c=j===4?Z:a<0?s:f
@@ -264,5 +269,5 @@ let y=a<0?-1:-2
 if(closed)line(I,0,a-2,y,a,y+1,a+2,y)
 else{orb(G,a,y,a<0?4:3);box(I,a+(j===3?(a<0?n(-2,-1,0,1,0,-1):n(1,1,0,-1,-1,0)):0),y+(j===3&&a<0?w-1:0),2,2);put(a-1,y-2,W);if(j===4||j===1)line(I,0,a-3,y-3,a+3,y-2)}}
 return im.data}
-window.AFPARTS={count:18,draw(g,j,l,row,t,colours,fixed={}){coats=colours;own=fixed;return j<6?savPart(g,j,l,row,t):j<12?nilePart(g,j-6,l,row,t):goldPart(g,j-12,l,row,t)}}
+window.AFPARTS={count:18,draw(g,j,l,row,t,colours,fixed={},part=0){coats=colours;own=fixed;side=part;return j<6?savPart(g,j,l,row,t):j<12?nilePart(g,j-6,l,row,t):goldPart(g,j-12,l,row,t)}}
 })()

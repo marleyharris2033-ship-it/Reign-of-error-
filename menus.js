@@ -72,6 +72,7 @@ function drawAnimal(a,cx,footY,scale,t){
  const L=lookOf(a);if(!L||!L.img)return
  const m=L.m,f=sheetFrame(a,t),k=L.flock?scale/2:scale
  g.imageSmoothingEnabled=false
+ if(L.rig&&t&&!still){Anim.draw(g,L,round(cx),round(footY),k,{who:a});return}
  g.drawImage(L.img,f*m.w,0,m.w,m.h,round(cx-m.cx*k),round(footY-m.gy*k),m.w*k,m.h*k)
 }
 
@@ -290,7 +291,8 @@ function trapReveal(a){
   const walk=p>0&&p<1&&!L.flock&&L.img.height>=2*m.h
   const f=walk?floor(ms/75)%6:sheetFrame(a,still?0:tick)
   g.save();if(S.gate===2&&p>0){g.translate(x*2,0);g.scale(-1,1)}
-  g.drawImage(L.img,f*m.w,walk?m.h:0,m.w,m.h,round(x-m.cx*k),round(y-m.gy*k-5*Math.abs(sin(p*Math.PI*3))),m.w*k,m.h*k)
+  if(L.rig&&!still)Anim.draw(g,L,x,round(y-5*Math.abs(sin(p*Math.PI*3))),k,{who:a,gait:p>0&&p<1?'walk':null})
+  else g.drawImage(L.img,f*m.w,walk?m.h:0,m.w,m.h,round(x-m.cx*k),round(y-m.gy*k-5*Math.abs(sin(p*Math.PI*3))),m.w*k,m.h*k)
   g.restore()
  }
  for(let j=0;j<52;j++){
@@ -1000,10 +1002,11 @@ function equipmentLocker(G,a,returnToSheet){
   const L=G.lookOf(a);if(!L||!L.img)return
   const m=L.m,k=Math.min(102/m.w,104/m.gy)
   g.clearRect(0,0,128,128);g.imageSmoothingEnabled=false
+  if(L.rig&&!still){Anim.draw(g,L,64,104,Math.min(k,L.flock?k:2),{who:a});return}
   g.drawImage(L.img,frame*m.w,0,m.w,m.h,Math.round(64-m.cx*k),Math.round(104-m.gy*k),Math.round(m.w*k),Math.round(m.h*k))
   frame=(frame+1)%6
  }
- animate();const timer=still?0:setInterval(animate,190)
+ animate();const timer=still?0:setInterval(animate,66)
  function close(){if(closed)return;closed=true;clearInterval(timer);dlg.close();dlg.remove();returnToSheet()}
  q('.exit').onclick=close;dlg.oncancel=e=>{e.preventDefault();close()}
  function commit(index,off){
