@@ -672,7 +672,7 @@ function medPages(a,tab){
   if(keys.length){add((a.star||1)+' star genes');para(keys.map(k=>'+'+b[k]+' '+G.STATN[k]).join(', ')+'. Already counted in the stats.',soft)}
   if(a.feral){add('Feral',danger);para('Sometimes attacks the closest animal, friend or foe.',soft)}
   if(L.length===at)para('None yet. Disappointingly normal.',soft,0)}
- if(tab===2){const worn=a.gear||[],slots=G.gearSlots(a),bx=G.BANK.gearBox||[]
+ if(tab===2){const worn=a.gear||[],wearing=id=>worn.some(k=>Grades.base(k)===Grades.base(id)),slots=G.gearSlots(a),bx=G.BANK.gearBox||[]
   if(old)para('Retired. Its gear went back in the gear box.',soft,0)
   else{add('GEAR '+worn.length+' OF '+slots+(slots===1?' SLOT':' SLOTS'),head)
    worn.forEach(id=>{const it=G.GEAR.find(x=>x.id===id);if(!it)return
@@ -680,9 +680,9 @@ function medPages(a,tab){
     para('TAKE OFF: '+it.n,danger,0,off);para(it.d,soft,1,off)})
    if(!worn.length)para('Nothing worn. Gear is sold in the corner shop on a run.',soft,0)
    if(bx.length){gap();add('IN THE GEAR BOX',head)
-    ;[...new Set(bx)].forEach(id=>{const it=G.GEAR.find(x=>x.id===id);if(!it)return;const n=bx.filter(x=>x===id).length,ok=G.gearFree(a)>0&&!worn.includes(id)
+    ;[...new Set(bx)].forEach(id=>{const it=G.GEAR.find(x=>x.id===id);if(!it)return;const n=bx.filter(x=>x===id).length,ok=G.gearFree(a)>0&&!wearing(id)
      const fn=ok?()=>{bx.splice(bx.indexOf(id),1);a.gear=worn.concat(id);saveBank(G.BANK);S.med.page=0}:null
-     para((ok?'PUT ON: ':'')+it.n+(n>1?' x'+n:''),ok?leaf:grey,0,fn);para(ok?it.d:worn.includes(id)?'Already wearing one.':'No free slot.',soft,1,fn)})}
+     para((ok?'PUT ON: ':'')+it.n+(n>1?' x'+n:''),ok?leaf:grey,0,fn);para(ok?it.d:wearing(id)?'Already wearing one.':'No free slot.',soft,1,fn)})}
    gap();para('One slot per star. Tap a line to put gear on or take it off.',soft,0)}}
  if(tab===3){add('QUIRKS',head)
   if((a.quirks||[]).length)a.quirks.forEach(q=>{add(q);if(G.QK[q])para(G.QK[q].d,soft)});else para('None.',soft,0)
@@ -921,10 +921,11 @@ function equipmentLocker(G,a,returnToSheet){
  const fitDlg=()=>{if(closed){removeEventListener('resize',fitDlg);return}dlg.style.width=Wide.on?'min(100vw,max(840px,136dvh))':Wide.tab?'min(100vw,56dvh)':'min(100vw,480px,58dvh)'};addEventListener('resize',fitDlg)
  const root=shell.attachShadow({mode:'open'}),q=s=>root.querySelector(s)
  const lookup=new Map(G.GEAR.map(it=>[it.id,it])),item=id=>lookup.get(id)||{n:String(id),d:'Unknown equipment.'}
- const path=k=>k==='bay'?'art/locker/bay.png':'art/victory/'+k+'.png',escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
+ const path=k=>k==='bay'?'art/locker/bay.png':'art/victory/'+Grades.base(k)+'.png',escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
  const img=id=>'<img alt="" src="'+path(id)+'">'
  const capacity=Math.min(3,Math.max(1,G.gearSlots(a))),still=matchMedia('(prefers-reduced-motion:reduce)').matches
- const worn=()=>a.gear||[],box=()=>G.BANK.gearBox||[],ids=()=>Array.from(new Set(box())).filter(k=>lookup.has(k))
+ const worn=()=>a.gear||[],box=()=>G.BANK.gearBox||[],ids=()=>Array.from(new Set(box())).filter(k=>lookup.has(k)).sort((x,y)=>Grades.grade(y)-Grades.grade(x))   // best grade first
+ const edge=id=>'style="--grade:'+Grades.frame(id)+'"',twin=id=>worn().findIndex(k=>Grades.base(k)===Grades.base(id))   // twin: the slot already holding this piece at another grade
  const per=Wide.on?(innerHeight<500?10:15):innerHeight/(Wide.tab?innerHeight*.56:Math.min(innerWidth,480))<1.96?10:15
  let page=0,selected=ids()[0],slot=selected?-1:0,swap=false,closed=false,frame=0
  fitDlg()
@@ -967,6 +968,7 @@ function equipmentLocker(G,a,returnToSheet){
  nav span{width:15cqw;text-align:center}
  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1cqw;padding:1.6cqw 2cqw 2cqw;background:#21142e}
  .cell{display:grid;place-items:center;aspect-ratio:1;min-width:0;background:#382747;box-shadow:inset 0 0 0 2px #745678,inset 0 -5px #493354}
+ .well[style]{box-shadow:inset 0 0 0 .8cqw var(--grade)!important}.cell[data-id]:before{content:'';position:absolute;inset:0;border:.8cqw solid var(--grade);pointer-events:none}
  .cell:disabled{background:#1a1229;box-shadow:inset 0 0 0 2px #34233f}
  .cell img{width:14.5cqw;height:14.5cqw}
  img{image-rendering:pixelated}
@@ -1015,7 +1017,7 @@ function equipmentLocker(G,a,returnToSheet){
   if(index<0||index>=capacity||index>gear.length)return
   if(off){if(!gear[index])return;bag.push(...gear.splice(index,1));selected=bag.at(-1);slot=-1}
   else{
-   if(!bag.includes(selected)||gear.includes(selected)||!lookup.has(selected))return
+   const w=twin(selected);if(!bag.includes(selected)||gear.includes(selected)||!lookup.has(selected)||w>=0&&w!==index)return
    bag.splice(bag.lastIndexOf(selected),1)
    if(gear[index])bag.push(gear[index])
    gear[index]=selected;slot=index;selected=null
@@ -1029,7 +1031,7 @@ function equipmentLocker(G,a,returnToSheet){
   page=Math.min(page,pages-1)
   q('.rack').innerHTML=Array.from({length:3},(_,i)=>{
    const id=gear[i],locked=i>=capacity
-   return `<button class="socket ${swap?'target':slot===i?'pick':''}" ${locked?'disabled':''}><span class="well">${locked?'<i class="lock"></i>':id?img(id):'+'}</span><span><small class="pixel">${locked?'LOCKED':swap?'REPLACE':'SLOT 0'+(i+1)}</small><strong${id&&/\S{12}/.test(item(id).n)?' style="font-size:1.9cqw"':''}>${locked?(i+1)+' stars':id?escape(item(id).n):'Empty'}</strong></span></button>`
+   return `<button class="socket ${swap?'target':slot===i?'pick':''}" ${locked?'disabled':''}><span class="well" ${id&&!locked?edge(id):''}>${locked?'<i class="lock"></i>':id?img(id):'+'}</span><span><small class="pixel">${locked?'LOCKED':swap?'REPLACE':id&&Grades.grade(id)>1?Grades.NAMES[Grades.grade(id)].toUpperCase():'SLOT 0'+(i+1)}</small><strong${id&&/\S{12}/.test(item(id).bn||item(id).n)?' style="font-size:1.9cqw"':''}>${locked?(i+1)+' stars':id?escape(item(id).bn||item(id).n):'Empty'}</strong></span></button>`
   }).join('')
   root.querySelectorAll('.socket').forEach((button,i)=>button.onclick=()=>{if(swap)return commit(i,false);slot=i;selected=null;draw()})
   q('nav span').textContent=(page+1)+'/'+pages
@@ -1038,21 +1040,21 @@ function equipmentLocker(G,a,returnToSheet){
    const id=all[page*per+i]
    if(!id)return '<button class="cell" disabled aria-label="Empty"></button>'
    const count=box().filter(k=>k===id).length
-   return `<button data-id="${id}" class="cell ${selected===id?'pick':''}" aria-label="${escape(item(id).n)}">${img(id)}${count>1?'<sup>x'+count+'</sup>':''}</button>`
+   return `<button ${edge(id)} data-id="${id}" class="cell ${selected===id?'pick':''}" aria-label="${escape(item(id).n)}">${img(id)}${count>1?'<sup>x'+count+'</sup>':''}</button>`
   }).join('')
   root.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{selected=b.dataset.id;slot=-1;swap=false;draw()})
-  const id=selected||gear[slot],full=gear.length>=capacity,duplicate=gear.includes(selected)
+  const id=selected||gear[slot],full=gear.length>=capacity,duplicate=gear.includes(selected),two=selected?twin(selected):-1
   const current=G.baseStats(a)
-  const projected=selected&&!full&&!duplicate?G.baseStats({...a,gear:gear.concat(selected)}):current
+  const projected=selected&&!duplicate&&(two>=0||!full)?G.baseStats({...a,gear:two>=0?gear.map((k,i)=>i===two?selected:k):gear.concat(selected)}):current
   q('.stats').innerHTML=['hp','atk','def','spd','mov','luck'].map(k=>{
    const diff=projected[k]-current[k]
    return '<div><small>'+(k==='luck'?'LCK':k.toUpperCase())+'</small><strong>'+current[k]+'</strong>'+(diff?'<span style="color:'+(diff>0?'#71e2c6':'#ff999c')+'">'+(diff>0?'+':'')+diff+'</span>':'')+'</div>'
   }).join('')
-  q('.panel').innerHTML=id?img(id)+'<div><b class="pixel">'+escape(item(id).n)+'</b>'+escape(item(id).d)+'</div>':'<div><b class="pixel">EMPTY SLOT</b>'+(all.length?'Choose an item from the gear box.':'Find gear in tough fights or at the Corner Shop.')+'</div>'
-  const label=swap?'TAP A SLOT ABOVE':!id?'CHOOSE GEAR':!selected?'UNEQUIP':duplicate?'ALREADY EQUIPPED':full?'SWAP GEAR':'EQUIP'
+  q('.panel').innerHTML=id?img(id)+'<div><b class="pixel">'+escape(item(id).n)+'</b>'+escape(item(id).d)+(selected&&Grades.grade(id)<3&&Grades.UP[id.split('.')[0]]&&box().filter(k=>k===id).length>=Grades.NEED?'<br><span style="color:#71e2c6">Three the same. Combine them at Sid\'s bins.</span>':'')+'</div>':'<div><b class="pixel">EMPTY SLOT</b>'+(all.length?'Choose an item from the gear box.':'Find gear in tough fights, at the Corner Shop or in Sid\'s bins.')+'</div>'
+  const label=swap?'TAP A SLOT ABOVE':!id?'CHOOSE GEAR':!selected?'UNEQUIP':duplicate?'ALREADY EQUIPPED':two>=0?'SWAP WITH '+Grades.NAMES[Grades.grade(gear[two])].toUpperCase():full?'SWAP GEAR':'EQUIP'
   q('footer').innerHTML=(swap?'<button class="cancel">CANCEL</button>':'')+'<button class="act" '+(swap||!id||duplicate?'disabled':'')+'>'+label+'</button>'
   if(swap)q('.cancel').onclick=()=>{swap=false;draw()}
-  q('.act').onclick=()=>{if(!selected)commit(slot,true);else if(full){swap=true;draw();q('main').scrollTop=0}else commit(gear.length,false)}
+  q('.act').onclick=()=>{if(!selected)commit(slot,true);else if(two>=0)commit(two,false);else if(full){swap=true;draw();q('main').scrollTop=0}else commit(gear.length,false)}
  }
  draw()
 }

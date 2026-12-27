@@ -6,7 +6,7 @@ window.createGameScore = function(settings, save) {
   const enabled = () => settings.music !== false
   // Fight sounds share the music's context, so one tap unlocks both on iPhone.
   const EFFECTS = ['bite','hit','crit','miss','splat','death','eat','burp','dog','cat','rat','bird','lizard','frog',
-    'fart','fire','splash','bonk','smash','trap','boom','heal','boots','crunch','scuff','paddle','iron','shards','timber','swoop','challenge','warning']
+    'fart','fire','splash','bonk','smash','trap','boom','heal','boots','crunch','scuff','paddle','iron','shards','timber','swoop','challenge','warning','bin-common','bin-rare','bin-legendary']
   const sounds = new Map(), lastPlayed = {}
   let bus, wantEffects = false, loadingEffects = false
   const effectsOn = () => settings.effects !== false
@@ -125,6 +125,7 @@ window.createGameScore = function(settings, save) {
     voice.connect(level).connect(bus)
     voice.onended = () => {voice.disconnect();level.disconnect()}
     voice.start(now + delay)
+    return () => {try{level.gain.setTargetAtTime(0,context.currentTime,.03);voice.stop(context.currentTime+.2)}catch(_){}}   // for a sound that can be cut short
   }
   function toggleEffects(value) { settings.ambience ??= ambienceOn(); settings.effects = value; save(); wake() }
   async function load(name, token) {
