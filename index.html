@@ -500,7 +500,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="shed.js?v=tut1"></script>
 <script src="garden-life.js?v=gate1"></script>
 <script src="garden-nights.js?v=2"></script>
-<script src="tutorial.js?v=1"></script>
+<script src="tutorial.js?v=2"></script>
 <script>
 {
 const castSprite=window.sprite;
@@ -3588,7 +3588,7 @@ function researchScreen(){
   const tr=$('#rtree');tr.scrollTop=keep;tr.onscroll=()=>keep=tr.scrollTop;
   $('#rback').onclick=()=>{branch=-1;render()};$('#rfund').onclick=fund;
   document.querySelectorAll('#research .iv-node').forEach(b=>b.onclick=()=>{sel=b.dataset.t;render()})}
- const scrSet=h=>{$('#research').innerHTML=h;tutor(!open?'research':branch<0?'tower':'tree')};
+ const scrSet=h=>{$('#research').innerHTML=h;if(open)tutor(branch<0?'tower':'tree')};
  scr('<div id="research"></div>');render()}
 
 function endScreen(won){
