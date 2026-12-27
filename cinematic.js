@@ -234,9 +234,6 @@ function drawFinale(c,sheets,logo,t,still){
  const ink='#100d21',gold='#ffb749'
  g.imageSmoothingEnabled=false
  function r(x,y,w,h,col){g.fillStyle=col;g.fillRect(F(x),F(y),F(w),F(h))}
- function oval(x,y,w,h,col){
-  for(let j=-h;j<=h;j++){let a=Math.round(w*Math.sqrt(1-(j/h)**2));r(x-a,y+j,2*a+1,1,col)}
- }
  function star(x,y,k,col){r(x-k,y,k*2+1,1,col);r(x,y-k,1,k*2+1,col)}
  function sky(top,bot){const a=g.createLinearGradient(0,0,0,196);a.addColorStop(0,top);a.addColorStop(1,bot);r(0,0,240,196,a)}
  function animal(k,x,y,size,row=0,frame=F(t*5)%6,flip=false){
@@ -246,7 +243,7 @@ function drawFinale(c,sheets,logo,t,still){
  sky(ink,'#46213d')
  g.drawImage(logo,0,0,216,142,12,0,216,142)
  const y=t<1.22?-55+190*t*t:191-Math.abs(S((t-1.22)*10))*23*Math.exp(-3*(t-1.22))
- oval(120,188,27,4,ink);animal('pigeon',120,y,57,t>1.22?3:1,t>1.75?5:F(t*10)%6)
+ animal('pigeon',120,y,57,t>1.22?3:1,t>1.75?5:F(t*10)%6)
  if(t>1.22)for(let i=0;i<3;i++)star(120+24*C(t*4+i*2),144+6*S(t*4+i*2),2,gold)
  if(!still)for(let j=0;j<16;j++)r((j*73+t*5)%240,196-(j*47+t*9)%196,1,1,'#fff8bc99')
  for(let i=0;i<8;i++){r(0,i,240,1,'#100c1c33');r(0,195-i,240,1,'#100c1c33')}
