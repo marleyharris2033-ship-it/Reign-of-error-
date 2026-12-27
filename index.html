@@ -466,6 +466,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="africakit.js?v=ground"></script>
 <script src="combat-fx.js?v=1"></script>
 <script src="status-fx.js?v=1"></script>
+<script src="boss-elite-fx.js?v=1"></script>
 <script src="africa-art.js?v=ground"></script>
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
@@ -4023,7 +4024,7 @@ function draw(now){
   if(f.pic)kstamp(ctx,f.pic,f.x,f.y);
   else if(f.text){if(!CombatFX.low())f.y-=.6;ctx.font=`${Math.round((f.size||TS*.36)*.62)}px 'Press Start 2P',monospace`;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle=INK;ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.col;ctx.fillText(f.text,f.x,f.y)}
   else{if(f.omit||(f.quietParticle&&CombatFX.low())){B.fx.splice(i,1);continue}f.x+=f.vx;f.y+=f.vy;f.vy+=f.g??.25;ctx.fillStyle=f.col;ctx.fillRect(f.x,f.y,f.s,f.s)}}
- drawGuesses();
+ NamedFX.air(ctx,B,CombatFX.low());drawGuesses();
  if(B.goal)goalPointers(now);
  ctx.setTransform(1,0,0,1,0,0);
  const oc=document.getElementById('oc');if(oc&&B.voice)facePlate(oc,B.voice,now);else if(oc){if(oc._v){oc._v=0;oc.width=oc.height=48;oc._k=''}let fr=clipFrame(B.onyxRow===0?0:1,now-B.onyxT);if(B.onyxRow!==0&&now-B.onyxT>3600){B.onyxRow=0}const key2=B.onyxRow+'_'+(B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6);if(oc._k!==key2){oc._k=key2;portrait(oc,'Onyx',B.onyxRow,B.onyxRow===0?fr:Math.floor((now-B.onyxT)/130)%6)}}
@@ -4050,7 +4051,9 @@ function drawUnit(u,now){
  const up=u.dug==='ride'?TS*(u.on.sp==='elephant' ? .86 : .42):0,size=(u.small||1)*(1+.2*(u.gim==='toad'&&u.hits||0))*(B.units.some(o=>o.on===u&&o.dug==='in'&&!o.dead)?1.22:1);
  ctx.translate(cx+CombatFX.shift(B,u,now),by-u.z-up+bob);ctx.scale(u.face*size,size);
  if(u.flash>0){if(!CombatFX.low())ctx.filter='brightness(3)';u.flash--}
- if(u.look){const m=u.look.m;let fr=clipFrame(u.clip,now-u.clipT,u.look.ms);if(fr<0){u.clip=0;u.clipT=now;fr=0}const k=(u.look.flock?TS*1.28/72:TS*1.3/46)*(TR(u).boss&&!u.look.own?1.5:1);if(u.look.strip){fr=Math.floor(now/70+u.x*2)%6;if(SHEETS.Dust)ctx.drawImage(SHEETS.Dust,fr*64,0,64,64,-m.cx*k-TS*.7,-(m.gy+1)*k,m.w*k,m.h*k)}if(!(inBed(u)&&u.clip===0&&AfricaArt.grapes(ctx,now,k)))ctx.drawImage(inBed(u)&&SHEETS.GeraldBed||u.look.img,fr*m.w,u.look.strip?0:u.clip*m.h,m.w,m.h,-m.cx*k,-(m.gy+1)*k,m.w*k,m.h*k)}
+ if(u.look){const m=u.look.m;let fr=clipFrame(u.clip,NamedFX.elapsed(u,now,SPEEDF),u.look.ms);if(fr<0){u.clip=0;u.clipT=now;fr=0}const k=(u.look.flock?TS*1.28/72:TS*1.3/46)*(TR(u).boss&&!u.look.own?1.5:1);if(u.look.strip){fr=Math.floor(now/70+u.x*2)%6;if(SHEETS.Dust)ctx.drawImage(SHEETS.Dust,fr*64,0,64,64,-m.cx*k-TS*.7,-(m.gy+1)*k,m.w*k,m.h*k)}NamedFX.pose(ctx,u,now,k,SPEEDF,CombatFX.low())
+ const lounge=inBed(u)&&(u.clip===0||u.clip===3)
+ if(!(lounge&&u.clip===0&&AfricaArt.grapes(ctx,now,k)))ctx.drawImage(lounge&&SHEETS.GeraldBed||u.look.img,fr*m.w,u.look.strip?0:u.clip*m.h,m.w,m.h,-m.cx*k,-(m.gy+1)*k,m.w*k,m.h*k);NamedFX.draw(ctx,u,now,k,SPEEDF,CombatFX.low())}
  else ctx.drawImage(unitSprite(u),-sz/2,-sz,sz,sz);ctx.restore();ctx.filter='none';
  if(!u.dead&&u.gim==='raccoon'&&!u.lidOff)gmPut('lid',cx+u.face*TS*.2,by-u.z-1);
  if(u.dead||u.ghost||u.dug)return;
@@ -4113,7 +4116,9 @@ function cry(t){if(t.pet||t.minion)return;const T=TR(t),k=CRY[t.sp]||CRY[T.sp]||
 function stampFx(x,y,pic,life){const [px,py]=isoMid(x,y);B.fx.push({pic,x:px,y:py,life})}
 function ftext(x,y,text,col='#fff',size){if(SHOUT[text]){shoutAt=performance.now();score.effect(SHOUT[text])}const [px,py]=isoMid(x,y);B.fx.push({text,x:px,y:py-TS*.75,col,life:55,size})}
 function burst(x,y,cols,n=14,sp=3,g,cap=n){const [px,py]=isoMid(x,y);for(let i=0;i<n;i++)B.fx.push({quietParticle:true,omit:i>=cap,x:px,y:py-TS*.3,vx:(Math.random()-.5)*sp*2,vy:-Math.random()*sp*1.4,g,col:pick(cols),s:Math.max(2,TS*.07+Math.random()*TS*.06),life:30+R(0,20)})}
-async function projectile(a,t,col,n=1){const [x0,ya]=isoMid(a.x,a.y),[x1,yb]=isoMid(t.x,t.y),y0=ya-TS*.5,y1=yb-TS*.3;const steps=12;for(let i=0;i<=steps;i++){const k=i/steps;for(let j=0;j<n;j++)B.fx.push({x:x0+(x1-x0)*k+(Math.random()-.5)*6,y:y0+(y1-y0)*k-Math.sin(k*Math.PI)*TS*.8,vx:0,vy:0,g:0,col,s:TS*.12,life:4});await wait(18)}}
+async function projectile(a,t,col,n=1){const [x0,ya]=isoMid(a.x,a.y),[x1,yb]=isoMid(t.x,t.y),y0=ya-TS*.5,y1=yb-TS*.3;const steps=12;for(let i=0;i<=steps;i++){const k=i/steps;for(let j=0;j<n;j++)B.fx.push({x:x0+(x1-x0)*k+(Math.random()-.5)*6,y:y0+(y1-y0)*k-Math.sin(k*Math.PI)*TS*.8,vx:0,vy:0,g:0,col,s:TS*.12,life:4});
+ if(a.clip===3&&(a.sp==='draine'||a.sp==='stamp')&&!CombatFX.low())NamedFX.fly(B,{item:a.sp==='draine'?'ball':'notice',step:i,x:x0+(x1-x0)*k,y:y0+(y1-y0)*k-Math.sin(k*Math.PI)*TS*.8})
+ await wait(18)}NamedFX.land(B)}
 
 /* ---------------- grid logic ---------------- */
 function reach(u,mov){
@@ -4321,7 +4326,7 @@ async function hurt(t,dmg,src,tag){
  contact(t,src,tag);
  const thud=tag==='CRIT'?'crit':tag==='BURN'?'fire':B.impact||(src&&performance.now()-shoutAt>200?'hit':null);B.impact=null;   // poison and bleeding only get the yelp
  if(thud)score.effect(thud);if(t.hp>0)cry(t);
- t.flash=4;setClip(t,4);ftext(t.x,t.y,(tag==='CRIT'?'CRIT ':tag==='BURN'?'BURN ':'')+'-'+dmg,tag==='CRIT'?'#ffd23a':tag==='BURN'?'#ff8a3a':'#ff5a5a',tag==='CRIT'?TS*.46:null);
+ t.flash=4;setClip(t,4);NamedFX.react(t,performance.now());ftext(t.x,t.y,(tag==='CRIT'?'CRIT ':tag==='BURN'?'BURN ':'')+'-'+dmg,tag==='CRIT'?'#ffd23a':tag==='BURN'?'#ff8a3a':'#ff5a5a',tag==='CRIT'?TS*.46:null);
  burst(t.x,t.y,t.sp==='pigeon'?['#8d93a3','#cfd3dc','#b02a2a']:['#b02a2a','#d63c3c','#7a1414'],Math.min(24,6+dmg*2),3,undefined,src?4:8);
  if(src&&src.side!=='p'&&perk(src,'pick')&&t.side==='p'&&RUN.pounds>0){const st=Math.min(5,RUN.pounds);RUN.pounds-=st;header();ftext(src.x,src.y,'-£'+st,'#ffd23a');say('stolen')}
  if(src&&src.side!==t.side&&t.hp>0){if(qk(t,'Spiteful'))t.spite=src;if(qk(t,'Incontinent')&&t.weeR!==B.round+':'+(B.qi||0)){t.weeR=B.round+':'+(B.qi||0);const w=tile(t.x,t.y);if(w&&w.t==='g'&&!w.wet){w.wet=true;if(w.fire>0)w.fire=0;ftext(t.x,t.y-.3,'oops','#8cc6ea',TS*.24)}}}
@@ -4362,7 +4367,7 @@ const BARON_SHOT=6,HEAD_BITE=3,BOAR_STOMP=2;
 async function baronTurn(e,ps,adjP){const NAME='Baron von Bastard';
  if(!e.woke&&e.hp<=e.s.hp/2){e.woke=true;for(const o of B.scenery.stand)if(/-asleep$/.test(o.k))o.k=o.k.replace('-asleep','-awake');setClip(e,3);sayRaw(NAME,'Wake up, the lot of you. Dinner.');B.shake=10;B.log='The heads on the walls wake up. Anything standing next to one gets bitten.';await wait(600)}
  if(e.woke){for(const h of B.scenery.stand.filter(o=>/-awake$/.test(o.k))){const hx=Math.max(0,h.x),hy=Math.max(0,h.y);for(const o of B.units.filter(o=>!o.dead&&o!==e&&Math.abs(o.x-hx)<=1&&Math.abs(o.y-hy)<=1&&(h.x<0?o.x===0:o.y===0))){ftext(o.x,o.y-.5,'CHOMP','#ff5a46',TS*.34);score.effect('bite');await hurt(o,HEAD_BITE,null)}}if(checkEnd())return}
- if(e.mark){const t=e.mark;e.mark=null;if(!t.dead){t.st.trophy=0;faceTo(e,t);setClip(e,2);await wait(380);const cover=lineBlocked(e,t);
+ if(e.mark){const t=e.mark;e.mark=null;if(!t.dead){t.st.trophy=0;faceTo(e,t);setClip(e,2);NamedFX.aim(e,380);await wait(380);const cover=lineBlocked(e,t);
    if(cover){ftext(cover.x,cover.y-.3,'BANG','#ffd23a',TS*.4);burst(cover.x,cover.y,['#e0c080','#8a6a3a','#cfd3dc'],14,3);ftext(t.x,t.y-.5,'IN COVER','#cfd3dc',TS*.28);B.log=`The Baron fires. The shot hits the scenery in front of ${t.name}.`;await wait(300)}
    else{await projectile(e,t,'#ffd23a');ftext(t.x,t.y-.6,'BANG','#ffd23a',TS*.5);B.shake=12;B.log=`The Baron shoots his trophy. ${t.name} takes ${BARON_SHOT}.`;await hurt(t,BARON_SHOT,e)}
    return}}
@@ -4372,7 +4377,7 @@ async function baronTurn(e,ps,adjP){const NAME='Baron von Bastard';
   B.log=`The Baron has picked ${t.name} as a trophy. He fires next turn unless it gets something solid between them.`;await wait(400);return}
  if(adjP().length){await strike(e,adjP()[0]);return}
  const near=ps().slice().sort((a,b)=>man(a,e)-man(b,e))[0];
- if(near&&man(near,e)<=5&&!lineBlocked(e,near)){faceTo(e,near);setClip(e,2);await wait(300);await projectile(e,near,'#ffd23a');await strike(e,near,{ranged:true,mult:.75});return}
+ if(near&&man(near,e)<=5&&!lineBlocked(e,near)){faceTo(e,near);setClip(e,2);NamedFX.aim(e,300);await wait(300);await projectile(e,near,'#ffd23a');await strike(e,near,{ranged:true,mult:.75});return}
  await moveToward(e,ps())}
 async function boarTurn(e,ps,adjP){e.kt=(e.kt||0)+1;if(!adjP().length)await moveToward(e,ps());if(e.dead)return;
  const ad=foes(e).filter(o=>man(o,e)===1);
@@ -4778,7 +4783,7 @@ async function stampTurn(e,ps,adjP){e.kt=(e.kt||0)+1;if(!adjP().length)await mov
 const nearWater=q=>{for(let y=q.y-2;y<=q.y+2;y++)for(let x=q.x-2;x<=q.x+2;x++){const t=tile(x,y);if(t&&(t.t==='w'||t.under))return true}return false};
 function letGo(e,why){if(e.hold){ftext(e.hold.x,e.hold.y-.5,why,'#8cc6ea',TS*.3);e.hold.under=false;e.hold=null}}
 async function snapsTurn(e,ps,adjP){const N='Reverend Snaps';e.kt=(e.kt||0)+1;
- if(!e.woke&&e.hp<=e.s.hp/2){e.woke=true;sayRaw(N,'LET THE WATERS RISE. Mind your shoes.');B.shake=14;ftext(e.x,e.y-.7,'THE FLOOD','#8cc6ea',TS*.5);floodTiles(3);floodTiles(2);floodTiles(1);floodTiles(4);score.effect('splash');B.log='The river comes up over the church. Stay in the dry middle.';afBar();await wait(700)}
+ if(!e.woke&&e.hp<=e.s.hp/2){e.woke=true;setClip(e,3);sayRaw(N,'LET THE WATERS RISE. Mind your shoes.');B.shake=14;ftext(e.x,e.y-.7,'THE FLOOD','#8cc6ea',TS*.5);floodTiles(3);floodTiles(2);floodTiles(1);floodTiles(4);score.effect('splash');B.log='The river comes up over the church. Stay in the dry middle.';afBar();await wait(700)}
  if(e.hold){const t=e.hold;if(t.dead||man(t,e)>1)letGo(e,'FREE');else{e.held=(e.held||0)+1;setClip(e,4,true);ftext(t.x,t.y-.5,'GLUG','#8cc6ea',TS*.4);B.log=`${N} holds ${t.name} under. Hit him for ${HOLD_BREAK} or more to make him let go.`;t.st.rooted=2;await hurt(t,3,e);if(e.hold&&(t.dead||e.held>=3))letGo(e,'SAVED');return}}
  if(!ps().length)return;if(!adjP().length)await moveToward(e,ps());if(e.dead||!adjP().length)return;
  const g=adjP().find(o=>nearWater(o)&&!perk(o,'swim')&&!TR(o).fly&&!perk(o,'balance'));
@@ -6094,7 +6099,7 @@ async function aiTurn(e){
  if(e.raised||e.minion){if(!adjP().length)await moveToward(e,ps());if(!e.dead&&adjP().length)await strike(e,adjP()[0]);return}
  if(e.sp==='keith'){ /* Big Keith (kit): row 2 "Get Him, Lads!" calls rats out of the drains, row 3 "The Royal Flush" floods the board. Timings and numbers provisional. */
   e.kt=(e.kt||0)+1;const lads=B.units.filter(o=>!o.dead&&o.side==='e'&&o!==e).length;
-  if(e.kt%5===2&&lads<3){sayRaw('Big Keith','GET HIM, LADS!');setClip(e,2);await wait(620);
+  if(e.kt%5===2&&lads<3){sayRaw('Big Keith','GET HIM, LADS!');setClip(e,2);NamedFX.whistle(e);await wait(620);
    for(let k=0;k<2;k++){const q=nearestFree(e.x,e.y);if(!q)break;const w=mkUnit('rat','e',q.x,q.y);w.name='One of the lads';B.units.push(w);ftext(q.x,q.y,'!','#ffd23a',TS*.4);await wait(160)}
    B.log='Big Keith whistles. More rats climb out of the drains.';return}
   if(e.kt%5===4){sayRaw('Big Keith','THE ROYAL FLUSH!');setClip(e,3);await wait(630);B.shake=16;ftext(e.x,e.y-.6,'FLUSH','#9bd34e',TS*.5);
