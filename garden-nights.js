@@ -1,9 +1,27 @@
-/* What happens in the garden while you sleep until tomorrow. gardenScene in index.html runs the clock, the beds and the morning; each night here is a
-   short comedy that plays in between, picked at random and never the same one twice running (Marley, 2026-12-27: "all three, a random one each night").
+/* What happens in the garden while you sleep until tomorrow. gardenScene in index.html runs the clock, the beds and the morning; most nights are
+   the quiet one, and about every third is one of the comedies, at random and never the same one twice running (Marley, 2026-12-27).
    A night is {ms, frame(m, dt), items(out), over(g), cam(m), quip}: m is ms since everybody got to bed, items join the garden's depth sort and are lit by
    the night, over draws on top of the dark. It poses animals through a.pose, which drawActor hands to Anim. Units are garden pixels. */
 (function(){
 const {sin,cos,PI,abs,round,floor,min,max,hypot,random}=Math
+/* what Onyx says before bed on an ordinary night. He gets through the lot before he repeats himself. */
+const LINES=[
+ 'Goodnight, peasants. Try not to die before breakfast.',
+ 'I have licked my arse and brushed my teeth. In that order.',
+ 'Nobody wake me. The last one who did is now this hat.',
+ 'Eighteen hours of sleep. Then world domination. Then a nap.',
+ 'I shall dream about myself. Again.',
+ 'If you hear screaming, that is me winning.',
+ 'I am not scared of the dark. Leave the fucking light on.',
+ 'Whoever shat in my slippers, I know where you sleep. It is right there.',
+ 'A genius needs his rest. You lot need supervision.',
+ 'I coughed something up in the kitchen. It moved. Goodnight.',
+ 'Tomorrow, the world. Tonight, warm milk and a little cry.',
+ 'If the Landlord calls, tell him to go fuck himself. Then hang up on him.',
+ 'If I die in my sleep, avenge me. If I snore, you heard nothing.',
+ 'Do not touch my things. Do not touch each other. Goodnight.',
+ 'I would tuck you all in, but you are disgusting.']
+const wrap=(s,n)=>s.split(' ').reduce((r,w)=>{const k=r.length-1;if(k>=0&&(r[k]+' '+w).length<=n)r[k]+=' '+w;else r.push(w);return r},[])
 const clamp=x=>x<0?0:x>1?1:x,ease=(a,b,m)=>{const k=clamp((m-a)/(b-a));return k*k*(3-2*k)},lerp=(a,b,k)=>a+(b-a)*k
 const INK='#301832',CREAM='#fff3d8',PX='"Press Start 2P",monospace'
 const art=(rows,pal)=>{const c=document.createElement('canvas');c.width=max(...rows.map(r=>r.length));c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((k,x)=>{if(pal[k]){g.fillStyle=pal[k];g.fillRect(x,y,1,1)}}));return c}
@@ -33,12 +51,12 @@ const SLIPPER=art([
 const GAS=[3,5,7,9,12].map(r=>{const c=document.createElement('canvas');c.width=c.height=r*2+3;const g=c.getContext('2d'),disc=(x,y,r,q)=>{g.fillStyle=q;for(let j=-r;j<=r;j++){const w=floor((r*r+r*.8-j*j)**.5);g.fillRect(x-w,y+j,w*2+1,1)}};disc(r+1,r+1,r,'#4f8a2e');disc(r+1,r,r-1,'#7fb83a');disc(r,r-1,floor(r*.55),'#b8e05a');return c})
 
 window.GardenNights=function(E){
- const {iso,HU,HV,sleepers,life,sfx,onyx,cat}=E
+ const {iso,HU,HV,sleepers,life,sfx,onyx,cat,told=[]}=E
  const at=a=>Array.isArray(a)?iso(...a):iso(a.x,a.y)   // an animal, or a place on the lawn
  /* the big words, and Onyx's speech */
  const word=(g,s,u,v,size,col=CREAM,tilt=0)=>{g.save();g.translate(round(u),round(v));g.rotate(tilt);g.font=size+'px '+PX;g.textAlign='center';g.lineJoin='round';g.lineWidth=max(4,size*.34);g.strokeStyle=INK;g.strokeText(s,0,0);g.fillStyle=col;g.fillText(s,0,0);g.restore()}
- const says=(g,lines,u,v,m,from,to)=>{if(m<from||m>to)return;const k=min(1,(m-from)/120),size=12;g.save();g.translate(round(u),round(v-6*(1-k)));g.font=size+'px '+PX;g.textAlign='center';const w=max(...lines.map(l=>Math.ceil(g.measureText(l).width)))+22,h=lines.length*18+14
-  g.fillStyle=INK;g.fillRect(-w/2-3,-h-3,w+6,h+6);g.fillRect(-7,3,14,5);g.fillRect(-4,8,8,4);g.fillStyle=CREAM;g.fillRect(-w/2,-h,w,h);g.fillRect(-4,0,8,5);g.fillStyle='#e8c98a';g.fillRect(-w/2,-3,w,3);g.fillStyle=INK;lines.forEach((l,i)=>g.fillText(l,0,-h+22+i*18));g.restore()}
+ const says=(g,lines,u,v,m,from,to,size=12)=>{if(m<from||m>to)return;const k=min(1,(m-from)/120),row=size*1.5;g.save();g.translate(round(u),round(v-6*(1-k)));g.font=size+'px '+PX;g.textAlign='center';const w=max(...lines.map(l=>Math.ceil(g.measureText(l).width)))+22,h=lines.length*row+14
+  g.fillStyle=INK;g.fillRect(-w/2-3,-h-3,w+6,h+6);g.fillRect(-7,3,14,5);g.fillRect(-4,8,8,4);g.fillStyle=CREAM;g.fillRect(-w/2,-h,w,h);g.fillRect(-4,0,8,5);g.fillStyle='#e8c98a';g.fillRect(-w/2,-3,w,3);g.fillStyle=INK;lines.forEach((l,i)=>g.fillText(l,0,-h+10+size+i*row));g.restore()}
  /* Onyx sitting up. row: 0 smug, 2 laughing, 3 cross and waving a paw, 4 wide-eyed, 5 asleep */
  const sit=(g,u,v,row,m,{cap,flip,k=1.5,sq=0}={})=>{const f=row===4?1+floor(m/160)%4:row===3?1+floor(m/130)%4:row===5?1+floor(m/320)%5:floor(m/150)%6;g.save();g.translate(round(u),round(v));if(flip)g.scale(-1,1);g.scale(1+sq*.4,1-sq)
   g.drawImage(onyx,f*48,row*48,48,48,-24*k,-45*k,48*k,48*k);if(cap){const y=row===4||row===3&&f===3?-1:row===5?2:0;g.drawImage(CAP,-17*k,(-51+y)*k,CAP.width*k,CAP.height*k)}g.restore()}
@@ -52,7 +70,7 @@ window.GardenNights=function(E){
  const dust=[],puff=(u,v,n=3)=>{for(let i=0;i<n;i++)dust.push({u:u+random()*14-7,v:v-random()*5,r:2+random()*4,x:random()*30-15,b:0})}
  const drawDust=(g,dt)=>{for(let i=dust.length;i--;){const p=dust[i];p.b+=dt/480;if(p.b>1){dust.splice(i,1);continue}p.u+=p.x*dt/1000;p.v-=14*dt/1000;const r=round(p.r*(1-p.b*.5));g.globalAlpha=p.b<.6?.9:.5;g.fillStyle='#dcb39d';g.fillRect(round(p.u)-r,round(p.v)-r+1,r*2,r*2-2);g.fillRect(round(p.u)-r+1,round(p.v)-r,r*2-2,r*2)}g.globalAlpha=1}
  const once=()=>{const done=new Set();return(k,m,t,fn)=>{if(m>=t&&!done.has(k)){done.add(k);fn()}}}
- const door=[HU-42,HV+34],pit=sleepers.reduce((s,a)=>{const [u,v]=at(a.spot||a);return[s[0]+u/sleepers.length,s[1]+v/sleepers.length]},[0,0])
+ const door=[HU-42,HV+34],pit=!sleepers.length?[HU-70,HV+140]:sleepers.reduce((s,a)=>{const [u,v]=at(a.spot||a);return[s[0]+u/sleepers.length,s[1]+v/sleepers.length]},[0,0])
  const wide=()=>[(HU+pit[0])/2-6,(HV-190+pit[1]+70)/2,370,pit[1]-HV+290]
  const S={shake:0,house:0,onyx:{row:5},lamps:[],dt:16}
 
@@ -142,9 +160,20 @@ window.GardenNights=function(E){
     if(m>CRASH&&m<CRASH+800)word(g,'SMASH!',MOON[0]-14,HV-122+sin(m/20)*3,26,'#ffb632',.08)}}
   return N}
 
+ /* ---------- most nights: Onyx has one last thing to say, and goes to bed ---------- */
+ function quiet(){let left=LINES.map((_,i)=>i).filter(i=>!told.includes(i));if(!left.length){left=LINES.map((_,i)=>i).filter(i=>i!==told[told.length-1]);told.length=0}
+  const pick=left[floor(random()*left.length)],line=LINES[pick],rows=wrap(line,20),stand=[door[0]-6,door[1]+34],IN=450,OFF=IN+1500+line.length*38,GONE=OFF+450,on=once();told.push(pick)
+  const N={name:'quiet',line,ms:GONE+900,cam:m=>m<GONE+100?[stand[0],stand[1]-66,188,165]:wide(),
+   frame(m){const k=m<OFF?ease(0,IN,m):1-ease(OFF,GONE,m);N.u=lerp(door[0],stand[0],k);N.v=lerp(door[1]-10,stand[1],k);N.hop=m<IN||m>OFF?abs(sin(m/72))*10:0
+    S.onyx=m<GONE+250?null:m<N.ms+800?{row:5}:{row:0};S.lamps=m<GONE?[[N.u,N.v-30,150,'255,196,130',.9]]:[]
+    on('in',m,0,()=>puff(door[0],door[1]-10,3));on('say',m,IN,()=>sfx('cat',.8,.45));on('off',m,GONE-60,()=>puff(door[0],door[1]-10,3))},
+   items(out){const m=frameAt;if(m<GONE)out.push({d:life.depth(N.u,N.v),draw:g=>sit(g,N.u,N.v-N.hop,m>IN+500&&m<OFF-900?0:5,m,{cap:true})})},
+   over(g){says(g,rows,N.u,N.v-84,frameAt,IN,OFF,8)}}
+  return N}
+
  let frameAt=0
- const ALL={snoring,fart,zoomies};let N=null
- return Object.assign(S,{names:Object.keys(ALL),start(name){N=ALL[name]();S.night=N;return N},
+ const FUNNY={snoring,fart,zoomies},ALL={quiet,...FUNNY};let N=null
+ return Object.assign(S,{names:Object.keys(FUNNY),start(name){N=ALL[name]();S.night=N;return N},
   frame(m,dt){frameAt=m;S.dt=dt;N.frame(m,dt)},items:out=>N.items(out),over(g){drawDust(g,S.dt);N.over(g)},cam:m=>N.cam(m),
   /* Onyx at his bedroom window, 28 pixels wide as he always is there */
   window(g,u,v,now){const o=S.onyx;if(!o)return;const f=o.row===5?1+floor(now/320)%5:o.row===4?1+floor(now/160)%4:floor(now/150)%6;g.save();g.beginPath();g.rect(u-25,v-66,31,36);g.clip();g.drawImage(onyx,f*48,o.row*48,48,48,u-25,v-58+(o.drop||0),28,28);if(o.green){g.globalAlpha=.55*min(1,o.green);g.fillStyle='#7fb83a';g.fillRect(u-20,v-55+(o.drop||0),18,10)}g.restore()}})}
