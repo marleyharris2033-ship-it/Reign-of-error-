@@ -95,7 +95,7 @@ const inside=(x,y)=>x>=1&&x<=LAST&&y>=1&&y<=LAST;
 /* The tile in front of each building's door that can be walked to from the gate. */
 function openDoors(buildings,things){const wall=new Set();things.filter(t=>!PATHS.includes(t.id)).forEach(t=>cells(t).forEach(c=>wall.add(c.join())));
  const shut=(x,y)=>!inside(x,y)||wall.has(x+','+y)||Object.values(buildings).some(b=>underBuilding(b,x,y));
- const [gx,gy]=buildings.gate,seen=new Set(),q=[[Math.floor(gx),Math.ceil(gy-2)],[Math.ceil(gx),Math.ceil(gy-2)]];
+ const [gx,gy]=buildings.gate,seen=new Set(),q=gx>LAST?[[gx-2,Math.floor(gy)],[gx-2,Math.ceil(gy)]]:[[Math.floor(gx),Math.ceil(gy-2)],[Math.ceil(gx),Math.ceil(gy-2)]];   // the gate can stand on either bottom edge
  for(let i=0;i<q.length;i++){const [x,y]=q[i],k=x+','+y;if(seen.has(k)||shut(x,y))continue;seen.add(k);q.push([x-1,y],[x+1,y],[x,y-1],[x,y+1])}
  const out={};for(const id in buildings)if(id!=='gate'){const [x,y]=buildings[id];out[id]=[Math.floor(x),Math.ceil(x)].some(a=>seen.has(a+','+Math.ceil(y+2)))}
  out.gate=seen.size>0;return out}

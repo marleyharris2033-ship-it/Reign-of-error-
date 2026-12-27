@@ -459,7 +459,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="sewermaps.js"></script>
 <script src="forestkit.js?v=ground2"></script>
 <script src="forestmaps.js?v=bf2"></script>
-<script src="gardenkit.js"></script>
+<script src="gardenkit.js?v=gate1"></script>
 <script src="africacast.js?v=kits2"></script>
 <script src="africaparts.js?v=anim1"></script>
 <script src="cast.js?v=anim1"></script>
@@ -478,8 +478,8 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="museum.js?v=polish1"></script>
 <script src="faces.js?v=polish2"></script>
 <script src="garden-console.js?v=night1"></script>
-<script src="shed.js?v=polish1"></script>
-<script src="garden-life.js?v=2"></script>
+<script src="shed.js?v=gate1"></script>
+<script src="garden-life.js?v=gate1"></script>
 <script src="garden-nights.js?v=2"></script>
 <script>
 {
@@ -1813,6 +1813,7 @@ let GARDEN=null,ARRANGE=null;   // ARRANGE: set by Sid's shop, picked up by the 
 const MUSEUM=new Image();MUSEUM.src='art/museum/garden-building.png?v=2';   // the Baron's museum (kit): 4 frames of 224x224, 180 ms a frame; in the garden once he has joined
 const TOWER=new Image();TOWER.src='art/garden/ivory-tower.png';   // Marley's Ivory Tower: 8x4 frames of 224x240, anchor (112,186), 100 ms a frame
 const YARD={};['station','surgery'].forEach(k=>{(YARD[k]=new Image()).src='art/garden/'+k+'.png?v=2'});   // Nigel's station and Malcolm's ambulance: four frames of 224, stood on (112,170)
+const GATE_SIGN=[67,102,84,20];   // the FREE FOOD board inside the gate's picture: x, y, width, height
 function gardenScene(cv,pick,onNight=()=>{}){
  /* Marley's garden kit: a blank 30x30 isometric lawn, 1920x1184 at native size, with only the boundary, the intake gate, the rest home, Onyx's house
     and the gene lab kennel on it. The screen shows a 576-wide window that you drag around. Positions are in cells; iso() turns them into pixels. */
@@ -1830,11 +1831,15 @@ function gardenScene(cv,pick,onNight=()=>{}){
  cv.width=VW0*S;cv.height=VH0*S;const g=cv.getContext('2d');
  const iso=(x,y)=>[OX+32*(x-y),185+16*(x+y)],cell=(u,v)=>{const a=(u-OX)/32,b=(v-185)/16;return[(a+b)/2,(b-a)/2]};
  const st=(c,n,u,v)=>{if(KIT&&KIT[n])kstamp(c,n,u,v)};
- /* Every building except Onyx's house can be moved (Garden settings, Move buildings). The save keeps only the ones that
+ /* Every building except Onyx's house can be moved (Garden settings, Arrange garden). The save keeps only the ones that
     were moved, in BANK.layout, as cells. place() works out everything that hangs off a building's position. */
  const GP=GD();
- const [HU,HV]=iso(...GK.house),LAY=BANK.layout||{},P={kennel:[...(LAY.kennel||GK.kennel)],gate:[...GK.gate],rest:[...(LAY.rest||GK.rest||[15,2.5])],research:[...(LAY.research||[4,15])]};if(hasAlly('baron'))P.museum=[...(LAY.museum||[15,13])];if(hasAlly('nigel'))P.station=[...(LAY.station||[22,7])];if(hasAlly('malcolm'))P.surgery=[...(LAY.surgery||[9,20])];const LATE=['museum','station','surgery'].filter(k=>P[k]);   // LATE: turned up after the garden was laid out
- const PKEY={kennel:'gene-kennel0',gate:'intake0',rest:'rest-home0',research:'potting-shed'},PNAME={kennel:'GENE LAB',rest:'REST HOME',research:'RESEARCH'};LATE.forEach(k=>{PKEY[k]=k;PNAME[k]=k==='station'?'TRANSPORT':k.toUpperCase()});   // the Free Food gate is part of the fence and stays put
+ /* The Free Food gate stands in the hedge, so it slides along the two bottom edges only: [x,E] on the left one, [E,y] on the right one, always on a
+    half so its bricks fill whole tiles. edgeAt gives the place on the edge above or below a point; gateRight says which edge it is on. */
+ const onEdge=q=>!!q&&(q[0]===E)!==(q[1]===E)&&q.every(v=>v===E||v%1===.5&&v>=2.5&&v<=N-1.5),gateRight=()=>P.gate[0]===E;
+ const edgeAt=u=>{const t=(u-OX)/32,k=Math.max(2.5,Math.min(N-1.5,Math.floor(E-Math.abs(t))+.5));return t<0?[k,E]:[E,k]};
+ const [HU,HV]=iso(...GK.house),LAY=BANK.layout||{},P={kennel:[...(LAY.kennel||GK.kennel)],gate:[...(onEdge(LAY.gate)?LAY.gate:GK.gate)],rest:[...(LAY.rest||GK.rest||[15,2.5])],research:[...(LAY.research||[4,15])]};if(hasAlly('baron'))P.museum=[...(LAY.museum||[15,13])];if(hasAlly('nigel'))P.station=[...(LAY.station||[22,7])];if(hasAlly('malcolm'))P.surgery=[...(LAY.surgery||[9,20])];const LATE=['museum','station','surgery'].filter(k=>P[k]);   // LATE: turned up after the garden was laid out
+ const PKEY={kennel:'gene-kennel0',gate:'intake0',rest:'rest-home0',research:'potting-shed'},PNAME={kennel:'GENE LAB',gate:'FREE FOOD',rest:'REST HOME',research:'RESEARCH'};LATE.forEach(k=>{PKEY[k]=k;PNAME[k]=k==='station'?'TRANSPORT':k.toUpperCase()});
  let KU,KV,GU,GV,RU,RV,SU,SV,SPOTS=[],mv=null,moving=false;
  /* Arranging (Sid's Garden Clearance): ghost = the piece in hand, was = the placed piece it came from, paint = 50 or 51 to lay a path, 0 to rub out */
  const ED={ghost:null,was:null,paint:null};let gr=null,brush=null,said='',wall=new Set();
@@ -1856,18 +1861,18 @@ function gardenScene(cv,pick,onNight=()=>{}){
  const actors=BANK.den.map(a=>{const was=GVW.at.get(a);let[x,y]=was?[was.x,was.y]:near();for(let i=0;i<20&&GP.things.some(t=>SHED.cells(t).some(c=>c[0]===Math.round(x)&&c[1]===Math.round(y)));i++)[x,y]=near();return{a,x,y,tx:x,ty:y,wait:Math.random()*3000,flip:was?was.flip:Math.random()<.5,bed:was&&was.bed,react:-1e9}});   // they are where you left them
  BANK.retired.slice(-6).forEach((a,k)=>actors.push({a,x:0,y:0,seat:k,retired:true,flip:k%2===0,react:-1e9}));
  const SEAT=[[-1,2.7],[3.3,.1],[-2.4,2.7],[3.3,-1.1],[.4,2.7],[3.3,1.3]],lim=v=>Math.max(.6,Math.min(N+.6,v));
- function place(){[KU,KV]=iso(...P.kennel);[GU,GV]=iso(...P.gate);[RU,RV]=iso(...P.rest);[SU,SV]=iso(...P.research);
+ function place(){if(driveAt!==P.gate.join())drawPaths();[KU,KV]=iso(...P.kennel);[GU,GV]=iso(...P.gate);[RU,RV]=iso(...P.rest);[SU,SV]=iso(...P.research);
   wall=new Set();for(let y=1;y<=N;y++)for(let x=1;x<=N;x++)if(Object.values(BL()).some(q=>SHED.underBuilding(q,x,y)))wall.add(x+','+y);GP.things.forEach(t=>SHED.cells(t).forEach(c=>wall.add(c.join())));
   for(const id in PKEY){const q=props.find(o=>o.k===PKEY[id]);if(q){q.x=P[id][0];q.y=P[id][1];q.d=q.x+q.y+(id==='kennel'||id==='research'||LATE.includes(id)?1:0)}}
   actors.forEach(o=>{if(o.retired&&o!==drag){o.x=lim(P.rest[0]+SEAT[o.seat][0]);o.y=lim(P.rest[1]+SEAT[o.seat][1]);
    /* the retired take the sunbeds and the blanket */
    const bed=GP.things.find(t=>t.id===39&&o.seat<2)||GP.things.find(t=>t.id===34&&o.seat<1);if(bed){const m=SHED.middle(bed);o.x=m[0]+(bed.id===39?o.seat?-.4:1:.3);o.y=m[1]+(bed.id===39?o.seat?1:.4:.4)}}});
   SPOTS=[{id:'kennel',x:KU-104,y:KV-180,w:208,h:226},{id:'run',x:HU-104,y:HV-180,w:208,h:226},{id:'rec',x:GU-70,y:GV-130,w:140,h:160},{id:'den',x:RU-104,y:RV-140,w:208,h:190},{id:'research',x:SU-80,y:SV-190,w:160,h:220}];LATE.forEach(id=>{const [mu,mw]=iso(...P[id]);SPOTS.push({id,x:mu-104,y:mw-140,w:208,h:160})})}
- const MOVE={kennel:'kennel',den:'rest',research:'research',museum:'museum',station:'station',surgery:'surgery'};
+ const MOVE={kennel:'kennel',rec:'gate',den:'rest',research:'research',museum:'museum',station:'station',surgery:'surgery'};
  /* a building takes three cells by three; it may not overlap the house or another building */
  const fits=(id,open)=>{if(GP.things.some(t=>SHED.cells(t).some(c=>SHED.underBuilding(P[id],...c))))return false;if(open){const now=SHED.openDoors(BL(),GP.things);if(Object.keys(open).some(k=>open[k]&&!now[k]))return false}
   return [GK.house,...Object.keys(P).filter(k=>k!==id).map(k=>P[k])].every(q=>Math.max(Math.abs(q[0]-P[id][0]),Math.abs(q[1]-P[id][1]))>=3)};
- const setMv=()=>{const c=cell(ptr[0]+cam.x+mv.off[0],ptr[1]+cam.y+mv.off[1]),r=v=>Math.max(1.5,Math.min(N,Math.round(v*2)/2));P[mv.id]=[r(c[0]),r(c[1])];place();mv.ok=fits(mv.id,mv.open)};
+ const setMv=()=>{const c=cell(ptr[0]+cam.x+mv.off[0],ptr[1]+cam.y+mv.off[1]),r=v=>Math.max(1.5,Math.min(N,Math.round(v*2)/2));P[mv.id]=mv.id==='gate'?edgeAt(ptr[0]+cam.x+mv.off[0]):[r(c[0]),r(c[1])];place();mv.ok=fits(mv.id,mv.open)};
  /* the museum, the station and the surgery turn up by themselves when their owners join: if furniture stands on its spot it takes the nearest free one */
  for(const k of LATE)if(!LAY[k]&&!fits(k)){const home=P[k],free=[];for(let y=2;y<N;y++)for(let x=2;x<N;x++){P[k]=[x,y];if(fits(k))free.push([x,y])}
   if(free.length){P[k]=free.sort((a,b)=>Math.hypot(a[0]-home[0],a[1]-home[1])-Math.hypot(b[0]-home[0],b[1]-home[1]))[0];(BANK.layout=BANK.layout||{})[k]=P[k]}
@@ -1882,8 +1887,10 @@ function gardenScene(cv,pick,onNight=()=>{}){
  const ghostTo=(x,y)=>{const o=ED.ghost,[a,b]=tileAt(x,y);o.x=clampT(a);o.y=clampT(b);tell()};
  const lift=(t,x,y)=>{const [u,v]=iso(...SHED.middle(t));ED.was=t;ED.ghost={...t};gr={off:[u-x,v-y]};tell()};
  const lay=(x,y)=>{const [a,b]=tileAt(x,y),k=a+','+b;if(!SHED.inside(a,b))return;if(ED.paint)GP.paths[k]=ED.paint;else delete GP.paths[k];drawPaths()};
- const pathC=document.createElement('canvas');pathC.width=W;pathC.height=H;const pg=pathC.getContext('2d');
- function drawPaths(){pg.clearRect(0,0,W,H);for(const k in GP.paths){const [x,y]=k.split(',').map(Number),[u,v]=iso(x,y);st(pg,GP.paths[k]===50?'slab'+(x+2*y)%3:'dirt'+(3*x+y)%5,u,v)}}
+ const pathC=document.createElement('canvas');pathC.width=W;pathC.height=H;const pg=pathC.getContext('2d');let driveAt='';   // driveAt: where the gate stood when its bricks were last laid
+ function drawPaths(){pg.clearRect(0,0,W,H);driveAt=P.gate.join();
+  (GK.drive||[]).forEach((row,j)=>[...row].forEach((c,i)=>{const a=(gateRight()?P.gate[1]:P.gate[0])-1.5+i,b=N+j;st(pg,GK.tiles[c.charCodeAt(0)-97],...(gateRight()?iso(b,a):iso(a,b)))}));
+  for(const k in GP.paths){const [x,y]=k.split(',').map(Number),[u,v]=iso(x,y);st(pg,GP.paths[k]===50?'slab'+(x+2*y)%3:'dirt'+(3*x+y)%5,u,v)}}
  cv._ed={ED,GP,err,
   open(id){moving=true;mv=null;drop();ED.paint=null;if(id!=null&&SHED.PATHS.includes(id))ED.paint=id;
    else if(id!=null){const c=cell(cam.x+VW/2,cam.y+VH/2).map(v=>clampT(Math.round(v))),all=[];for(let y=1;y<=N;y++)for(let x=1;x<=N;x++)all.push([x,y]);
@@ -1946,7 +1953,7 @@ function gardenScene(cv,pick,onNight=()=>{}){
    const v=(o.a.feral?1.3:.7)*dt/1000;o.x+=dx/d*v;o.y+=dy/d*v;o.flip=dx-dy<0});
   if(moving&&(ED.ghost||ED.paint!=null)){g.strokeStyle='rgba(255,244,187,.28)';g.lineWidth=1;g.beginPath();for(let k=.5;k<=N+.5;k++){g.moveTo(...iso(k,.5));g.lineTo(...iso(k,N+.5));g.moveTo(...iso(.5,k));g.lineTo(...iso(N+.5,k))}g.stroke();
    if(ED.ghost){g.fillStyle=err()?'rgba(200,50,43,.6)':'rgba(111,224,192,.6)';SHED.cells(ED.ghost).forEach(c=>{const [u,v]=iso(...c);g.beginPath();g.moveTo(u,v-16);g.lineTo(u+32,v);g.lineTo(u,v+16);g.lineTo(u-32,v);g.fill()})}}
-  else if(moving)for(const id in PNAME){const [u,v]=iso(...P[id]),on=mv&&mv.id===id;g.fillStyle=on?(mv.ok?'rgba(111,224,192,.55)':'rgba(200,50,43,.6)'):'rgba(255,244,187,.28)';g.beginPath();g.moveTo(u,v-48);g.lineTo(u+96,v);g.lineTo(u,v+48);g.lineTo(u-96,v);g.fill()}
+  else if(moving)for(const id in PNAME){const [u,v]=iso(...P[id]),on=mv&&mv.id===id;g.fillStyle=on?(mv.ok?'rgba(111,224,192,.55)':'rgba(200,50,43,.6)'):'rgba(255,244,187,.28)';g.beginPath();if(id==='gate')[[-2,-1.5],[2,-1.5],[2,.5],[-2,.5]].forEach(([a,b])=>g.lineTo(...(gateRight()?iso(E+b,P.gate[1]+a):iso(P.gate[0]+a,E+b))));else{g.moveTo(u,v-48);g.lineTo(u+96,v);g.lineTo(u,v+48);g.lineTo(u-96,v)}g.fill()}
   const items=props.map(p=>({d:p.d,p}));actors.forEach(o=>{if(!o.inside)items.push({d:o===drag?99:o.x+o.y,o})});
   const has=id=>GP.things.find(t=>t.id===id&&t!==ED.was),sit=(id,name,x,y,z=64)=>{const t=has(id),im=SHEETS[name];if(!t||!im)return;const m=SHED.middle(t),X=m[0]+x,Y=m[1]+y;items.push({d:X+Y+.3,draw(){const [u,v]=iso(X,Y);g.drawImage(im,calm?0:Math.floor(now/170)%6*64,0,64,64,Math.round(u-z/2),Math.round(v-z*.875),z,z)}})};
   const shift=calm||now%40000<20000;   // the Landlord and the Baron split their time between work and their own furniture
@@ -1968,6 +1975,10 @@ function gardenScene(cv,pick,onNight=()=>{}){
     const i=Math.floor(now/100)%32;g.drawImage(TOWER,i%8*224,(i>>3)*240,224,240,Math.round(u)-112,Math.round(v)-186,224,240);
     if(SHEETS.Landlord&&!llOut)g.drawImage(SHEETS.Landlord,Math.floor(now/200)%6*64,0,64,64,Math.round(u)+4-21,Math.round(v)-137-37,42,42);return}
    if(p.k==='onyx-house0'){if(show){const j=Math.round(show.house);st(g,'onyx-house'+Math.floor(now/240)%4,u+j,v);if(show.dark){g.fillStyle='#120e21';g.beginPath();[[-25,-65],[6,-52],[6,-24],[-25,-40]].forEach(q=>g.lineTo(u+q[0]+j,v+q[1]));g.fill()}else show.window(g,u+j,v,now);return}st(g,'onyx-house'+Math.floor(now/240)%4,u,v);if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,Math.floor(now/150)%6*48,0,48,48,u-25,v-58,28,28);return}
+   if(p.k==='intake0'){const f='intake'+Math.floor(now/240)%4;if(!gateRight()||!KIT||!KIT[f])return st(g,f,u,v);
+    /* on the right edge the gate is mirrored, with its sign put back the right way round */
+    const q=KIT[f],[sx,sy,sw,sh]=GATE_SIGN;kstamp(g,f+'~',u,v);g.drawImage(ISO[q[0]],q[1]+sx,q[2]+sy,sw,sh,Math.round(u)+q[5]-sx-sw,Math.round(v)+sy-q[6],sw,sh);return}
+   if(p.k==='hedge'){const d=p.y===E&&!gateRight()?p.x-P.gate[0]:p.x===E&&gateRight()?p.y-P.gate[1]:9;if(d>-1.5&&d<2.5)return}   // the hedge makes way for the gate
    if(p.k==='hedge')return LIFE.plant(g,p.k,u,v,p.x+p.y*1.3);
    st(g,p.loop?p.loop+Math.floor(now/240)%4:p.k,u,v)});
   LIFE.air(g);LIFE.light(g,cam.x,cam.y,VW,VH);LIFE.after(g);if(show)show.over(g);
@@ -2369,7 +2380,7 @@ function arrangePanel(s){const el=$('#arrange'),home=$('#gardenHome');if(!el||!h
  const b=(k,l,c='',off)=>`<button type="button" class="${c}" data-k="${k}" ${off?'disabled':''}>${l}</button>`,q=s.id!=null?SHED.ITEMS[s.id]:null;
  el.innerHTML=q?`<p class="y">${esc(q.n)}</p><p class="${s.err?'r':'g'}">${s.err||'CLEAR. TAP OR DRAG TO MOVE IT'}</p><div>${b('cancel','CANCEL')}${b('rotate','ROTATE')}${b('put','PLACE','g',!!s.err)}</div>${s.was?`<div>${b('store','PUT IN STORAGE')}</div>`:''}`
   :s.paint!=null?`<p class="y">${s.paint?'PAINTING '+(s.paint===50?'PAVING':'BARE EARTH'):'RUBBING OUT PATHS'}</p><p>Drag to paint. Two fingers to look around.</p><div>${own.includes(50)?b('p50','PAVING',s.paint===50?'y':''):''}${own.includes(51)?b('p51','EARTH',s.paint===51?'y':''):''}${b('p0','RUB OUT',s.paint===0?'y':'')}</div><div>${b('stop','DONE','g')}</div>`
-  :`<p class="y">ARRANGE THE GARDEN</p><p>Drag a building. Tap a decoration to move it.</p><div>${b('storage','YOUR STUFF '+own.length)}${own.some(i=>SHED.PATHS.includes(i))?b(own.includes(50)?'p50':'p51','PATHS'):''}${b('shop',"SID'S",'y')}</div><div>${b('done','DONE','g')}</div>`;
+  :`<p class="y">ARRANGE THE GARDEN</p><p>Drag buildings and the gate. Tap decorations.</p><div>${b('storage','YOUR STUFF '+own.length)}${own.some(i=>SHED.PATHS.includes(i))?b(own.includes(50)?'p50':'p51','PATHS'):''}${b('shop',"SID'S",'y')}</div><div>${b('done','DONE','g')}</div>`;
  const act={cancel:E.cancel,rotate:E.rotate,put:E.put,store:E.store,done:E.done,stop:()=>E.paint(null),p50:()=>E.paint(50),p51:()=>E.paint(51),p0:()=>E.paint(0),storage:()=>shedScreen({owned:true}),shop:()=>shedScreen()};
  el.querySelectorAll('button').forEach(x=>x.onclick=()=>act[x.dataset.k]())}
 function homeScreen(){

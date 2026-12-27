@@ -55,6 +55,8 @@ const LAMPS={
  research:{at:[[30,-46,90,120,GREEN],[-14,-70,50,50,ZAP],[50,-118,50,50,TEAL]],spill:[[0,8,150,64,GREEN]],pane:[]},
  station:{at:[[-20,-42,70,60,WARM],[20,-50,90,50,WARM]],spill:[[-30,14,140,60,WARM]],pane:[]},
  surgery:{at:[[-42,-46,70,60,WARM],[44,-62,50,50,WARM],[-84,-14,80,50,WARM]],spill:[[-70,16,130,56,WARM]],pane:[]}}
+/* the gate is mirrored when it stands on the right edge of the garden */
+const flip=l=>l.map(([x,...r])=>[-x,...r]),GATE_R={at:flip(LAMPS.gate.at),spill:flip(LAMPS.gate.spill),pane:[]};
 /* decorations that light up after dark: how high the light is, how big and what colour */
 const GLOWS={4:[40,50,WARM],6:[40,90,RED],9:[50,120,WARM],12:[10,40,RED],17:[30,110,WARM],18:[50,90,ZAP],19:[70,110,ZAP],27:[40,120,VIOLET],41:[40,50,GREEN],46:[34,90,TEAL],47:[50,140,WARM],49:[50,110,WARM],56:[40,170,WARM],57:[36,140,WARM]}
 
@@ -153,7 +155,7 @@ window.GardenLife=function(o){
  /* ---------- lamplight ---------- */
  /* The light is a picture of its own, a flat colour with pools of light added to it, multiplied over the garden. */
  const lay=canvas(8,8),lg=lay.getContext('2d'),lit={k:'',t:0}
- const each=fn=>{for(const id in LAMPS){const at=id==='house'?house:P[id];if(!at||id==='research'&&!o.tower())continue;fn(LAMPS[id],iso(...at),id)}}
+ const each=fn=>{for(const id in LAMPS){const at=id==='house'?house:P[id];if(!at||id==='research'&&!o.tower())continue;fn(id==='gate'&&at[0]===N+1?GATE_R:LAMPS[id],iso(...at),id)}}
  L.light=(g,x,y,w,h)=>{const m=L.mood,S=L.dark;if(o.arranging()||m.tint.every(v=>v>253))return
   const q=2,x0=floor(x/q)*q,y0=floor(y/q)*q,W2=Math.ceil(w/q)+2,H2=Math.ceil(h/q)+2,show=()=>{g.save();g.globalCompositeOperation='multiply';g.drawImage(lay,x0,y0,W2*q,H2*q);g.restore()}
   const same=[x0,y0,W2,H2].join();if(same===lit.k&&!L.lamps.length&&t-lit.t<.06&&t>=lit.t){show();return}lit.k=same;lit.t=t   // the lamps flicker slowly: sixteen pictures a second is plenty unless the view moves
