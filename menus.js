@@ -781,6 +781,8 @@ function medUI(){
 const DISP={3:new Image(),4:new Image(),cat:new Image(),icons:new Image()}
 DISP[3].src='art/menus/dispenser-3.png';DISP[4].src='art/menus/dispenser-4.png';DISP.cat.src='art/menus/dispenser-onyx.png';DISP.icons.src='art/menus/dispenser-icons.png?v=bf2';DISP.build=new Image();DISP.build.src='art/menus/dispenser-build.png';DISP.africa=new Image();DISP.africa.src='art/menus/dispenser-africa.png?v=3'
 const DICON=["eye","stomach","roid","hide","legs","bones","venom","spikes","gut","regen","fleas","worms","rabies","mange","squits","tapeworm","heads","binjuice","paw","cone","catnip","bladder","scream","sticky","preg","haunted","glands","ticks","prolapse","hairball","dentures","botfly","poo","chem","sneeze","lid","lead","twin","stockholm","kidney","blessing","b_knees","b_bones","b_eye","b_arms","b_slug","","","ug_sewage_gills","ug_industrial_strength_arse","ug_retractable_everything","ug_sonic_bollocks","ug_prehensile_tongue","ug_rat_bastard","ug_loose_skin","ug_fungal_colony","ug_methane_sac","ug_organised_crime","bf_morning_wood","bf_arseful_of_bees","bf_rutting_season","bf_badly_stuffed","bf_bramble_pubes","bf_unfinished_business","bf_werewolf_bite","bf_hibernation","bf_stupid_antlers","bf_bad_trip"]
+/* a name plate holds 13 letters across: a longer line makes it three */
+const plateLines=n=>{const two=twoLines(n);if(two.every(l=>l.length<=13))return two;const out=[''];for(const w of n.split(' '))if(out[out.length-1]&&(out[out.length-1]+' '+w).length>13)out.push(w);else out[out.length-1]=(out[out.length-1]+' '+w).trim();return out.length>3?two:out}
 const DBUILD=["papery","sharknose","castiron","weepingsore","backfire","asbestos","clockwork","bigeyes","bitaway","braincell","callus","velcro","cheesy","ownfilth","loadedbollock","ninelives","testicle","allergic","restlessarse","elbows"]
 const DTUBE={3:[49,112,175],4:[35,86,138,189]},DPAD=[33,86,138,190],DY=13
 function openDisp(o){S.disp={opts:o.opts.slice(0,4),squad:o.squad.slice(0,4),pick:o.pick,snacks:o.snacks,choice:-1,pad:-1,rail:112,prev:performance.now(),shot:0,snack:0,arm:0,page:0,pageAt:performance.now()}}
@@ -813,7 +815,7 @@ function dispUI(){
   if(!still)for(let j=0;j<6;j++){const f=(t*(.21+j%4*.095)+.618*j+i*.33)%1;if(sin(f*Math.PI)<.3)continue
    const bx=round(x+sin(j*45+i+f*4)*13),by=round(183-f*52)
    if(j%3)rect(bx,by,1,1,cream);else{rect(bx,by-1,1,1,cream);rect(bx-1,by,1,1,cream);rect(bx+1,by,1,1,cream);rect(bx,by+1,1,1,cream)}}
-  twoLines(m.n).forEach((s,r,all)=>ptxt(s,x,(all.length>1?198:201)+r*6,i===d.choice?gold:cream,.5))
+  plateLines(m.n).forEach((s,r,all)=>ptxt(s,x,all.length>2?196+r*5:(all.length>1?198:201)+r*6,i===d.choice?gold:cream,.5))
   if(i===d.choice)dispCorners(x,155,45,67)
   if(!busy)hit(x-(n===3?31:25),108,n===3?62:50,105,()=>{if(d.choice!==i){d.choice=i;d.page=0;d.pageAt=performance.now();d.arm=0}})})
  /* the carriage runs along the rail to the chosen tube; the syringe drops when it fires */

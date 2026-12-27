@@ -5290,8 +5290,9 @@ async function fetchThrow(u,t,dest){
    u.dug means an animal is out of reach: 'hole' under the floor, 'home' down the badger's hole, 'in' swallowed, 'ride' on somebody's back.
    While it is swallowed or riding it is wherever its carrier is (see tie). */
 const GMK=window.GIMMICKS,gm=(u,k)=>!!u&&!u.dead&&u.gim===k,gmAll=(k,near)=>B.units.filter(o=>!o.dead&&o.gim===k&&(!near||o.side===near.side&&o!==near));
+const GM_HP=[.7,1,.8,.88,.75,.78];   // health of animals with a gimmick, by region: bots won far fewer runs in some regions until this paid for the gimmicks (Claude's, 2026-12-27)
 const GM_CROWD=9,GM_CD=3;   // no more breeding or arriving past this many enemies; owls, baboons and bullfrogs wait this many turns between throws
-function giveGim(u){if(u.side==='p'||u.a||u.rare||u.kneel||u.pet||u.minion||u.raised||u.lad||u.worm||TR(u).boss||TR(u).minor||!GMK.one[u.sp])return;u.gim=u.sp}
+function giveGim(u){if(u.side==='p'||u.a||u.rare||u.kneel||u.pet||u.minion||u.raised||u.lad||u.worm||TR(u).boss||TR(u).minor||!GMK.one[u.sp])return;u.gim=u.sp;const k=RUN&&GM_HP[RUN.region]||1;if(k<1){u.s.hp=Math.max(1,Math.round(u.s.hp*k));u.hp=Math.min(u.hp,u.s.hp)}}
 /* which pairings an animal is in right now */
 const gmPairs=u=>u.gim?GMK.two.filter(p=>p.includes(u.gim)&&gmAll(p[p[0]===u.gim?1:0],u).length):[];
 const gmSay=u=>u.gim?`${GMK.one[u.gim][0]}: ${GMK.one[u.gim][1]}`:'';
@@ -5442,11 +5443,12 @@ const GMT={
  async baboon(e){if(e.cd.gm>0)return false;const L=B.units.filter(o=>!o.dead&&pickable(e,o)&&canGet(e,o)).sort((a,b)=>man(a,e)-man(b,e));for(const o of L.slice(0,3)){if(!foes(e).some(v=>v!==o&&man(v,o)<=4))continue;if(!await walkTo(e,o)){if(e.dead)return true;continue}
    const v=foes(e).filter(v=>v!==o&&man(v,e)<=3&&nearTo(v,o).length).sort((a,b)=>a.hp-b.hp)[0];if(!v)continue;const q=nearTo(v,o)[0];for(const r of carried(o))untie(r);e.cd.gm=GM_CD;gmWake(o,true);faceTo(e,v);setClip(e,3);ftext(e.x,e.y-.6,'CATCH','#ffd23a',TS*.42);B.log=`${e.name} throws ${o.name} at ${v.name}. It was the nearest thing.`;await fling(e,o,q.x,q.y);B.shake=6;ftext(v.x,v.y-.4,'THUD','#fff',TS*.36);await hurt(v,3,e);await hurt(o,3,e);if(!o.dead)await arrive(o);return true}return false},
  async rhino(e){const nav=gmAll('meerkat',e).some(m=>!m.dug&&man(m,e)===1),last=B.lastMover,v=!nav&&last&&!last.dead&&!last.dug&&!last.stick&&last!==e?last:foes(e).slice().sort((a,b)=>man(a,e)-man(b,e))[0];if(!v||e.st.rooted)return false;
+  if(e.bonks>1){e.bonks=0;return false}   // two walls in a row and it uses its eyes for a turn, so a fight cannot go round for ever
   const line=c=>{if(c.x!==v.x&&c.y!==v.y)return false;const dx=Math.sign(v.x-c.x),dy=Math.sign(v.y-c.y);let x=c.x+dx,y=c.y+dy,n=0;while(!(x===v.x&&y===v.y)){const t=tile(x,y);if(!t||SOLID.has(t.t)||t.t==='w'||unitAt(x,y)&&unitAt(x,y)!==e||++n>8)return false;x+=dx;y+=dy}return true};
   const r=reach(e,Math.min(2,aiMov(e))),q=[...r.values()].filter(line).sort((a,b)=>a.d-b.d)[0];if(!q&&nav)return false;if(q&&(q.x!==e.x||q.y!==e.y)){const was=B.lastMover;await moveAlong(e,pathTo(r,q.x,q.y));B.lastMover=was;if(e.dead)return true}
   const [dx,dy]=dirTo(e,v);ftext(e.x,e.y-.6,nav?'THAT ONE':'WHO WAS THAT','#ffd23a',TS*.34);B.log=nav?`The meerkat points. ${e.name} goes.`:`${e.name} heard something move and is dealing with it.`;await wait(300);const h=await gmRush(e,dx,dy,COLS);
-  if(h.u){B.shake=10;if(await strike(e,h.u,{mult:1.25})&&!h.u.dead)await push(h.u,dx,dy,e)}
-  else if(h.wall&&!nav){B.shake=14;ftext(e.x,e.y-.6,'BONK','#fff',TS*.56);score.effect('smash');e.skip=1;e.skipWhy='seeing stars';B.log=`${e.name} runs into the scenery at full speed. It will be out for a turn.`;await wait(250)}
+  if(h.u){e.bonks=0;B.shake=10;if(await strike(e,h.u,{mult:1.25})&&!h.u.dead)await push(h.u,dx,dy,e)}
+  else if(h.wall&&!nav){e.bonks=(e.bonks||0)+1;B.shake=14;ftext(e.x,e.y-.6,'BONK','#fff',TS*.56);score.effect('smash');e.skip=1;e.skipWhy='seeing stars';B.log=`${e.name} runs into the scenery at full speed. It will be out for a turn.`;await wait(250)}
   if(!e.dead)await arrive(e);return true},
  async elephant(e){if(carried(e).length)return false;const m=foes(e).filter(o=>TR(o).size<=1&&man(o,e)===1)[0];if(!m)return false;const [dx,dy]=dirTo(m,e);ftext(e.x,e.y-.8,'EEK','#fff',TS*.5);B.log=`${m.name} is very small and standing right there. ${e.name} is leaving.`;await wait(300);if(e.st.rooted)return true;setClip(e,1);
   for(let k=0;k<2;k++){const x=e.x+dx,y=e.y+dy,t=tile(x,y);if(!t||!canStand(x,y,e))break;const o=unitAt(x,y);if(o){ftext(x,y-.3,'STOMP','#fff',TS*.36);await hurt(o,2,e);if(!o.dead)await push(o,dx,dy,null);if(unitAt(x,y))break}e.x=x;e.y=y;await wait(130)}
