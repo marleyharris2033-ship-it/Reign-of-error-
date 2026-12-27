@@ -64,18 +64,24 @@ function seatEars(ears,head){
 /* Africa's animals are Marley's kits: africaparts.js draws those parts and this puts them together with everybody else's,
    one part at a time, then runs the ink round the outside. A kit part on another animal's gene gets a plain stand-in there while the rest is drawn. */
 const kitParts=typeof AFPARTS!=='undefined'&&africaCast.length?AFPARTS:null,PLAIN=[3,3,2,3,3,2]
-function sprite(g,row=0,t=0,form='',only=-1){
+/* raw: hand the parts over without the ink round the outside, for anim.js, which moves them first and inks them after.
+   castSide (1 near, 2 far) draws only that side's legs and arms; 0 draws both. */
+let castSide=0
+const skipSide=far=>castSide>0&&(far?2:1)!==castSide
+function spriteSide(g,row,t,form,only,side){castSide=side;try{return sprite(g,row,t,form,only,true)}finally{castSide=0}}
+function sprite(g,row=0,t=0,form='',only=-1,raw=false){
  const kit=k=>{const j=k<6?g[k]-AFCAST.base[k]:-1;return j>=0&&j<kitParts.count?j:-1}
  if(form||!kitParts||!g.slice(0,6).some((v,k)=>kit(k)>=0))return plainSprite(g,row,t,form,only)
  const out=new Uint32Array(2304),safe=g.map((v,k)=>k<6&&kit(k)>=0?PLAIN[k]:v)
  // eyes belong to the head they sit in
- const layer=l=>{const j=kit(l===6?5:l);return j<0?plainSprite(safe,row,t,form,l):kitParts.draw(g,j,l,row,t,coats,fixedParts[g[7]])}
+ const layer=l=>{const j=kit(l===6?5:l);return j<0?plainSprite(safe,row,t,form,l):kitParts.draw(g,j,l,row,t,coats,fixedParts[g[7]],castSide)}
  for(let l=0;l<7;l++){
   if(only>=0&&only!==l)continue
   let px=layer(l)
   if(l===4&&g[4]-g[5]!==1)px=seatEars(px,layer(5))
   for(let k=0;k<2304;k++)if(px[k])out[k]=px[k]
  }
+ if(raw)return out
  const whole=only<0?out:sprite(g,row,t,form)
  for(let k=0;k<2304;k++)if(out[k]&&(!whole[k-1]||!whole[k+1]||!whole[k-48]||!whole[k+48]||k%48===0||k%48===47))out[k]=0x301832ff
  return out
@@ -198,6 +204,7 @@ function plainSprite(g,row=0,t=0,form='',only=-1){
  if(tail===15){path(w,2,-6,0,-10,-3,-12,-6+wind);B(-13,-8+wind,3,3,f)}
  if(tail===16){for(let j=0;j<3;j++){path(s,1,-4,1,-13+j*3,Math.min(44-Y,6+j+wind));B(-14+j*3,Math.min(43-Y,4+j+wind),3,1,a)}}
  function leg(x,far,kind,front=false){
+ if(skipSide(far))return
  let phase=(t+(far?3:0)+(front?3:0))%6
  let swing=walk?[2,0,-2,-2,0,2][phase]:0
  let lift=walk?[0,0,0,1,3,1][phase]:0
@@ -246,6 +253,7 @@ function plainSprite(g,row=0,t=0,form='',only=-1){
  if(arm===10){
  const spread=atk||skill?n(0,1,5,6,3,0):walk?n(0,3,6,5,2,0):0
  for(let d of [-1,1]){
+ if(skipSide(d>0))continue
  if(!up&&d===-1)X+=6;let e=Math.min(d<0?X-1:46-X,(up?14:15)+spread),k=e-4,z=-10-spread+wind-(up?0:6)
  if(!up){path(f,1,-2,-4,k*d,z+2)};let wing=(color,...u)=>P(color,...u.map((x,j)=>j%2?x:x*d))
  wing(i,3,up?-3:-7,k,z,e,z+2,e+1,z+5,e,7-spread,k+2,4-spread,k-1,8-spread,k-4,5,3,6)
@@ -260,6 +268,7 @@ function plainSprite(g,row=0,t=0,form='',only=-1){
  if(j===4){ // spider: four arched legs an end, outermost first, knees up and feet planted
  const LEG=f==='#694041'?'9c6a43':f
  for(let a0 of [3,1,2,0]){
+ if(skipSide(a0%2))continue
  let odd=a0%2,step=walk?(odd?wind:-wind)*2:0,lift=walk?Math.max(0,(odd?-wind:wind)*2):0,reach=front&&peak&&a0<2,
  foot=(front?[44,38,31,25]:[2,8,14,20])[a0]+step,knee=(front?[43,37,32,25]:[3,8,14,19])[a0]+(step>>1),
  fy=43-lift-(reach?12-a0*4:0),ky=down?39-(a0<2?3:0):Math.min(38,(front?[-4,2,6,7]:[-7,-10,0,3])[a0]+Y-(reach?7:0))
@@ -269,6 +278,7 @@ function plainSprite(g,row=0,t=0,form='',only=-1){
  B(knee-X-(front?1:0),ky-Y+1,2,2,odd?LEG:'f0c382')
  }return}
  for(let far of [1,0]){
+ if(skipSide(far))continue
  let x=front?(up?(far?7:-2):(far?12:4)):(up?(far?5:-4):(far?-2:-9)),u=far?s:f,
  k0=(far?1:-1)*(front?1:-1),step=walk?n(-2,0,3,2,0,-2)*k0:0,lift=walk?Math.max(0,k0*wind*3):0
  let end=x+step+(front&&peak?5:0),z=41-Y-lift-(front&&peak?6:0)
@@ -368,7 +378,8 @@ function plainSprite(g,row=0,t=0,form='',only=-1){
  if(up&&m===2)for(let z of [-3,1,5])B(-3,z,5,1,s)
  if(m===3&&!down){let u=up?0:4;P('46c7ac',u,-8,u+8,-8,u+8,-3,u+6,-5,u+4,-2,u+2,-5,u,-3);B(u,-3,3,2,'9658b9');B(u+5,-3,3,2,'9658b9')}
  L=3
- if(af[3]>=0){if(AFCAST.birds.includes(af[3]))AFCAST.wing(af[3],afc());else AFCAST.legs(af[3],true,afc())}
+ if(castSide===2&&[2,6,16].includes(arm)){}   // a wing is one piece, on the near side
+ else if(af[3]>=0){if(AFCAST.birds.includes(af[3]))AFCAST.wing(af[3],afc());else AFCAST.legs(af[3],true,afc())}
  else if(arm>=17)euFeet(arm-1,true);else if(arm===16){
  let j=walk||skill||atk?n(0,5,11,7,-2,0):0
  for(let k=0;k<3;k++){path(s,1,0,-4+k*2,-12-k,-1+k*3-j);F(a,0,-9,-2+k*3-j,-11,-1+k*3-j)}
@@ -382,6 +393,7 @@ function plainSprite(g,row=0,t=0,form='',only=-1){
  for(let l of [0,3])F(shade,0,-10,l-lift,-5,l+1-Math.floor(lift/2),-2,l)
  }else if(arm===5){
  for(let d of [1,-1]){
+ if(skipSide(d>0))continue
  let reach=action?power*2:peak?7:0,x=d===1?7:-4,z=up?(walk?wind*d:0):Math.min(9,39-Y)
  let u=Math.min(42-X,x+4+reach),r=z+(d===1?-1:2)-(action?power:0)
  path(base,1,x,-4,x-1,z,u,r);orb(u,r,2,ink)
@@ -394,6 +406,7 @@ function plainSprite(g,row=0,t=0,form='',only=-1){
  F('c2bbe2',0,-6,-2,-4,-3,-1,-3)
  }else if(!up){leg(11,true,arm===4?2:arm>=7?arm-1:arm,true);leg(5,false,arm===4?2:arm>=7?arm-1:arm,true)}
  else for(let x of [-3,6]){
+ if(skipSide(x>0))continue
  let mov=walk?(x<0?wind:-wind):action?power+1:peak?4:0,z=action?6-power*3:peak?0:6
  path(base,1,x,-5,x+mov,z-1);orb(x+mov,z,2,arm===1||arm===4?p:w)
  B(x+mov,z+1,1,1,q)}

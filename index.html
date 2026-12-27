@@ -458,8 +458,9 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="forestmaps.js?v=bf2"></script>
 <script src="gardenkit.js"></script>
 <script src="africacast.js?v=kits2"></script>
-<script src="africaparts.js?v=elephant"></script>
-<script src="cast.js?v=looks"></script>
+<script src="africaparts.js?v=anim1"></script>
+<script src="cast.js?v=anim1"></script>
+<script src="anim.js?v=anim1"></script>
 <script src="africamaps.js?v=kits2"></script>
 <script src="africa.js?v=kits2"></script>
 <script src="gimmicks.js"></script>
@@ -468,8 +469,8 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js"></script>
-<script src="menus.js?v=kit40"></script>
-<script src="rest.js?v=polish2"></script>
+<script src="menus.js?v=anim1"></script>
+<script src="rest.js?v=anim1"></script>
 <script src="cabinet.js?v=africa1"></script>
 <script src="museum.js?v=polish1"></script>
 <script src="faces.js?v=polish2"></script>
@@ -1314,10 +1315,10 @@ function geneSheet(g){const k=g.join(',');if(geneSheets[k])return geneSheets[k];
  for(let row=0;row<6;row++)for(let t=0;t<6;t++){let px;try{px=castSprite(g,row,t,'')}catch(e){try{px=castSprite(g,0,0,'')}catch(e2){continue}}
   for(let i=0;i<2304;i++){const v=px[i];if(!v)continue;const o=((row*48+(i/48|0))*288+t*48+i%48)*4;d[o]=v>>>24;d[o+1]=v>>>16&255;d[o+2]=v>>>8&255;d[o+3]=v&255}}
  x.putImageData(img,0,0);return geneSheets[k]=c}
-function lookOf(x){if(x==='Onyx')return SHEETS.Onyx?{img:SHEETS.Onyx,m:M48}:null;if(x&&NAMED[x.sp]&&SHEETS[NAMED[x.sp][0]])return{img:SHEETS[NAMED[x.sp][0]],m:M64,ms:LANDLORD_MS,own:true};if(x&&x.vermin&&SHEETS[x.vermin])return{img:SHEETS[x.vermin],m:M48};if(x&&x.pet){const S=SHEETS[x.pet==='fly'?'Botfly':'Tapeworm'];if(S)return{img:S,m:M64,pet:true}}if(!x||!x.g)return null;if(x.sp==='pigeon'&&TR(x).pure&&SHEETS.Flock)return{img:SHEETS.Flock,m:MFLOCK,flock:true};if(!castSprite)return null;return{img:geneSheet(x.g),m:M48}}
+function lookOf(x){if(x==='Onyx')return SHEETS.Onyx?{img:SHEETS.Onyx,m:M48}:null;if(x&&NAMED[x.sp]&&SHEETS[NAMED[x.sp][0]])return{img:SHEETS[NAMED[x.sp][0]],m:M64,ms:LANDLORD_MS,own:true};if(x&&x.vermin&&SHEETS[x.vermin])return{img:SHEETS[x.vermin],m:M48};if(x&&x.pet){const S=SHEETS[x.pet==='fly'?'Botfly':'Tapeworm'];if(S)return{img:S,m:M64,pet:true}}if(!x||!x.g)return null;if(x.sp==='pigeon'&&TR(x).pure&&SHEETS.Flock)return{img:SHEETS.Flock,m:MFLOCK,flock:true,rig:{g:GENES.pigeon[0]}};if(!castSprite)return null;return{img:geneSheet(x.g),m:M48,rig:{g:x.g}}}
 function clipFrame(row,t,MS){const ms=(MS||CLIPMS)[row];const tot=ms.reduce((a,b)=>a+b,0);if(CLIPLOOP[row])t=t%tot;else if(t>=tot)return row===5?5:-1;let f=0;while(f<5&&t>=ms[f]){t-=ms[f];f++}return f}
 /* Brenda and Snaps have no hurt row: theirs is the thrown drink and the baptism (row 4), so only own=true may play it */
-function setClip(u,row,own){if(!u||!u.look||u.clip===5||row===4&&!own&&(u.sp==='brenda'||u.sp==='snaps'||u.sp==='gerald'))return;u.clip=row;u.clipT=performance.now();AfricaArt.clip(u,row)}
+function setClip(u,row,own){if(!u||!u.look||u.clip===5||row===4&&!own&&(u.sp==='brenda'||u.sp==='snaps'||u.sp==='gerald'))return;u.clip=row;u.clipT=performance.now();u.aim=null;AfricaArt.clip(u,row)}
 function portrait(c,who,row=0,fr=0){const x=c.getContext('2d');{const f=who==='Onyx'&&faceIcon();if(f){if(c.width!==64)c.width=c.height=64;x.imageSmoothingEnabled=false;x.clearRect(0,0,64,64);x.drawImage(f,0,0);return}}
  x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);const L=lookOf(who);
  if(L&&L.pet){x.drawImage(L.img,fr*64+16,row*64+25,32,32,0,0,c.width,c.height)}
@@ -1919,7 +1920,9 @@ function gardenScene(cv,pick){
  function drawActor(o,now){const [u0,v0]=iso(o.x,o.y),u=Math.round(u0),v=Math.round(v0);const L=lookOf(o.a);const moving=!o.retired&&!o.inK&&o!==drag&&o.wait<=0;const rt=now-o.react;let row=moving?1:0,fr=clipFrame(row,now+u0*40);
   if(rt<700){row=3;fr=clipFrame(3,rt);if(fr<0){row=0;fr=0}}
   if(o===drag){row=4;fr=2}
-  if(L){const m=L.m,k=(L.flock?.75:1)*1.5;g.save();g.translate(u,v);g.scale(o.flip?-k:k,k);if(o.retired)g.globalAlpha=.85;g.drawImage(L.img,fr*m.w,row*m.h,m.w,m.h,-m.cx,-m.gy,m.w,m.h);g.restore()}
+  if(L&&L.rig){const k=(L.flock?.75:1)*1.5;g.save();g.translate(u,v);g.scale(o.flip?-1:1,1);if(o.retired)g.globalAlpha=.85;
+   Anim.draw(g,L,0,0,k,{who:o.a,t:now,clip:rt<800&&o!==drag&&!o.retired?3:0,ct:rt,gait:moving?'walk':null,held:o===drag,sleep:o.retired&&rt>=1500});g.restore()}
+  else if(L){const m=L.m,k=(L.flock?.75:1)*1.5;g.save();g.translate(u,v);g.scale(o.flip?-k:k,k);if(o.retired)g.globalAlpha=.85;g.drawImage(L.img,fr*m.w,row*m.h,m.w,m.h,-m.cx,-m.gy,m.w,m.h);g.restore()}
   g.font='10px '+PX;g.textAlign='center';
   if(o.retired&&now%2400<1200){g.fillStyle='#fff';g.fillText('z',u+16,v-40)}
   if(!o.retired&&resting(o.a)){g.fillStyle='#fff3d8';g.fillRect(u+8,v-58,13,13);g.fillStyle='#ea5058';g.fillRect(u+13,v-56,3,9);g.fillRect(u+10,v-53,9,3)}   // back from the surgery
@@ -2133,6 +2136,7 @@ const glyph={" ":[0,0,0,0,0,0,0,0],"!":[28,28,28,12,12,0,12,0],"\"":[54,54,54,0,
   const m=L.m,f=still?0:floor(t*5)%6
   k=L.flock?k*.5:k
   g.save();g.translate(round(x),round(y));g.scale(flip?-1:1,1)
+  if(L.rig&&!still&&!row){Anim.draw(g,L,0,0,k,{who:a,t:performance.now()});g.restore();return}
   g.drawImage(L.img,f*m.w,row*m.h,m.w,m.h,-m.cx*k,-m.gy*k,m.w*k,m.h*k);g.restore()
  }
  const details=kids.map(a=>{
@@ -4001,13 +4005,16 @@ function draw(now){
   else if(t.fire>0&&KIT)items.push({d:x+y+.3,f:()=>kstamp(ctx,'fire'+(Math.floor(now/120)+x+y)%4,px,py)});
   else if(t.fire>0)items.push({d:x+y+.3,f:()=>{for(let k=0;k<3;k++){const fx=px+TS*(-.3+k*.3),base=py+TS*(.12-Math.abs(k-1)*.1),h=TS*(.4+.22*Math.sin(now/90+k*2+x*3+y));ctx.fillStyle='rgba(255,110,20,.9)';ctx.beginPath();ctx.moveTo(fx-TS*.14,base);ctx.quadraticCurveTo(fx,base-h*1.6,fx+TS*.14,base);ctx.fill();ctx.fillStyle='rgba(255,220,60,.95)';ctx.beginPath();ctx.moveTo(fx-TS*.07,base);ctx.quadraticCurveTo(fx,base-h,fx+TS*.07,base);ctx.fill()}}})}
  if(KIT)for(const o of B.scenery.stand){const [px,py]=isoMid(o.x,o.y);const fr=Math.floor(now/230)%4;items.push({d:o.d!=null?o.d:o.x+o.y,f:()=>kstamp(ctx,o.k==='laundry0'?'laundry'+fr:/^sewer-outlet\d-0$/.test(o.k)?o.k.slice(0,-1)+fr:o.k,px,py)})}
- for(const k of B.corpses){const [px,py]=isoMid(k.x,k.y);items.push({d:k.x+k.y+.05,f:()=>{
+ for(const k of B.corpses){if(k.u){if(!k.eaten&&k.u.fade>0&&clipMs(k.u,now)<Anim.fallMs(k.fall))continue;k.u.fade=0;k.u=null}   // still on its way down: the body on the floor takes over when it lands
+  const [px,py]=isoMid(k.x,k.y);items.push({d:k.x+k.y+.05,f:()=>{
   if(k.eaten){ctx.fillStyle='#f4efe2';ctx.fillRect(px-TS*.2,py-TS*.04,TS*.4,TS*.07);ctx.fillRect(px-TS*.24,py-TS*.08,TS*.08,TS*.15);ctx.fillRect(px+TS*.16,py-TS*.08,TS*.08,TS*.15)}
+  else if(k.look?.rig){ctx.save();ctx.translate(px,py+TS*.14);ctx.scale(k.face,1);Anim.draw(ctx,k.look,0,0,(k.look.flock?TS*1.28/72:TS*1.3/46)*(k.boss?1.5:1),{who:k,t:now,clip:5,ct:9999,fall:k.fall,tint:k.look.rig.tint||'dead'});ctx.restore()}
   else if(k.look){const m=k.look.m;const s=(k.look.flock?TS*1.28/72:TS*1.3/46)*(k.boss&&!k.look.own?1.5:1);ctx.save();ctx.translate(px,py+TS*.14);ctx.scale(k.face,1);ctx.filter='saturate(.6) brightness(.85)';ctx.drawImage(k.look.img,5*m.w,5*m.h,m.w,m.h,-m.cx*s,-(m.gy+1)*s,m.w*s,m.h*s);ctx.restore();ctx.filter='none'}}})}
  if(B.goal)goalItems(items,now);
  gmItems(items,now);
  if(B.dot&&KIT){const [px,py]=isoMid(B.dot.x,B.dot.y);items.push({d:99,f:()=>kstamp(ctx,'kingdom-laser-dot',px,py)})}
- for(const u of B.herd?B.units.concat(B.herd):B.units){if(u.dead&&!(u.fade>0))continue;u.dx+=(u.x-u.dx)*.3;u.dy+=(u.y-u.dy)*.3;u.lx*=.8;u.ly*=.8;items.push({d:u.dx+u.dy+.2,f:()=>drawUnit(u,now)})}
+ const step=Math.min(60,now-(B.drawn||now));B.drawn=now;
+ for(const u of B.herd?B.units.concat(B.herd):B.units){if(u.dead&&!(u.fade>0))continue;glide(u,step);u.lx*=.8;u.ly*=.8;items.push({d:u.dx+u.dy+.2,f:()=>drawUnit(u,now)})}
  items.sort((a,b)=>a.d-b.d);for(const it of items)it.f();
  for(let i=B.fx.length-1;i>=0;i--){const f=B.fx[i];f.life--;if(f.life<=0){B.fx.splice(i,1);continue}
   if(f.pic)kstamp(ctx,f.pic,f.x,f.y);
@@ -4031,7 +4038,27 @@ function mess(k){if(MESS[k])return MESS[k];const p=PX(44,24),C={p:['#2f7fc2','#8
  else if(k.startsWith('gas')){const w=k==='gas1'?1:0;for(const [x,y,a] of [[12,14-w,7],[30,13+w,8],[21,9-w,8],[23,17,7]])p.ell(x,y,a,a*.72,'#47703a');for(const [x,y,a] of [[12,13-w,5.4],[30,12+w,6.4],[21,8-w,6.4],[23,16,5]])p.ell(x,y,a,a*.7,'#7ab33a');for(const [x,y] of [[10,11-w],[28,9+w],[19,5-w]])p.rect(x,y,4,2,'#c9ec7d')}
  else if(k==='point'){const q=PX(15,10);for(let y=0;y<8;y++)q.rect(y,y,15-2*y,1,'#120e21');q.rect(0,0,15,2,'#120e21');for(let y=0;y<6;y++)q.rect(y+2,y+1,11-2*y,1,y?'#ffb632':'#ffe593');return MESS[k]=q.done()}
  return MESS[k]=p.done()}
-function unitFoot(u){const [px,py]=isoMid(u.dx,u.dy);return[px+KX*(u.lx-u.ly),py+TS*.14+KY*(u.lx+u.ly)]}
+/* how long the clip has been playing, at battle speed */
+const clipMs=(u,now)=>Math.max(0,now-u.clipT)/Math.max(.35,SPEEDF);
+function unitFoot(u){const [px,py]=isoMid(u.dx,u.dy);let lx=u.lx,ly=u.ly;const m=clipMs(u,performance.now());
+ if(u.clip===2&&u.aim){const k=Anim.dash(m)*TS;lx+=u.aim[0]*k;ly+=u.aim[1]*k}
+ else if(u.clip===4&&u.hit){const k=-Anim.knock(m)*TS*.24*u.hit.p;lx+=u.hit.x*k;ly+=u.hit.y*k}
+ return[px+KX*(lx-ly),py+TS*.14+KY*(lx+ly)]}
+/* one fighter's body at the origin, feet on it, facing right */
+function drawBody(u,now){const m=u.look.m,own=u.look.own,ct=clipMs(u,now),low=!u.dead&&u.hp>0&&u.hp<=u.s.hp*.3;
+ if(u.clip===1&&!u.ghost){if(Math.abs(u.x-u.dx)+Math.abs(u.y-u.dy)>.03)u.goT=now;else if(now-(u.goT||0)>250&&now-u.clipT>250){u.clip=0;u.clipT=now}}   // nobody jogs on the spot
+ if(u.look.rig){const k=(u.look.flock?TS*1.28/72:TS*1.3/46)*(TR(u).boss?1.5:1);if(u.clip>1&&u.clip<5&&ct>=Anim.LAST[u.clip]){u.clip=0;u.clipT=now}
+  Anim.draw(ctx,u.look,0,0,k,{who:u,t:now,clip:u.clip,ct,gait:u.clip===1?'run':null,fly:TR(u).fly,low,hit:u.hit,fall:u.fall,sleep:!!u.asleep&&!u.clip});return}
+ let fr=clipFrame(u.clip,ct,u.look.ms);if(fr<0){u.clip=0;u.clipT=now;fr=0}const k=TS*1.3/46*(TR(u).boss&&!own?1.5:1);
+ {const [a,b]=Anim.squash({who:u,t:now,clip:u.clip,ct,low});ctx.scale(a,b)}
+ if(u.look.strip){fr=Math.floor(now/70+u.x*2)%6;if(SHEETS.Dust)ctx.drawImage(SHEETS.Dust,fr*64,0,64,64,-m.cx*k-TS*.7,-(m.gy+1)*k,m.w*k,m.h*k)}
+ if(!(inBed(u)&&u.clip===0&&AfricaArt.grapes(ctx,now,k)))ctx.drawImage(inBed(u)&&SHEETS.GeraldBed||u.look.img,fr*m.w,u.look.strip?0:u.clip*m.h,m.w,m.h,-m.cx*k,-(m.gy+1)*k,m.w*k,m.h*k)}
+/* An animal on a path runs at one speed from tile to tile; anything shoved, thrown or jumping snaps across. */
+const STRIDE=112;
+function glide(u,ms){const gx=u.x-u.dx,gy=u.y-u.dy,d=Math.abs(gx)+Math.abs(gy);
+ if(!u.run||d>2.2){u.dx+=gx*.3;u.dy+=gy*.3;if(d<.02)u.run=false;return}
+ const go=Math.min(d,ms/(STRIDE*Math.max(.2,SPEEDF))*(d>1.15?1.35:1));if(d<.001){u.dx=u.x;u.dy=u.y;if(u.clip!==1)u.run=false;return}
+ u.dx+=gx/d*go;u.dy+=gy/d*go}
 function drawUnit(u,now){
  if(u.dug&&u.dug!=='ride')return;if(u.stick&&!u.dead){const [x,y]=unitFoot(u);gmPut('stick',x,y-u.z);return}
  const big=TR(u).size>=4?1.5:1.12;const sz=TS*big;const [cx,by]=unitFoot(u);const cur=B.cur===u;
@@ -4039,8 +4066,8 @@ function drawUnit(u,now){
  ctx.save();if(u.dead){ctx.globalAlpha=Math.max(0,Math.min(1,u.fade));u.fade-=u.look?.012:.04}
  const up=u.dug==='ride'?TS*(u.on.sp==='elephant'?.86:.42):0,size=(u.small||1)*(1+.2*(u.gim==='toad'&&u.hits||0))*(B.units.some(o=>o.on===u&&o.dug==='in'&&!o.dead)?1.22:1);
  ctx.translate(cx,by-u.z-up+bob);ctx.scale(u.face*size,size);
- if(u.flash>0){ctx.filter='brightness(3)';u.flash--}
- if(u.look){const m=u.look.m;let fr=clipFrame(u.clip,now-u.clipT,u.look.ms);if(fr<0){u.clip=0;u.clipT=now;fr=0}const k=(u.look.flock?TS*1.28/72:TS*1.3/46)*(TR(u).boss&&!u.look.own?1.5:1);if(u.look.strip){fr=Math.floor(now/70+u.x*2)%6;if(SHEETS.Dust)ctx.drawImage(SHEETS.Dust,fr*64,0,64,64,-m.cx*k-TS*.7,-(m.gy+1)*k,m.w*k,m.h*k)}if(!(inBed(u)&&u.clip===0&&AfricaArt.grapes(ctx,now,k)))ctx.drawImage(inBed(u)&&SHEETS.GeraldBed||u.look.img,fr*m.w,u.look.strip?0:u.clip*m.h,m.w,m.h,-m.cx*k,-(m.gy+1)*k,m.w*k,m.h*k)}
+ if(u.flash>0){if(!u.look?.rig)ctx.filter='brightness(3)';u.flash--}
+ if(u.look)drawBody(u,now);
  else ctx.drawImage(unitSprite(u),-sz/2,-sz,sz,sz);ctx.restore();ctx.filter='none';
  if(!u.dead&&u.gim==='raccoon'&&!u.lidOff)gmPut('lid',cx+u.face*TS*.2,by-u.z-1);
  if(u.dead||u.ghost||u.dug)return;
@@ -4079,7 +4106,7 @@ function reach(u,mov){
 function pathTo(r,x,y){const p=[];let c=r.get(key(x,y));while(c){p.unshift({x:c.x,y:c.y});c=c.prev}return p}
 function distField(u,sources){const d=new Map();const q=[];sources.forEach(s=>{d.set(key(s.x,s.y),0);q.push(s)});
  while(q.length){const c=q.shift();const cd=d.get(key(c.x,c.y));for(const [dx,dy] of DIRS){const nx=c.x+dx,ny=c.y+dy;if(!inb(nx,ny)||d.has(key(nx,ny)))continue;if(!passTerrain(nx,ny,u))continue;d.set(key(nx,ny),cd+1);q.push({x:nx,y:ny})}}return d}
-async function moveAlong(u,path){if(u.dug)return;if(path.length>1)B.lastMover=u;u._path=path;setClip(u,1);u.movedN=(u.movedN||0)+path.length-1;for(let i=1;i<path.length;i++){const p=path[i];{const d=(p.x-u.x)-(p.y-u.y);if(d)u.face=d>0?1:-1}const ox=u.x,oy=u.y;u.x=p.x;u.y=p.y;if(u.flags.methane&&(u.gasN=(u.gasN||0)+1)%3===0){const q=tile(ox,oy);if(q){q.gas=3;ftext(ox,oy-.3,'pfffff','#9bd34e',TS*.26)}}await wait(85);
+async function moveAlong(u,path){if(u.dug)return;if(path.length>1)B.lastMover=u;u._path=path;setClip(u,1);u.run=true;u.movedN=(u.movedN||0)+path.length-1;for(let i=1;i<path.length;i++){const p=path[i];{const d=(p.x-u.x)-(p.y-u.y);if(d)u.face=d>0?1:-1}const ox=u.x,oy=u.y;u.x=p.x;u.y=p.y;if(u.flags.methane&&(u.gasN=(u.gasN||0)+1)%3===0){const q=tile(ox,oy);if(q){q.gas=3;ftext(ox,oy-.3,'pfffff','#9bd34e',TS*.26)}}await wait(STRIDE);
   {const q=tile(u.x,u.y);if(q&&q.bramble&&!TR(u).fly&&!u.flags.brpubes){u.brStep=key(u.x,u.y);ftext(u.x,u.y-.3,'brambles','#c45169',TS*.24);await hurt(u,BRAMBLE_DMG,null);if(u.dead)return}}if(await afStep(u,ox,oy))break;if(await cmStep(u)||await gmStep(u)||await kitStep(u)){if(u.dead||u.dug)return;break}}
  setClip(u,0);await wait(60);await arrive(u)}
 function gassed(u){if(u.flags.cone)return;if(!(u.st.poison>=2))u.st.poison=2;ftext(u.x,u.y-.3,'gas','#9bd34e',TS*.26)}
@@ -4122,7 +4149,9 @@ function addSt(t,k,v){if(k==='stink'&&t.flags.clothespeg){ftext(t.x,t.y,'clothes
 const defOf=u=>Math.max(0,gStat(u,'def')+kitDef(u)+afDef(u)+(u.flags.wood&&B.round<=1?4:0)-rutOf(u)+(qk(u,'Pack Animal')&&allyAdj(u)?1:0)+(qk(u,"Mummy's Boy")&&kinAdj(u)?1:0)+u.s.def+(u.shell?5:0)+(u.brace?4:0)+(u.st.squat?2:0)+(u.taunting?2:0)-(u.st.roid?2:0)+(u.flags.hotwater&&u.hp<u.s.hp/2?2:0));
 function dodgeOf(t,a){let d=luckOf(t)*.02;const tt=tile(t.x,t.y);if(tt&&tt.t==='T')d+=.2;if(perk(t,'flock'))d+=.2;if(perk(t,'slippery'))d+=.15;if(a&&TR(a).pred&&!TR(t).pred&&TR(t).size<TR(a).size)d+=.1;return d}
 function faceTo(a,t){const d=(t.x-a.x)-(t.y-a.y);if(d)a.face=d>0?1:-1}
-async function lunge(a,t){faceTo(a,t);setClip(a,2);a.lx=(t.x-a.x)*TS*.35;a.ly=(t.y-a.y)*TS*.35;await wait(110)}
+async function lunge(a,t){faceTo(a,t);setClip(a,2);const d=Math.max(1,man(a,t)/1.6);a.aim=[(t.x-a.x)/d,(t.y-a.y)/d];await wait(Anim.HITS)}   // the wind-up plays first; the blow lands when the animal does
+/* where a blow came from, for the way the victim reels: from in front or behind, and from above or below on the screen */
+function blowFrom(t,src,dmg,tag){if(!src||src===t)return null;const dx=src.x-t.x,dy=src.y-t.y,sx=dx-dy,sy=dx+dy,n=Math.hypot(dx,dy)||1;return{f:sx*(t.face||1)<0?-1:1,v:Math.sign(sy),p:Math.min(1,Math.max(.35,dmg/t.s.hp*2)+(tag==='CRIT'?.3:0)),x:dx/n,y:dy/n}}
 const SONIC_DMG=2;   // 'damaging' is Marley's word, the 2 is provisional
 async function strike(a,t,o={}){
  if(a.dead||t.dead||t.dug)return false;
@@ -4275,7 +4304,7 @@ async function hurt(t,dmg,src,tag){
  if(dmg<=0)return;
  const thud=tag==='CRIT'?'crit':tag==='BURN'?'fire':B.impact||(src&&performance.now()-shoutAt>200?'hit':null);B.impact=null;   // poison and bleeding only get the yelp
  if(thud)score.effect(thud);if(t.hp>0)cry(t);
- t.flash=4;setClip(t,4);ftext(t.x,t.y,(tag==='CRIT'?'CRIT ':tag==='BURN'?'BURN ':'')+'-'+dmg,tag==='CRIT'?'#ffd23a':tag==='BURN'?'#ff8a3a':'#ff5a5a',tag==='CRIT'?TS*.46:null);
+ t.flash=4;t.hit=blowFrom(t,src,dmg,tag);setClip(t,4);ftext(t.x,t.y,(tag==='CRIT'?'CRIT ':tag==='BURN'?'BURN ':'')+'-'+dmg,tag==='CRIT'?'#ffd23a':tag==='BURN'?'#ff8a3a':'#ff5a5a',tag==='CRIT'?TS*.46:null);
  burst(t.x,t.y,t.sp==='pigeon'?['#8d93a3','#cfd3dc','#b02a2a']:['#b02a2a','#d63c3c','#7a1414'],Math.min(24,6+dmg*2));
  if(src&&src.side!=='p'&&perk(src,'pick')&&t.side==='p'&&RUN.pounds>0){const st=Math.min(5,RUN.pounds);RUN.pounds-=st;header();ftext(src.x,src.y,'-£'+st,'#ffd23a');say('stolen')}
  if(src&&src.side!==t.side&&t.hp>0){if(qk(t,'Spiteful'))t.spite=src;if(qk(t,'Incontinent')&&t.weeR!==B.round+':'+(B.qi||0)){t.weeR=B.round+':'+(B.qi||0);const w=tile(t.x,t.y);if(w&&w.t==='g'&&!w.wet){w.wet=true;if(w.fire>0)w.fire=0;ftext(t.x,t.y-.3,'oops','#8cc6ea',TS*.24)}}}
@@ -4295,7 +4324,7 @@ async function hurt(t,dmg,src,tag){
  await wait(120)}
 /* Raising the dead (the Baron, and the Necromancer class). A raised body fights for `side` with half its health and only its basic attack, tinted green.
    It leaves no body of its own, so nothing is raised twice. Bosses cannot be raised, and a body that has been eaten is gone. */
-function greenLook(L){if(!L||!L.img)return L;const im=L.img;if(!im._green){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(79,160,74,.6)';x.fillRect(0,0,c.width,c.height);im._green=c}return Object.assign({},L,{img:im._green})}
+function greenLook(L){if(!L||!L.img)return L;const im=L.img;if(!im._green){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(79,160,74,.6)';x.fillRect(0,0,c.width,c.height);im._green=c}return Object.assign({},L,{img:im._green},L.rig?{rig:{...L.rig,tint:'green'}}:null)}
 async function raiseCorpse(c,side,by){const i=B.corpses.indexOf(c);if(i<0||c.eaten||c.boss)return null;B.corpses.splice(i,1);
  const q=unitAt(c.x,c.y)?nearestFree(c.x,c.y):{x:c.x,y:c.y},w=mkUnit(c.sp,side,q.x,q.y);
  if(c.g&&GENES[c.sp]&&!w.lad){w.g=c.g;w.t=traits(c.g)}w.look=greenLook(c.look||w.look);
@@ -4355,12 +4384,12 @@ async function kill(t,src){
  gmDown(t);
  const wasRare=!!t.rare;
  if(B.goal)goalDown(t);
- t.dead=true;t.fade=t.look?1.6:1;t.hp=0;setClip(t,5);score.effect('death');
+ t.dead=true;t.fade=t.look?1.6:1;t.hp=0;setClip(t,5);t.fall=Anim.kind(t.look,t,t.hit);score.effect('death');
  burst(t.x,t.y,['#b02a2a','#d63c3c','#7a1414','#f2e6d6'],26,4.5);B.shake=Math.max(B.shake,5);
  if(t.side!=='p'&&src&&src.side==='p'&&src.a&&!t.rare&&t.sp!=='landlord'&&!TR(t).boss&&hasTech('takeover')&&!denFull()&&Math.random()<.06){syncNames();const c=recruit(t.sp,t.g);giveAge(c);BANK.den.push(c);saveBank(BANK);ftext(t.x,t.y-.6,'CONVERTED','#bc81db',TS*.36);B.log=`${t.name} has seen sense. ${c.name} is waiting in the garden.`}
- if(t.side!=='p'){if(!t.raised&&!t.minion&&!t.rare)B.corpses.push({x:t.x,y:t.y,sp:t.sp,g:t.g,look:t.look,boss:!!TR(t).boss,face:t.face,eaten:false});if(!(B.goal==='gang'&&src&&src.side!=='p')){RUN.kills++;count('enemies');if(!t.raised&&!t.minion)addXP('kill')}if(src&&src.a)src.a.kos=(src.a.kos||0)+1;if(t.sp==='landlord'){}else if(src&&src.side==='p')say('kill')}
+ if(t.side!=='p'){if(!t.raised&&!t.minion&&!t.rare)B.corpses.push({x:t.x,y:t.y,sp:t.sp,g:t.g,look:t.look,boss:!!TR(t).boss,face:t.face,u:t,fall:t.fall,eaten:false});if(!(B.goal==='gang'&&src&&src.side!=='p')){RUN.kills++;count('enemies');if(!t.raised&&!t.minion)addXP('kill')}if(src&&src.a)src.a.kos=(src.a.kos||0)+1;if(t.sp==='landlord'){}else if(src&&src.side==='p')say('kill')}
  else if(!t.a){}
- else{if(B.F.boss&&regionOf().boss==='baron')B.corpses.push({x:t.x,y:t.y,sp:t.sp,g:t.g,look:t.look,boss:false,face:t.face,eaten:false,own:t.name});   // only in the Baron's hall do your own dead leave a body
+ else{if(B.F.boss&&regionOf().boss==='baron')B.corpses.push({x:t.x,y:t.y,sp:t.sp,g:t.g,look:t.look,boss:false,face:t.face,u:t,fall:t.fall,eaten:false,own:t.name});   // only in the Baron's hall do your own dead leave a body
   ftext(t.x,t.y,'Retrieved','#9fd0ff',TS*.28);RUN.fallen.push(t.name);RUN.lastFallen=TR(t).n.split(' ').pop();say('allyDown',{n:t.name,s:TR(t).n.split(' ').pop().toLowerCase()},true);t.a.hpNow=0;t.a.dead=true}
  if(wasRare&&t.side!=='p')joinSecret(t);
  if(t.side!=='p'&&src&&src.side==='p'&&src.flags.debt){RUN.pounds+=3;header();ftext(src.x,src.y-.3,'+£3','#ffd23a',TS*.26)}   // Bailiff's Gold Chain

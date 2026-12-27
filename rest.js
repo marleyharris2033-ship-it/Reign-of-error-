@@ -83,7 +83,8 @@ function animal(i,t,speaking){
  g.save();g.translate(x,y);g.scale(dir,1)
  if(sleep){r(-24,-15,46,16,'#603045');r(-22,-16,43,12,'#b25044')}
  if(sleep){g.beginPath();g.rect(-32,-62,64,58);g.clip()}
- g.drawImage(L.img,fr*m.w,0,m.w,m.h,-m.cx*k,-m.gy*k+(sleep?7+round(sin(t*3)):speaking?round(sin(16*t)*1.5):0),m.w*k,m.h*k)
+ if(L.rig&&!still)Anim.draw(g,L,0,sleep?7+round(sin(t*3)):0,k,{who:team[i].a,sleep,quiet:chew||speaking})
+ else g.drawImage(L.img,fr*m.w,0,m.w,m.h,-m.cx*k,-m.gy*k+(sleep?7+round(sin(t*3)):speaking?round(sin(16*t)*1.5):0),m.w*k,m.h*k)
  if(sleep){r(-24,-10,48,12,'#652e45');r(-23,-10,46,9,'#be5045');r(-23,-9,46,2,'#ee965a');r(12,-10,4,10,'#e38c52')}
  if(chew){let yy=-20-round(4*sin(t*6));r(8,yy,16,9,ink);r(9,yy,14,3,'#ffb449');r(11,yy-2,10,2,ink);r(12,yy-1,8,2,'#ffc965');r(14,yy,2,1,cream);r(18,yy+1,1,1,cream);r(9,yy+4,13,1,'#b7d94a');r(9,yy+6,14,2,'#e48939');for(let j=0;j<3;j++)r(24+j,yy+((j*3+t*15)%11),1,1,gold)}
  g.restore()
