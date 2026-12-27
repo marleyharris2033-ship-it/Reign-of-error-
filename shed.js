@@ -241,7 +241,7 @@ function act(k){if(k.includes(':')){const [w,id]=k.split(':');if(w==='see')S.see
  case'target':{const l=den(),i=l.findIndex(a=>a.id===d.targets[S.id]);d.targets[S.id]=l[(i+1)%l.length].id;G.saveBank(G.BANK);break}}
  render(m[1]!=='toggle'&&m[1]!=='tog'&&m[1]!=='target')}
 function render(up=true){const el=$('#shed');if(!el)return;const y=el.scrollTop;el.innerHTML=S.mode==='detail'?detail():S.mode==='perks'?perkList():S.mode==='bins'?bins():S.mode==='mix'?mixing():S.mode==='prize'?prize():shop();el.scrollTop=up?0:y;
- el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>act(b.dataset.k));const ox=$('#bnonyx');if(ox)G.portrait(ox,'Onyx');sidDraw()}
+ el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>act(b.dataset.k));const ox=$('#bnonyx');if(ox)G.portrait(ox,'Onyx');sidDraw();G.tutor({shop:'shed',detail:'sheditem',perks:'perks',bins:'bins'}[S.mode])}
 /* Sid blinks and one bulb is on its way out: the lit pixels in those spots swap to a dark colour */
 const BLINK=[[183,95,22,14],[228,83,20,14]],BULB=[355,38,20,18];let spots=null;
 function sidDraw(){const c=$('#shsid');if(!c||!ART.sid.naturalWidth)return;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(ART.sid,0,0);

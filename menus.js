@@ -891,7 +891,12 @@ function size(){if(!cvs)return;const d=devicePixelRatio||1,top=cvs.getBoundingCl
  cvs.style.width=floor(W*s*d)/d+'px';cvs.style.height=floor(HR()*s*d)/d+'px'}
 function turned(){if(cvs&&grid())draw();size()}
 
-return function menuScreen(r=0,o){
+/* The first-time tip that belongs to what is on show (tutorial.js) */
+function tip(){if(cvs)G.tutor(['war'+(view||''),'trap','records','lab','dossier','mutation'][room])}
+/* what is on show and how it is laid out, for the tutorial's frames */
+menuScreen.peek=()=>({room,view,slot,gate:S.gate,file:S.file,report:S.report,disp:S.disp,a:S.med&&S.med.a,tab:S.med&&S.med.tab,E,ex:WARX(),H:HR()})
+return menuScreen
+function menuScreen(r=0,o){
  ensureDen();ensureOffers();G.GARDEN=null
  room=r;tick=0;if(!r){view='';page=0;team=null;slot=0}S.report=false;S.msg=null;S.joined=null;S.born=null;if(r===4)openMed(o.a,'garden',o);if(r===5)openDisp(o)
  {const pool=labPool(),m=pool.findIndex(a=>a.sex==='M'),f=pool.findIndex(a=>a.sex==='F');const a=pool[S.par[0]],b=pool[S.par[1]];if(m>=0&&f>=0&&!(a&&b&&a.sex!==b.sex))S.par=[f,m]}
@@ -905,11 +910,11 @@ return function menuScreen(r=0,o){
   S.born=o;S.joined=o.born;S.gate=1;T.goal=[0,0,0];T.shut=[17,36,17];T.wait=[0,780,0];T.reveal=T.last=performance.now();if(still){T.shut=[17,17,17];T.wait=[0,0,0]}}
  still=matchMedia('(prefers-reduced-motion:reduce)').matches
  cvs.addEventListener('click',e=>{const b0=cvs.getBoundingClientRect(),x=W*(e.clientX-b0.left)/b0.width,y=HR()*(e.clientY-b0.top)/b0.height
-  const b=buttons.slice().reverse().find(b=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h);if(!b)return;S.msg=null;const was=room;b.fn();if(cvs&&room!==was&&room<4)G.roomMusic(room);if(cvs&&room===1&&was!==1)trapEnter();if(cvs)draw()})
+  const b=buttons.slice().reverse().find(b=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h);if(!b)return;S.msg=null;const was=room;b.fn();if(cvs&&room!==was&&room<4)G.roomMusic(room);if(cvs&&room===1&&was!==1)trapEnter();if(cvs)draw();tip()})
  $('#petsheet').addEventListener('close',()=>{if(cvs)draw()})
  draw();let beat=0;timer=setInterval(()=>{if(!cvs||!cvs.isConnected){stopMenu();return}const third=++beat%3===0
   if(!document.hidden&&!still){if(third){tick++;draw()}else if(trapBusy()||room>=3)draw()}else if(trapBusy()||(third&&room===3&&G.BANK.kennel))draw()},33)
- G.titleCleanup=stopMenu
+ G.titleCleanup=stopMenu;tip()
 }
 }
 
@@ -1056,5 +1061,5 @@ function equipmentLocker(G,a,returnToSheet){
   if(swap)q('.cancel').onclick=()=>{swap=false;draw()}
   q('.act').onclick=()=>{if(!selected)commit(slot,true);else if(two>=0)commit(two,false);else if(full){swap=true;draw();q('main').scrollTop=0}else commit(gear.length,false)}
  }
- draw()
+ draw();G.tutor('locker')
 }

@@ -154,9 +154,6 @@ html.tab #surg.pick #resthome{font-size:12px}html.tab #surg.pick #resthome :is(h
 #debrief{position:fixed;inset:0;z-index:60;background:#120e21;display:flex;align-items:center;justify-content:center}
 #debrief canvas{width:min(100vw,calc(100dvh*448/946));aspect-ratio:448/946;touch-action:manipulation;image-rendering:pixelated}
 #debrief #again{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-body:has(#debrief) #coach{position:fixed;inset:0;z-index:70;color-scheme:dark}body:has(#debrief) #coachring{display:none}
-body:has(#debrief) #coachbox{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);width:min(96%,520px);display:flex;gap:7px;background:var(--card);color:var(--ink);border:3px solid #eeba62;padding:14px;box-shadow:0 5px #120e21}
-body:has(#debrief) #coachcat{flex:none}body:has(#debrief) #coachbox .ab{border-radius:0;border:2px solid #120e21;background:#493055;color:#fff3d8;box-shadow:inset 0 2px 0 #736985,inset 0 -3px 0 #372943;font:9px/1.4 'Press Start 2P',monospace;min-height:44px;padding:6px 10px}
 #edgebar{position:fixed;top:0;left:0;right:0;height:6px;z-index:2147483000;background-color:#120e21;pointer-events:none;display:none}
 html.homeapp #edgebar{display:block}
 #top{display:none;align-items:center;gap:8px;padding:8px 10px;background:var(--ink);color:var(--bg)}
@@ -356,7 +353,6 @@ dialog.sheet h3{font:9px/1.6 'Press Start 2P',monospace;color:#ffb632;margin:14p
 .kids{display:flex;justify-content:center;gap:10px;background:#20142d;padding:8px;margin-bottom:6px}.kids canvas{width:72px;height:72px}
 .gen .part{display:grid;grid-template-columns:78px 1fr;gap:6px;padding:5px 0;border-top:2px solid #20142d;color:#fff3d8}.gen .part b{font-weight:400;color:#c2bbe2}.gen i{font-style:normal;color:#987289}
 .inGarden #app{min-height:0;color-scheme:dark}
-body #coach{color-scheme:dark}
 .inGarden #top,.inGarden:has(#coach) #gQuip{display:none}
 #gardenHome{position:relative;container-type:inline-size;margin:auto;width:min(100%,95vh);height:100vh;width:min(100%,95dvh);height:100dvh;overflow:hidden;background:#120e21}
 #gardenViewport{position:absolute;inset:calc(var(--q)*12.5) 0 calc(var(--q)*40.625);transition:bottom .34s ease-out}
@@ -365,29 +361,21 @@ body #coach{color-scheme:dark}
 #gQuip{position:absolute;top:14cqw;left:3%;right:3%;z-index:2;pointer-events:none;opacity:0}
 #gQuip.jolt{animation:gardenSay 4.5s both}
 @keyframes gardenSay{0%,100%{opacity:0;transform:translateY(-6px)}6%,90%{opacity:1;transform:none}}
-.gardenDialog,body #coachbox{background:var(--card);color:var(--ink);border:3px solid #eeba62;padding:14px;box-shadow:0 5px #120e21}
+.gardenDialog{background:var(--card);color:var(--ink);border:3px solid #eeba62;padding:14px;box-shadow:0 5px #120e21}
 .gardenDialog{width:min(90%,340px)}
 .gardenDialog::backdrop{background:#120e21b8}
 .gardenDialog form{display:grid;gap:8px;text-align:center}
-body #coach{position:fixed;inset:0;z-index:10}
-body #coachring{position:absolute;border:2px solid #ffe593;box-shadow:0 0 0 200vmax #120e2177}
-body #coachbox{position:absolute;width:min(96%,520px);left:50%;transform:translateX(-50%);display:flex;gap:7px;max-height:90%;overflow:auto}
-body #coachcat{flex:none}
-body #coachbox.low{bottom:2%}
-body #coachbox.high{top:2%}
-body .coachrow{display:flex;align-items:center;justify-content:space-between;gap:4px}
 .inGarden #gQuip{background:#301832;color:#fff3d8;border:2px solid #120e21;border-radius:0;box-shadow:inset 0 0 0 2px #eeba62,0 4px 0 #120e21;padding:10px;font:9px/1.7 'Press Start 2P',monospace;align-items:flex-start;gap:8px}
 .inGarden #gQuip #ho{flex:none;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer}
 .inGarden #gQuip b{color:#ffe593;font-family:inherit}
 .inGarden #gQuip #hosay{color:#fff3d8}
-.gardenDialog,body #coachbox{background:#301832;color:#fff3d8;border:2px solid #120e21;border-radius:0;box-shadow:inset 0 0 0 2px #eeba62,inset 0 0 0 4px #20142d,0 6px 0 #120e21;padding:16px;font:9px/1.7 'Press Start 2P',monospace}
+.gardenDialog{background:#301832;color:#fff3d8;border:2px solid #120e21;border-radius:0;box-shadow:inset 0 0 0 2px #eeba62,inset 0 0 0 4px #20142d,0 6px 0 #120e21;padding:16px;font:9px/1.7 'Press Start 2P',monospace}
 .gardenDialog strong{color:#ffe593;font-weight:400}
 .gardenDialog p{color:#c2bbe2;margin:2px 0 6px}
-.gardenDialog .ab,body #coachbox .ab,body #coachbox button{border-radius:0;border:2px solid #120e21;background:#493055;color:#fff3d8;box-shadow:inset 0 2px 0 #736985,inset 0 -3px 0 #372943;font:9px/1.4 'Press Start 2P',monospace;min-height:44px;padding:6px 10px}
-.gardenDialog .ab:active,body #coachbox button:active{background:#372943;box-shadow:inset 0 3px 0 #20142d}
+.gardenDialog .ab{border-radius:0;border:2px solid #120e21;background:#493055;color:#fff3d8;box-shadow:inset 0 2px 0 #736985,inset 0 -3px 0 #372943;font:9px/1.4 'Press Start 2P',monospace;min-height:44px;padding:6px 10px}
+.gardenDialog .ab:active{background:#372943;box-shadow:inset 0 3px 0 #20142d}
 .gardenDialog .ab.tog,.gardenDialog form>.ab:last-child:not(.no){background:#ffb632;color:#301832;box-shadow:inset 0 2px 0 #ffe593,inset 0 -3px 0 #d8842c}
 .gardenDialog .ab:focus-visible{outline:2px solid #ffe593;outline-offset:2px}
-body #coachbox b{color:#ffe593}
 .gardenDialog label{color:#c2bbe2}
 .gardenDialog input[type=text]{background:#120e21;color:#fff3d8;border:2px solid #eeba62;border-radius:0;box-shadow:inset 0 3px 0 #20142d;text-align:center}
 /* Sid's Garden Clearance (shed.js) and the strip shown while arranging the garden */
@@ -463,8 +451,9 @@ html.homeapp #shed .sh-head{padding-top:8px}
 #archive strong,#archive p{overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="title.css?v=wide1">
-<link rel="stylesheet" href="wide.css?v=5">
+<link rel="stylesheet" href="wide.css?v=6">
 <link rel="stylesheet" href="faces.css?v=polish2">
+<link rel="stylesheet" href="tutorial.css?v=1">
 </head>
 <body>
 <div id="edgebar" aria-hidden="true"></div>
@@ -475,7 +464,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
   <div id="screen"></div>
 </div>
 <div id="err"></div>
-<script src="wide.js?v=2"></script>
+<script src="wide.js?v=3"></script>
 <script src="isokit.js"></script>
 <script src="sewerkit.js"></script>
 <script src="suburbmaps.js"></script>
@@ -502,15 +491,16 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="music/player.js?v=sid48"></script>
 <script src="entrances.js?v=1"></script>
 <script src="spoils-fx.js?v=1"></script>
-<script src="menus.js?v=grades1"></script>
+<script src="menus.js?v=tut1"></script>
 <script src="rest.js?v=anim1"></script>
 <script src="cabinet.js?v=africa1"></script>
 <script src="museum.js?v=polish1"></script>
 <script src="faces.js?v=polish2"></script>
 <script src="garden-console.js?v=night1"></script>
-<script src="shed.js?v=bins2"></script>
+<script src="shed.js?v=tut1"></script>
 <script src="garden-life.js?v=gate1"></script>
 <script src="garden-nights.js?v=2"></script>
+<script src="tutorial.js?v=1"></script>
 <script>
 {
 const castSprite=window.sprite;
@@ -1171,9 +1161,13 @@ const LINES={
 const SLOT_KEYS=['po_bank_v1','po_bank_v1_s2','po_bank_v1_s3'];
 let BANK_KEY=SLOT_KEYS[0];
 /* elites = first wins by elite key; trap = species those wins put in the Stray Trap; waiting = secret animals with no room in the garden yet */
-const freshBank=()=>({pounds:0,gm:0,runs:0,wins:0,seen:[],day:1,offers:null,den:null,retired:[],gearBox:[],elites:{},trap:[],waiting:[]});
+const freshBank=()=>({tut:{v:2},pounds:0,gm:0,runs:0,wins:0,seen:[],day:1,offers:null,den:null,retired:[],gearBox:[],elites:{},trap:[],waiting:[]});
 function readSlot(i){try{const v=localStorage.getItem(SLOT_KEYS[i]);return v?Object.assign(freshBank(),JSON.parse(v)):null}catch(e){return null}}
-function loadBank(){try{return fixHeirlooms(Object.assign(freshBank(),JSON.parse(localStorage.getItem(BANK_KEY)||'{}')))}catch(e){return freshBank()}}
+function loadBank(){try{return fixHeirlooms(newTips(Object.assign(freshBank(),JSON.parse(localStorage.getItem(BANK_KEY)||'{}'))))}catch(e){return freshBank()}}
+/* Saves from before the tips covered every menu (2026-12-27) start them afresh, even if the old, shorter tutorial had been skipped. */
+function newTips(b){if(!b.tut||b.tut.v!==2)b.tut={v:2};return b}
+/* What the tutorial has shown is saved straight away, in the middle of a run as well: only that one field changes on disk. */
+function saveTut(){if(BANK.mock)return;try{const d=JSON.parse(localStorage.getItem(BANK_KEY)||'null');if(!d){saveBank(BANK);return}d.tut=BANK.tut;localStorage.setItem(BANK_KEY,JSON.stringify(d))}catch(e){}}
 /* An heirloom exists exactly once per save: on one animal or in the gear box. Checked on every load; an owned one that has gone missing goes back in the box. */
 function fixHeirlooms(b){for(const k in ELITES){const id=ELITES[k].item,own=!!b.elites[k];let held=false;
   for(const a of (b.den||[]).concat(b.retired||[],b.waiting||[])){if(!a.gear||!a.gear.includes(id))continue;let keep=own&&!held&&(b.den||[]).includes(a);a.gear=a.gear.filter(g=>{if(g!==id)return true;if(keep){keep=false;held=true;return true}return false})}
@@ -1182,7 +1176,7 @@ function fixHeirlooms(b){for(const k in ELITES){const id=ELITES[k].item,own=!!b.
 /* First win only. Ownership, the item and the species are written in one save, before anything is shown. */
 function awardElite(k){if(!ELITES[k]||BANK.elites[k])return false;const E=ELITES[k];BANK.elites[k]=BANK.day||1;BANK.gearBox=(BANK.gearBox||[]).concat(E.item);if(!BANK.trap.includes(E.trap))BANK.trap.push(E.trap);saveBank(BANK);return true}
 function dropHeirlooms(a){const h=(a.gear||[]).filter(id=>HEIRLOOM.some(x=>x.id===id));if(h.length){a.gear=a.gear.filter(id=>!h.includes(id));BANK.gearBox=(BANK.gearBox||[]).concat(h)}return h}
-function saveBank(b){if(b===BANK)checkFaces();if(b===BANK&&RUN&&RUN.map&&!RUN.over)return;   // on a run only keepRun writes, so the garden and the run on disk always belong together
+function saveBank(b){if(b.mock)return;if(b===BANK)checkFaces();if(b===BANK&&RUN&&RUN.map&&!RUN.over)return;   // on a run only keepRun writes, so the garden and the run on disk always belong together
  try{localStorage.setItem(BANK_KEY,JSON.stringify(b))}catch(e){}}
 /* Onyx's looks (faces.js; Marley's Onyx-Complete-Kit, 2026-12-24). BANK.avatars = {equipped, unlocked, tally}. tally holds the running totals
    the save has no other record of; count() adds to it as things happen, and every save checks the lot, so a look is stored with the event that earned it. */
@@ -1198,8 +1192,8 @@ function faceFacts(){const t=faceRec().tally,met=new Set([...BANK.seen,...(BANK.
  rare=[...REGIONS.map(r=>r.secret),...Object.values(ELITES).map(e=>e.trap)],found=rare.filter(k=>met.has(k)).length,regions=REGIONS.filter(r=>(BANK.beaten||{})[r.boss]||hasAlly(r.boss)).length,built=REGIONS.length>=STAGES;
  return{...t,expeditions:BANK.runs,garden:GD().owned.length,mutations:(BANK.mutSeen||[]).length,regions,rare:found,europe:!!BANK.europe,africa:!!BANK.africa,baron:hasAlly('baron'),
   maxLevel:BANK.den.concat(BANK.retired).some(a=>alv(a)>=ALV_CAP),research:TECH.every(x=>hasTech(x.id)),allRare:built&&found===rare.length,world:built&&regions>=STAGES}}
-function checkFaces(){if(!BANK.den)return;const {earned}=Faces.check(faceRec(),faceFacts());if(earned.length)Faces.notice(earned,CAT)}
-function facesScreen(done){Faces.open({rec:faceRec(),facts:faceFacts(),cat:CAT,save:()=>saveBank(BANK),done})}
+function checkFaces(){if(!BANK.den||BANK.mock)return;const {earned}=Faces.check(faceRec(),faceFacts());if(earned.length)Faces.notice(earned,CAT)}
+function facesScreen(done){Faces.open({rec:faceRec(),facts:faceFacts(),cat:CAT,save:()=>saveBank(BANK),done});tutor('looks')}
 /* the look he has on, for the small pictures of him. Original keeps his own moving sprite. null until the picture has loaded. */
 function faceIcon(rec=BANK&&BANK.avatars){if(!rec||rec.equipped==='original')return null;const p=Faces.icon(rec.equipped);return p.complete&&p.naturalWidth?p:null}
 let BANK=loadBank();
@@ -1804,7 +1798,7 @@ function museumScreen(at=-1){
   ['She poured her own plinth.','Then she charged me for it.'],['He blessed it twice.','Check your pockets.'],['He asked for more mane.','There isn\'t any left.','You\'re standing on it.']];
  titleCleanup=window.baronMuseum($('#mus'),{fit:fitCanvas,back:homeScreen,max:MUSEUM_MAX,start:Math.min(at,MUSEUM_MAX-1),choose:(BANK.retired||[]).some(canMount)?museumPick:null,
   trophies:REGIONS.map((R,i)=>({n:BOSSN[R.boss],short:['Landlord','Big Keith','Baron','Brenda','Rev. Snaps','Gerald'][i],place:R.name.replace(/^The /,''),wins:Math.min(TROPHY_WINS,bossWins(R.boss)),need:TROPHY_WINS,known:bossWins(R.boss)>0,lines:lines[i]})),
-  animals:(BANK.museum||[]).map(a=>({name:a.name,type:[traits(a.g).n,a.cls&&CL[a.cls]&&CL[a.cls].n].filter(Boolean).join(' / '),age:a.age,runs:a.runs,kos:a.kos,cause:a.why||'Died of old age',day:a.day,star:a.star||1,look:()=>lookOf(a)}))})}
+  animals:(BANK.museum||[]).map(a=>({name:a.name,type:[traits(a.g).n,a.cls&&CL[a.cls]&&CL[a.cls].n].filter(Boolean).join(' / '),age:a.age,runs:a.runs,kos:a.kos,cause:a.why||'Died of old age',day:a.day,star:a.star||1,look:()=>lookOf(a)}))});tutor('museum')}
 function ensureOffers(){if(!BANK.offers||BANK.offers.day!==BANK.day||(BANK.offers.list||[]).some(a=>!CL[a.cls]||!a.star)){syncNames();BANK.offers={day:BANK.day,list:rollOffers(),v:2};saveBank(BANK)}
  if(BANK.offers.v!==2){(BANK.offers.list||[]).forEach(a=>{if(a.cost)a.cost*=3});BANK.offers.v=2;saveBank(BANK)}
  (BANK.offers.list||[]).forEach(a=>giveAge(a))}
@@ -2047,6 +2041,9 @@ function gardenScene(cv,pick,onNight=()=>{}){
   [o.tx,o.ty]=[o.x,o.y];o.path=[]}
  const pick1=l=>l[Math.floor(Math.random()*l.length)];
  cv._actors=actors;cv._iso=iso;
+ /* a building's place on the screen, for the tutorial; the view moves so that it can be seen */
+ cv._spot=id=>{const q=SPOTS.find(k=>k.id===id);if(!q)return null;const mx=q.x+q.w/2,my=q.y+q.h/2;if(cam.x>q.x||cam.x+VW<q.x+q.w||cam.y>q.y||cam.y+VH<q.y+q.h){cam.x=mx-VW/2;cam.y=my-VH/2;clampCam()}
+  const r=cv.getBoundingClientRect(),k=r.width/VW;return{left:r.left+(q.x-cam.x)*k,top:r.top+(q.y-cam.y)*k,width:q.w*k,height:q.h*k}};
  const LIFE=GardenLife({iso,N,OX,W,TOP,KIT,ISO,kit:st,P,house:GK.house,GP,actors,calm,wall:{has:k=>wall.has(k)},bank:BANK,sp:a=>TR(a).sp,arranging:()=>moving,tower:()=>hasAlly('landlord'),
   middle:()=>cell(cam.x+VW/2,cam.y+VH/2),
   stalk(o,x,y){if(dead||moving||o.inK||o.bed||o===drag)return;const to=[Math.round(x),Math.round(y)].map(v=>Math.max(1,Math.min(N,v)));if(wall.has(to.join()))return;const path=SHED.walk([Math.round(o.x),Math.round(o.y)],to,(x,y)=>wall.has(x+','+y));if(path.length){o.path=path;[o.tx,o.ty]=to;o.wait=0;o.linger=1500}}});
@@ -2166,7 +2163,7 @@ function pairSheet(pair,after,start){
  if(ok){const seen=new Set();for(let k=0;k<12&&seen.size<3;k++){const g=same?(k%2?a.g:b.g):spliceGenes(a.g,b.g);if(!g||seen.has(g.join()))continue;seen.add(g.join());$('#kids').appendChild(spriteCanvas({sp:traits(g).sp,g}))}
   if(!seen.size)$('#kids').appendChild(spriteCanvas(a))}
  let started=false;dlg.onclose=()=>{dlg.onclose=null;if(!started)after()};$('#psx').onclick=()=>dlg.close();if($('#psgo'))$('#psgo').onclick=()=>{started=true;start();dlg.close();onyxSays('Close the door behind you. And do not hover.');$('#garden').scrollIntoView({block:'center'})};
- openSheet(dlg);
+ openSheet(dlg);tutor('petsheet');
 }
 /* New Arrival (Marley's kit, 2026-12-21): the nursery birth screen and family names. Installed by hand; art and sounds are files in art/nursery. */
 // Runs after recruit() has reserved its normal random name, before saving the newborn.
@@ -2344,6 +2341,7 @@ const glyph={" ":[0,0,0,0,0,0,0,0],"!":[28,28,28,12,12,0,12,0],"\"":[54,54,54,0,
  function draw(){
   if(closed)return
   const t=skip?end+1:(performance.now()-start)/1000
+  if(t>=end&&!shown)tutor('nursery')
   shown=t>=end
   const d=details[selected]
   R(0,0,240,432,ink);scene(t);certificate(d,t)
@@ -2413,9 +2411,9 @@ function restHomeFull(next){
    scr(`<div id="resthome"><h1>THE REST HOME IS FULL</h1><div class="rh-say"><b>${esc(CAT.toUpperCase())}</b>${esc(last.replace('{n}',a.name))}<br><br>+${pay(a)} Genetic Material</div><button class="rh-go" id="rhgo" type="button">CARRY ON</button></div>`);
    $('#rhgo').onclick=onward};
   if($('#rhmus'))$('#rhmus').onclick=()=>{if(sel)immortalise(sel,onward)}};
- paint()}
+ paint();tutor('resthome')}
 /* The strip that replaces the console while the garden is being arranged. s = what gardenScene says is in hand. */
-function arrangePanel(s){const el=$('#arrange'),home=$('#gardenHome');if(!el||!home)return;el.hidden=!s.on;home.classList.toggle('arranging',s.on);if(!s.on)return;const E=$('#garden')._ed,own=GD().owned;
+function arrangePanel(s){const el=$('#arrange'),home=$('#gardenHome');if(!el||!home)return;el.hidden=!s.on;home.classList.toggle('arranging',s.on);if(!s.on)return;if(!s.id&&s.paint==null)tutor('arrange');const E=$('#garden')._ed,own=GD().owned;
  const b=(k,l,c='',off)=>`<button type="button" class="${c}" data-k="${k}" ${off?'disabled':''}>${l}</button>`,q=s.id!=null?SHED.ITEMS[s.id]:null;
  el.innerHTML=q?`<p class="y">${esc(q.n)}</p><p class="${s.err?'r':'g'}">${s.err||'CLEAR. TAP OR DRAG TO MOVE IT'}</p><div>${b('cancel','CANCEL')}${b('rotate','ROTATE')}${b('put','PLACE','g',!!s.err)}</div>${s.was?`<div>${b('store','PUT IN STORAGE')}</div>`:''}`
   :s.paint!=null?`<p class="y">${s.paint?'PAINTING '+(s.paint===50?'PAVING':'BARE EARTH'):'RUBBING OUT PATHS'}</p><p>Drag to paint. Two fingers to look around.</p><div>${own.includes(50)?b('p50','PAVING',s.paint===50?'y':''):''}${own.includes(51)?b('p51','EARTH',s.paint===51?'y':''):''}${b('p0','RUB OUT',s.paint===0?'y':'')}</div><div>${b('stop','DONE','g')}</div>`
@@ -2445,7 +2443,7 @@ function homeScreen(){
  <button class="ab" type="button" id="gardenAir">Battle ambience ${score.ambienceOn()?"on":"off"}</button>
  <button class="ab" type="button" id="gardenSpeed">Battle speed ${$('#spd').textContent}</button>
  <button class="ab" type="button" id="gardenMove">Arrange garden</button>
- <button class="ab" type="button" id="r-tut">Replay tutorial</button>
+ <button class="ab" type="button" id="r-tut">Training and tips</button>
  <button class="ab" type="button" id="r-story">Replay opening</button>
  <button class="ab" type="button" id="r-title">Title screen</button>
  <button class="ab tog">Back to garden</button></form></dialog>
@@ -2458,10 +2456,10 @@ function homeScreen(){
  $('#where').textContent='The back garden';
  document.body.classList.add('inGarden');
  const rooms={war:0,recruit:1,records:2,lab:3};
- if(!BANK.tut?.garden&&!BANK.tut?.off)gardenOpen=true;
+ if(!BANK.tut?.garden&&!BANK.tut?.off||BANK.mock)gardenOpen=true;
  gardenHUD=mountOnyxConsole($('#gardenHome'),key=>{
    if(key in rooms)menuScreen(rooms[key]);else if(key==='shed')shedScreen();
-   else{if(key==='sleep')score.loadEffects();openSheet($(key==='sleep'?'#gardenSleep':'#gardenSettings'))}
+   else{if(key==='sleep')score.loadEffects();openSheet($(key==='sleep'?'#gardenSleep':'#gardenSettings'));if(key!=='sleep')tutor('settings')}
  },{day:BANK.day,pounds:BANK.pounds,gm:BANK.gm,alert:!BANK.offers.taken,open:gardenOpen,onOpen:v=>gardenOpen=v});
  $('#gardenMusic').onclick=e=>{score.toggle(!score.enabled());e.currentTarget.textContent=score.enabled()?'Music on':'Music off'};
  $('#gardenAir').onclick=e=>{score.toggleAmbience(!score.ambienceOn());e.currentTarget.textContent='Battle ambience '+(score.ambienceOn()?'on':'off')};
@@ -2469,7 +2467,7 @@ function homeScreen(){
  $('#gardenSpeed').onclick=e=>{setSpeed(SPEEDF===1);e.currentTarget.textContent='Battle speed '+$('#spd').textContent};
  $('#r-story').onclick=()=>storyScreen(homeScreen);
  $('#gardenMove').onclick=()=>{$('#gardenSettings').close();$('#garden')._ed.open()};
- $('#r-tut').onclick=()=>{BANK.tut={};saveBank(BANK);homeScreen()};
+ $('#r-tut').onclick=()=>{$('#gardenSettings').close();training()};
  const showFace=()=>$('#ho').replaceChildren(bigOnyx(1.3,1));showFace();
  $('#ho').onclick=()=>facesScreen(()=>{if($('#ho'))showFace()});
  $('#r-title').onclick=titleScreen;
@@ -2477,54 +2475,8 @@ function homeScreen(){
  const stop=gardenScene($('#garden'),(what,a,after,start)=>{if(what==='animal')animalSheet(a);else if(what==='pair')pairSheet(a,after,start);else if(what==='perv')onyxSays(pick(PERV.filter(x=>x!==lastPerv)),true);else if(what==='done'){const r=breedFinish();homeScreen();bornSheet(r)}else if(what==='run')menuScreen(0);else if(what==='rec')menuScreen(1);else if(what==='den')menuScreen(2);else if(what==='research')researchScreen();else if(what==='museum')museumScreen();else if(what==='station')stationScreen();else if(what==='surgery')surgeryScreen();else if(what==='thing')shedScreen({mode:'detail',id:a});else if(what==='edit')arrangePanel(a)},night=>gardenHUD&&gardenHUD.update({night}));
  titleCleanup=()=>{stop();gardenHUD.destroy();gardenHUD=null;document.body.classList.remove('inGarden')};
  if(ARRANGE!=null){const id=ARRANGE;ARRANGE=null;$('#garden')._ed.open(id<0?null:id)}
- else if((BANK.tut||{}).garden)tutor('kennel');else tutor('garden');
+ else if(!offer())tutor((BANK.tut||{}).garden?'kennel':'garden');
  oldAgeSheet(died);
-}
-
-/* ---------------- tutorial ---------------- */
-const TUT={
- garden:[['#garden','This is the back garden. My army lives out here between missions. Every animal you own wanders about in it, and the retired ones doze at the rest home.'],
-  ['#garden','The garden is bigger than the screen. Drag the grass to look around. The arrows at the edges show where there is more.'],
-  ['#garden','Tap any animal to look it over: its stats, body parts, quirks and class. You can change its class from there. They enjoy the attention. I do not care either way.'],
-  ['#gardenFunds','Your funds. £ is money: research and garden tat. GM is Genetic Material: new recruits and breeding. You earn both on runs.'],
-  ['#garden','Strays turn up at the Free Food gate at the bottom of the garden. Tap it. Three arrive each day and you may keep one, for GM. Sleep until tomorrow to bring a new three. Stars mean better stats: most have 1, some have 2, and 3 is rare. Only species you have met on a run will turn up.'],
-  ['#garden','Tap the rest home for Records, which holds a file on every animal you own. Tap a file for the full dossier, or change its class: Brawler hits up close, Slinger throws from range, Stalker is a fast assassin and Witch Doctor heals.'],
-  ['#garden','When you are ready, tap my house to go through the back door to the war room and pick a squad.'],
-  ['#r-sleep','If the garden is empty or you want new strays, sleep until tomorrow. The game saves itself as you go.']],
- kennel:[['#garden','The old dog kennel has been repurposed. Drag an animal onto it, then drag a second one on, and you get a report on the pair: the odds of offspring, the risk of bad mutations, the cost, and which body parts the young could inherit. It needs one male and one female. Pay the Genetic Material, give them a little while, and with luck a new animal joins the garden.']],
- squad:[['#cards .card','Choose up to four animals for this run. Use the button on each card to put it in the squad or leave it at home.'],
-  ['#cards .clsgrid','Every animal needs a class. Brawler is melee, Slinger is ranged, Stalker is a fast assassin and Witch Doctor heals, buffs and debuffs. A class boosts certain stats and adds its own moves. A ★ marks the class a species is naturally good at, worth one extra point.'],
-  ['#cards details','Parts lists what each body part does. Heads, legs, tails and the rest each give stats or a move.'],
-  [null,'An animal can go on three runs in its life. After its first, every further run risks it turning feral, and a feral animal sometimes ignores orders and attacks whoever is closest, friend or foe. After its third run, or if it falls in battle, it retires to the garden.'],
-  ['#start','Then send them out.']],
- route:[['#routemap','A run is eight stops, and the last one is a boss. The route forks: tap a stop to see what is waiting there, then choose. You can only go forward, never back.'],
-  ['#routemap','A skull is a tough fight: more enemies, but extra Genetic Material, four bonuses to pick from instead of three, and a chance of gear. A star is the local elite, waiting at stop 7 whichever way you go. A heart is a rest stop: no fight, and the whole squad heals to full. A £ is a shop, where the money from this run buys supplies. A question mark is anybody\'s guess. You get a choice when you arrive.'],
-  ['#sq','Your squad and their health. Damage carries over from fight to fight. Survivors get some of it back after a win.'],
-  ['#fight','Send them in when you have finished admiring them.']],
- battle:[['#queue','The turn queue. Everyone acts in order of Speed, yours and theirs mixed together. The animal on the left goes now.'],
-  ['#board','On your animal\'s turn, blue squares show where it can walk. Tap one to move. You can also tap any animal on the board to inspect it.'],
-  ['#board','The battlefield is bigger than the screen. Drag to look around, pinch or use the + and - buttons to zoom, and tap the round button to jump back to whoever\'s turn it is.'],
-  ['#panel','Tap a move to read what it does in the strip above. Then tap a highlighted target to use it, or tap the move again if it has no target. The numbers over a target are the chance to hit and the damage. Each animal has a basic attack, moves from its body parts and a move from its class. Some moves need a few turns to recharge.'],
-  ['#panel','Eat lets an animal standing next to a downed enemy eat it to heal. Undo move takes back a step. End turn passes to the next in the queue.'],
-  ['#board','Use the ground. Fences and crates block the way, barbecues can be tipped to set dry grass on fire, and things flung into the pond regret it.'],
-  ['#board','Some scenery can be used. Attack a parked car, a hydrant, a shopping trolley or a lawn mower and see what happens. Stand under a washing line to be safe from ranged attacks, and end a turn by a fountain to heal. Tap any object to read what it does.'],
-  ['#ucard','This card shows whose turn it is, with its health, stats and class.'],
-  [null,'Down every enemy to win the fight. An animal that falls is out for the rest of the run and retires afterwards.']],
- reward:[['#menu','After each win, choose one mutation and give it to one animal. It is permanent. Or take the snacks instead and heal the whole squad to full.']],
- end:[[null,'That is a run. The £ and GM you earned go in the bank, survivors come home as veterans, and any new species you met can now turn up at the gate. Three new strays arrive after every run.']]};
-function tutor(key){BANK.tut=BANK.tut||{};if(BANK.tut.off||BANK.tut[key]||!TUT[key])return;
- const steps=TUT[key];let i=0;const old=$('#coach');if(old)old.remove();
- const ov=document.createElement('div');ov.id='coach';ov.innerHTML='<div id="coachring"></div><div id="coachbox"><div id="coachcat"></div><div><b class="px" id="coachwho"></b><p id="coachtext"></p><div class="coachrow"><button type="button" class="ab" id="coachskip">Skip tutorial</button><span id="coachn"></span><button type="button" class="ab tog" id="coachnext">Next</button></div></div></div>';
- document.body.appendChild(ov);$('#coachcat').appendChild(bigOnyx(1.2,3));$('#coachwho').textContent=CAT+':';
- const ring=$('#coachring'),box=$('#coachbox');
- const place=()=>{if(!ov.isConnected)return;const el=steps[i][0]&&$(steps[i][0]);
-  if(el){const r=el.getBoundingClientRect();const top=Math.max(4,r.top-4),bot=Math.min(innerHeight-4,r.bottom+4);ring.style.cssText=`left:${r.left-4}px;top:${top}px;width:${r.width+8}px;height:${Math.max(0,bot-top)}px`;box.className=(top+bot)/2<innerHeight/2?'low':'high'}
-  else{ring.style.cssText=`left:50%;top:50%;width:0;height:0;border:0`;box.className='low'}};
- const show=()=>{const el=steps[i][0]&&$(steps[i][0]);if(el)el.scrollIntoView({block:'center'});$('#coachtext').textContent=steps[i][1];$('#coachn').textContent=(i+1)+' of '+steps.length;$('#coachnext').textContent=i===steps.length-1?'Got it':'Next';place();setTimeout(place,60)};
- const end=()=>{ov.remove();saveBank(BANK)};
- $('#coachnext').onclick=()=>{if(++i>=steps.length){BANK.tut[key]=1;end()}else show()};
- $('#coachskip').onclick=()=>{BANK.tut.off=1;end()};
- show();
 }
 
 function denScreen(){
@@ -2570,7 +2522,6 @@ function squadScreen(){
    d.querySelector('.tog').onclick=()=>{if(a.on&&n()===1)return;if(!a.on&&n()>=4){d.querySelector('.tog').textContent='Squad is full (4)';return}a.on=!a.on;paint()}};
   paint();$('#cards').appendChild(d)});
  $('#start').onclick=()=>campaignScreen(avail.filter(a=>a.on));
- tutor('squad');
 }
 
 /* ---------------- the route: eight stops, forward only, with forks ----------------
@@ -2930,7 +2881,7 @@ function beginRun(sq,quick,rg){rg=rg==null?(window.ROE_REGION||0):rg;if(!regionO
 /* A run is written down between stops (Marley 2026-12-26: closing the game no longer loses a run). BANK.run is the whole run as plain data and at says
    where to pick it up: route (choosing a stop), after (an encounter already settled), stop (the start of the stop it had entered), spoils (a won fight's level-ups and mutation), patch (a lost
    Mark Your Territory), boss (the boss is beaten) or lost. Animals are stored by id because they are the same objects as the ones in the garden. */
-function keepRun(at){if(!RUN||!RUN.map)return;const spot=nd=>nd?[nd.r,nd.k]:null,who=a=>BANK.den.includes(a)?a.id:a;
+function keepRun(at){if(!RUN||!RUN.map||BANK.mock)return;const spot=nd=>nd?[nd.r,nd.k]:null,who=a=>BANK.den.includes(a)?a.id:a;
  BANK.run=JSON.parse(JSON.stringify({...RUN,at,node:spot(RUN.node),from:spot(RUN.from),squad:RUN.squad.map(who),team:RUN.team.map(who),seen:[...RUN.seen],joined:(RUN.joined||[]).map(j=>({...j,a:who(j.a)}))}));
  checkFaces();try{localStorage.setItem(BANK_KEY,JSON.stringify(BANK))}catch(e){}}
 function thawRun(){const S=JSON.parse(JSON.stringify(BANK.run)),spot=q=>q&&S.map[q[0]][q[1]],who=a=>{if(a&&typeof a==='object')return a;const o=BANK.den.find(x=>x.id===a);if(!o)throw Error('missing animal');return o};
@@ -2955,7 +2906,7 @@ function resumeScreen(){let run;try{ensureDen();run=thawRun()}catch(e){delete BA
  squadCards($('#sq'),run.squad);
  $('#fight').onclick=resumeRun;
  $('#calloff').onclick=()=>{const n=$('#callnote');if(n.hidden){n.hidden=false;$('#calloff').textContent='Yes, call it off';n.scrollIntoView({block:'nearest'});return}
-  RUN.pounds=0;RUN.gm=0;if(RUN.gp)RUN.gp.bank=0;faceRec().tally.run=0;endScreen(false)}}
+  RUN.pounds=0;RUN.gm=0;if(RUN.gp)RUN.gp.bank=0;faceRec().tally.run=0;endScreen(false)};tutor('resume')}
 function routeChoices(){return RUN.from?RUN.from.next.map(k=>RUN.map[RUN.row][k]):RUN.map[0]}
 function advance(){RUN.from=RUN.node;RUN.node=null;RUN.row++;delete RUN.offer;routeScreen()}
 /* A conversation (faces.js): tap to finish a line, tap again for the next. scene is a name in SCENES there, or a scene made by story().
@@ -3001,7 +2952,7 @@ function enterStop(nd){RUN.node=nd;nd.visited=true;dressed();keepRun('stop');
  const hush=()=>{if(fire){fire.pause();fire=null}}
  const run=RUN,go=()=>{hush();if(RUN===run&&RUN.node===nd)nigelSwap(advance)},stop=window.restStop({team,lookOf,finish:go});Wide.spread($('#restCanvas'),{w:224,h:410,cut:()=>[[0,191],[191,410]]});titleCleanup=()=>{hush();stop()}
  $('#fight').onclick=()=>{stop();go()}   // the bots' handle
- return
+ tutor('rest');return
 }
  if(nd.type==='shop'){shopScreen(nd);return}
  if(nd.type==='event'){eventIntro(nd);return}
@@ -3075,7 +3026,7 @@ function eventScreen(nd){
   if(phase==='pick'){for(let i=0;i<N&&i<ev.opts.length;i++)if(hit(x,y,[13,331+i*rowH,294,rowH-4])){if(!ok[i])return;if(sel===i)choose(i);else sel=i;return}sel=-1;return}
   if(phase==='give'){for(let i=0;i<cands.length;i++)if(hit(x,y,[21+45*i,546,44,50])){give(i);return}return}
   if(phase==='done'&&hit(x,y,[13,471,294,54])){leave();advance()}};
- paint()}
+ paint();tutor('event')}
 /* Sid's Corner Shop. Marley's Sids-Shop kit: the van, Sid and the shelves are one converted picture (art/sid/van.png,
    448 wide); the wares, text and small animations are drawn on top. Positions are the kit's (911 wide) scaled down.
    Stock, prices and what a purchase does are unchanged: tap a ware to read it, CHOOSE ANIMAL, then tap who gets it. */
@@ -3166,7 +3117,7 @@ function shopScreen(nd){
  cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*911/r.width,y=(e.clientY-r.top)*1726/r.height;
   act(Object.keys(HIT).find(k=>{const [a,b,w,h]=HIT[k];return(S.pick?(k==='leave'||k==='cancel'||/^animal/.test(k)&&+k.slice(-1)<S.targets.length):k!=='cancel'&&!/^animal/.test(k))&&x>=a&&y>=b&&x<a+w&&y<b+h}))};
  build();{const i=S.stock.findIndex(w=>!w.reason);if(i>=0)S.sel=i}keys();
- (document.fonts&&document.fonts.load?document.fonts.load('10px "Press Start 2P"'):Promise.resolve()).finally(()=>{raf=requestAnimationFrame(draw)});
+ (document.fonts&&document.fonts.load?document.fonts.load('10px "Press Start 2P"'):Promise.resolve()).finally(()=>{raf=requestAnimationFrame(draw)});tutor('shop');
 }
 const RT_IMG=new Image();RT_IMG.src='art/menus/route-terminal.png';const RT_UG=new Image();RT_UG.src='art/menus/underground-terminal.png';const RT_BF=new Image();RT_BF.src='art/menus/forest-terminal.png';const RT_AF=['savannah','nile','kingdom'].map(n=>{const im=new Image();im.src='art/menus/'+n+'-terminal.png';return im});   // Marley's Keiths-Court kit: the Underground's own map frame
 const RT_COL={fight:'#493055',tough:'#a62a4f',rest:'#2b6b45',shop:'#2c4f7a',event:'#6a3a9a',elite:'#8a2a78',boss:'#ee9b30'};
@@ -3265,7 +3216,6 @@ function rewardScreen(second,left){
    if(hasTech('wcpgw')&&!second&&opts.length>1){if(Math.random()<.25){const bad=pick(MUT.filter(x=>x.bad&&!a.muts.includes(x.id)));if(bad)give(bad,a)}rewardScreen(true,opts.filter(x=>x!==m));return}
    advance()},
   snacks:()=>{RUN.squad.forEach(a=>a.hpNow=baseStats(a).hp);advance()}});
- tutor('reward');
 }
 
 
@@ -3365,6 +3315,7 @@ function metBoss(id){if(bossMet(id))return;BANK.met=Object.assign({},BANK.met,{[
 const CAMP_SIL={};
 function bossShape(sh,id){if(CAMP_SIL[id])return CAMP_SIL[id];const c=document.createElement('canvas');c.width=c.height=42;const x=c.getContext('2d');x.drawImage(sh,11,12,42,42,0,0,42,42);x.globalCompositeOperation='source-in';x.fillStyle='#120e21';x.fillRect(0,0,42,42);return CAMP_SIL[id]=c}
 const regionWon=i=>i===0?hasAlly('landlord')||!!(BANK.beaten||{}).landlord:!!(BANK.beaten||{})[REGIONS[i].boss];
+let campView=()=>'';   // which map is up, for the tutorial
 function campaignScreen(sq){
  if(!sq||!sq.length)return;
  const AF=regionOpen(3),LANDS={europe:{n:'EUROPE',at:0,of:'EUROPEAN CAMPAIGN'},africa:{n:'AFRICA',at:3,of:'AFRICAN CAMPAIGN'}};
@@ -3380,7 +3331,7 @@ function campaignScreen(sq){
  const fit=(t,x,y,c,size,max,al)=>{g.font=size+"px 'Press Start 2P'";while(size>5&&g.measureText(t).width>max){size--;g.font=size+"px 'Press Start 2P'"}text(t,x,y,c,size,al)};
  const open=i=>i<REGIONS.length&&regionOpen(i),won=REGIONS.map((r,i)=>regionWon(i)),nWon=won.filter(Boolean).length;
  const leave=()=>{gone=true;cancelAnimationFrame(raf)};
- const show=l=>{land=view=l;const a=LANDS[l].at;if(sel<a||sel>a+2)sel=a};
+ const show=l=>{land=view=l;const a=LANDS[l].at;if(sel<a||sel>a+2)sel=a;tutor('land')};campView=()=>view;
  const back=()=>{if(view!=='world'){view='world';return}leave();menuScreen(0)};
  const go=()=>{if(view==='world'){show(land);return}if(!open(sel))return;leave();beginRun(sq,false,sel)};
  const progress=(label,right,frac)=>{text(label,L.prog.label[0],L.prog.label[1],C.muted,8);text(right,L.prog.right,L.prog.label[1],C.gold,8,'right');const n=Math.round(L.prog.count*frac);for(let i=0;i<L.prog.count;i++)pic(i<n?'progress':'progress-empty',L.prog.first[0]+i*L.prog.step,L.prog.first[1])};
@@ -3420,7 +3371,7 @@ function campaignScreen(sq){
   V.rows.forEach((rw,k)=>{if(hit(x,y,rw)&&open(at+k))sel=at+k});
   let best=-1,bd=24;V.pins.forEach(([px2,py2],k)=>{const i=at+k,d=Math.hypot(px2-x,py2-y);if(open(i)&&d<bd){bd=d;best=i}});if(best>=0&&y<270)sel=best};
  $('#campback').onclick=back;$('#campgo').onclick=go;document.querySelectorAll('#campkeys [data-rg]').forEach(b=>b.onclick=()=>{const i=+b.dataset.rg;if(open(i)){sel=i;show(i>2?'africa':'europe')}});
- paint()}
+ paint();tutor('world')}
 /* Nigel's Transport: once a run, at a rest stop, £20 flies one animal home and a fresh one in. Both have used up one of their three runs. */
 const FLIGHT=20;
 function nigelSwap(next){const spare=hasAlly('nigel')&&!RUN.flown&&RUN.pounds>=FLIGHT?fitPool().filter(a=>!RUN.team.includes(a)):[];if(!spare.length){next();return}
@@ -3429,7 +3380,7 @@ function nigelSwap(next){const spare=hasAlly('nigel')&&!RUN.flown&&RUN.pounds>=F
  const L=$('#rhl'),group=(t,l,set)=>{L.insertAdjacentHTML('beforeend',`<h2>${t}</h2>`);const rows=l.map(a=>{const b=restRow(a,RUN.squad.includes(a)?` · <i>${a.hpNow} HP</i>`:` · <i>${CL[a.cls].n}</i>`,'');b.onclick=()=>{set(a);rows.forEach(x=>x.classList.toggle('on',x===b));const g=$('#rhgo');g.disabled=!(out&&come);g.textContent=out&&come?'FLY FOR £'+FLIGHT:'CHOOSE TWO'};L.appendChild(b);return b})};
  group('GOING HOME',RUN.squad,a=>out=a);group('COMING OUT',spare,a=>come=a);
  $('#fight').onclick=next;
- $('#rhgo').onclick=()=>{if(!out||!come)return;RUN.pounds-=FLIGHT;RUN.flown=true;come.dead=false;come.hpNow=baseStats(come).hp;RUN.squad[RUN.squad.indexOf(out)]=come;RUN.team.push(come);(RUN.notes=RUN.notes||[]).push(`${out.name} flew home with Nigel. ${come.name} flew out.`);saveBank(BANK);next()}}
+ $('#rhgo').onclick=()=>{if(!out||!come)return;RUN.pounds-=FLIGHT;RUN.flown=true;come.dead=false;come.hpNow=baseStats(come).hp;RUN.squad[RUN.squad.indexOf(out)]=come;RUN.team.push(come);(RUN.notes=RUN.notes||[]).push(`${out.name} flew home with Nigel. ${come.name} flew out.`);saveBank(BANK);next()};tutor('nigel')}
 /* A painted room with a list under it. who: 'nig' is Nigel's landing, 'mal' is the surgery, with whoever is on the table and the trolley */
 const SCRUBS={nig:['Nigel',70,296],mal:['Malcolm',160,268]};
 function pickRoom(who,title,quote,body,patient,donor){const [sheet,x,y]=SCRUBS[who];
@@ -3445,7 +3396,7 @@ function stationScreen(){
  pickRoom('nig',"NIGEL'S TRANSPORT",`“${esc(pick(['Seat belts are a state of mind.','You will not feel a thing. I do not, any more.','I have never lost a passenger. I have put a few down and forgotten where.','First class is the green bin. Economy is on the green bin.','The runway is fine. It is the other end that is the problem.']))}”`,`<div class="rh-list"><div class="board"><div><b>DEPARTURES</b><span>STATUS</span></div><div><b>AFRICA</b><span class="go">${BANK.africa?'DAILY':'BOARDING'}</span></div><div><b>REST STOPS</b><span class="go">£${FLIGHT}</span></div><div><b>BELGIUM</b><span class="no">CANCELLED</span></div></div>
   <p>${BANK.africa?'Africa is conquered. Flights daily, rugs extra.':'For Africa, pick a team in the War Room, then choose it on the world map.'}</p><p>Once a run, when you stop to rest, £${FLIGHT} flies one animal home and a fresh one out. It uses up a run for both of them.</p><p>He will not discuss Belgium.</p></div>
   <button class="rh-go" id="rhgo" type="button">WAR ROOM</button><button class="rh-go rh-alt" id="rhback" type="button">BACK</button>`);
- $('#rhgo').onclick=()=>menuScreen(0);$('#rhback').onclick=homeScreen}
+ $('#rhgo').onclick=()=>menuScreen(0);$('#rhback').onclick=homeScreen;tutor('station')}
 /* Dr. Malcolm's surgery (Marley 2026-12-25: all three operations, and 1 in 5 goes wrong). Prices are Claude's. Patients miss the next run. */
 const OPS=[{id:'move',n:'Transplant',gm:12,d:'Moves one mutation from one of your animals to another.',ask:'Who is giving something up?'},
  {id:'swap',n:'Second Opinion',gm:8,d:'Takes a mutation out and puts a different one in. He picks.',ask:'Who wants a second opinion?'},
@@ -3493,7 +3444,7 @@ function surgeryScreen(){let op=null,c={};
  function go(){if(BANK.gm<op.gm)return;const r=operate(op,c);
   room(`<b>${r.bad?'COMPLICATIONS':'A SUCCESS'}</b>${r.bad?'':' “'+pick(['Textbook. I have not read it.','Hardly any left over.','Better, in one place.'])+'”'}<br>${esc(r.t)}${r.bad?`<br>It also woke up with <b>${esc(r.bad.n)}</b>: ${esc(r.bad.d)}`:''}`,
    [null,['CARRY ON','',menu],['GO HOME','',homeScreen]],c.to,c.from===c.to?null:c.from)}
- menu()}
+ menu();tutor('surgery')}
 /* Beating the Baron: he joins as Onyx's right-hand man, Europe is conquered (1,000 Domination XP, once) and the museum opens. */
 function recruitBaron(){if(hasAlly('baron'))return false;BANK.allies=(BANK.allies||[]).concat('baron');addXP('ally');addXP('continent');BANK.europe=BANK.day||1;saveBank(BANK);return true}
 /* Africa's allies and its end. Each is granted before its scene, so skipping or closing the game loses nothing. */
@@ -3605,7 +3556,7 @@ function researchScreen(){
   const tr=$('#rtree');tr.scrollTop=keep;tr.onscroll=()=>keep=tr.scrollTop;
   $('#rback').onclick=()=>{branch=-1;render()};$('#rfund').onclick=fund;
   document.querySelectorAll('#research .iv-node').forEach(b=>b.onclick=()=>{sel=b.dataset.t;render()})}
- const scrSet=h=>{$('#research').innerHTML=h};
+ const scrSet=h=>{$('#research').innerHTML=h;tutor(!open?'research':branch<0?'tower':'tree')};
  scr('<div id="research"></div>');render()}
 
 function endScreen(won){
@@ -3642,7 +3593,7 @@ function endScreen(won){
  if(gearN)hl.push(['GEAR BOX','+'+gearN+' item'+(gearN===1?'':'s'),null]);
  if(!hl.length)hl.push(['ENEMIES EATEN',String(pRUN.eaten||0),null]);
  debriefScreen({afName:RG.land==='africa'?RG.short.toLowerCase():null,won,line,rows,cash:pRUN.pounds+gBank,gm:pRUN.gm,xp:xpGot,start:L0.l>=LEVEL_CAP?1:L0.into/L0.need,fill:L1.l>=LEVEL_CAP?1:L1.into/L1.need,levels:lvUp,hl,
-  stamp:won?RG.stamp:'ACCEPTABLE|LOSSES',button:joined||joinedB||first?'CARRY ON':'BACK TO GARDEN'},joined?()=>landlordScene(researchScreen):joinedB?()=>baronScene(()=>gardenParty(()=>europeScene(homeScreen))):first?()=>africaAfter(RG.boss):homeScreen);tutor('end');
+  stamp:won?RG.stamp:'ACCEPTABLE|LOSSES',button:joined||joinedB||first?'CARRY ON':'BACK TO GARDEN'},joined?()=>landlordScene(researchScreen):joinedB?()=>baronScene(()=>gardenParty(()=>europeScene(homeScreen))):first?()=>africaAfter(RG.boss):homeScreen);tutor(won?'victory':'defeat');
 }
 /* Run debrief. Marley's Run-Debrief kit: the panel never moves; the stamp lands, the totals count up, the XP bar fills and
    the highlight fades in. It only shows the settled result: nothing is awarded here. Positions are the kit's layout.json
@@ -4382,7 +4333,7 @@ function guess(u,t,ab){const o=aimOf(u,ab,t);if(!o)return null;const was=[u.x,u.
   if(o.hurt!=null){const d=guessHurt(u,t,o.hurt,ab);return{t,hit:1,lo:d,hi:d}}
   const heads=u.flags.heads&&o.flat==null,times=(heads?2:1)*(o.twice?2:1),q=heads?{...o,mult:(o.mult||1)*.5}:o,again=ab==='attack'&&u.flags.testicle&&u.hp<u.s.hp/3,one=n=>guessHurt(u,t,guessHit(u,t,q,n,ab),ab)+(again?guessHurt(u,t,guessHit(u,t,{mult:.5},n,ab),ab):0);
   return{t,hit:guessAim(u,t,o)*(o.coin?.5:1),lo:one(0)*times,hi:one(1)*times}}finally{[u.x,u.y]=was}}
-function hitBase(a,t,o){let hit=.92-dodgeOf(t,a)-(qk(a,'Clumsy')?.1:0)-(a.st.splat?.4:0)-(a.st.moths?.25:0)-(a.st.hiss?.15:0)-(B.units.some(m=>!m.dead&&m!==a&&m.flags.mange&&man(m,a)===1)?.2:0);if(o.sure)hit=1;return Math.max(.1,Math.min(.98,hit))}
+function hitBase(a,t,o){if(B.mock&&a.side==='p')return 1;let hit=.92-dodgeOf(t,a)-(qk(a,'Clumsy')?.1:0)-(a.st.splat?.4:0)-(a.st.moths?.25:0)-(a.st.hiss?.15:0)-(B.units.some(m=>!m.dead&&m!==a&&m.flags.mange&&man(m,a)===1)?.2:0);if(o.sure)hit=1;return Math.max(.1,Math.min(.98,hit))}
 function guessAim(a,t,o){if(a.st.slip)return 0;let hit=hitBase(a,t,o);if(o.ranged&&!o.sure&&t.flags.hivis)hit*=gv(t,'hivis',1/2,1/2,1/3);if(perk(t,'feint')&&!t.feinted&&!o.sure||t.flags.stripes2&&!t.stripeUsed||t.flags.mane&&!t.maneUsed)return 0;
  if(a.st.catnip)hit*=.5;if(o.sure)return hit;if(perk(t,'stripes')&&man(a,t)>=3)hit*=.5;if(t.st.duck||t.dusty)hit*=.5;return hit}
 function guessHit(a,t,o,n,ab){const own=o.flat==null;let d=own?Math.max(1,swing(a,ab==='attack'&&!o.mult)-(o.ignoreDef?0:Math.floor(defOf(t)/2))+n):o.flat;
@@ -4415,6 +4366,7 @@ function drawReach(){const e=B.inspect;if(!e||e.side==='p'||e.dead||B.turn&&B.tu
  ctx.strokeStyle='rgba(255,110,70,.95)';ctx.lineWidth=2;for(const q of e._reach.bite)ctx.strokeRect(q.x*TS+4,q.y*TS+4,TS-8,TS-8)}
 const shieldCut=u=>Math.min(.75,defOf(u)*.05);   // Human Shield (Marley 2026-12-24: "it should reduce the damage by a percentage depending on defence")
 async function hurt(t,dmg,src,tag){
+ if(B.mock&&t.side==='p')dmg=Math.min(dmg,t.hp-1);   // nobody dies in the tutorial's pretend fight
  if(t.dead||dmg<=0||t.dug&&!t.tick)return;
  if(src&&src.side!==t.side){const m=gmMate(t);if(m){t.notR=B.round;ftext(t.x,t.y-.6,'NOT IT','#ffd23a',TS*.34);B.log=`${t.name} pulls ${m.name} in front of it.`;return hurt(m,dmg,src,tag)}}   // Meerkat
  if(t.npm&&!t.npm.dead&&src){ftext(t.x,t.y-.5,'not my problem','#9bd34e',TS*.22);return hurt(t.npm,dmg,src,tag)}   // Necromancer: a minion takes the hit
@@ -4602,7 +4554,7 @@ async function useSewer(a,x,y,kind){const t=tile(x,y),dx=Math.sign(x-a.x),dy=Mat
  if(kind==='cone'){ftext(x,y,'PUNT','#ffb632',TS*.36);B.log='The cone is punted down the tunnel.';t.spent=false;let cx=x,cy=y;for(let k=0;k<4;k++){const nx=cx+dx,ny=cy+dy,q=tile(nx,ny);if(!q)break;const o=unitAt(nx,ny);if(o){ftext(nx,ny,'DONK','#fff',TS*.36);await hurt(o,2,a);break}if(SOLID.has(q.t)||q.t==='w')break;shiftProp(cx,cy,nx,ny);cx=nx;cy=ny;await wait(80)}tile(cx,cy).spent=true;return}}
 const AI_SCENERY=new Set(['hive','campfire','deadtree','valve','drum','leak','main','loo','bags','lamp','cone','hydrant','car','trolley','mower','termite','acacia','jeep','dung','barrel','bell','gong','pillar','pew','catnip','darts','sambuca']);   // Marley 2026-12-21: enemies use the scenery in every region
 /* Enemies use the scenery (Marley 2026-12-20, Underground only for now): an ordinary enemy that can reach a piece this turn and would catch more of your animals than its own does so 3 times in 4. */
-async function aiScenery(e){if(!RUN||e.st.rooted||Math.random()>=.9)return false;
+async function aiScenery(e){if(!RUN||B.mock||e.st.rooted||Math.random()>=.9)return false;
  const r=reach(e,aiMov(e));let best=null;
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const kind=actOf(tile(x,y));if(!AI_SCENERY.has(kind))continue;
   for(const [j,k] of DIRS){const c=r.get(key(x+j,y+k));if(!c||(unitAt(c.x,c.y)&&unitAt(c.x,c.y)!==e))continue;
@@ -6009,7 +5961,7 @@ function levelUps(done){
   for(let i=0;i<R.length;i++)if(hit(x,y,[12,y0+i*h,316,h-2])){sel=i;return}
   if(hit(x,y,[13,524,314,46])){confirm();return}
   if(hit(x,y,[60,572,220,30]))next()};
- sync();paint()}
+ sync();paint();tutor('levelup')}
 const LVUP_LINES=['It has learned something. I taught it, obviously.','Growth. Under my supervision, naturally.','Choose carefully. It can only hold so much in that head.','A new trick. Do try to use it before it dies.','Look at it. Almost competent.','Education is wasted on the stupid, but here we are.'];
 /* Battle victory screen (Marley's Battle-Victory kit, 2026-12-20) */
 window.showBattleSpoils=function(data,next){
@@ -6095,7 +6047,7 @@ window.showBattleSpoils=function(data,next){
  ${born.map(html=>'<p>'+html+'</p>').join('')}
  </div></div><footer><div class="pix" style="text-align:center;color:#e0cdec;margin:0 0 2.5cqw">RUN TOTAL &nbsp; £${cash} &nbsp; ${gm} GM</div><button type="button">${pending?'LEVEL UP':'CARRY ON'} &gt;</button></footer></main>`
  const nx=document.createElement('button');nx.id='nx';nx.type='button';host.append(nx)   // unrendered twin of the button, for bots
- document.body.append(dlg);dlg.showModal()
+ document.body.append(dlg);dlg.showModal();tutor('spoils')
  let closed=false,stop
  function finish(){if(closed)return;closed=true;stop?.();removeEventListener('resize',turn);dlg.close();dlg.remove();next()}
  dlg.oncancel=e=>{e.preventDefault();finish()}
@@ -6105,7 +6057,7 @@ window.showBattleSpoils=function(data,next){
 }
 
 /* The Elite Collection (cabinet.js): opened from Records, or by a first elite win to play the reveal. It only shows what the save already holds. */
-function openCabinet(done,reveal){const at=id=>{const a=BANK.den.find(a=>(a.gear||[]).includes(id));return a?'WORN BY '+a.name:'IN THE GEAR BOX'};
+function openCabinet(done,reveal){if(!reveal)tutor('elites');const at=id=>{const a=BANK.den.find(a=>(a.gear||[]).includes(id));return a?'WORN BY '+a.name:'IN THE GEAR BOX'};
  window.eliteCabinet({fit:fitCanvas,done,reveal:reveal?Object.keys(ELITES).indexOf(reveal):-1,
   items:Object.keys(ELITES).map(k=>{const E=ELITES[k],it=gearBy(E.item);return{land:(REGIONS[E.region].land||'europe').toUpperCase(),owned:!!BANK.elites[k],elite:E.n,region:REGIONS[E.region].name.replace(/^The /,''),art:it.id,n:it.n,ab:it.ab,d:it.d,say:it.say,species:SP[E.trap].n,at:at(it.id)}})})}
 function finishBattle(){
@@ -6168,7 +6120,8 @@ function onPointer(sx,sy){const [ix,iy,gx,gy]=boardToGrid(sx,sy);
  if(inb(gx,gy)&&(isT(gx,gy)||isR(gx,gy)))return tap(gx,gy);
  if(hit)return tap(hit.x,hit.y);
  if(inb(gx,gy))tap(gx,gy)}
-async function tap(x,y){
+async function tap(x,y){if(B&&B.mock&&B.pin)[x,y]=B.pin();   // in the mock battle, a tap anywhere in the frame counts as the square it is round
+
  const T=B.turn;
  if(!T||T.busy){inspectAt(x,y);return}
  if(T.mode==='confirm'){T.mode='idle';T.ab=null;T.targets=[];B.log='';renderPanel()}
@@ -6292,6 +6245,10 @@ function renderPanel(){
  bt.querySelectorAll('button').forEach(b=>{if(b.dataset.ab)b.onclick=()=>btn(b.dataset.ab)});
  if(!B.log&&!T.moved&&!T.acted)$('#log').textContent=me.st.rooted?`${me.name} is stunned and can't move this turn.`:`${me.name}'s turn. Tap a blue tile, or a move to read about it.`;
 }
+/* Where a tile or an animal is on the screen, for the tutorial. */
+const onScreen=(l,t,r,b)=>{const q=cv.getBoundingClientRect(),c=B.cam,k=q.width/VW,X=v=>q.left+((v-c.x)*c.z+VCX)*k,Y=v=>q.top+((v-c.y)*c.z+VCY)*k;return{left:X(l),top:Y(t),width:X(r)-X(l),height:Y(b)-Y(t)}};
+const tileBox=(x,y)=>{if(!B||!$('#board'))return null;const [cx,cy]=isoMid(x,y);return onScreen(cx-KX*TS,cy-KY*TS,cx+KX*TS,cy+KY*TS)};
+const unitBox=u=>{if(!B||!$('#board'))return null;const [cx,by]=unitFoot(u);return onScreen(cx-TS*.55,by-TS*1.15,cx+TS*.55,by+TS*.3)};
 /* Every move is tap to read, then confirm: a move with a target is confirmed by tapping the target, a move without one by tapping its key again. */
 const NOTARGET=id=>CM_SELF.has(id)||(SPX[id]&&SPX[id].tg==='self')||['hiss','shriek','honk','windmill','roid','comeat','comeon','meatwall','bottles','vanish','bones','brace','bellybump','toughit','lads','deadmouse','cockroach','getem','notmyproblem','rally','spiky','isthatall','playdead','housedown'].includes(id);
 function btn(id){const T=B.turn;if(!T||T.busy)return;
@@ -6310,10 +6267,14 @@ function btn(id){const T=B.turn;if(!T||T.busy)return;
 /* The lab menus (menus.js): War room, Gate, Records and Gene lab, drawn with Marley's menu kit. */
 const menuScreen=window.reignMenus({roomMusic:r=>score.play(['war','trap','records','lab'][r]),get BANK(){return BANK},get CAT(){return CAT},set GARDEN(v){GARDEN=v},set titleCleanup(v){titleCleanup=v},
  CL,TR,baseStats,lookOf,inKennel,fitPool,resting,breedOdds,ensureDen,ensureOffers,saveBank,header,scr,homeScreen,animalSheet,beginRun:sq=>campaignScreen(sq),onyxSays,$,
- movesOf,MUT,QK,PERK,GEAR:ALL_GEAR,canMount,immortalise:a=>immortalise(a,museumScreen),openCabinet,facesScreen,facesOwned:()=>[faceRec().unlocked.length,Faces.LOOKS.length],gearSlots,gearFree,AB,alv,axpNeed,ALV_CAP,myLearn,GROUP,STATN,toGarden,ageOf,lifeOf,hasTech,strayDish:()=>gOn(48)&&!BANK.offers.dish,strayAgain:i=>{const l=BANK.offers.list;if(!gOn(48)||BANK.offers.dish||BANK.offers.taken||!l[i])return;const a=rollOffers()[0];giveAge(a);l[i]=a;BANK.offers.dish=true;saveBank(BANK)},GOD_GM,PART_SLOT,feralRisk,clsKeys,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
+ movesOf,MUT,QK,PERK,GEAR:ALL_GEAR,tutor:k=>tutor(k),canMount,immortalise:a=>immortalise(a,museumScreen),openCabinet,facesScreen,facesOwned:()=>[faceRec().unlocked.length,Faces.LOOKS.length],gearSlots,gearFree,AB,alv,axpNeed,ALV_CAP,myLearn,GROUP,STATN,toGarden,ageOf,lifeOf,hasTech,strayDish:()=>gOn(48)&&!BANK.offers.dish,strayAgain:i=>{const l=BANK.offers.list;if(!gOn(48)||BANK.offers.dish||BANK.offers.taken||!l[i])return;const a=rollOffers()[0];giveAge(a);l[i]=a;BANK.offers.dish=true;saveBank(BANK)},GOD_GM,PART_SLOT,feralRisk,clsKeys,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
+
+/* The training and the first-time tips (tutorial.js) */
+const {tutor,training,offer}=window.reignTutorial({get BANK(){return BANK},set BANK(v){BANK=v},get RUN(){return RUN},set RUN(v){RUN=v},get B(){return B},set B(v){B=v},get CAT(){return CAT},set gardenOpen(v){gardenOpen=v},
+ get campView(){return campView},menuScreen,homeScreen,routeScreen,researchScreen,shedScreen:o=>shedScreen(o),startBattle,beginRun,recruit,giveAge,freshBank,syncNames,saveTut,bigOnyx,clsKeys,targetsFor,guess,isoMid,tileBox,unitBox,score,GEAR,EVENTS,SUPPLY,SP});
 
 /* Sid's Garden Clearance. arrange(id) goes to the lawn holding that design, or just into arranging. */
-const shedScreen=window.gardenShed({get BANK(){return BANK},$,esc,scr,score,portrait,homeScreen,saveBank,spentAt,hasTech,BREED,baseStats,gearBy,GEAR,shuffle,hasBoss:k=>k==='keith'?!!(BANK.beaten||{}).keith:hasAlly(k),
+const shedScreen=window.gardenShed({tutor:k=>tutor(k),get BANK(){return BANK},$,esc,scr,score,portrait,homeScreen,saveBank,spentAt,hasTech,BREED,baseStats,gearBy,GEAR,shuffle,hasBoss:k=>k==='keith'?!!(BANK.beaten||{}).keith:hasAlly(k),
  arrange:id=>{ARRANGE=id==null?-1:id;homeScreen()}});
 
 loadSheets().then(titleScreen);

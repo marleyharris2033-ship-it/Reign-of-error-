@@ -60,6 +60,9 @@ Wide.spread=function(cv,o){
   fit();copy()
  }
  frame()
+ /* where a box of the picture, in its own units, is on the screen: on the pane that holds its middle (the tutorial's frames) */
+ cv._pane=(x,y,w,h)=>{const m=y+h/2,p=panes.find(q=>!q.c.hidden&&m>=q.a&&m<q.b);if(!p)return null;const r=p.c.getBoundingClientRect(),k=r.width/o.w,t=Math.max(y,p.a),b=Math.min(y+h,p.b);return{left:r.left+x*k,top:r.top+(t-p.a)*k,width:w*k,height:(b-t)*k}}
+ cv._pane.w=o.w
  return box
 }
 })()
