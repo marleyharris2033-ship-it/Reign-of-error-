@@ -871,8 +871,18 @@ const AB={
  knockginger:{n:'Knock Down Ginger',cd:2,d:'A normal hit, then you run back to where you started the turn.'},
  ...AFRICA.ab,
 };
-const WMOVES=['papercut','scab','bloodwater','lickclean','juice','needle','septic','germs','fagend','arson','petrol','hotfoot','starter','seconds','leftovers','chunder','lads','pileon','forgary','rally','spiky','isthatall','takeone','playdead',
- 'rustynail','haemorrhage','arterial','prawns','weakstomach','hairdog','burningbag','fanflames','stopdrop','packedlunch','eatheart','foodcoma','hitthat','holdstill','bringmate','scartissue','thickskull','elbows','silentdeadly','floater','smelllater','skidmark','turdburglar','gagreflex','cointoss','loadeddice','doublenothing','scratchcard','roulette','fixedrace','slapself','nothingtolose','seeyou','refusetodie','misery','lastfag','runup','nickshoes','crowdsurf','energydrink','cantcatch','knockginger'];
+/* The any-class moves, by the build they belong to. */
+const BUILDS={bleed:['papercut','scab','bloodwater','lickclean','rustynail','haemorrhage','arterial'],
+ poison:['juice','needle','septic','germs','prawns','weakstomach','hairdog'],
+ fire:['fagend','arson','petrol','hotfoot','burningbag','fanflames','stopdrop'],
+ eating:['starter','seconds','leftovers','chunder','packedlunch','eatheart','foodcoma'],
+ swarm:['lads','pileon','forgary','rally','hitthat','holdstill','bringmate'],
+ tank:['spiky','isthatall','takeone','playdead','scartissue','thickskull','elbows'],
+ filth:['silentdeadly','floater','smelllater','skidmark','turdburglar','gagreflex'],
+ gambling:['cointoss','loadeddice','doublenothing','scratchcard','roulette','fixedrace'],
+ deathwish:['slapself','nothingtolose','seeyou','refusetodie','misery','lastfag'],
+ legging:['runup','nickshoes','crowdsurf','energydrink','cantcatch','knockginger']};
+const WMOVES=Object.values(BUILDS).flat(),buildOf=m=>Object.keys(BUILDS).find(b=>BUILDS[b].includes(m));
 const LMOVES={brawler:['binlid','suplex','windmill','kneecap','roid','comeat','glasgow','onetwo','outside','kickdown'],slinger:['brick','dogbag','nappy','headshot','bottles','trolley','hubcap','tryit','chipfat','deodorant'],stalker:['backstab','hitrun','slit','nutshot','finish','vanish','whosnext','driveby','kidney','chairs'],quack:['lick','juju','bones','holy','blood','wake','voodoo','enema','sugarpill','shrooms'],bouncer:['nottonight','meatwall','doorface','getbehind','siton','brace','lastorders','charge','bellybump','toughit','nowhere','sender','squat','cannonball'],necro:['bigsuck','grandad','getem','cockroach','moths','notmyproblem','donor','handsy','stunt','embalm'],vandal:AFRICA.vandalMoves.concat(['sledge','ramraid','flytip','boobytrap'])};
 /* Animal levels (Marley 2026-12-20: XP from every battle, the same for every survivor, double for a tough fight or a boss; each level = pick 1 of 3 moves; four learned moves, a fifth swaps).
    The amounts, the curve and the cap are PROVISIONAL (Claude's). */
@@ -5436,7 +5446,13 @@ const learnableWild=a=>WMOVES.filter(m=>!(a.learn||[]).includes(m));
    level (Marley 2026-12-26: "only start showing up when the animals get higher level and more frequently the higher level they get"); otherwise it is another
    class move. The 4, the 25% and the 15% a level are Claude's: 25% at 4, 40, 55, 70, 85, then every time from 9. */
 const PLUS_FROM=4,plusOdds=l=>l<PLUS_FROM?0:Math.min(1,.25+.15*(l-PLUS_FROM));
-function learnPool(a){const c=shuffle(learnable(a)),w=shuffle(learnableWild(a)),lv=alv(a)-Math.max(0,(a.pend||0)-1),odds=plusOdds(lv),u=odds?shuffle(upgradable(a)).map(m=>m+'+'):[];   // lv: the level this pick is for, when several are waiting
+/* The any-class card leans a little towards a build the animal has started (Marley 2026-12-27: "to make builds easier", then "just slightly more though not
+   half the time"): about 1 card in 5 is from that build instead of 1 in 10. The lean picks the build of one of the any-class moves it knows, so the build it
+   knows most of comes up most. The 12% is Claude's. */
+const BUILD_LEAN=.12;
+function wildCards(a){const w=shuffle(learnableWild(a)),known=(a.learn||[]).filter(m=>WMOVES.includes(m));if(!known.length||Math.random()>=BUILD_LEAN)return w;
+ const b=buildOf(pick(known)),k=w.findIndex(m=>buildOf(m)===b);if(k>0)w.unshift(...w.splice(k,1));return w}
+function learnPool(a){const c=shuffle(learnable(a)),w=wildCards(a),lv=alv(a)-Math.max(0,(a.pend||0)-1),odds=plusOdds(lv),u=odds?shuffle(upgradable(a)).map(m=>m+'+'):[];   // lv: the level this pick is for, when several are waiting
  const plus=u.length>0&&Math.random()<odds,out=[...c.splice(0,plus?1:2),...w.splice(0,1),...(plus?u.splice(0,1):[])];for(const m of [...c,...w,...u])if(out.length<3)out.push(m);return shuffle(out)}
 /* Combat Academy (Marley's Combat-Academy kit, 2026-12-20): one screen per pending level, pick 1 of 3 moves from the class; with four
    already learned, a second screen asks which one goes. Layout is the kit's START-HERE.txt on a 340 x 650 canvas at 2x; art/academy/*.png
