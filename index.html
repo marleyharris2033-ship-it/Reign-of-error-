@@ -2071,7 +2071,7 @@ function gardenScene(cv,pick,onNight=()=>{}){
    if(e.type==='pointerup'&&at&&overKennel(at[0]+cam.x,at[1]+cam.y)&&kennel.length<2&&!busy)enter(o);
    else{o.x=Math.max(3.6,o.x);o.y=Math.max(o.retired?1.2:3.6,o.y);if(!o.retired){wander(o);o.wait=900}}
    return}
-  if(!o)LIFE.shoo(...cell(x,y));
+  if(!o)LIFE.shoo(...cell(d.x,d.y));
   if(o){LIFE.wake(o);o.react=performance.now();o.wait=Math.max(o.wait||0,1500);pick('animal',o.a);return}
   const sp=SPOTS.find(q=>d.x>=q.x&&d.x<q.x+q.w&&d.y>=q.y&&d.y<q.y+q.h);
   {const t=thingAt(d.x,d.y),b=sp&&{kennel:P.kennel,run:GK.house,rec:P.gate,den:P.rest,research:P.research,museum:P.museum,station:P.station,surgery:P.surgery}[sp.id];if(t&&!(b&&b[0]+b[1]+1>depth(t))){pick('thing',t.id);return}}
