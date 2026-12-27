@@ -22,8 +22,9 @@ function top(ctx,t,data={}){
  g=ctx;g.clearRect(0,0,256,32);plate(2,1,252,31,6,3);screw(10,16)
  for(let x of [92,158,219]){r(x,8,2,15,0);r(x+2,8,1,15,6)}
  let f=Math.floor(t/125)%16
- for(let i=0;i<8;i++){let a=(i+f/16)*Math.PI/4;r(27+8*Math.sin(a),15+8*Math.cos(a),2,2,13)}
- e(28,16,5,5,16);e(28,15,5,4,14);r(26,12,4,1,15)
+ if(data.night){e(28,15,7,7,16);e(27,14,6,6,13);e(26,13,5,5,15);e(31,12,6,6,6);if(f<9)sparkle(35,20,10);r(33,9,1,1,10)}
+ else{for(let i=0;i<8;i++){let a=(i+f/16)*Math.PI/4;r(27+8*Math.sin(a),15+8*Math.cos(a),2,2,13)}
+ e(28,16,5,5,16);e(28,15,5,4,14);r(26,12,4,1,15)}
  if(!data.blank)label('Day '+(data.day??1),64,16,47,10,8)
  for(let j=0;j<2;j++)for(let i=0;i<2+j*2;i++){let x=105+j*9,y=21-i*4;e(x,y,6,3,11);e(x,y-1,5,2,14);r(x-3,y-2,6,1,15);r(x-3,y,1,2,10)}
  if(f<3)sparkle(117,7+f,10)
