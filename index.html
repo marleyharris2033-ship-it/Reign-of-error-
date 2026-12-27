@@ -479,7 +479,8 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="faces.js?v=polish2"></script>
 <script src="garden-console.js?v=night1"></script>
 <script src="shed.js?v=polish1"></script>
-<script src="garden-life.js?v=1"></script>
+<script src="garden-life.js?v=2"></script>
+<script src="garden-nights.js?v=1"></script>
 <script>
 {
 const castSprite=window.sprite;
@@ -1920,11 +1921,11 @@ function gardenScene(cv,pick,onNight=()=>{}){
  const startBusy=()=>{const o=breedOdds(kennel[0].a,kennel[1].a);BANK.gm-=o.cost;busy=BANK.kennel={ids:kennel.map(k=>k.a.name),until:Date.now()+o.ms,sure:o.first,gp:o.gp,cost:o.cost};BANK.bred=(BANK.bred||0)+1;saveBank(BANK);header()};
  function leaveKennel(){kennel.splice(0).forEach(o=>{o.inK=false;o.inside=false;[o.x,o.y]=[lim(P.kennel[0]+.5+Math.random()*2),lim(P.kennel[1]+2.6+Math.random())];wander(o);o.wait=600})}
  const setDrag=()=>{const c=cell(ptr[0]+cam.x,ptr[1]+cam.y+26);drag.x=Math.max(.6,Math.min(N+.6,c[0]));drag.y=Math.max(.6,Math.min(N+.6,c[1]))};
- function drawActor(o,now){const [u0,v0]=iso(o.x,o.y),u=Math.round(u0),v=Math.round(v0);const L=lookOf(o.a);const moving=!o.retired&&!o.inK&&o!==drag&&!o.bed&&o.wait<=0;const rt=now-o.react;let row=moving?1:0,fr=clipFrame(row,now+u0*40);
+ function drawActor(o,now){const [u0,v0]=iso(o.x,o.y),u=Math.round(u0),v=Math.round(v0);const L=lookOf(o.a),ps=o.pose;const moving=!o.retired&&!o.inK&&o!==drag&&!o.bed&&o.wait<=0;const rt=now-o.react;let row=moving?1:0,fr=clipFrame(row,now+u0*40);
   if(rt<700){row=3;fr=clipFrame(3,rt);if(fr<0){row=0;fr=0}}
   if(o===drag){row=4;fr=2}
-  if(L&&L.rig){const k=(L.flock?.75:1)*1.5;g.save();g.translate(u,v);g.scale(o.flip?-1:1,1);if(o.retired)g.globalAlpha=.85;
-   Anim.draw(g,L,0,0,k,{who:o.a,t:now,clip:rt<800&&o!==drag&&!o.retired?3:0,ct:rt,gait:moving?'walk':null,held:o===drag,sleep:o!==drag&&(o.retired?rt>=1500:!!o.bed),nod:calm||!o.bed?null:Math.max(0,now-o.bed.t),rise:!calm&&o.bed&&o.bed.wake?Math.max(0,now-o.bed.wake):null});g.restore()}
+  if(L&&L.rig){const k=(L.flock?.75:1)*1.5;g.save();g.translate(u+(ps&&ps.dx||0),v-(ps&&ps.z||0));g.scale((o.flip?-1:1)*(1+(ps&&ps.sq||0)*.5),1-(ps&&ps.sq||0));if(o.retired)g.globalAlpha=.85;
+   Anim.draw(g,L,0,0,k,ps?{who:o.a,t:now,...ps}:{who:o.a,t:now,clip:rt<800&&o!==drag&&!o.retired?3:0,ct:rt,gait:moving?'walk':null,held:o===drag,sleep:o!==drag&&(o.retired?rt>=1500:!!o.bed),nod:calm||!o.bed?null:Math.max(0,now-o.bed.t),rise:!calm&&o.bed&&o.bed.wake?Math.max(0,now-o.bed.wake):null});g.restore()}
   else if(L){const m=L.m,k=(L.flock?.75:1)*1.5;g.save();g.translate(u,v);g.scale(o.flip?-k:k,k);if(o.retired)g.globalAlpha=.85;g.drawImage(L.img,fr*m.w,row*m.h,m.w,m.h,-m.cx,-m.gy,m.w,m.h);g.restore()}
   g.font='10px '+PX;g.textAlign='center';
   if(!o.retired&&resting(o.a)){g.fillStyle='#fff3d8';g.fillRect(u+8,v-58,13,13);g.fillStyle='#ea5058';g.fillRect(u+13,v-56,3,9);g.fillRect(u+10,v-53,9,3)}   // back from the surgery
@@ -1954,7 +1955,7 @@ function gardenScene(cv,pick,onNight=()=>{}){
    if(gh)g.globalAlpha=.9;else if(!moving&&s>80&&actors.some(o=>{if(o.inside||o.x+o.y>=depth(t))return false;const [a,b]=iso(o.x,o.y);return Math.abs(a-u)<s*.34&&b<v&&b>v-s*.66}))g.globalAlpha=.6;   // see the animal behind it
    SHED.drawThing(g,t,u,v,moving?0:tt);g.globalAlpha=1;
    if(t.id===59&&baOut&&!calm&&now%12000<5000&&SHEETS.Flock){g.globalAlpha=.55;g.drawImage(SHEETS.Flock,Math.floor(now/150)%6*MFLOCK.w,0,MFLOCK.w,MFLOCK.h,Math.round(u)-54,Math.round(v)-86,MFLOCK.w*.75,MFLOCK.h*.75);g.globalAlpha=1}}})});
-  LIFE.items(items);
+  LIFE.items(items);const show=night&&now-night.t>=BED?night.show:null;if(show)show.items(items);
   items.sort((p,q)=>p.d-q.d).forEach(it=>{if(it.o){g.globalAlpha=ED.ghost?.4:1;drawActor(it.o,now);g.globalAlpha=1;return}if(it.draw)return it.draw(g);const p=it.p,[u,v]=iso(p.x,p.y);
    if(p.k==='gene-kennel0')return drawKennel(now);
    if(YARD[p.k]){const im=YARD[p.k];if(im.complete&&im.naturalWidth)g.drawImage(im,calm?0:Math.floor(now/260)%4*224,0,224,224,Math.round(u)-112,Math.round(v)-170,224,224);const [who,x,y]=p.k==='station'?['Nigel',46,30]:['Malcolm',-62,34];
@@ -1965,10 +1966,10 @@ function gardenScene(cv,pick,onNight=()=>{}){
     if(!hasAlly('landlord')||!TOWER.complete||!TOWER.naturalWidth){st(g,p.k,u,v);return}
     const i=Math.floor(now/100)%32;g.drawImage(TOWER,i%8*224,(i>>3)*240,224,240,Math.round(u)-112,Math.round(v)-186,224,240);
     if(SHEETS.Landlord&&!llOut)g.drawImage(SHEETS.Landlord,Math.floor(now/200)%6*64,0,64,64,Math.round(u)+4-21,Math.round(v)-137-37,42,42);return}
-   if(p.k==='onyx-house0'){st(g,'onyx-house'+Math.floor(now/240)%4,u,v);if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,Math.floor(now/150)%6*48,0,48,48,u-25,v-58,28,28);return}
+   if(p.k==='onyx-house0'){if(show){const j=Math.round(show.house);st(g,'onyx-house'+Math.floor(now/240)%4,u+j,v);if(show.dark){g.fillStyle='#120e21';g.beginPath();[[-25,-65],[6,-52],[6,-24],[-25,-40]].forEach(q=>g.lineTo(u+q[0]+j,v+q[1]));g.fill()}else show.window(g,u+j,v,now);return}st(g,'onyx-house'+Math.floor(now/240)%4,u,v);if(SHEETS.Onyx)g.drawImage(SHEETS.Onyx,Math.floor(now/150)%6*48,0,48,48,u-25,v-58,28,28);return}
    if(p.k==='hedge')return LIFE.plant(g,p.k,u,v,p.x+p.y*1.3);
    st(g,p.loop?p.loop+Math.floor(now/240)%4:p.k,u,v)});
-  LIFE.air(g);LIFE.light(g,cam.x,cam.y,VW,VH);LIFE.after(g);
+  LIFE.air(g);LIFE.light(g,cam.x,cam.y,VW,VH);LIFE.after(g);if(show)show.over(g);
   if(night){nightCard(now);raf2=requestAnimationFrame(frame);return}
   if(!moving)kennelLabels(now);
 
@@ -1999,19 +2000,31 @@ function gardenScene(cv,pick,onNight=()=>{}){
   middle:()=>cell(cam.x+VW/2,cam.y+VH/2),
   stalk(o,x,y){if(dead||moving||o.inK||o.bed||o===drag)return;const to=[Math.round(x),Math.round(y)].map(v=>Math.max(1,Math.min(N,v)));if(wall.has(to.join()))return;const path=SHED.walk([Math.round(o.x),Math.round(o.y)],to,(x,y)=>wall.has(x+','+y));if(path.length){o.path=path;[o.tx,o.ty]=to;o.wait=0;o.linger=1500}}});
  cv._life=LIFE;let moonUp=null;
- /* Sleep until tomorrow: everybody beds down, the night goes over in a few seconds, and they get up again. A tap skips it. */
- const NIGHT=7600;let night=null;
- cv._sleep=done=>{if(night)return;if(calm){done();return}if(drag)drag=null;let h=LIFE.hour;if(h<6)h+=24;night={t:performance.now(),h,done,z:Z,x:cam.x+VW/2,y:cam.y+VH/2,up:false};LIFE.allDown(night.t)};
- function morningCome(){const n=night;if(!n)return;night=null;LIFE.setHour(7);GVW.z=n.z;GVW.cx=n.x;GVW.cy=n.y;actors.forEach(o=>o.bed=null);n.done()}
- function nightfall(now){const m=now-night.t,e=(a,b)=>{const k=Math.max(0,Math.min(1,(m-a)/(b-a)));return k*k*(3-2*k)},dusk=Math.max(23,night.h);
-  LIFE.setHour(night.h+(dusk-night.h)*e(200,2300)+(28.6-dusk)*e(2300,5000)+2.4*e(5000,6700));
-  /* look at whoever is out there, with the sky in the picture */
-  const out=actors.filter(o=>!o.inside&&!o.retired),k=e(0,1500)*(1-e(6500,7500)),ps=out.map(o=>iso(o.x,o.y)),mid=ps.length?ps.reduce((s,p)=>s+p[0],0)/ps.length:HU;
-  Z=night.z+(1-night.z)*k;VW=VW0/Z;VH=VH0/Z;cam.x=night.x+(Math.max(HU-280,Math.min(HU+90,mid))-night.x)*k-VW/2;cam.y=night.y+(TOP+VH/2-night.y)*k-VH/2;clampCam();
-  if(m>5100&&!night.up){night.up=true;LIFE.allUp(now)}
-  if(m>NIGHT)setTimeout(morningCome)}
- function nightCard(now){const m=now-night.t,bar=Math.round(VH0*.055*Math.min(1,m/500)*(m>NIGHT-400?Math.max(0,(NIGHT-m)/400):1));g.setTransform(S,0,0,S,0,0);g.fillStyle='#120e21';g.fillRect(0,0,VW0,bar);g.fillRect(0,VH0-bar,VW0,bar);
-  if(m<5300)return;const k=Math.min(1,(m-5300)/260),y=Math.round(VH0*.3-14*(k<.7?k/.7*1.3:1.3-(k-.7))),s='DAY '+((BANK.day||1)+1);g.font='32px '+PX;g.textAlign='center';g.lineJoin='round';g.lineWidth=10;g.strokeStyle='#301832';g.strokeText(s,VW0/2,y);g.fillStyle='#ffb632';g.fillText(s,VW0/2,y+3);g.fillStyle='#fff3d8';g.fillText(s,VW0/2,y)}
+ /* Sleep until tomorrow: everybody trots over and beds down together, one of the nights in garden-nights.js happens, and they get up again. A tap skips it. */
+ const BED=2600,DAWN=2700;let night=null;
+ cv._sleep=(done,which)=>{if(night)return;if(calm){done();return}drag=null;let h=LIFE.hour;if(h<6)h+=24;const now=performance.now(),list=actors.filter(o=>!o.inside&&!o.retired&&lookOf(o.a)?.rig);actors.forEach(o=>{if(!o.retired)o.pose=null});
+  /* beds: the free tiles nearest the middle of the lawn by the house, not on top of each other and not on Onyx's doorstep */
+  const step=cell(HU-46,HV+62),free=[];for(let y=3;y<=Math.min(N,16);y++)for(let x=4;x<=Math.min(N,18);x++)if(!wall.has(x+','+y)&&!wall.has(x+','+(y+1))&&Math.hypot(x-step[0],y-step[1])>2.4)free.push([x,y,Math.hypot(x-10.5,(y-8)*1.1)]);free.sort((a,b)=>a[2]-b[2]);const beds=[];
+  for(const gap of [2.3,1.5,.9])for(const f of free)if(beds.length<list.length&&beds.every(b=>Math.hypot(b[0]-f[0],b[1]-f[1])>=gap&&Math.abs((b[0]-b[1])-(f[0]-f[1]))+Math.abs(b[0]+b[1]-f[0]-f[1])*.7>=gap))beds.push(f);
+  list.sort((a,b)=>a.x-a.y-b.x+b.y);beds.sort((a,b)=>a[0]-a[1]-b[0]+b[1]);
+  list.forEach((o,i)=>{const b=beds[i]||[o.x,o.y],[u0]=iso(o.x,o.y);o.sp=TR(o.a).sp;o.from=[o.x,o.y];o.spot=[b[0]+Math.random()*.3-.15,b[1]+Math.random()*.3-.15];o.go=now+Math.random()*250;const d=Math.hypot(o.x-b[0],o.y-b[1]);o.took=Math.min(1350,250+d*170);o.bed={t:o.go+(d>.4?o.took:0),hold:true};if(d<=.4)o.spot=o.from;else o.flip=iso(...o.spot)[0]<u0});
+  const show=list.length?GardenNights({iso,HU,HV,sleepers:list,life:LIFE,sfx:(n,rate,gain)=>score.effect(n,{rate,gain}),onyx:SHEETS.Onyx,cat:GENES.cat[0]}):null,names=show?show.names.filter(n=>n!==BANK.lastNight):[],pickd=show?(which||names[Math.floor(Math.random()*names.length)]):'';
+  const film=show&&show.start(pickd);if(film)BANK.lastNight=pickd;night={t:now,last:now,h,done,z:Z,x:cam.x+VW/2,y:cam.y+VH/2,cz:Z,cx:cam.x+VW/2,cy:cam.y+VH/2,list,show,film,gag:film?film.ms:1500,up:false};cv._night=()=>night&&{m:performance.now()-night.t,name:pickd,end:BED+night.gag+DAWN}};
+ function morningCome(){const n=night;if(!n)return;night=null;LIFE.setHour(7);LIFE.lamps=[];LIFE.moonAt=null;LIFE.windowOut=LIFE.noSmoke=false;GVW.z=n.z;GVW.cx=n.x;GVW.cy=n.y;actors.forEach(o=>{o.bed=o.pose=null});n.list.forEach(o=>{o.jolt=null;[o.x,o.y]=o.spot});n.done(n.film&&n.film.quip)}
+ function nightfall(now){const n=night,m=now-n.t,dt=Math.min(60,now-n.last),e=(a,b)=>{const k=Math.max(0,Math.min(1,(m-a)/(b-a)));return k*k*(3-2*k)},dusk=Math.max(22.6,n.h),dawn=BED+n.gag;n.last=now;
+  LIFE.setHour(n.h+(dusk-n.h)*e(100,2300)+(28.4-dusk)*e(2300,dawn)+2.6*e(dawn,dawn+1700));
+  n.list.forEach(o=>{const k=(now-o.go)/o.took;if(o.bed&&now<o.bed.t){const q=Math.max(0,Math.min(1,k));o.x=o.from[0]+(o.spot[0]-o.from[0])*q;o.y=o.from[1]+(o.spot[1]-o.from[1])*q;o.pose=k>0?{gait:'run'}:null}else if(m<BED)o.pose=null,[o.x,o.y]=o.spot});
+  let want=null;if(n.show&&m>=BED){n.show.frame(m-BED,dt);LIFE.lamps=n.show.lamps;LIFE.windowOut=!!n.show.dark}
+  if(m>dawn&&!n.up){n.up=true;LIFE.allUp(now)}
+  /* the camera: [middle, how much has to fit]. Zoom rests on half steps, so that the pixels stay whole. */
+  if(n.show&&m<dawn+DAWN-900){const [x,y,w,h]=n.show.cam(Math.max(0,m-BED));want=[x,y,Math.max(1,Math.min(2.5,Math.floor(Math.min(VW0/w,VH0*.86/h)*2)/2))];if(m<700)want[2]=Math.min(want[2],Math.max(1,n.z))}
+  else want=[n.x,n.y,n.z];
+  const s=1-Math.exp(-dt/230);n.cx+=(want[0]-n.cx)*s;n.cy+=(want[1]-n.cy)*s;n.cz+=(want[2]-n.cz)*s;if(Math.abs(want[2]-n.cz)<.012)n.cz=want[2];
+  Z=n.cz;VW=VW0/Z;VH=VH0/Z;cam.x=n.cx-VW/2;cam.y=n.cy-VH/2;clampCam();const j=n.show&&m>=BED?n.show.shake:0;if(j>0){cam.x+=Math.round(Math.sin(now/13)*j);cam.y+=Math.round(Math.cos(now/11)*j)}
+  if(m>dawn+DAWN)setTimeout(morningCome)}
+ function nightCard(now){const m=now-night.t,end=BED+night.gag+DAWN,d=m-(end-DAWN),bar=Math.round(VH0*.055*Math.min(1,m/500)*(m>end-400?Math.max(0,(end-m)/400):1));g.setTransform(S,0,0,S,0,0);g.fillStyle='#120e21';g.fillRect(0,0,VW0,bar);g.fillRect(0,VH0-bar,VW0,bar);
+  if(m>1400&&d<0&&bar>16){g.font='10px '+PX;g.textAlign='center';g.fillStyle='#736985';g.fillText('TAP TO SKIP',VW0/2,VH0-bar/2+5)}
+  if(d<700)return;const k=Math.min(1,(d-700)/260),y=Math.round(VH0*.3-14*(k<.7?k/.7*1.3:1.3-(k-.7))),s='DAY '+((BANK.day||1)+1);g.font='32px '+PX;g.textAlign='center';g.lineJoin='round';g.lineWidth=10;g.strokeStyle='#301832';g.strokeText(s,VW0/2,y);g.fillStyle='#ffb632';g.fillText(s,VW0/2,y+3);g.fillStyle='#fff3d8';g.fillText(s,VW0/2,y)}
  function enter(o){if(busy||kennel.length>=2||o.inK)return false;o.inK=true;kennel.push(o);[o.x,o.y]=kslot(kennel.length-1);o.flip=kennel.length===2;
   if(kennel.length===2){rock=performance.now();kennel.forEach(k=>k.inside=true);const pair=kennel.map(k=>k.a);setTimeout(()=>{if(dead)return;pick('pair',pair,leaveKennel,startBusy)},1100)}return true}
  GARDEN={send:a=>{const o=actors.find(x=>x.a===a);cam.x=KU-VW/2;cam.y=TOP;clampCam();return o?enter(o):false},canSend:a=>{const o=actors.find(x=>x.a===a);return!!o&&!busy&&kennel.length<2&&!o.inK},waiting:()=>kennel.length===1&&!busy?kennel[0].a:null,busy:()=>!!busy};
@@ -2394,7 +2407,7 @@ function homeScreen(){
  if(!BANK.tut?.garden&&!BANK.tut?.off)gardenOpen=true;
  gardenHUD=mountOnyxConsole($('#gardenHome'),key=>{
    if(key in rooms)menuScreen(rooms[key]);else if(key==='shed')shedScreen();
-   else openSheet($(key==='sleep'?'#gardenSleep':'#gardenSettings'));
+   else{if(key==='sleep')score.loadEffects();openSheet($(key==='sleep'?'#gardenSleep':'#gardenSettings'))}
  },{day:BANK.day,pounds:BANK.pounds,gm:BANK.gm,alert:!BANK.offers.taken,open:gardenOpen,onOpen:v=>gardenOpen=v});
  $('#gardenMusic').onclick=e=>{score.toggle(!score.enabled());e.currentTarget.textContent=score.enabled()?'Music on':'Music off'};
  $('#gardenEffects').onclick=e=>{score.toggleEffects(!score.effectsOn());e.currentTarget.textContent='Fight sounds '+(score.effectsOn()?'on':'off')};
@@ -2405,7 +2418,7 @@ function homeScreen(){
  const showFace=()=>$('#ho').replaceChildren(bigOnyx(1.3,1));showFace();
  $('#ho').onclick=()=>facesScreen(()=>{if($('#ho'))showFace()});
  $('#r-title').onclick=titleScreen;
- $('#confirmSleep').onclick=()=>{$('#gardenSleep').close();$('#gQuip').classList.remove('jolt');$('#gardenHome').classList.add('sleeping');$('#garden')._sleep(()=>{BANK.day=(BANK.day||1)+1;morning();BANK.offers=null;ensureDen();ensureOffers();saveBank(BANK);homeScreen();onyxSays(pick(['A new day. Fresh strays at the gate, fresh disappointments in the garden.','I slept eighteen hours. Do not look at me like that, it is a normal amount.','Morning. Something new is sniffing around the Free Food sign.','Day '+BANK.day+'. I dreamt I ruled the world. Then I woke up and it was still only a matter of time.']))})};
+ $('#confirmSleep').onclick=()=>{$('#gardenSleep').close();$('#gQuip').classList.remove('jolt');$('#gardenHome').classList.add('sleeping');$('#garden')._sleep(quip=>{BANK.day=(BANK.day||1)+1;morning();BANK.offers=null;ensureDen();ensureOffers();saveBank(BANK);homeScreen();onyxSays(quip||pick(['A new day. Fresh strays at the gate, fresh disappointments in the garden.','I slept eighteen hours. Do not look at me like that, it is a normal amount.','Morning. Something new is sniffing around the Free Food sign.','Day '+BANK.day+'. I dreamt I ruled the world. Then I woke up and it was still only a matter of time.']))})};
  const stop=gardenScene($('#garden'),(what,a,after,start)=>{if(what==='animal')animalSheet(a);else if(what==='pair')pairSheet(a,after,start);else if(what==='perv')onyxSays(pick(PERV.filter(x=>x!==lastPerv)),true);else if(what==='done'){const r=breedFinish();homeScreen();bornSheet(r)}else if(what==='run')menuScreen(0);else if(what==='rec')menuScreen(1);else if(what==='den')menuScreen(2);else if(what==='research')researchScreen();else if(what==='museum')museumScreen();else if(what==='station')stationScreen();else if(what==='surgery')surgeryScreen();else if(what==='thing')shedScreen({mode:'detail',id:a});else if(what==='edit')arrangePanel(a)},night=>gardenHUD&&gardenHUD.update({night}));
  titleCleanup=()=>{stop();gardenHUD.destroy();gardenHUD=null;document.body.classList.remove('inGarden')};
  if(ARRANGE!=null){const id=ARRANGE;ARRANGE=null;$('#garden')._ed.open(id<0?null:id)}
