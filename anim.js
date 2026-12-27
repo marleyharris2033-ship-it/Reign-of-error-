@@ -4,7 +4,7 @@
    Anim.draw(ctx,look,x,y,k,o) draws one with its feet at x,y and k screen pixels to the pixel. `look` is what lookOf() returns:
    look.rig={g} is an animal made of parts, look.flock is three pigeons, and anything else (bosses, pets) keeps its own drawn frames.
    o says what it is doing: who (any object, one per animal), t (now), clip and ct (the fight clip and how long it has been playing),
-   gait 'walk'/'run', fly, low (nearly dead), hit {f,v,p}, fall, sleep, held, tint. Times in ms; distances in the sprite's own pixels. */
+   gait 'walk'/'run', fly, low (nearly dead), hit {f,v,p}, fall, sleep (with nod or rise while it lies down or gets up), held, tint. Times in ms; distances in the sprite's own pixels. */
 (function(){
 const N=48,W=96,H=88,OX=24,OY=34,FOOT=43,CX=48,GY=FOOT+OY
 const rgb=(h,a=255)=>(a<<24|parseInt(h.slice(4,6),16)<<16|parseInt(h.slice(2,4),16)<<8|parseInt(h.slice(0,2),16))>>>0
@@ -70,7 +70,7 @@ function rig(g,form=''){const key=form+g.join();let r=rigs.get(key);if(r)return 
  r={g,form,art,body,head,b,h,free,coil,flock,kit:g.slice(0,6).some((v,i)=>typeof AFCAST!=='undefined'&&v>=AFCAST.base[i]),
   mx:(body.x0+body.x1)/2,hx:(head.x0+head.x1)/2,hy:(head.y0+head.y1)/2,ears:ears?pair(ears,(head.x0+head.x1)/2):[],half:eyes&&lids(eyes,head),
   gait:coil?'slither':hind==='fenraftspider'?'crawl':!biped&&['toad','bullfrog'].includes(hind)||hind==='redsquirrel'?'hop':biped?'two':HEAVY.has(b)?'trot':'gallop',
-  wing:['pigeon','goose','bat','owl','vulture','flamingo','ibis','shoebill','secretary'].includes(flock?'pigeon':WHO[g[3]]),
+  wing:['pigeon','goose','bat','owl','vulture','flamingo','ibis','shoebill','secretary'].includes(flock?'pigeon':['dog','rat','pigeon','cat'][g[3]]||WHO[g[3]-1]),   // arms are numbered differently from bodies: pigeon before cat, then one ahead
   upright:biped&&!['pigeon','goose','owl','vulture','flamingo','ibis','shoebill','secretary','bat'].includes(b),
   style:g[3]===20?'swipe':STYLE[h]||'bite',stiff:STIFF.has(g[4]),size:TINY.has(b)?.7:['elephant','hippo','rhino'].includes(b)?1.5:1,
   neck:['goose','flamingo','ibis','shoebill','secretary'].includes(b),   // too long in the neck to lie on its back
@@ -82,7 +82,7 @@ function rig(g,form=''){const key=form+g.join();let r=rigs.get(key);if(r)return 
 /* A pose at rest. b: body, h: head on top of that, sy: extra height in the chest, pitch: nose up (pixels in ten), lean: shoulders forward,
    legs [hind far, hind near, front far, front near]: how far the foot is forward, how far off the floor, and how bent; arm: which drawn wing or arm; inside: the head goes behind the body. */
 function rest(){return{bx:0,by:0,sy:0,pitch:0,lean:0,hx:0,hy:0,tilt:0,turn:false,ear:[0,0],flat:0,tx:0,ty:0,tuck:0,legs:[[0,0,0],[0,0,0],[0,0,0],[0,0,0]],stand:0,arm:null,arms:[0,0],mouth:null,eyes:0,wave:0,
- rot:0,sq:0,z:0,ground:false,inside:false,flash:false,sweat:-1,dust:-1}}
+ rot:0,sq:0,z:0,ground:false,inside:false,flash:false,snot:0,wrap:false,sweat:-1,dust:-1}}
 const O={}   // what an animal does with itself: (pose, how far through 0-1, ms since it began, rig)
 const env=(p,a=.15)=>bump(p,0,a,1-a,1)
 O.pant=(P,p,m)=>{if(m%260<150)P.mouth='bite';const e=env(p);P.hy+=e*(m%260<130?1:0);P.sy+=m%260<130?1:0;P.ty-=sin(m/60)*2*e}
@@ -220,16 +220,42 @@ function fall(P,r,m,kind){const D=FALL[kind];P.stand=1;P.eyes=m<120?1:3;P.flash=
  const a=ease(40,240,m),b=ease(300,480,m),j=bump(m,480,520,540,620);P.pitch-=4*a*(1-b);P.by+=(r.sag*.45)*a+(r.sag*.55)*b;P.hy+=min(r.drop,3)*a+max(0,r.drop-3-r.sag)*b;P.hx+=2*a;P.tilt-=2*bump(m,100,250,480,600);P.sq=2*j
  P.legs[2]=[4*a,0,2*(a-b)];P.legs[3]=[6*a,0,3*(a-b)];P.legs[0]=[-4*b,0,0];P.legs[1]=[-6*b,0,0];P.ty+=5*ease(520,760,m)-4*bump(m,300,400,500,560);P.tx*=.4;P.sy-=(r.coil?9:1)*b}
 function fallKind(r,o){if(r.coil)return'fold';if(o.fall)return o.fall;if(r.upright||r.neck)return'topple';const f=o.hit&&o.hit.f;return r.size>1?'fold':!f?'fold':hash(o.seed|0,5)<.65?'flip':'fold'}
-/* Asleep: belly on the floor, chin down, breathing slowly. */
-function doze(P,r,t,seed){const q=t+seed%9973,br=sin(q/3600*2*PI);P.stand=1;P.eyes=1;P.by+=r.sag;P.sy+=(br>.2?1:0)-(r.coil?8:0);P.hy+=max(0,min(8,r.drop-r.sag));P.flat=.35;P.ty+=3
- P.legs[0][0]=-3;P.legs[1][0]=-4;P.legs[2][0]=4;P.legs[3][0]=5;if(q%5200<260)P.ear[0]+=sin(q/30)*2;if(q%9100<500)P.legs[1][0]+=sin(q/35)*2}   // the odd twitch: chasing something
+/* Asleep. Everybody has a way of doing it: curl (nose to tail), flop (legs out both ends, chasing things in a dream), back (legs in the air),
+   tuck (a bird's head under its wing), stilt (the same on one leg), hide (gone indoors), wrap (a bat in its own wings) or belly, which is everyone else. */
+const NAP={cat:'curl',fox:'curl',cheetah:'curl',redsquirrel:'curl',dog:'flop',wildboar:'flop',warthog:'flop',lynx:'flop',monitor:'flop',bulldog:'back',badger:'back',baboon:'back',
+ pigeon:'tuck',goose:'tuck',owl:'tuck',vulture:'tuck',ibis:'tuck',shoebill:'tuck',secretary:'tuck',flamingo:'stilt',terrapin:'hide',bat:'wrap'}
+const napOf=r=>{const n=r.flock?'tuck':r.coil?'belly':NAP[r.b]||'belly';return n==='tuck'&&!r.wing||n!=='hide'&&n!=='belly'&&WHO[r.g[1]]==='fenraftspider'?'belly':n}
+const SNORE=new Set(['dog','bulldog','wildboar','warthog','hippo','elephant','badger','baboon','toad','bullfrog'])   // the ones that blow a bubble
+function doze(P,r,t,seed){const q=t+seed%9973,br=sin(q/3600*2*PI),up=br>-.1?1:0,deep=br>.55?1:0,dream=q%7400<1500?bump(q%7400/1500,0,.15,.8,1):0,L=P.legs,n=napOf(r)
+ P.stand=1;P.eyes=1;P.flat=.35
+ if(n==='tuck'||n==='stilt'){P.turn=true;P.hx-=r.neck?3:2;P.hy+=(r.neck?6:4)+(r.size>1?1:0);P.sy+=1+up;P.ty+=2
+  if(n==='stilt'){L[1]=[3,9,3];P.lean+=sin(q/1300)*.8}else P.by+=r.sag;if(dream)P.ty+=sin(q/40)*1.5*dream;return}
+ if(n==='wrap'){P.by+=min(2,r.sag);P.hy+=3;P.sy+=up;P.lean+=sin(q/1500)*1.2;P.ear[0]+=sin(q/30)*2*dream;return}
+ if(n==='hide'){P.by+=r.sag;P.hx-=9;P.hy+=4;P.inside=true;P.sy+=up+deep;L[2][0]=L[3][0]=-2;P.hx+=dream*2;return}
+ if(n==='back'){const k=sin(q/38)*3*dream;P.ground=true;P.rot=-180;P.sy+=up+deep;P.ty+=3+k*.5;P.hy+=1;P.legs=[[-3+k,2,2],[-1-k,4,3],[2-k,3,3],[3+k,2,2]];P.arms=[2+k,3-k];return}
+ P.by+=r.sag;P.sy+=up-(r.coil?8:0);P.hy+=max(0,min(8,r.drop-r.sag))-(deep&&n!=='curl'?1:0);P.ty+=3
+ if(n==='curl'){P.turn=true;P.hx-=5;P.hy+=1;P.wrap=true;L[0][0]=4;L[1][0]=6;L[2][0]=-3;L[3][0]=-2;P.ear[0]+=sin(q/30)*2*dream;P.tx+=sin(q/90)*2*dream;return}
+ if(SNORE.has(r.h))P.snot=br>-.6?1+2.4*clamp((br+.6)/1.6):0
+ const far=n==='flop'?3:0,k=sin(q/35)*(far?3:2)*dream;L[0][0]=-3-far;L[1][0]=-4-far+k;L[2][0]=4+far-(far?k:0);L[3][0]=5+far+(far?k:0);if(far&&dream>.5&&q%700<200)P.mouth='bite';P.ear[0]+=sin(q/30)*2*dream}
+/* Lying down and getting up: the pose slides from standing to asleep. nod = ms since it lay down, rise = ms since it woke. */
+const NOD=1500,RISE=1700
+const mix=(a,b,e)=>typeof b==='number'?a+(b-a)*e:Array.isArray(b)?b.map((v,i)=>mix(a[i],v,e)):e>.5?b:a
+function bed(P,r,o,seed){const Q=rest();doze(Q,r,o.t,seed);const out=o.rise!=null,m=out?o.rise:o.nod
+ if(m==null||!out&&m>=NOD)return Q
+ const e=out?1-ease(200,850,m):ease(500,NOD,m),A=rest()
+ if(out){if(m>850)O.stretch(A,clamp((m-850)/(RISE-850)),m-850,r)}
+ else{const y=bump(m,0,160,420,620);A.hy-=2*y;A.pitch+=y;if(y>.5){A.mouth='bite';A.eyes=1}A.by+=2*ease(420,700,m)}   // a yawn first
+ for(const k in A)P[k]=mix(A[k],Q[k],e)
+ if(e<1)P.snot=0
+ if(e>0&&e<1){P.stand=1;P.eyes=out&&m<520?1:e>.3?2:P.eyes;if(Q.ground)P.z=5*sin(e*PI)}
+ return P}
 /* Picked up and hanging. */
 function dangle(P,r,t){P.stand=1;P.pitch+=1.5;P.hy-=2;P.by-=3;P.flat=.3;P.lean+=sin(t/190)*1.5;P.eyes=t%2600<200?1:0;for(let i=0;i<4;i++)P.legs[i]=[sin(t/95+i*1.7)*3,3-(i%2),0];P.arms=[sin(t/95)*3,-sin(t/95)*3];P.ty+=4+sin(t/150)*2;if(r.wing)P.arm=t%340<170?'up1':'up2'}
 
 function pose(r,o){const P=rest(),seed=o.seed|0,m=o.ct||0
  if(o.clip===5){fall(P,r,m,fallKind(r,o));return P}
  if(o.held){dangle(P,r,o.t);return P}
- if(o.sleep){doze(P,r,o.t,seed);return P}
+ if(o.sleep)return bed(P,r,o,seed)
  if(o.clip===2&&m<ATTACK)attack(P,r,m)
  else if(o.clip===3&&m<800)special(P,r,m)
  else if(o.clip===4&&m<REEL)reel(P,r,m,o.hit)
@@ -251,7 +277,7 @@ function compose(r,P){buf.fill(0);const B=r.body,h=B.y1-B.y0+1,R=round
  const body=(x,y)=>{const x2=x-bx;let y2=y-by-up(x2);const fr=B.y1-y2;y2=fr<=0?y2:B.y1-R(fr*h/(h+sy));BX=x2-R(P.lean*clamp((B.y1-y2)/h));BY=y2;if(P.wave)BY-=R(sin(P.wt+x*.42)*P.wave*clamp((BY-B.y0)/h+.2)*.5)}
  const onBody=(q,extra)=>lay(q,q.x0-9,q.y0-14,q.x1+9,q.y1+14,extra?(x,y)=>{extra(x,y);const c=BX,d=BY;body(c,d)}:body)
  const riding=(q,swing,lift=0)=>{const top=q.y0+q.sy,len=max(1,q.y1-q.y0);onBody(q,swing||lift?(x,y)=>{const w=clamp((y-by-top)/len);BX=x-R(swing*w);BY=y+R(lift*w)}:null)}
- const tail=r.art(0);if(tail){const ax=tail.x1,L=max(4,tail.x1-tail.x0),dx=P.tx,dy=P.ty,in2=R(P.tuck*max(0,B.x0-3-tail.x0))
+ const tail=r.art(0);if(tail&&!P.wrap){const ax=tail.x1,L=max(4,tail.x1-tail.x0),dx=P.tx,dy=P.ty,in2=R(P.tuck*max(0,B.x0-3-tail.x0))
   lay(tail,tail.x0-10,tail.y0-12,tail.x1+24,tail.y1+12,(x0,y)=>{const x=x0-in2,d=clamp(((ax+bx-x)/L+max(0,(B.y0+by-y)/14))*.8),w=d*d*.6+d*.4;BX=x-bx-R(dx*w);BY=y-by-up(tail.x1)-R(dy*w)-(P.wave?R(sin(P.wt+x*.42)*P.wave):0)})}
  const row=P.stand?5:0
  const leg=(l,side,[fx,lift,bend])=>{const q=r.art(l,row,0,side);if(!q)return
@@ -271,6 +297,7 @@ function compose(r,P){buf.fill(0);const B=r.body,h=B.y1-B.y0+1,R=round
  const M=P.mouth,open=M&&(M==='call'?r.art(5,3,3):M==='yelp'?r.art(5,4,1):r.art(5,2,2))
  on(open||r.art(5))
  on(P.eyes===1?r.art(6,0,4):P.eyes===2?r.half:P.eyes===3?r.art(6,5,3):r.art(6))
+ if(P.wrap&&tail){const xr=B.x1-1,x0=xr-(tail.y1-tail.y0),y0=FOOT-(tail.x1-tail.x0);lay(tail,x0-2,y0-2,xr+1,FOOT,(x,y)=>{BX=tail.sx+tail.x1-(FOOT-y);BY=tail.sy+tail.y1-(xr-x)})}   // curled up: the tail comes round the front
  if(P.inside)front();else if(paw)leg(3,1,P.legs[3])
  if(r.kit)outline(buf)
  if(P.sweat>=0&&P.sweat<900){const k=P.sweat/900,x=R(r.hx+hx-(P.turn?-9:9)-k*3)+OX,y=R(r.head.y0+hy-2+k*k*9)+OY;for(const [a,b,c] of [[0,0,DROP],[0,1,DROP],[1,1,DROP],[0,-1,DROP2]]){const i=(y+b)*W+x+a;if(i>=0&&i<W*H)buf[i]=c}}
@@ -278,6 +305,7 @@ function compose(r,P){buf.fill(0);const B=r.body,h=B.y1-B.y0+1,R=round
  if(P.sq){const s=P.sq;two.fill(0);for(let y=0;y<H;y++){const f=GY-y,src=GY-R(f*30/(30-s));if(src<0||src>=H)continue;for(let x=0;x<W;x++){const v=out[src*W+CX+R((x-CX)*22/(22+s))];if(v)two[y*W+x]=v}}buf.set(two)}
  if(P.rot){spin(buf,P.rot,R(mx+bx)+OX,R((B.y0+B.y1)/2+by)+OY)}
  if(P.ground){let lo=-1;for(let i=W*H-1;i>=0;i--)if(buf[i]){lo=i/W|0;break}const d=GY-lo;if(lo>=0&&d){if(d>0)buf.copyWithin(d*W,0,W*(H-d)),buf.fill(0,0,d*W);else buf.copyWithin(0,-d*W),buf.fill(0,W*(H+d))}}
+ if(P.snot>0){const n=R(P.snot),x=R(r.hx+hx+(r.head.x1-r.head.x0)/2-1)+OX,y=R((r.head.y0+r.head.y1)/2+hy+3)+OY;for(let v=-n;v<=n;v++)for(let u=-n;u<=n;u++){const d=u*u+v*v,i=(y+v)*W+x+u+n;if(d<=n*n+1&&i>0&&i<W*H)buf[i]=d>(n-1)*(n-1)+1||n<2?DROP:u===-1&&v===-1?DROP2:buf[i]||DROP}}
  if(P.dust>=0){const k=P.dust/110;for(const [a,b,s] of [[-14,-1,2],[-18,-3,1],[-11,0,1]]){const x=R(mx+a-k*3)+OX,y=GY+b-R(k*2);for(let v=0;v<s;v++)for(let u=0;u<s;u++)if(k<2.6&&!buf[(y-v)*W+x+u])buf[(y-v)*W+x+u]=DUST}}
  return buf}
 function outline(d){const c=d.slice();for(let i=W;i<W*(H-1);i++)if(c[i]&&(!c[i-1]||!c[i+1]||!c[i-W]||!c[i+W]))d[i]=INK}
@@ -319,5 +347,5 @@ function squash(o){const m=o.ct||0;if(o.clip===2){const w=bump(m,0,120,150,200),
 /* how long each clip of a fighter runs, and which way this one will go down */
 const LAST=[0,0,ATTACK,800,REEL]
 const kind=(look,who,hit)=>look&&look.rig?look.flock?'flip':fallKind(rig(look.rig.g),{hit,seed:seedOf(who)}):null
-window.Anim={draw,kind,LAST,fallMs:k=>k?FALL[k]+(k==='flip'?130:0):1250,dash,knock,squash,HITS,size:{W,H,CX,GY},_:{rig,pose,compose,O,HABIT,rest,colour}}
+window.Anim={draw,NOD,RISE,kind,LAST,fallMs:k=>k?FALL[k]+(k==='flip'?130:0):1250,dash,knock,squash,HITS,size:{W,H,CX,GY},_:{rig,pose,compose,O,HABIT,rest,colour}}
 })()
