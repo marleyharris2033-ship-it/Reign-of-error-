@@ -1582,7 +1582,7 @@ function kittenArt(){if(kittenSheet)return kittenSheet;const src=geneSheet(GENES
 function storyScreen(after,from){
  score.play(null);
  song.pause();scr('<div id="cineroot"></div>');document.body.classList.add('reign');
- const stop=reignCinematic($('#cineroot'),{Onyx:SHEETS.Onyx,Kitten:kittenArt(),Dog:geneSheet(GENES.dog[0]),Rat:geneSheet(GENES.rat[0]),Pigeon:geneSheet(GENES.pigeon[0])},{settings:SETTINGS,saveSettings,name:CAT,sound:SETTINGS.sound!==false,jingle:song,from},()=>after());
+ const stop=reignCinematic($('#cineroot'),{Onyx:SHEETS.Onyx,Kitten:kittenArt(),Rat:geneSheet(GENES.rat[0]),Pigeon:geneSheet(GENES.pigeon[0])},{settings:SETTINGS,saveSettings,name:CAT,sound:SETTINGS.sound!==false,jingle:song,from},()=>after());
  titleCleanup=()=>{stop();document.body.classList.remove('reign')};
 }
 
@@ -1647,6 +1647,7 @@ function saveScreen(){
    BANK_KEY=key;BANK=bank;CAT=nm;usedNames.clear();Faces.hush();dlg.close();storyScreen(homeScreen);
   };
   dlg.showModal();
+  if(!deleting)loadOpeningStills();
  }
  function paint(){
   slots=SLOT_KEYS.map((_,i)=>readSlot(i));
