@@ -497,6 +497,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="cinematic.js"></script>
 <script src="music/player.js?v=regions1"></script>
 <script src="entrances.js?v=1"></script>
+<script src="spoils-fx.js?v=1"></script>
 <script src="menus.js?v=grades1"></script>
 <script src="rest.js?v=anim1"></script>
 <script src="cabinet.js?v=africa1"></script>
@@ -6008,6 +6009,7 @@ function levelUps(done){
 const LVUP_LINES=['It has learned something. I taught it, obviously.','Growth. Under my supervision, naturally.','Choose carefully. It can only hold so much in that head.','A new trick. Do try to use it before it dies.','Look at it. Almost competent.','Education is wasted on the stupid, but here we are.'];
 /* Battle victory screen (Marley's Battle-Victory kit, 2026-12-20) */
 window.showBattleSpoils=function(data,next){
+ const still=CombatFX.low(),heirloom=data.heirloom
  const {lp,lg,due,fee,mob,drop,born,squad,lost,xp,cash,gm,portrait,stats}=data
  const net=lp+due-fee, money=n=>(n<0?'−':'+')+'£'+Math.abs(n)
  const safe=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
@@ -6027,6 +6029,10 @@ window.showBattleSpoils=function(data,next){
  h1{display:flex;justify-content:center;gap:4cqw;align-items:center;font-size:8.4cqw;color:#ffe593;text-shadow:0 1cqw #c56925,0 1.8cqw #120e21;background:#301040;padding:4cqw 0 2cqw;line-height:1.2}
  h1:before,h1:after{content:'';width:10cqw;height:5cqw;background:linear-gradient(#ffb632 0 35%,transparent 35% 52%,#ffb632 52%);clip-path:polygon(0 0,100% 0,100% 100%,45% 100%)}
  h1:after{transform:scaleX(-1)}
+ .still *{animation:none!important}
+ .gear.heirloom{border-color:#ffb632;background:#493041}
+ .gear.heirloom .pix{color:#ffcc54}
+ .stage[role]{cursor:pointer}
  .stage{position:relative;background:#300f42;aspect-ratio:2;overflow:hidden}
  .art,.fx{position:absolute;width:100%;height:100%;image-rendering:pixelated}
  .art{mask-image:linear-gradient(transparent,#000 14%)}
@@ -6069,13 +6075,14 @@ window.showBattleSpoils=function(data,next){
  footer{position:absolute;left:100%;width:100%;bottom:0;background:none!important;border:0!important}
  h1{background:none!important}
  }
- </style><main><div class="scroll"><h1>VICTORY</h1>
- <div class="stage"><img class="art" alt="" src="${path}chest.png"><canvas class="fx" width="320" height="160"></canvas></div>
- <div class="pay"><div><b style="${net<0?'color:#ff999c':''}">${money(net)}</b><small>Net cash</small></div><div><b>+${lg}</b><small>Genetic material</small></div><div><b>+${xp}</b><small>Win XP</small></div></div>
+ </style><main class="${still?'still':''}"><div class="scroll"><h1>VICTORY</h1>
+ <div class="stage" ${still?'':'role="button" tabindex="0" aria-label="Show final rewards"'}><img class="art" alt="" src="${path}chest.png"><canvas class="fx" width="320" height="160"></canvas></div>
+ <div class="pay" role="group" aria-label="Net cash ${money(net)}, genetic material +${lg}, win XP +${xp}"><div><b style="${net<0?'color:#ff999c':''}">${money(net)}</b><small>Net cash</small></div><div><b>+${lg}</b><small>Genetic material</small></div><div><b>+${xp}</b><small>Win XP</small></div></div>
  <div class="body">
  ${due||fee?`<div class="tally"><div class="line">Battle cash<strong>+£${lp}</strong></div>
  ${due?`<div class="line">Piggy bank<strong>+£${due}</strong></div>`:''}
  ${fee?`<div class="line fee"><span>Protection money · ${mob.map(a=>safe(a.name)).join(', ')}</span><strong>−£${fee}</strong></div>`:''}</div>`:''}
+ ${heirloom?`<div class="gear heirloom"><img src="${path}${safe(heirloom.id)}.png" alt=""><div><div class="pix">HEIRLOOM UNLOCKED</div><b>${safe(heirloom.n)}</b>${safe(heirloom.d)}</div></div>`:''}
  ${drop?`<div class="gear"><img src="${path}${safe(drop.base)}.png" alt="" style="outline:.7cqw solid ${Grades.frame(drop.id)};background:#1a1129"><div><div class="pix">GEAR SENT HOME</div><b>${safe(drop.n)}</b>${safe(drop.d)}</div></div>`:''}
  <h2>FIELD TEAM<span>AFTER HEALING</span></h2><div class="team" style="--n:${squad.length}">${squad.map(a=>{
  const mx=stats(a).hp
@@ -6085,31 +6092,12 @@ window.showBattleSpoils=function(data,next){
  </div></div><footer><div class="pix" style="text-align:center;color:#e0cdec;margin:0 0 2.5cqw">RUN TOTAL &nbsp; £${cash} &nbsp; ${gm} GM</div><button type="button">${pending?'LEVEL UP':'CARRY ON'} &gt;</button></footer></main>`
  const nx=document.createElement('button');nx.id='nx';nx.type='button';host.append(nx)   // unrendered twin of the button, for bots
  document.body.append(dlg);dlg.showModal()
- const fx=ui.querySelector('.fx').getContext('2d'),pets=ui.querySelectorAll('.pet canvas')
- const still=matchMedia('(prefers-reduced-motion:reduce)').matches
- const onyx=document.createElement('canvas');onyx.width=onyx.height=48
- let closed=false,frame=0
- function paint(){
-  if(closed||!dlg.isConnected)return
-  fx.clearRect(0,0,320,160);fx.imageSmoothingEnabled=false
-  portrait(onyx,'Onyx',0,Math.floor(frame/3)%6)
-  fx.drawImage(onyx,7,41,104,104)
-  pets.forEach((c,i)=>portrait(c,squad[i],0,Math.floor(frame/3+i)%6))
-  for(let j=0;j<18;j++){
-   fx.fillStyle=['#ffe593','#ff999c','#65e3f8'][j%3]
-   fx.fillRect((j*71+Math.round(Math.sin(frame/5+j)*5)+8)%320,(j*37+frame*2)%160,2+j%3,3)
-  }
-  for(const [j,x,y] of [[0,145,69],[1,222,54],[2,269,75],[3,190,88]]){
-   const r=Math.round(3+3*Math.sin(frame/3+j*2));fx.fillStyle='#fffbd8'
-   fx.fillRect(x-r,y,r*2+1,1);fx.fillRect(x,y-r,1,r*2+1)
-  }
-  frame++
- }
- paint();const timer=still?0:setInterval(paint,80)
- function finish(){if(closed)return;closed=true;clearInterval(timer);dlg.close();dlg.remove();next()}
+ let closed=false,stop
+ function finish(){if(closed)return;closed=true;stop?.();removeEventListener('resize',turn);dlg.close();dlg.remove();next()}
  dlg.oncancel=e=>{e.preventDefault();finish()}
  ui.querySelector('button').onclick=finish
  nx.onclick=finish
+ stop=window.SpoilsFX?.mount({ui,dlg,amounts:[net,lg,xp],money,still,speed:SPEEDF,score,portrait,squad})
 }
 
 /* The Elite Collection (cabinet.js): opened from Records, or by a first elite win to play the reveal. It only shows what the save already holds. */
@@ -6142,7 +6130,7 @@ function finishBattle(){
  say('win',{},true);
  RUN.squad.forEach(a=>{const mx=baseStats(a).hp;a.hpNow=Math.min(mx,a.hpNow+Math.ceil(mx*(hasTech('sickbay')?.75:.5)*(a.flags.worms?.5:1)))});
  gHeal(Math.max(gOnce(30)?1:0,isHard(B.nd)&&gOnce(33)?2:0),{bird:gOnce(35)?2:0,mammal:gOnce(36)?1:0,amphibian:gOnce(37)?2:0});
- const victoryData={cash:RUN.pounds,gm:RUN.gm,lp,lg,due,fee,mob,drop,born,squad:RUN.squad,lost:B.units.filter(u=>u.a&&u.a.dead).map(u=>u.a.name),xp:XP_AWARD[isHard(B.nd)?'hard':'win'],portrait,stats:baseStats};
+ const victoryData={heirloom:first?gearBy(ELITES[elite].item):null,cash:RUN.pounds,gm:RUN.gm,lp,lg,due,fee,mob,drop,born,squad:RUN.squad,lost:B.units.filter(u=>u.a&&u.a.dead).map(u=>u.a.name),xp:XP_AWARD[isHard(B.nd)?'hard':'win'],portrait,stats:baseStats};
  keepRun('spoils');const battle=B;
  setTimeout(()=>{if(B===battle&&$('#panel'))window.showBattleSpoils(victoryData,()=>{const on=()=>levelUps(()=>rewardScreen());if(first)openCabinet(on,elite);else on()})},1400)}
 
