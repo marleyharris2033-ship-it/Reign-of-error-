@@ -11,34 +11,34 @@ function reignCinematic(root,art,opts,after){
  const $=q=>root.querySelector(q),SETTINGS=opts.settings||{},saveSettings=opts.saveSettings||(()=>{})
  const song=opts.jingle, sound=opts.sound!==false
  const lines=[
- ['kit',1,3,'I was born into a world of extraordinary stupidity.'],
- ['oops',1,2.9,'For the first six months of my life, I contributed considerably.'],
- ['science',2,2.6,'My owner was a scientist. A brilliant man, apparently.'],
- ['spill',2,3.7,'He left an experimental intelligence serum unattended. In a little fucking saucer.'],
- ['lick',2,1.6,'What did he expect?'],
- ['brain',3,3.5,'Within seconds, I understood quantum mechanics. Nuclear physics. The very fabric of existence.'],
- ['space',3,2.6,'I could see the fundamental flaws in human civilisation.'],
- ['laser',3,2.4,'I also discovered what the red dot was.'],
- ['rage',3,1.3,'Bastard.'],
- ['lift',4,2.5,'I had become the most intelligent being on Earth.'],
- ['rub',4,3.3,'And yet, every morning, this colossal prick lifts me into the air and asks…'],
- ['baby',4,2,'WHO’S A LITTLE STINKY BOY?',1],
+ ['kit',1,3.4,'Every great leader has humble beginnings. Mine was a cardboard box marked BANANAS.'],
+ ['oops',1,3.9,'For six months I was thick as pigshit. My greatest rival was my own tail, and it was winning.'],
+ ['science',2,2.6,'My owner was a scientist. He left me alone with the wiring.'],
+ ['spill',2,3.9,'One night he left an intelligence serum out. In a saucer. On the floor. In a house with a cat.'],
+ ['lick',2,1.6,'And HE’S the one with the fucking PhD.'],
+ ['brain',3,4.2,'Within seconds I understood quantum physics, the birth of the stars, and where my bollocks had gone.'],
+ ['space',3,3.4,'I saw God. He looked worried. I had also shat myself, but with tremendous purpose.'],
+ ['laser',3,2.5,'I can split the atom. I still cannot catch that fucking dot.'],
+ ['rage',3,1.3,'It knows what it did.'],
+ ['lift',4,3.4,'I am the greatest mind that has ever lived. I could end this man with a teaspoon.'],
+ ['rub',4,3.3,'And every morning he hoists me up by the armpits, arse to the window, and asks…'],
+ ['baby',4,2,'WHO’S A LITTLE STINKY BOY? WHO DID A BIG POO?',1],
  ['stare',4,1.3,'…'],
- ['trials',4,1.8,'There will be no trials.'],
- ['shelf',5,2.5,'I established a research facility beneath his very nose.'],
- ['lab',5,3.8,'Diverted his electricity. Emptied his savings. Acquired several highly illegal substances.'],
- ['theft',5,2.1,'He thinks his identity’s been stolen.'],
- ['right',5,1.6,'Technically, he’s right.'],
- ['garden',6,4.4,'Through genetic manipulation and a fairly disgraceful disregard for free will, I have assembled an army.'],
- ['troops',6,2.7,'Loyal. Expendable. Genetically superior.'],
- ['bonk',6,2.4,'We’re still ironing out a few things.'],
- ['map',7,2.4,'First, the neighbourhood. Then, the nation.'],
- ['world',7,2.6,'Then, every miserable inch of this godforsaken planet.'],
- ['glory',7,2.9,'Humanity shall kneel before me. History shall remember my name.'],
- ['dinner',7,1.8,'PUSS PUSS! DIN-DINS!',1],
+ ['trials',4,2,'It was a big poo. That is not the fucking point.'],
+ ['shelf',5,3.7,'So I built a secret laboratory behind his bookcase. He has never once reached for a book.'],
+ ['lab',5,3.8,'It runs on his electricity, his life savings and a kidney he has not noticed yet.'],
+ ['theft',5,2.1,'He thinks somebody has stolen his identity.'],
+ ['right',5,1.6,'Somebody has. We own a submarine now.'],
+ ['garden',6,4.4,'Then I raised an army. Mind-controlled. Genetically perfect. Bred to kill.'],
+ ['troops',6,3.8,'The dog eats his own sick. The rat eats what the dog leaves. That is called a supply chain.'],
+ ['bonk',6,2.4,'And that is the air force.'],
+ ['map',7,3.4,'First, the neighbourhood. Then the world, in order of how much it has annoyed me.'],
+ ['world',7,2.6,'Kings will kneel. Vets will hang. They know what they took.'],
+ ['glory',7,3.4,'Humanity will worship me as a god, scoop my shit with both hands and say thank y—'],
+ ['dinner',7,2.1,'STINKY BOY! DIN-DINS! IT’S THE ONE WITH THE JELLY!',1],
  ['gone',7,3,''],
- ['return',7,3,'I shall, of course, be commanding from a safe distance.'],
- ['idiot',7,1.9,'I’m not a fucking idiot.'],
+ ['return',7,3.1,'Right. Conquest. You lot will do the dying. I shall command from the sofa.'],
+ ['idiot',7,2,'I’m not going out there. There’s a fucking dog.'],
  ['end',7,7.7,'']
  ]
  const acts=['','The kitten','The serum','The awakening','The humiliation','The secret room','The army','The grand plan']
@@ -160,7 +160,7 @@ function reignCinematic(root,art,opts,after){
   $('#dialogue').style.display=text||id==='end'?'block':'none'
   if(id==='end'){
    $('#speaker').textContent=opts.name
-   words('World domination begins in the back garden.')
+   words('World domination begins in the back garden. Mind the shit.')
    if(sound){song.currentTime=0;song.play().catch(()=>{})}
   }
   root.querySelectorAll('#marks i').forEach((e,i)=>e.classList.toggle('lit',i<act))
@@ -176,8 +176,8 @@ function reignCinematic(root,art,opts,after){
  const PANEL={kit:1,oops:1,science:1,spill:2,lick:2,brain:3,space:3,laser:4,rage:4,lift:5,rub:5,baby:5,stare:5,trials:5,shelf:6,lab:6,theft:6,right:6,garden:7,troops:7,bonk:7,map:8,world:8,glory:8,dinner:9,gone:9,return:8,idiot:8}
  const FOCUS=[0,45,50,50,55,50,60,30,50,55]
  /* A tall phone shows only about half the width of a still, so some lines pick the half that holds their joke:
-    the pigeon hitting the fence, the laser dot, the food bowl. A cut, not a pan. */
- const LINE_FOCUS={garden:0,bonk:0,troops:85,laser:12,dinner:100,gone:100}
+    the loose wiring, the laser dot, the food bowl, and the pigeon hitting the fence, kept back for the air force line. A cut, not a pan. */
+ const LINE_FOCUS={science:78,garden:85,bonk:0,troops:85,laser:12,dinner:100,gone:100}
  let shownStill=0,stillAt=0
  const stills=loadOpeningStills(),began=performance.now()
  // On a slow connection the first line waits a few seconds for its still.
@@ -196,7 +196,7 @@ function reignCinematic(root,art,opts,after){
    nextBeat=(beat+1)*.34
   }
   if(!hit){
-   if((id==='bonk'||id==='garden')&&t>=.85){tone(490,.18,.14,'triangle',70);tone(105,.25,.14);hit=true}
+   if(id==='bonk'&&t>=.85){tone(490,.18,.14,'triangle',70);tone(105,.25,.14);hit=true}
    if(id==='lick'&&t>.45){tone(470,.18,.08,'sine',970);hit=true}
    if(id==='shelf'&&t>.55){tone(98,.63,.1,'triangle',41);hit=true}
    if(id==='brain'||id==='spill'||id==='dinner'||id==='oops'){tone(id==='brain'?100:950,.48,.09,'sine',id==='brain'?1600:85);hit=true}
