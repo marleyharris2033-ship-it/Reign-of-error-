@@ -465,6 +465,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="gimmicks.js"></script>
 <script src="africakit.js?v=ground"></script>
 <script src="combat-fx.js?v=1"></script>
+<script src="status-fx.js?v=1"></script>
 <script src="africa-art.js?v=ground"></script>
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
@@ -644,6 +645,13 @@ const SIGN={brawler:['XX...XX','XXX.XXX','.XXXXX.','..XXX..','.XXXXX.','XXX.XXX'
  rooted:['...X...','X..X..X','.X.X.X.','..XXX..','.X.X.X.','X..X..X','...X...'],poison:['...X...','...X...','..XXX..','.XXXXX.','.X.XXX.','.XX.XX.','..XXX..'],mark:['...X...','.XXXXX.','.X...X.','XX.X.XX','.X...X.','.XXXXX.','...X...'],up:['...X...','..XXX..','.XXXXX.','XXXXXXX','..XXX..','..XXX..','..XXX..'],down:['..XXX..','..XXX..','..XXX..','XXXXXXX','.XXXXX.','..XXX..','...X...'],
  denied:['XX...XX','XXX.XXX','.XXXXX.','..XXX..','.XXXXX.','XXX.XXX','XX...XX'],graffiti:['..XX...','..XX.X.','.XXXX..','.X..X.X','.XXXX..','.XXXX..','.XXXX..'],gossip:['.XXXXX.','XXXXXXX','X.X.X.X','XXXXXXX','.XXXXX.','..XX...','.XX....'],leaf:['...X...','..XXX..','XX.X.XX','XXXXXXX','.XXXXX.','...X...','...X...'],hold:['..XXX..','.X...X.','.X...X.','XXXXXXX','XXX.XXX','XXX.XXX','XXXXXXX'],
  shout:['..XXX..','..XXX..','..XXX..','..XXX..','.......','..XXX..','..XXX..'],flame:['...X...','..XX...','..XXX..','.XXXXX.','XXX.XXX','XX...XX','.XX.XX.'],knee:['.XXX...','.XXX...','.XXX...','.XXX...','.XXXXX.','.XXXXXX','.XXXXXX']};
+Object.assign(SIGN,{
+ blood:['...X...','..XXX..','..XXX..','.XXXXX.','XX.XXXX','XXXXXXX','.XXXXX.'],
+ sleep:['...XXX.','..X...X','..X.X.X','..X...X','...XXX.','.X.....','X......'],
+ hex:['.XXXXX.','XXXXXXX','X..X..X','XXXXXXX','.XX.XX.','..XXX..','..X.X..'],
+ shock:['...XX..','..XX...','.XX....','.XXXXX.','...XX..','..XX...','.X.....'],
+ frost:['...X...','X..X..X','.X.X.X.','XXXXXXX','.X.X.X.','X..X..X','...X...']
+})
 const signs={};
 function sign(k,col,round,ink='#fff3d8'){const id=[k,col,round,ink].join();if(signs[id])return signs[id];const n=round?13:11,p=PX(n,n);
  if(round){p.ell(6.5,6.5,6.5,6.5,'#120e21');p.ell(6.5,6.5,5.5,5.5,col)}else{p.rect(0,0,n,n,'#120e21');p.rect(1,1,n-2,n-2,col)}
@@ -4037,7 +4045,7 @@ function unitFoot(u){const [px,py]=isoMid(u.dx,u.dy);return[px+KX*(u.lx-u.ly),py
 function drawUnit(u,now){
  if(u.dug&&u.dug!=='ride')return;if(u.stick&&!u.dead){const [x,y]=unitFoot(u);gmPut('stick',x,y-u.z);return}
  const big=TR(u).size>=4?1.5:1.12;const sz=TS*big;const [cx,by]=unitFoot(u);const cur=B.cur===u;
- const bob=cur?Math.sin(now/180)*TS*.03:0;
+ const bob=cur&&!CombatFX.low()?Math.sin(now/180)*TS*.03:0;
  ctx.save();if(u.dead){ctx.globalAlpha=Math.max(0,Math.min(1,u.fade));u.fade-=u.look?.012:.04}
  const up=u.dug==='ride'?TS*(u.on.sp==='elephant' ? .86 : .42):0,size=(u.small||1)*(1+.2*(u.gim==='toad'&&u.hits||0))*(B.units.some(o=>o.on===u&&o.dug==='in'&&!o.dead)?1.22:1);
  ctx.translate(cx+CombatFX.shift(B,u,now),by-u.z-up+bob);ctx.scale(u.face*size,size);
@@ -4046,16 +4054,35 @@ function drawUnit(u,now){
  else ctx.drawImage(unitSprite(u),-sz/2,-sz,sz,sz);ctx.restore();ctx.filter='none';
  if(!u.dead&&u.gim==='raccoon'&&!u.lidOff)gmPut('lid',cx+u.face*TS*.2,by-u.z-1);
  if(u.dead||u.ghost||u.dug)return;
- const top=u.look&&u.look.own?by-TS*1.75:by-sz*(TR(u).boss?1.5:1)-TS*.1;
+ const scale=Math.max(.75,Math.min(1.55,size*(TR(u).boss?1.35:1)))
+ const fxY=by-u.z+bob,fxX=cx+CombatFX.shift(B,u,now)
+ StatusFX.draw(ctx,u,fxX,fxY,scale,now,SPEEDF,CombatFX.low())
+ const top=Math.min(u.look&&u.look.own?by-TS*1.75:by-sz*(TR(u).boss?1.5:1)-TS*.1,fxY-46*scale)
  const hw=TS*.7,hx=cx-hw/2,hy=by+3;ctx.fillStyle=INK;ctx.fillRect(hx-1,hy-1,hw+2,6);ctx.fillStyle='#4a2a3a';ctx.fillRect(hx,hy,hw,4);ctx.fillStyle=u.side==='p'?'#5fd16a':u.side==='r'?'#ffa63a':'#ff5a46';ctx.fillRect(hx,hy,hw*Math.max(0,u.hp)/u.s.hp,4);
  if(u.cls)ctx.drawImage(sign(u.cls,CL[u.cls].col,true),Math.round(hx-11),Math.round(hy-5));
- const st=u.st,icons=[];for(const [on,k,col] of [[st.hiss,'hiss','#8a4fc8'],[st.stink,'stink','#47703a'],[st.splat,'splat','#987289'],[st.moths,'moths','#987289'],[st.rooted,'rooted','#bd5135'],[st.poison,'poison','#2f7a3a'],[st.bleed,'splat','#a62a4f'],[st.burn,'flame','#ef843e'],[st.knee,'knee','#bd5135'],[st.trophy,'shout','#a62a4f'],[st.mark,'mark','#a62a4f'],[st.pep||st.rally||st.roid,'up','#2b6b45'],[st.door,'down','#a62a4f'],[st.denied,'denied','#a62a4f'],[st.graffiti,'graffiti','#ad6086'],[st.gossip,'gossip','#bd5135'],[st.catnip,'leaf','#47703a'],[u.hold,'hold','#565689'],[u.st.fat,'splat','#e0a020'],[u.st.squat,'hold','#736985'],[u.sender,'up','#565689'],[u.watch,'mark','#2f7fc2'],[u.pill,'up','#2f7fc2'],[u.st.embalm,'up','#47703a'],[u.tripping,'leaf','#8a4fc8']])if(on)icons.push([k,col]);
- let ix=Math.round(cx-(icons.length*12+(u.scav?24:0))/2);const iy=Math.round(top);
- for(const [k,col] of icons){ctx.drawImage(sign(k,col),ix,iy);ix+=12}
- if(u.scav){ctx.fillStyle='#120e21';ctx.fillRect(ix,iy,24,11);ctx.fillStyle='#ffb632';ctx.font="8px 'Press Start 2P',monospace";ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('+'+u.scav,ix+12,iy+2)}
- if(cur){const im=mess('point');ctx.drawImage(im,Math.round(cx-im.width/2),Math.round(top-TS*.05-10+Math.floor(now/260)%2*2))}
+ const st=u.st,icons=[];for(const [on,k,col] of [[u.asleep,'sleep','#565689'],[st.frozen,'frost','#2c4f7a'],[st.electrified,'shock','#565689'],[st.juju,'hex','#693b9a'],[st.hiss,'hiss','#8a4fc8'],[st.stink,'stink','#47703a'],[st.splat,'splat','#987289'],[st.moths,'moths','#987289'],[st.rooted,'rooted','#bd5135'],[st.poison,'poison','#2f7a3a'],[st.bleed,'blood','#a62a4f'],[st.burn,'flame','#ef843e'],[st.knee,'knee','#bd5135'],[st.trophy,'shout','#a62a4f'],[st.mark,'mark','#a62a4f'],[st.pep||st.rally||st.roid||st.up2||st.bones||st.race||st.shoes||st.fizz,'up','#2b6b45'],[st.door||st.mire,'down','#a62a4f'],[st.denied,'denied','#a62a4f'],[st.graffiti,'graffiti','#ad6086'],[st.gossip,'gossip','#bd5135'],[st.catnip,'leaf','#47703a'],[u.hold,'hold','#565689'],[u.st.fat,'splat','#e0a020'],[u.st.squat,'hold','#736985'],[u.sender,'up','#565689'],[u.watch,'mark','#2f7fc2'],[u.pill||u.brace||u.shield&&!u.shield.dead,'up','#2f7fc2'],[u.st.embalm,'up','#47703a'],[u.tripping,'leaf','#8a4fc8']])if(on)icons.push([k,col]);
+ // Wrap at four badges and reserve a separate lane for carried objectives.
+ const limit=u.scav?6:8,extra=icons.length>limit?icons.length-limit+1:0
+ if(extra)icons.length=limit-1
+ const rows=Math.ceil((icons.length+(extra?1:0)+(u.scav?2:0))/4)
+ const start=Math.round(top-12*rows)
+ let ix,iy
+ for(let j=0;j<rows;j++){
+  const span=u.scav&&j===rows-1&&icons.length===3?2:Math.min(4,icons.length+(extra?1:0)+(u.scav?2:0)-4*j)
+  ix=Math.round(cx-span*6);iy=start+12*j
+  for(let i=j*4;i<Math.min(j*4+4,icons.length);i++){
+   const [k,col]=icons[i];ctx.drawImage(sign(k,col),ix,iy);ix+=12
+  }
+ }
+ if(extra||u.scav){
+  ctx.textBaseline='top';ctx.textAlign='center'
+  if(extra){ctx.fillStyle='#301832';ctx.fillRect(ix,iy,11,11);ctx.font="bold 8px monospace";ctx.fillStyle='#fff3d8';ctx.fillText('+'+extra,ix+5,iy+1,11);ix+=12}
+  if(u.scav){ctx.fillStyle='#120e21';ctx.fillRect(ix,iy,24,11);ctx.fillStyle='#ffb632';ctx.font="8px 'Press Start 2P',monospace";ctx.fillText('+'+u.scav,ix+12,iy+2)}
+ }
+ const held=u.carry||B.G?.bomb?.holder===u
+ if(cur){const im=mess('point');ctx.drawImage(im,Math.round(cx-im.width/2),Math.round(start-(held?32:0)-12+(CombatFX.low()?0:Math.floor(now/260)%2*2)))}
  ctx.textBaseline='alphabetic';
- if(B.goal)goalHeld(u,cx,top,now)}
+ if(B.goal)goalHeld(u,cx,start,now)}
 /* Fight sounds (Marley picked the wet set, 2026-12-23). Words that name a noise make it, so any move that shouts SPLAT splats.
    Bites, hits, misses, deaths, eating, healing and fire are called where they happen. */
 const SHOUT={SPLAT:'splat',SLIME:'splat',POP:'splat',CHUNK:'splat',SPLURT:'splat',MOWN:'splat',PFFFT:'fart',pfffff:'fart',PSSSHT:'fart','DIRTY PROTEST':'fart',
@@ -6105,7 +6132,7 @@ function renderPanel(){
  if(!B||!$('#ucard'))return;
  const T=B.turn;const u=B.inspect||B.cur;
  const uc=$('#ucard');
- if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(wolfOn(u))st.push('werewolf');if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.moths)st.push('covered in moths');if(u.npm)st.push('hiding behind '+u.npm.name);if(u.st.pep)st.push('pepped up +1 ATK');if(u.st.knee)st.push('kneecapped -2 MOV');if(u.st.door)st.push('door in the face -2 ATK');if(u.taunt&&!u.taunt.dead)st.push('must attack '+u.taunt.name);if(u.wall)st.push('meat wall');if(u.watch)st.push('waiting for somebody to move');if(u.sender)st.push('next hit goes back');if(u.st.squat)st.push('squatting +2 DEF');if(u.pill)st.push(u.pill+' spare health');if(u.st.fat)st.push('covered in chip fat -2 MOV');if(u.tripping)st.push('on a bad trip');if(u.st.embalm)st.push('embalmed +2 ATK');if(u.st.up2)st.push('fired up +2 ATK');if(u.hearts)st.push('ate '+(u.hearts>1?u.hearts+' hearts':'a heart'));if(u.st.race)st.push('fixed race +5 LCK');if(u.st.shoes)st.push('new shoes +2 MOV');if(u.st.fizz)st.push('energy drink +3 MOV');if(u.dug==='in')st.push('swallowed: loses 1 a turn, bites from inside for double');if(gmGrip(u))st.push('held by '+gmGrip(u).name);if(u.grip)st.push('has hold of '+u.grip.name);if(u.yawn)st.push('about to bite the tile in front');if(u.rage)st.push('wound up +'+u.rage+' ATK');if(u.lodger)st.push('livid +2 ATK');if(u.tipped)st.push('fallen over: next hit is critical');if(u.mad&&!u.skip)st.push('about to charge');if(u.high)st.push('has licked a toad');if(u.callus)st.push('callus +'+u.callus+' DEF');if(u.slip)st.push('due a win +'+u.slip+' LCK');if(u.stuckOn)st.push('stuck to velcro -2 MOV');if(u.poo)st.push('needs a shit');if(u.loaded)st.push('next hit is critical');if(u.skull)st.push('next hit does 1');if(u.undying)st.push('refusing to die');if(u.held)st.push('held still: next hit does double');if(u.st.doll&&u.doll&&!u.doll.dead)st.push('has a doll of '+u.doll.name);if(u.st.roid)st.push('roid rage');if(u.st.bleed)st.push('bleeding');if(u.st.burn)st.push('alight');if(u.st.rally)st.push('rallied +1');if(u.st.spiky)st.push('spiky');if(u.possum)st.push('playing dead');if(u.payback)st.push('payback +'+u.payback);if(u.st.juju)st.push('cursed');if(u.st.bones)st.push('+2 ATK from the bones');if(u.hidden)st.push('vanished');if(u.st.denied)st.push('DENIED: basic attack only');if(u.st.graffiti)st.push('tagged: takes 2 more');if(u.st.gossip)st.push('next hit on it is critical');if(u.st.catnip)st.push('off its face on catnip');if(u.st.duck)st.push('ducked');if(u.st.mire)st.push('muddy -1 MOV');if(u.sp==='gerald'&&guarded(u))st.push('guarded by lionesses');if(B.units.some(o=>o.hold===u))st.push('being held under');if(inDeep(u))st.push('in the river');if(u.kneel)st.push('praying');if(u.brace)st.push('braced');if(u.shield)st.push('shielded by '+u.shield.name);if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
+ if(u){const sx=u.a?(u.a.sex==='M'?' ♂':' ♀'):'';const st=[];if(wolfOn(u))st.push('werewolf');if(u.asleep)st.push('sleeping');if(u.st.frozen)st.push('frozen');if(u.st.electrified)st.push('electrified');if(u.st.hiss)st.push('hissed');if(u.st.stink)st.push('stinking');if(u.st.splat)st.push('pooped on');if(u.st.rooted)st.push('stunned');if(u.st.poison)st.push('poisoned');if(u.st.moths)st.push('covered in moths');if(u.npm)st.push('hiding behind '+u.npm.name);if(u.st.pep)st.push('pepped up +1 ATK');if(u.st.knee)st.push('kneecapped -2 MOV');if(u.st.door)st.push('door in the face -2 ATK');if(u.taunt&&!u.taunt.dead)st.push('must attack '+u.taunt.name);if(u.wall)st.push('meat wall');if(u.watch)st.push('waiting for somebody to move');if(u.sender)st.push('next hit goes back');if(u.st.squat)st.push('squatting +2 DEF');if(u.pill)st.push(u.pill+' spare health');if(u.st.fat)st.push('covered in chip fat -2 MOV');if(u.tripping)st.push('on a bad trip');if(u.st.embalm)st.push('embalmed +2 ATK');if(u.st.up2)st.push('fired up +2 ATK');if(u.hearts)st.push('ate '+(u.hearts>1?u.hearts+' hearts':'a heart'));if(u.st.race)st.push('fixed race +5 LCK');if(u.st.shoes)st.push('new shoes +2 MOV');if(u.st.fizz)st.push('energy drink +3 MOV');if(u.dug==='in')st.push('swallowed: loses 1 a turn, bites from inside for double');if(gmGrip(u))st.push('held by '+gmGrip(u).name);if(u.grip)st.push('has hold of '+u.grip.name);if(u.yawn)st.push('about to bite the tile in front');if(u.rage)st.push('wound up +'+u.rage+' ATK');if(u.lodger)st.push('livid +2 ATK');if(u.tipped)st.push('fallen over: next hit is critical');if(u.mad&&!u.skip)st.push('about to charge');if(u.high)st.push('has licked a toad');if(u.callus)st.push('callus +'+u.callus+' DEF');if(u.slip)st.push('due a win +'+u.slip+' LCK');if(u.stuckOn)st.push('stuck to velcro -2 MOV');if(u.poo)st.push('needs a shit');if(u.loaded)st.push('next hit is critical');if(u.skull)st.push('next hit does 1');if(u.undying)st.push('refusing to die');if(u.held)st.push('held still: next hit does double');if(u.st.doll&&u.doll&&!u.doll.dead)st.push('has a doll of '+u.doll.name);if(u.st.roid)st.push('roid rage');if(u.st.bleed)st.push('bleeding');if(u.st.burn)st.push('alight');if(u.st.rally)st.push('rallied +1');if(u.st.spiky)st.push('spiky');if(u.possum)st.push('playing dead');if(u.payback)st.push('payback +'+u.payback);if(u.st.juju)st.push('cursed');if(u.st.bones)st.push('+2 ATK from the bones');if(u.hidden)st.push('vanished');if(u.st.denied)st.push('DENIED: basic attack only');if(u.st.graffiti)st.push('tagged: takes 2 more');if(u.st.gossip)st.push('next hit on it is critical');if(u.st.catnip)st.push('off its face on catnip');if(u.st.duck)st.push('ducked');if(u.st.mire)st.push('muddy -1 MOV');if(u.sp==='gerald'&&guarded(u))st.push('guarded by lionesses');if(B.units.some(o=>o.hold===u))st.push('being held under');if(inDeep(u))st.push('in the river');if(u.kneel)st.push('praying');if(u.brace)st.push('braced');if(u.shield)st.push('shielded by '+u.shield.name);if(u.scav)st.push('+'+u.scav+' ATK from death nearby');if(u.lone)st.push('lone cat +2');if(u.a&&u.a.feral)st.push('feral');
   const who=u.side==='p'?'':B.goal==='gang'?(u.side==='r'?'Orange gang ':'Red gang '):'Enemy ',tile6=[['HP',Math.max(0,u.hp)+'/'+u.s.hp],['ATK',atkOf(u)],['DEF',defOf(u)],['SPD',u.s.spd+gStat(u,'spd')],['MOV',movOf(u)],['LCK',u.s.luck+(u.st.race?5:0)]];
   const tags=[...u.quirks.map(q=>['',q]),...(u.a?u.a.muts.map(m=>['m',MUT.find(x=>x.id===m).n]):[]),...[...TR(u).perks].map(p=>['p',PERK[p].split(':')[0]])];
   const full=`<div class="udtop"><canvas width="48" height="48"></canvas><div><div class="nm">${esc(u.name)}${sx}</div><div class="sub">${esc(who+TR(u).n)}${u.a?', level '+alv(u.a):u.star>1?' '+'★'.repeat(u.star):''}</div>${u.cls?`<div class="sub" style="color:${CL[u.cls].ink||CL[u.cls].col}">${CL[u.cls].n}</div>`:''}</div><span class="udx" aria-label="Close">×</span></div>
