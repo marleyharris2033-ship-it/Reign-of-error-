@@ -187,12 +187,19 @@ function perkList(){const d=g(),ids=[...new Set(d.things.map(t=>t.id))].filter(i
   return `<div class="sh-line"><button type="button" data-k="item${i}">${pic(i,.5)}<span><b>${esc(P[i].n)}</b><small>${CATS[P[i].cat]}${TARGETED.includes(i)?', '+(target(i)?esc(target(i).name):'nobody yet'):''}</small></span></button>${btn('tog'+i,on?'ON':'OFF',on?'g':'',!on&&!!blocked(d,i))}</div>`}).join('')||'<p class="sh-none">Buy a design and place it on the lawn to use its perk.</p>'}</div>
  <div class="sh-box"><small>OFFSPRING: SAME / MIXED / CROSS</small><b>${oddsOf(d.active).join(' ')}</b><small>TIME -${p.time}%, BAD MUTATIONS -${p.bad}%, START £${p.cash}</small></div>`}
 /* ---- the bins: a piece of equipment for banked cash, and three the same into the next grade (rules in grades.js) ---- */
-const R=window.Grades,binArt=(k,how)=>`art/bins/${k}-${how}.png?v=1`,icon=id=>`<img src="art/victory/${R.base(id)}.png" alt="">`,col=id=>`style="--c:${R.frame(id)}"`;
+const R=window.Grades,binArt=(k,how)=>`art/bins/${k}-${how}.png?v=2`,icon=id=>`<img src="art/victory/${R.base(id)}.png" alt="">`,col=id=>`style="--c:${R.frame(id)}"`;
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,box=()=>G.BANK.gearBox||[];
-function bins(){const B=G.BANK,had=B.bins,st=R.stock(B,G.GEAR.map(x=>x.id),G.shuffle),runs=R.left(B),n=R.sets(box());if(st!==had)G.saveBank(B);
+/* Opening a bin plays its sheet: S.film={w,k,t0,f,hush}. One frame each 50 ms, the last one held. */
+const cell=(b,f)=>`background-position:${f%8/7*100}% ${Math.floor(f/8)/(Math.ceil(b.frames/8)-1)*100}%`,films={};
+const film=k=>{if(!films[k]){films[k]=new Image();films[k].src=binArt(k,'open')}return films[k]};
+function roll(w){const F=S.film,b=R.BINS[w.bin];if(S.won!==w||S.mode!=='prize'||!F||!$('#shed')){if(F&&F.w===w){F.hush&&F.hush();S.film=null}return}
+ F.f=Math.min(b.frames-1,Math.floor((performance.now()-F.t0)/50));if(!S.out&&F.f>=b.cue){S.out=true;render()}
+ const el=$('#bnfilm');if(el)el.style.cssText=el.dataset.src+cell(b,F.f);if(F.f<b.frames-1)requestAnimationFrame(()=>roll(w))}
+function skipBin(){const F=S.film;if(!F||S.out||!F.t0)return;F.hush&&F.hush();F.t0=-1e9;roll(S.won)}
+function bins(){const B=G.BANK,had=B.bins,st=R.stock(B,G.GEAR.map(x=>x.id),G.shuffle),runs=R.left(B),n=R.sets(box());if(st!==had)G.saveBank(B);G.score.loadEffects();if(!calm())R.BINS.forEach(b=>film(b.k));
  const mine=Object.keys(n).filter(id=>G.gearBy(id)&&R.grade(id)<3&&R.UP[R.base(id)]&&n[id]>1).sort((a,b)=>(n[b]>=R.NEED)-(n[a]>=R.NEED)||R.grade(b)-R.grade(a)||n[b]-n[a]),see=S.see&&st.ids.includes(R.base(S.see))?S.see:null,it=see&&G.gearBy(see);
  return head("SID'S")+`<h1>SID'S BINS</h1><p class="sh-say">One piece of gear in every bin. I've not looked. I've smelled.</p>
- <div class="bn-row">${R.BINS.map((b,i)=>{const o=[100-b.odds[0]-b.odds[1],...b.odds],off=B.pounds<b.price;return `<button type="button" class="bn-bin" data-k="bin${i}" style="--c:${R.COL[i+1]}" ${off?'disabled':''}><b>${b.n.toUpperCase().replace(' ','<br>')}</b><img src="${binArt(b.k,'closed')}" alt=""><span class="bn-odds">${['COM','RARE','LEG'].map((t,j)=>`<span>${t}</span><i>${o[j]}%</i>`).join('')}</span><em>£${b.price}</em></button>`}).join('')}</div>
+ <div class="bn-row">${R.BINS.map((b,i)=>{const o=[100-b.odds[0]-b.odds[1],...b.odds],off=B.pounds<b.price;return `<button type="button" class="bn-bin" data-k="bin${i}" style="--c:${R.COL[i+1]}" ${off?'disabled':''}><b>${b.k.toUpperCase()}</b><small>${b.n.toUpperCase()}</small><span class="bn-pic"><i style="background-image:url(${binArt(b.k,calm()?'closed':'idle')})" ${calm()?'':'class="go"'}></i></span><span class="bn-odds">${['COM','RARE','LEG'].map((t,j)=>`<span>${t}</span><i>${o[j]}%</i>`).join('')}</span><em>£${b.price}</em></button>`}).join('')}</div>
  <p class="bn-t">IN THE BINS NOW<br><small>NEW STOCK IN ${runs} RUN${runs===1?'':'S'}</small></p>
  <div class="bn-in">${st.ids.map(id=>`<button type="button" class="bn-it ${see&&R.base(see)===id?'on':''}" data-k="see:${id}" aria-label="${esc(G.gearBy(id).n)}">${icon(id)}</button>`).join('')}</div>
  ${it?`<div class="sh-box"><b>${esc(it.bn)}</b>${[1,2,3].map(g=>`<span><small style="color:${['','#c2bbe2','#5fd3e8','#ffb632'][g]}">${R.NAMES[g].toUpperCase()}</small><br>${esc(G.gearBy(R.at(it.base,g)).d)}</span>`).join('')}</div>`:''}
@@ -202,23 +209,26 @@ function mixing(){const id=S.mix,up=R.at(id,R.grade(id)+1),a=G.gearBy(id),b=G.ge
  return head('BINS')+`<div class="sh-sheet bn-sheet"><h2>THREE INTO ONE</h2><div class="bn-in" style="grid-template-columns:repeat(3,64px)">${[0,1,2].map(()=>`<span class="bn-it" ${col(id)}>${icon(id)}</span>`).join('')}</div>
  <p>${esc(a.n)}<br><span class="dim">${esc(a.d)}</span></p><p class="y">BECOMES</p><div class="bn-in" style="grid-template-columns:72px"><span class="bn-it" ${col(up)}>${icon(up)}</span></div><p class="y">${esc(b.n)}</p><p>${esc(b.d)}</p>
  <p class="dim">There is no undoing it.</p>${btn('mixgo','COMBINE THEM','y')}${btn('mixno','KEEP ALL THREE')}</div>`}
-/* what came out: of a bin (with the lid flying off) or of combining three */
-function prize(){const w=S.won,it=G.gearBy(w.id),n=R.sets(box())[w.id]||0,b=w.bin!=null?R.BINS[w.bin]:null,out=S.out;
+/* what came out: of a bin or of combining three */
+function prize(){const w=S.won,it=G.gearBy(w.id),n=R.sets(box())[w.id]||0,b=w.bin!=null?R.BINS[w.bin]:null,out=S.out,src=b&&`background-image:url(${binArt(b.k,calm()?'opened':'open')});background-size:${calm()?100:800}% auto;`;
  return head('BINS')+`<div class="sh-sheet bn-sheet"><h2 style="color:${out?['','#fff3d8','#5fd3e8','#ffb632'][it.g]:'#fff3d8'}">${out?(b?'':'NEW! ')+R.NAMES[it.g].toUpperCase():b.n.toUpperCase()}</h2>
- ${b?`<div class="bn-open ${out?'out':'shake'}"><img src="${binArt(b.k,out?'open':'rattle')}" alt=""><img class="prize" src="art/victory/${it.base}.png" alt=""></div>`:`<div class="bn-in" style="grid-template-columns:96px"><span class="bn-it" ${col(w.id)}>${icon(w.id)}</span></div>`}
+ ${b?`<div class="bn-open ${out?'out':''}" ${out?'':'data-k="skip"'}><div id="bnfilm" data-src="${src}" style="${src}${calm()?'':cell(b,S.film?S.film.f:0)}"></div>${out?`<img class="prize" src="art/victory/${it.base}.png" alt="">`:''}</div>
+ <div class="bn-onyx"><canvas id="bnonyx" width="64" height="64"></canvas><p><b>ONYX</b>${out?b.line:'...'}</p></div>`:`<div class="bn-in" style="grid-template-columns:96px"><span class="bn-it" ${col(w.id)}>${icon(w.id)}</span></div>`}
  ${out?`<p class="y">${esc(it.bn)}</p><p>${esc(it.d)}</p><p class="dim">In your gear box.${it.g<3?' You have '+n+' of the '+R.NEED+' needed for '+(it.g===1?'a rare':'a legendary')+'.':''}</p>
- ${n>=R.NEED&&it.g<3?btn('mix:'+w.id,'COMBINE THREE','g'):''}${b?btn('bin'+w.bin,G.BANK.pounds<b.price?'£'+(b.price-G.BANK.pounds)+' SHORT':'ANOTHER, £'+b.price,'y',G.BANK.pounds<b.price):''}${btn('binsback','BACK TO THE BINS')}`:'<p class="dim">Something is moving in there.</p>'}</div>`}
+ ${n>=R.NEED&&it.g<3?btn('mix:'+w.id,'COMBINE THREE','g'):''}${b?btn('bin'+w.bin,G.BANK.pounds<b.price?'£'+(b.price-G.BANK.pounds)+' SHORT':'ANOTHER, £'+b.price,'y',G.BANK.pounds<b.price):''}${btn('binsback','BACK TO THE BINS')}`:'<p class="dim">TAP THE BIN TO SKIP</p>'}</div>`}
 /* paid for and in the gear box before the lid moves, so closing the game loses nothing */
 function openBin(i){const b=R.BINS[i],B=G.BANK;if(!b||B.pounds<b.price||S.mode==='prize'&&!S.out)return;const st=R.stock(B,G.GEAR.map(x=>x.id),G.shuffle);
  B.pounds-=b.price;const id=R.at(st.ids[Math.floor(Math.random()*st.ids.length)],R.roll(b));B.gearBox=box().concat(id);G.spentAt(b.price,B.pounds);G.saveBank(B);
- S.won={id,bin:i};S.mode='prize';S.out=calm();if(!S.out){G.score.effect('trap');const w=S.won;setTimeout(()=>{if(S.won!==w||S.mode!=='prize'||!$('#shed'))return;S.out=true;G.score.effect('bonk');render()},900)}}
+ S.won={id,bin:i};S.mode='prize';S.out=calm();if(S.film&&S.film.hush)S.film.hush();S.film=null;
+ if(!S.out){const w=S.won,F=S.film={w,f:0};   // the picture gets a second to arrive, so sound and lid stay together
+  Promise.race([film(b.k).decode().catch(()=>{}),new Promise(r=>setTimeout(r,1000))]).then(()=>{if(S.film!==F)return;F.t0=performance.now();if(S.mode==='prize'&&$('#shed'))F.hush=G.score.effect('bin-'+b.k);roll(w)})}}
 function buy(id){const d=g(),q=P[id];if(d.owned.includes(id)||locked(id)||G.BANK.pounds<q.price)return;   // checked again against the live save before paying
  G.BANK.pounds-=q.price;d.owned.push(id);G.spentAt(q.price,G.BANK.pounds);G.saveBank(G.BANK);G.arrange(id)}
 function toggle(id){const d=g();if(d.active.includes(id))d.active=d.active.filter(i=>i!==id);else if(!blocked(d,id))d.active.push(id);G.saveBank(G.BANK)}
 function act(k){if(k.includes(':')){const [w,id]=k.split(':');if(w==='see')S.see=S.see===id?null:id;else{S.mix=id;S.mode='mix'}render(w!=='see');return}const m=/^(\D+)(\d*)$/.exec(k),n=+m[2],d=g();switch(m[1]){
  case'back':if(S.mode==='shop'){G.homeScreen();return}S.mode=S.mode==='mix'||S.mode==='prize'?'bins':'shop';break;
  case'bins':case'binsback':case'mixno':S.mode='bins';break;
- case'bin':openBin(n);break;
+ case'bin':openBin(n);break;case'skip':skipBin();return;
  case'mixgo':{const id=R.combine(G.BANK,S.mix);if(!id){S.mode='bins';break}G.saveBank(G.BANK);G.score.effect('bonk');S.won={id};S.out=true;S.mode='prize';break}
  case'perks':S.mode=S.mode==='perks'?'shop':'perks';break;
  case'cat':S.cat=n;S.page=0;S.owned=false;break;
@@ -231,7 +241,7 @@ function act(k){if(k.includes(':')){const [w,id]=k.split(':');if(w==='see')S.see
  case'target':{const l=den(),i=l.findIndex(a=>a.id===d.targets[S.id]);d.targets[S.id]=l[(i+1)%l.length].id;G.saveBank(G.BANK);break}}
  render(m[1]!=='toggle'&&m[1]!=='tog'&&m[1]!=='target')}
 function render(up=true){const el=$('#shed');if(!el)return;const y=el.scrollTop;el.innerHTML=S.mode==='detail'?detail():S.mode==='perks'?perkList():S.mode==='bins'?bins():S.mode==='mix'?mixing():S.mode==='prize'?prize():shop();el.scrollTop=up?0:y;
- el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>act(b.dataset.k));sidDraw()}
+ el.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>act(b.dataset.k));const ox=$('#bnonyx');if(ox)G.portrait(ox,'Onyx');sidDraw()}
 /* Sid blinks and one bulb is on its way out: the lit pixels in those spots swap to a dark colour */
 const BLINK=[[183,95,22,14],[228,83,20,14]],BULB=[355,38,20,18];let spots=null;
 function sidDraw(){const c=$('#shsid');if(!c||!ART.sid.naturalWidth)return;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(ART.sid,0,0);

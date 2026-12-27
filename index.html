@@ -428,7 +428,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 /* the Bins page */
 #shed .bn-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:6px}
 #shed .bn-bin{min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 4px;border:0;border-radius:0;background:#301832;color:#fff3d8;font:8px/1.5 'Press Start 2P',monospace;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 0 0 2px #120e21,inset 0 0 0 4px var(--c)}
-#shed .bn-bin img{width:96px;max-width:100%;image-rendering:pixelated}#shed .bn-bin em{width:82%;padding:5px 2px 4px;background:#ffb632;color:#301832}#shed .bn-bin:disabled em{background:#372943;color:#c2bbe2}
+#shed .bn-bin em{width:82%;padding:5px 2px 4px;background:#ffb632;color:#301832}#shed .bn-bin:disabled em{background:#372943;color:#c2bbe2}
 #shed .bn-odds{display:grid;grid-template-columns:auto auto;gap:3px 5px;text-align:left}#shed .bn-odds i{font-style:normal;text-align:right}
 #shed .bn-bin:disabled{cursor:default}#shed .bn-bin:not(:disabled):active{background:#493055}
 #shed .bn-t{background:#120e21;padding:7px 6px;color:#ffb632}
@@ -437,12 +437,16 @@ html.homeapp #shed .sh-head{padding-top:8px}
 #shed .bn-it img,#shed .bn-line img{width:44px;height:44px;image-rendering:pixelated;display:block;margin:0 auto}#shed .bn-it.on{background:#493055;outline:2px solid #fff3d8;outline-offset:-1px}
 #shed .bn-line{display:flex;align-items:center;gap:8px;margin:0 6px 6px;padding:7px;text-align:left;background:#301832;box-shadow:inset 0 0 0 2px #120e21,inset 0 0 0 4px var(--c)}#shed .bn-line img{margin:0;flex:none}
 #shed .bn-line span{flex:1;min-width:0}#shed .bn-line small{display:block;margin-top:4px}#shed .bn-line .sh-b{flex:0 0 92px;min-height:44px}
-#shed .bn-open{position:relative;width:240px;max-width:100%}#shed .bn-open>img{display:block;width:100%;image-rendering:pixelated}
-#shed .bn-open .prize{position:absolute;left:33.3%;top:26%;width:33.3%;opacity:0}
-#shed .bn-open.out .prize{opacity:1;animation:bnpop .45s steps(6)}
-#shed .bn-open.shake>img{animation:bnshake .16s steps(2) infinite}
-@keyframes bnshake{0%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
-@keyframes bnpop{0%{transform:translateY(50%) scale(.3)}70%{transform:translateY(-25%) scale(1.15)}}
+#shed .bn-bin small{min-height:36px;color:#c2bbe2}
+#shed .bn-pic{position:relative;width:100%;height:144px;overflow:hidden}#shed .bn-pic i{position:absolute;left:calc(50% - 80px);top:-15px;width:160px;height:160px;image-rendering:pixelated}
+#shed .bn-pic .go{background-size:1280px 640px;animation:bnx .4s steps(8,jump-none) infinite,bny 1.6s steps(4,jump-none) infinite}
+@keyframes bnx{from{background-position-x:0}to{background-position-x:-1120px}}@keyframes bny{from{background-position-y:0}to{background-position-y:-480px}}
+#shed .bn-sheet:has(.bn-open){justify-content:flex-start}
+#shed .bn-open{position:relative;width:320px;height:320px;flex:none;cursor:pointer}#shed .bn-open.out{cursor:default}#shed #bnfilm{width:100%;height:100%;image-rendering:pixelated}
+#shed .bn-open .prize{position:absolute;left:35%;top:5.6%;width:30%;image-rendering:pixelated;animation:bnpop .45s steps(6)}
+#shed .bn-onyx{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;text-align:left}#shed .bn-onyx canvas{flex:none;width:64px;height:64px;image-rendering:pixelated}#shed .bn-onyx b{display:block;color:#ffb632;margin-bottom:4px}
+@media(max-width:359px),(max-height:699px){#shed .bn-open{width:240px;height:240px}}
+@keyframes bnpop{0%{transform:translateY(60%) scale(.3)}70%{transform:translateY(-15%) scale(1.15)}}
 @media(prefers-reduced-motion:reduce){#shed .bn-open *{animation:none!important}}
 @media(prefers-reduced-motion:reduce){#gardenViewport{transition:none}}
 .archiving{background:#120e21;color-scheme:dark}
@@ -459,7 +463,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 #archive strong,#archive p{overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="title.css?v=wide1">
-<link rel="stylesheet" href="wide.css?v=4">
+<link rel="stylesheet" href="wide.css?v=5">
 <link rel="stylesheet" href="faces.css?v=polish2">
 </head>
 <body>
@@ -485,7 +489,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="anim.js?v=sleep1"></script>
 <script src="africamaps.js?v=kits2"></script>
 <script src="africa.js?v=kits2"></script>
-<script src="grades.js?v=1"></script>
+<script src="grades.js?v=2"></script>
 <script src="gimmicks.js"></script>
 <script src="africakit.js?v=ground"></script>
 <script src="combat-fx.js?v=1"></script>
@@ -495,7 +499,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="africa-art.js?v=ground"></script>
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
-<script src="music/player.js?v=regions1"></script>
+<script src="music/player.js?v=bins1"></script>
 <script src="entrances.js?v=1"></script>
 <script src="spoils-fx.js?v=1"></script>
 <script src="menus.js?v=grades1"></script>
@@ -504,7 +508,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="museum.js?v=polish1"></script>
 <script src="faces.js?v=polish2"></script>
 <script src="garden-console.js?v=night1"></script>
-<script src="shed.js?v=bins1"></script>
+<script src="shed.js?v=bins2"></script>
 <script src="garden-life.js?v=gate1"></script>
 <script src="garden-nights.js?v=2"></script>
 <script>
@@ -6309,7 +6313,7 @@ const menuScreen=window.reignMenus({roomMusic:r=>score.play(['war','trap','recor
  movesOf,MUT,QK,PERK,GEAR:ALL_GEAR,canMount,immortalise:a=>immortalise(a,museumScreen),openCabinet,facesScreen,facesOwned:()=>[faceRec().unlocked.length,Faces.LOOKS.length],gearSlots,gearFree,AB,alv,axpNeed,ALV_CAP,myLearn,GROUP,STATN,toGarden,ageOf,lifeOf,hasTech,strayDish:()=>gOn(48)&&!BANK.offers.dish,strayAgain:i=>{const l=BANK.offers.list;if(!gOn(48)||BANK.offers.dish||BANK.offers.taken||!l[i])return;const a=rollOffers()[0];giveAge(a);l[i]=a;BANK.offers.dish=true;saveBank(BANK)},GOD_GM,PART_SLOT,feralRisk,clsKeys,partsOf:a=>TR(a).parts.map(p=>[p[0],p[1],(p[2]||'').replace(/^Move: (\w+)$/,(m,k)=>AB[k]?AB[k].n+': '+AB[k].d:m)])});
 
 /* Sid's Garden Clearance. arrange(id) goes to the lawn holding that design, or just into arranging. */
-const shedScreen=window.gardenShed({get BANK(){return BANK},$,esc,scr,score,homeScreen,saveBank,spentAt,hasTech,BREED,baseStats,gearBy,GEAR,shuffle,hasBoss:k=>k==='keith'?!!(BANK.beaten||{}).keith:hasAlly(k),
+const shedScreen=window.gardenShed({get BANK(){return BANK},$,esc,scr,score,portrait,homeScreen,saveBank,spentAt,hasTech,BREED,baseStats,gearBy,GEAR,shuffle,hasBoss:k=>k==='keith'?!!(BANK.beaten||{}).keith:hasAlly(k),
  arrange:id=>{ARRANGE=id==null?-1:id;homeScreen()}});
 
 loadSheets().then(titleScreen);

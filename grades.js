@@ -64,7 +64,11 @@ dnr:[[{atk:4,luck:3},'+4 Attack, +3 Luck. Nothing can heal the wearer during a f
 babyoil:[[{mov:1},'The wearer can run straight through enemies. +1 Move.'],[{mov:2},'The wearer can run straight through enemies. +2 Move.']],
 ankletag:[[,'After moving 4 tiles or more, the wearer has +3 Defence until its next turn.'],[,'After moving 4 tiles or more, the wearer has +4 Defence until its next turn.']]};
 /* price, then the chance in 100 of a rare and of a legendary; the rest are commons */
-const BINS=[{k:'common',n:'Common Bin',price:100,odds:[11,1]},{k:'rare',n:'Rare Bin',price:250,odds:[34,6]},{k:'legendary',n:'Legendary Bin',price:500,odds:[50,20]}];
+/* odds are % for rare and legendary; frames and cue (when the prize shows) belong to art/bins/<k>-open.png at 20 a second */
+const BINS=[
+ {k:'common',n:'The Council Bin',price:100,odds:[11,1],frames:30,cue:20,line:"Someone's thrown this away. Presumably for a reason."},
+ {k:'rare',n:'The Premium Bin',price:250,odds:[34,6],frames:46,cue:32,line:"Ooh. Someone's had a clear-out in a posh area."},
+ {k:'legendary',n:'The Royal Shitcan',price:500,odds:[50,20],frames:72,cue:52,line:'Finally. A bin worthy of my fucking status.'}];
 const STOCK=12,EVERY=5,NEED=3;   // pieces in the bins at once, runs until they change, how many make the next grade
 const base=id=>String(id).split('.')[0],grade=id=>+String(id).split('.')[1]||1,at=(id,g)=>g>1?base(id)+'.'+g:base(id);
 const roll=(bin,r=Math.random()*100)=>r<bin.odds[1]?3:r<bin.odds[1]+bin.odds[0]?2:1;
