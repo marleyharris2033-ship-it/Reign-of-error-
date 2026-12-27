@@ -93,13 +93,15 @@ window.GardenLife=function(o){
  const stars=[];for(let i=0;i<150;i++){const u=OX+(hash(i,5)-.5)*W*.96,v=SKY0+40+hash(i,6)*(fenceTop(u)-SKY0-50);if(v<560)stars.push([round(u),round(v),i%9===0?2:1,hash(i,7)*6])}
  const arc=k=>[OX-330+k*600,128-58*sin(k*PI)]   // where the sun or the moon has got to
  const heaven=()=>{const h=o.arranging()?12:L.hour,n=h>=20?(h-20)/10.5:h<6.5?(h+4)/10.5:null;return{moon:n,sun:h>5.4&&h<20.6?(h-5.4)/15.2:null}}
+ L.depth=(u,v)=>(v-185)/16;L.sparrow=sparrow[0];L.lamps=[];L.moonAt=null;L.windowOut=false   // the last three belong to garden-nights.js
+ const moonPos=q=>{if(L.moonAt)return L.moonAt;const [u,v]=arc(q);return[u,v+abs(q-.5)**3*900]}
  L.sky=(g,x,y,w,h)=>{paintSky();if(SKY0>y){g.fillStyle=css(L.mood.top.map((v,j)=>min(255,v/(L.mood.tint[j]/255))));g.fillRect(x,y,w,SKY0-y+1)}
   const end=SKY0+SKYH+FADE;if(y+h>end){g.fillStyle=L.voidCol;g.fillRect(x,end-1,w,y+h-end+2)}
   g.save();g.translate(0,SKY0);g.fillStyle=g.createPattern(skyC,'repeat');const a=max(0,y-SKY0),b=min(SKYH+FADE,y+h-SKY0);if(b>a)g.fillRect(x,a,w,b-a);g.restore()
   const q=heaven(),S=L.dark
   if(S>.35)for(const [u,v,s,p] of stars)if(calm||sin(t*1.3+p*9)>-.75)g.fillStyle='#fff3d8',g.fillRect(u,v,s,s)
   if(q.sun!=null){const [u,v]=arc(q.sun);g.drawImage(sun,round(u)-19,round(v+abs(q.sun-.5)**3*900)-19)}
-  if(q.moon!=null&&q.moon<1){const [u,v]=arc(q.moon);g.drawImage(moon,round(u)-17,round(v+abs(q.moon-.5)**3*900)-17)}
+  if(q.moon!=null&&q.moon<1){const [u,v]=moonPos(q.moon);g.drawImage(moon,round(u)-17,round(v)-17)}
   for(let i=0;i<6;i++){const c=clouds[i%3],span=W+300,u=((i*373+t*(3+i%3*1.6))%span)-150;g.globalAlpha=lerp(.95,.5,S);g.drawImage(c,round(u),round(-60+hash(i,9)*150+abs(u-OX)*.34),84*(1+i%2),28*(1+i%2))}g.globalAlpha=1}
 
  /* ---------- the wildlife ---------- */
@@ -143,7 +145,7 @@ window.GardenLife=function(o){
  }
  function chimney(g,u,v,n,seed){for(let j=0;j<n;j++){const k=(t/6.5+j/n+seed)%1,r=k<.78?1+floor(k*8):floor((1-k)/.22*5);if(r<0)continue;const c=puffs[min(6,max(0,r))];g.globalAlpha=k<.45?.92:k<.7?.75:.5;g.drawImage(c,round(u+sin(k*6+j)*3+k*k*46*(1+gust(t)*.8)-c.width/2),round(v-k*78-c.height/2))}g.globalAlpha=1}
  L.air=g=>{if(calm)return
-  const [u,v]=iso(...house);chimney(g,u-25,v-172,8,0);chimney(g,u-16,v-168,6,.37)
+  const [u,v]=iso(...house);if(!L.noSmoke){chimney(g,u-25,v-172,8,0);chimney(g,u-16,v-168,6,.37)}
   if(P.museum&&(L.hour>16.5||L.hour<8.5)){const [a,b]=iso(...P.museum);chimney(g,a+31,b-158,7,.2)}
   for(const l of leaves){const f=l.v>=l.end?0:floor(t*5+l.s)%3;g.fillStyle=l.c[1];g.fillRect(round(l.u),round(l.v),f===1?3:6,f===1?5:3);g.fillStyle=l.c[0];g.fillRect(round(l.u),round(l.v),f===1?3:5,f===1?3:2)}
   if(L.night)flying.forEach(({i})=>{const k=(t/(11+i*3)+i*.37)%1.6;if(k<1){const x=OX+(i%2?1:-1)*(k-.5)*1500;put(g,bat[floor(t*9+i)%2],x,130+i*70+abs(x-OX)*.3+sin(t*2.4+i)*26,3,false)}})}
@@ -154,17 +156,18 @@ window.GardenLife=function(o){
  const each=fn=>{for(const id in LAMPS){const at=id==='house'?house:P[id];if(!at||id==='research'&&!o.tower())continue;fn(LAMPS[id],iso(...at),id)}}
  L.light=(g,x,y,w,h)=>{const m=L.mood,S=L.dark;if(o.arranging()||m.tint.every(v=>v>253))return
   const q=2,x0=floor(x/q)*q,y0=floor(y/q)*q,W2=Math.ceil(w/q)+2,H2=Math.ceil(h/q)+2,show=()=>{g.save();g.globalCompositeOperation='multiply';g.drawImage(lay,x0,y0,W2*q,H2*q);g.restore()}
-  const same=[x0,y0,W2,H2].join();if(same===lit.k&&t-lit.t<.06&&t>=lit.t){show();return}lit.k=same;lit.t=t   // the lamps flicker slowly: sixteen pictures a second is plenty unless the view moves
+  const same=[x0,y0,W2,H2].join();if(same===lit.k&&!L.lamps.length&&t-lit.t<.06&&t>=lit.t){show();return}lit.k=same;lit.t=t   // the lamps flicker slowly: sixteen pictures a second is plenty unless the view moves
   if(lay.width!==W2||lay.height!==H2){lay.width=W2;lay.height=H2}
   lg.setTransform(1,0,0,1,0,0);lg.globalCompositeOperation='source-over';lg.globalAlpha=1;lg.fillStyle=css(m.tint);lg.fillRect(0,0,W2,H2);lg.setTransform(1/q,0,0,1/q,-x0/q,-y0/q);lg.imageSmoothingEnabled=false
   if(S>.05){lg.globalCompositeOperation='lighter'
    const add=(u,v,a,b,c,k=1)=>{if(u+a<x||u-a>x+w||v+b<y||v-b>y+h)return;lg.globalAlpha=min(1,S*k);lg.drawImage(glow(c),round(u-a/2),round(v-b/2),a,b)}
    const fl=calm?1:.94+.06*sin(t*7)*sin(t*3.1)
-   each((l,[u,v])=>{l.spill.forEach(([a,b,c,d,e])=>add(u+a,v+b,c*1.25,d*1.25,e,.75*fl));l.at.forEach(([a,b,c,d,e])=>add(u+a,v+b,c*1.2,d*1.2,e,.85))
-    lg.globalAlpha=S;lg.fillStyle='#ffe2a0';l.pane.forEach(p=>poly(lg,p,u,v))})
+   each((l,[u,v],id)=>{l.spill.forEach(([a,b,c,d,e])=>add(u+a,v+b,c*1.25,d*1.25,e,.75*fl));l.at.forEach(([a,b,c,d,e])=>add(u+a,v+b,c*1.2,d*1.2,e,.85))
+    lg.globalAlpha=S;lg.fillStyle='#ffe2a0';l.pane.forEach((p,i)=>{if(!(L.windowOut&&id==='house'&&i===1))poly(lg,p,u,v)})})
+   for(const [u,v,r,c,k] of L.lamps)add(u,v,r*1.4,r,c,k)
    for(const q of GP.things){const e=GLOWS[q.id];if(e){const [u,v]=iso(...SHED.middle(q));add(u,v-e[0],e[1],e[1],e[2],.9);add(u,v,e[1]*1.4,e[1]*.7,e[2],.5)}}
    if(!calm)for(const f of fire){const k=firefly(f);if(k)add(k[0],k[1],34,34,GREEN,k[2]*.8)}
-   const s=heaven();if(s.moon!=null&&s.moon<1){const [a,b0]=arc(s.moon),b=b0+abs(s.moon-.5)**3*900;add(a,b,190,190,'150,160,255',.6);lg.globalAlpha=S;disc(lg,round(a),round(b),17,'#ffffff')}
+   const s=heaven();if(s.moon!=null&&s.moon<1){const [a,b]=moonPos(s.moon);add(a,b,190,190,'150,160,255',.6);lg.globalAlpha=S;disc(lg,round(a),round(b),17,'#ffffff')}
    lg.globalAlpha=S;lg.fillStyle='#fff';for(const [u,v,z] of stars)if(z>1)lg.fillRect(u,v,z,z)}
   show()}
  const poly=(g,p,u,v)=>{g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(u+p[i],v+p[i+1]);g.fill()}
@@ -180,7 +183,7 @@ window.GardenLife=function(o){
 
  /* ---------- bed ---------- */
  /* a.bed = {t: when it lay down, wake: when it got up, until: when a nap ends}. */
- L.asleep=a=>a.retired?performance.now()-a.react>=1500:!!a.bed&&!a.bed.wake&&performance.now()-a.bed.t>Anim.NOD
+ L.asleep=a=>a.pose&&(!a.pose.sleep||a.pose.rise!=null||a.pose.nod<Anim.NOD)?false:a.retired?performance.now()-a.react>=1500:!!a.bed&&!a.bed.wake&&performance.now()-a.bed.t>Anim.NOD
  const first=L.hour;actors.forEach(a=>{a.zs=random()*2600;a.owl=OWLS.has(sp(a.a));a.tired=random()*9000;if(isNight(first)&&!a.owl&&!a.retired&&!(a.bed&&!a.bed.wake))a.bed={t:-1e5}})
  L.wake=a=>{if(a.bed&&!a.bed.wake){a.bed.wake=performance.now()}}
  L.allDown=now=>actors.forEach(a=>{if(!a.retired&&!a.inside&&!(a.bed&&!a.bed.wake))a.bed={t:now+random()*1100,hold:true};else if(a.bed)a.bed.hold=true})
