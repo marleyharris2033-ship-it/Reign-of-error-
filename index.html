@@ -487,8 +487,8 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="living-fields.js?v=1"></script>
 <script src="africa-art.js?v=ground"></script>
 <script src="title.js"></script>
-<script src="cinematic.js"></script>
-<script src="music/player.js?v=sid48"></script>
+<script src="cinematic.js?v=score2"></script>
+<script src="music/player.js?v=score2"></script>
 <script src="entrances.js?v=1"></script>
 <script src="spoils-fx.js?v=1"></script>
 <script src="menus.js?v=tut1"></script>
@@ -1526,6 +1526,7 @@ function bigOnyx(scale,row=0){const c=document.createElement('canvas');c.width=4
 function spriteCanvas(a){const c=document.createElement('canvas');c.width=48;c.height=48;portrait(c,a);return c}
 
 const song=$('#royal')
+song.volume=.26
 const score=createGameScore(SETTINGS,saveSettings)
 /* iPhones mute web-generated sound (the opening's music) when the ring switch is on silent, unless the page says it is playing media. */
 try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
@@ -1793,6 +1794,7 @@ function museumPick(){let sel=null;
  $('#rhgo').onclick=()=>{if(sel)immortalise(sel,museumScreen)};$('#rhback').onclick=()=>museumScreen((BANK.museum||[]).length)}
 /* at = the plinth to open on; left out, it opens on the trophies */
 function museumScreen(at=-1){
+ score.play('museum');
  scr('<div id="museum"><canvas id="mus" width="360" height="656" tabindex="0" aria-label="The Baron\'s museum: boss trophies and memorials"></canvas></div>');
  const lines=[['He asked for his good side.','I did the back first.'],['He wanted a life-size statue.','We\'d have had to knock','through into next door.'],['Yes, mine\'s slightly bigger.','If you\'ve got a problem with','that, build your own museum.'],
   ['She poured her own plinth.','Then she charged me for it.'],['He blessed it twice.','Check your pockets.'],['He asked for more mane.','There isn\'t any left.','You\'re standing on it.']];
@@ -2894,7 +2896,7 @@ function resumeRun(){B=null;const at=RUN.at;
 /* Opening a save with a run still going. Calling it off brings everybody still standing home, but what the run had collected is left behind. */
 function resumeScreen(){let run;try{ensureDen();run=thawRun()}catch(e){delete BANK.run;BANK.den.forEach(a=>{delete a.dead;delete a.hpNow});saveBank(BANK);homeScreen();return}
  if(run.at==='lost'){RUN=run;resumeRun();return}
- song.pause();score.play('route');RUN=run;
+ song.pause();RUN=run;score.play(routeMusic(run.region));
  const stop=(run.at==='route'?run.row:run.node.r)+1;
  scr(`<div class="pad" id="resume" style="color:#fff3d8"><div style="display:flex;gap:12px;align-items:center"><span id="rsface"></span><h2 style="margin:0;color:#ffb632">RUN STILL GOING</h2></div>
  <p><b class="px" style="color:#ffb632">${esc(CAT)}:</b> You left in the middle of a war. They have been standing there ever since.</p>
@@ -2928,11 +2930,11 @@ function firstLook(nd,go){const seen=BANK.places=BANK.places||[],art=PLACE_ART[n
  seen.push(nd.place);saveBank(BANK);const F=FIGHTS[nd.place];talkScreen(story({place:F.name,background:art,lines:[['O',F.intro]],last:'FIGHT'}),go)}
 /* Africa's scenes are in africa.js. extra adds to the scene or changes it. */
 const africaTalk=(k,done,extra)=>{const {lines,...T}=AFRICA.talk[k];talkScreen(story({...T,lines,voices:{'*':T.place,'!':k==='ending'?'Two pieces of seven':'Good news',W:'Owner',...(/^brenda/.test(k)?{B:'Brenda'}:{})},...extra}),done)};
-const eliteIntro=(k,done)=>{const E=ELITES[k];talkScreen(story({place:E.n,background:E.scene,lines:[['O',E.intro],[E.n,E.open]],last:'FIGHT'}),done)};
+const eliteIntro=(k,done)=>{score.play(eliteMusic(k)||'tough');const E=ELITES[k];talkScreen(story({place:E.n,background:E.scene,lines:[['O',E.intro],[E.n,E.open]],last:'FIGHT'}),done)};
 /* A ? stop: what is there and what Onyx makes of it, then the choices (eventScreen). Whoever is there stands opposite him
    (art/encounters, Marley's Encounter-Chat-Kit, 2026-12-24). These ones are things, and the background already shows them, so they get no picture (Marley, 2026-12-24). */
 const EVENT_THINGS=['picnic','puddle','poster','sprinkler','piggy-bank','last-kebab','palm-reader','first-aid','sock-cup','hotline','red-button'];
-function eventIntro(nd){score.play('event');const ev=EVENTS.find(e=>e.id===nd.ev);talkScreen(story({place:ev.n,background:ev.bg||ev.id,meet:EVENT_THINGS.includes(ev.id)?null:{id:ev.id,size:ev.id==='rat-wedding'?181:0},lines:[['*',ev.t],['O',ev.say]],voices:{'*':'Field report'},last:'CHOOSE'}),()=>eventScreen(nd))}
+function eventIntro(nd){score.play(encounterMusic(RUN.region));const ev=EVENTS.find(e=>e.id===nd.ev);talkScreen(story({place:ev.n,background:ev.bg||ev.id,meet:EVENT_THINGS.includes(ev.id)?null:{id:ev.id,size:ev.id==='rat-wedding'?181:0},lines:[['*',ev.t],['O',ev.say]],voices:{'*':'Field report'},last:'CHOOSE'}),()=>eventScreen(nd))}
 const keithIntro=done=>{score.play('big-keith');talkScreen('keith-arrives',done)};
 /* Big Keith beaten, at the end of the Underground */
 const ugScreen=done=>talkScreen('best-of-three',done);
@@ -2981,7 +2983,7 @@ function useSupply(it,a){
    the encounter pictures. Hidden buttons (#evopts, #pa, #fight) mirror the controls. A choice is tapped once to select it and again to confirm. */
 const COMMS_ART={},COMMS_FILES=['shell','glass','sweep','signal-strip','dialogue','dialogue-onyx','choices-2','choices-3','choices-4','selected-2','selected-3','selected-4','outcome'];
 function eventScreen(nd){
- score.play('event');const ev=EVENTS.find(e=>e.id===nd.ev),N=Math.max(2,Math.min(4,ev.opts.length)),rowH=Math.floor(202/N);
+ score.play(encounterMusic(RUN.region));const ev=EVENTS.find(e=>e.id===nd.ev),N=Math.max(2,Math.min(4,ev.opts.length)),rowH=Math.floor(202/N);
  let gone=false,raf=0,sel=-1,phase='pick',result=[],supply=null,cands=[],page=0,pageAt=performance.now();
  const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  scr(`<div id="comms"><canvas id="commscv" width="640" height="1240" role="img" aria-label="${esc(ev.n)}"></canvas><div class="sr"><p>${esc(ev.t)} ${esc(CAT)}: ${esc(ev.say)}</p><div id="evopts"></div><div id="pa"></div><div id="pickA"></div></div></div>`);
@@ -3146,8 +3148,17 @@ function stopReward(nd){if(nd.type==='rest')return'full health';if(nd.type==='sh
  const l=stopLoot(nd);return nd.type==='boss'?`£${l.pounds}, ${l.gm} GM`:nd.type==='elite'?`£${l.pounds}, ${l.gm} GM (+${ROUTE.toughGM}), bonus from ${ROUTE.toughPicks}${BANK.elites[nd.F.elite]?'':', and something of theirs to keep'}`:nd.type==='tough'?`£${l.pounds}, ${l.gm} GM (+${ROUTE.toughGM}), bonus from ${ROUTE.toughPicks}, ${Math.round(toughGear()*100)}% gear`:`£${l.pounds}${l.extra?` (+${l.extra})`:''}, ${l.gm} GM, bonus from 3`}
 /* Who is waiting at a stop, each kind once: "2 x Wild rat, Raccoon". */
 function foeList(foes){const n={};foes.forEach(([k])=>{const w=SP[k]?SP[k].wild:k[0].toUpperCase()+k.slice(1);n[w]=(n[w]||0)+1});return Object.entries(n).map(([w,c])=>c>1?c+' x '+w:w).join(', ')}
+function routeMusic(region){
+ return ['route','sewer-route','forest-route','savannah-route','nile-route','kingdom-route'][region]||'route'
+}
+function encounterMusic(region){
+ return 'event-'+(['suburbs','sewer','forest','savannah','nile','kingdom'][region]||'suburbs')
+}
+function eliteMusic(key){
+ return {biggaz:'elite-gaz',draine:'elite-draine',shweinstein:'elite-boar',brian:'elite-brian',dave:'elite-dave',stamp:'elite-stamp'}[key]
+}
 function routeScreen(){
- score.play(['route','sewer-route','forest-route','savannah-route','nile-route','kingdom-route'][RUN&&RUN.region||0]);
+ score.play(routeMusic(RUN?.region));
  const rows=RUN.map,choices=routeChoices();let sel=choices[0];
  /* The map terminal (Marley's frame, 2026-12-19): art/menus/route-terminal.png is the frame at 224 x 425 on the palette.
     The picture and the stops are drawn on one canvas at the screen's own resolution; the words are real text laid over the panels. */
@@ -3393,6 +3404,7 @@ function roomCast(sheet,patient,donor){const top=$('#surg .sg-room'),doc=$('.sg-
  const act=()=>{if(!top.isConnected)return;const n=still?0:Math.floor((performance.now()-t0)/170),row=Math.floor(n/6)%5===4?3:0;doc.clearRect(0,0,64,64);if(SHEETS[sheet])doc.drawImage(SHEETS[sheet],n%6*64,row*64,64,64,0,0,64,64);if(!still)setTimeout(act,170)};act()}
 /* His station in the garden */
 function stationScreen(){
+ score.play('station');
  pickRoom('nig',"NIGEL'S TRANSPORT",`“${esc(pick(['Seat belts are a state of mind.','You will not feel a thing. I do not, any more.','I have never lost a passenger. I have put a few down and forgotten where.','First class is the green bin. Economy is on the green bin.','The runway is fine. It is the other end that is the problem.']))}”`,`<div class="rh-list"><div class="board"><div><b>DEPARTURES</b><span>STATUS</span></div><div><b>AFRICA</b><span class="go">${BANK.africa?'DAILY':'BOARDING'}</span></div><div><b>REST STOPS</b><span class="go">£${FLIGHT}</span></div><div><b>BELGIUM</b><span class="no">CANCELLED</span></div></div>
   <p>${BANK.africa?'Africa is conquered. Flights daily, rugs extra.':'For Africa, pick a team in the War Room, then choose it on the world map.'}</p><p>Once a run, when you stop to rest, £${FLIGHT} flies one animal home and a fresh one out. It uses up a run for both of them.</p><p>He will not discuss Belgium.</p></div>
   <button class="rh-go" id="rhgo" type="button">WAR ROOM</button><button class="rh-go rh-alt" id="rhback" type="button">BACK</button>`);
@@ -3413,7 +3425,8 @@ function operate(op,c){const m=mutBy(c.mut);let t;BANK.gm-=op.gm;
  else{const a=withPart(c.to,c.from,c.part),b=withPart(c.from,c.to,c.part);setGenes(c.to,a);if(b)setGenes(c.from,b);t=`${c.to.name} has ${c.from.name}'s ${PARTN[c.part]}. ${b?c.from.name+' got the old one back in a bag and has made the best of it.':c.from.name+' has not noticed yet.'}`}
  c.to.rec=BANK.runs||0;let bad=null;if(Math.random()<BOTCH){bad=pick(MUT.filter(x=>x.bad&&x.rg==null&&!c.to.muts.includes(x.id)));if(bad)mutAdd(c.to,bad)}
  saveBank(BANK);header();return{t,bad}}
-function surgeryScreen(){let op=null,c={};
+function surgeryScreen(){
+ score.play('surgery');let op=null,c={};
  const home=a=>!inKennel(a)&&!resting(a),den=()=>BANK.den.filter(home),old=()=>BANK.retired.filter(a=>!inKennel(a));
  const page=(title,quote,body,back)=>{pickRoom('mal',title,'“'+esc(quote)+'”',`<div class="rh-list" id="rhl">${body||''}</div><button class="rh-go rh-alt" id="rhback" type="button">BACK</button>`,c.to||c.from,c.from!==c.to&&c.to?c.from:null);$('#rhback').onclick=back};
  const row=(b,d,end,go,look)=>{const x=document.createElement('button');x.type='button';x.className='rh-row';x.innerHTML=`<span><b>${esc(b)}</b><em>${esc(d)}</em></span>${end?`<strong>${end}</strong>`:''}`;if(look){const cv=document.createElement('canvas');cv.width=cv.height=48;portrait(cv,look);x.prepend(cv)}x.onclick=go;$('#rhl').appendChild(x)};
@@ -3451,13 +3464,32 @@ function recruitBaron(){if(hasAlly('baron'))return false;BANK.allies=(BANK.allie
 function recruitAlly(id){if(hasAlly(id))return false;BANK.allies=(BANK.allies||[]).concat(id);addXP('ally');saveBank(BANK);return true}
 const MANE=60;   // Gerald's mane, in Sid's list of garden designs (shed.js); it can't be bought
 function takeAfrica(){if(BANK.africa)return false;BANK.africa=BANK.day||1;addXP('continent');const own=GD().owned;if(!own.includes(MANE))own.push(MANE);saveBank(BANK);return true}
-function africaAfter(boss){score.play(boss==='gerald'?'africa':'lab');
- if(boss==='brenda')africaTalk('brendaOut',()=>africaTalk('malcolm',homeScreen));
+// The first Africa clear already saved the win. Leaving the credits only returns home.
+function demoCredits(){
+ score.play('credits')
+ scr(`<div style="position:fixed;inset:0;z-index:7000;background:#130e21;color:#fff3d8;overflow:auto;text-align:center">
+ <div style="max-width:480px;margin:auto;padding:5vh 16px 24px;font:clamp(10px,2.9vw,14px)/1.75 'Press Start 2P',monospace">
+ <div style="color:#65e3cb">AFRICA CONQUERED</div>
+ <h1 style="color:#ffbf45;font:inherit;font-size:1.65em;text-shadow:0 4px #943649">REIGN OF ERROR</h1>
+ <canvas width="64" height="64" id="creditCat" style="width:min(28vw,18vh);image-rendering:pixelated"></canvas>
+ <p style="color:#ffbf45">WORLD DOMINATION</p>
+ <p>${esc(CAT)}</p>
+ <p style="color:#ffbf45">RELUCTANT SUPPORT</p>
+ <p>The Landlord • Big Keith<br>The Baron • Brenda<br>Reverend Snaps • Gerald IV</p>
+ <p style="color:#ffbf45">CHIEF TESTER</p><p>You. Cheers.</p>
+ <p style="color:#65e3cb">END OF DEMO</p>
+ <button type="button" class="btn" id="creditBack">BACK TO GARDEN</button>
+ </div></div>`)
+ portrait($('#creditCat'),'Onyx',0,0)
+ $('#creditBack').onclick=homeScreen
+}
+function africaAfter(boss){score.play(boss==='gerald'?'africa':boss==='brenda'?'event-savannah':'event-nile');
+ if(boss==='brenda')africaTalk('brendaOut',()=>{score.play('surgery');africaTalk('malcolm',homeScreen)});
  else if(boss==='snaps')africaTalk('snapsOut',homeScreen);
  else{const L=AFRICA.talk.ending.lines,i=L.findIndex(l=>l[1].includes('second piece')),home=L.findIndex(l=>l[1].startsWith('Back home'));
-  africaTalk('ending',()=>AfricaArt.finale(homeScreen),{change:{[i]:{props:[{src:'art/forest/machine-piece-2.png',cell:48,frames:6,x:176,y:374,size:72}]},[home]:{background:'british-bathroom'}}})}}
+  africaTalk('ending',()=>AfricaArt.finale(demoCredits),{change:{[i]:{props:[{src:'art/forest/machine-piece-2.png',cell:48,frames:6,x:176,y:374,size:72}]},[home]:{background:'british-bathroom'}}})}}
 /* Nigel turns up in the garden once Europe is conquered and its scenes are over (Marley, 2026-12-25), and so do saves that got there before he existed. */
-function nigelScene(after){recruitAlly('nigel');score.play('lab');africaTalk('nigel',after)}
+function nigelScene(after){recruitAlly('nigel');score.play('station');africaTalk('nigel',after)}
 function recruitLandlord(){if(hasAlly('landlord'))return false;BANK.allies=(BANK.allies||[]).concat('landlord');addXP('ally');saveBank(BANK);return true}
 const LL_SCENE=[
  ['*','The Landlord straightens his collar. {c} steps over the wreckage and unfolds a map of the world. Someone has drawn a crown over Britain.'],
@@ -3521,7 +3553,7 @@ function landlordScene(after){score.play('lab');talkScreen(story({place:'The Fir
    each project's prerequisites (one row per depth), so a branch can grow to any size and scrolls on its own. */
 function techRows(ns){const dep={},d=t=>dep[t.id]??(dep[t.id]=1+Math.max(0,...(t.req||[]).map(r=>{const q=ns.find(x=>x.id===r);return q?d(q):0})));ns.forEach(d);const rows=[];ns.forEach(t=>(rows[dep[t.id]-1]=rows[dep[t.id]-1]||[]).push(t));return rows.filter(Boolean)}
 function researchScreen(){
- score.play('lab');const open=hasAlly('landlord'),first=open&&!BANK.instSeen;if(first){BANK.instSeen=true;saveBank(BANK)}
+ score.play('research');const open=hasAlly('landlord'),first=open&&!BANK.instSeen;if(first){BANK.instSeen=true;saveBank(BANK)}
  const say=!open?null:first?'Good heavens. Who authorised this one’s skeleton?':pick(['Another resounding demonstration of your military genius.','I’ve already submitted the paperwork.','A premium toaster.']);
  let branch=-1,sel=null,busy=false,keep=0;
  const ic=n=>`<i class="iv-ic" style="background-position:${n%4*100/3}% ${Math.floor(n/4)*100/3}%"></i>`,lock='<span class="iv-lock"></span>',tick='<span class="iv-tick"></span>';
@@ -3894,7 +3926,7 @@ function announceFight(nd){
 function startBattle(nd){
  score.loadEffects();
  if(nd.F.boss)metBoss(regionOf().boss);
- {const r=RUN.region||0;score.play(nd.F.boss?['landlord','big-keith','baron','savannah-boss','nile-boss','kingdom-boss'][r]:isHard(nd)?['tough','sewer-tough','forest-tough','savannah-tough','nile-tough','kingdom-tough'][r]:['battle','sewer-battle','forest-battle','savannah-battle','nile-battle','kingdom-battle'][r])}
+ {const r=RUN.region||0;score.play(nd.F.boss?['landlord','big-keith','baron','savannah-boss','nile-boss','kingdom-boss'][r]:eliteMusic(nd.F.elite)?eliteMusic(nd.F.elite):isHard(nd)?['tough','sewer-tough','forest-tough','savannah-tough','nile-tough','kingdom-tough'][r]:['battle','sewer-battle','forest-battle','savannah-battle','nile-battle','kingdom-battle'][r])}
  const F=nd.F,i=nd.place;
  const variant=nd.variant;
  const map=makeTerrain(i,variant,RUN.seed);

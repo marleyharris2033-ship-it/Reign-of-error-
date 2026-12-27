@@ -59,7 +59,7 @@ function reignCinematic(root,art,opts,after){
  function balance(){
   if(!bus)return
   const aside=['rage','baby','stare','trials','bonk','idiot'].includes(lines[index][0])
-  bus.gain.setTargetAtTime((reading ? .28 : .62)*(aside ? .23 : 1),ac.currentTime,.055)
+  bus.gain.setTargetAtTime((reading ? .12 : .26)*(aside ? .23 : 1),ac.currentTime,.055)
  }
  const pieces={}
  function piece(part){

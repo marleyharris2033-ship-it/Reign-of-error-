@@ -68,14 +68,18 @@ window.createGameScore = function(settings, save) {
     if(/^(hive|deadtree|acacia|crate|barrel|pew|bridge|donations)$/.test(k))effect('timber',{gain:.64})
     if(/^(barrier|mower|car|jeep|gong|bell|trolley|valve|drum|junk)$/.test(k))effect('iron',{rate:k==='gong'?.58:1,gain:.6})
   }
-  function fadeOut() {
+  // Legacy cues keep their original masters. Match their perceived playback level
+  // to the new loops, with a small lift for fights and headroom for effects.
+  const trims = {victory:.83,defeat:.94,'nile-boss':.44,shop:1,
+    battle:1.08,tough:1.08,landlord:1.07,'sewer-battle':1.12,'sewer-tough':1.12,'big-keith':1.12}
+  function fadeOut(duration=.14) {
     if (!current) return
     const {voice, level} = current, now = context.currentTime
     current = null
     level.gain.cancelScheduledValues(now)
     level.gain.setValueAtTime(level.gain.value, now)
-    level.gain.linearRampToValueAtTime(0, now + .14)
-    voice.stop(now + .15)
+    level.gain.linearRampToValueAtTime(0, now + duration)
+    voice.stop(now + duration + .01)
   }
   function wake() {
     if (!(enabled() || (wantEffects && effectsOn()) || (zone!==null && ambienceOn())) || document.hidden) return
@@ -89,7 +93,7 @@ window.createGameScore = function(settings, save) {
       }
       if (context.state !== 'running') context.resume().catch(()=>{})
     } catch (_) { return }
-    if (enabled() && wanted && !pending && !current) load(wanted, request)
+    if (enabled() && wanted && !pending && current?.name !== wanted) load(wanted, request)
     if (wantEffects && effectsOn()) fetchEffects()
     startAir()
   }
@@ -133,24 +137,30 @@ window.createGameScore = function(settings, save) {
     try {
       let buffer = cache.get(name)
       if (!buffer) {
-        const response = await fetch(name === 'shop' ? 'music/shop.mp3?v=sid48' : 'music/' + name + '.mp3', {signal:job.signal})
+        const response = await fetch(name === 'shop' ? 'music/shop.mp3?v=sid48' : 'music/' + name + '.mp3?v=score2', {signal:job.signal})
         if (!response.ok) throw Error(response.status)
         buffer = await context.decodeAudioData(await response.arrayBuffer())
         if (token !== request) return
         if (cache.size >= 2) cache.delete(cache.keys().next().value)
         cache.set(name, buffer)
       }
+      if (token !== request || !enabled()) return
+      const result = name === 'victory' || name === 'defeat'
+      const ramp = result ? .09 : .42
       const voice = context.createBufferSource(), level = context.createGain()
       voice.buffer = buffer
-      voice.loop = name !== 'victory' && name !== 'defeat'
+      voice.loop = !result
       voice.connect(level).connect(context.destination)
       level.gain.setValueAtTime(0, context.currentTime)
-      level.gain.linearRampToValueAtTime(.63, context.currentTime + .22)
+      level.gain.linearRampToValueAtTime(.63 * (trims[name] || 1), context.currentTime + ramp)
       voice.start()
-      current = {voice, level}
+      // Only fade the outgoing loop once the incoming audio has actually started.
+      fadeOut(ramp)
+      current = {voice, level, name}
       voice.onended = () => {voice.disconnect();level.disconnect()}
     } catch (error) {
       if (token === request) {
+        fadeOut()
         console.warn('Music unavailable',name,error)
         if (!retry) retry = setTimeout(wake, 1800)
       }
@@ -162,8 +172,11 @@ window.createGameScore = function(settings, save) {
     request++
     clearTimeout(retry); retry = 0
     pending?.abort(); pending = null
-    fadeOut()
-    if (wanted) wake()
+    if (!wanted) fadeOut()
+    else {
+      if (wanted==='victory' || wanted==='defeat') fadeOut(.12)
+      wake()
+    }
   }
   function toggle(value) {
     settings.music = value
