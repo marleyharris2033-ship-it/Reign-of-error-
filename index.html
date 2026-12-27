@@ -475,7 +475,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="africa-art.js?v=ground"></script>
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
-<script src="music/player.js"></script>
+<script src="music/player.js?v=regions1"></script>
 <script src="menus.js?v=anim1"></script>
 <script src="rest.js?v=anim1"></script>
 <script src="cabinet.js?v=africa1"></script>
@@ -1533,6 +1533,7 @@ function titleScreen(){
  <p><label><input id="autoplay" type="checkbox"> Play jingle on launch</label></p>
  <p><label><input id="gameMusic" type="checkbox"> Music in menus, garden and battles</label></p>
  <p><label><input id="effects" type="checkbox"> Fight sounds</label></p>
+ <p><label><input id="ambient" type="checkbox"> Battlefield ambience</label></p>
  <p><label><input id="sound" type="checkbox"> Sound in the opening cinematic</label></p>
  <p><label><input id="motion" type="checkbox"> Reduce title and combat motion</label></p>
  <p><label><input id="fast" type="checkbox"> Fast battles (2x speed)</label></p>
@@ -1579,6 +1580,7 @@ function titleScreen(){
  $('#fast').onchange=e=>setSpeed(e.target.checked)
  $('#instant').checked=!!SETTINGS.instant;$('#instant').onchange=e=>{SETTINGS.instant=e.target.checked;saveSettings()}
  $('#gameMusic').checked=score.enabled();$('#gameMusic').onchange=e=>score.toggle(e.target.checked)
+ $('#ambient').checked=score.ambienceOn();$('#ambient').onchange=e=>score.toggleAmbience(e.target.checked)
  $('#effects').checked=score.effectsOn();$('#effects').onchange=e=>score.toggleEffects(e.target.checked)
  $('#sound').checked=SETTINGS.sound!==false;$('#sound').onchange=e=>{SETTINGS.sound=e.target.checked;saveSettings()}
  $('#closeBook').onclick=()=>book.close()
@@ -2414,6 +2416,7 @@ function homeScreen(){
  <strong>Garden settings</strong><p>${BANK.wins} of ${BANK.runs} runs won · Autosave on</p>
  <button class="ab" type="button" id="gardenMusic">Music ${score.enabled()?"on":"off"}</button>
  <button class="ab" type="button" id="gardenEffects">Fight sounds ${score.effectsOn()?"on":"off"}</button>
+ <button class="ab" type="button" id="gardenAir">Battle ambience ${score.ambienceOn()?"on":"off"}</button>
  <button class="ab" type="button" id="gardenSpeed">Battle speed ${$('#spd').textContent}</button>
  <button class="ab" type="button" id="gardenMove">Arrange garden</button>
  <button class="ab" type="button" id="r-tut">Replay tutorial</button>
@@ -2435,6 +2438,7 @@ function homeScreen(){
    else{if(key==='sleep')score.loadEffects();openSheet($(key==='sleep'?'#gardenSleep':'#gardenSettings'))}
  },{day:BANK.day,pounds:BANK.pounds,gm:BANK.gm,alert:!BANK.offers.taken,open:gardenOpen,onOpen:v=>gardenOpen=v});
  $('#gardenMusic').onclick=e=>{score.toggle(!score.enabled());e.currentTarget.textContent=score.enabled()?'Music on':'Music off'};
+ $('#gardenAir').onclick=e=>{score.toggleAmbience(!score.ambienceOn());e.currentTarget.textContent='Battle ambience '+(score.ambienceOn()?'on':'off')};
  $('#gardenEffects').onclick=e=>{score.toggleEffects(!score.effectsOn());e.currentTarget.textContent='Fight sounds '+(score.effectsOn()?'on':'off')};
  $('#gardenSpeed').onclick=e=>{setSpeed(SPEEDF===1);e.currentTarget.textContent='Battle speed '+$('#spd').textContent};
  $('#r-story').onclick=()=>storyScreen(homeScreen);
@@ -3573,7 +3577,7 @@ function researchScreen(){
 function endScreen(won){
  RUN.over=true;delete BANK.run;
  if(won){const t=faceRec().tally,only=sp=>RUN.team.every(a=>a.sp===sp&&TR(a).pure);dressed();if(!RUN.dressed)t.bare=1;if(only('pigeon'))t.pigeons=1;if(only('dog'))t.dogs=1}
- score.play(won?'victory':'defeat');
+ score.regionSound(null);score.play(won?'victory':'defeat');
  BANK.runs++;BANK.day=(BANK.day||1)+1;morning();if(won){BANK.wins++;BANK.beaten=Object.assign({},BANK.beaten,{[regionOf().boss]:((BANK.beaten||{})[regionOf().boss]||0)+1})}const gBank=RUN.gp?RUN.gp.bank:0;BANK.pounds+=RUN.pounds+gBank;count('pounds',gBank);BANK.gm+=RUN.gm;const newSeen=[...RUN.seen].filter(s=>!BANK.seen.includes(s));BANK.seen=[...new Set([...BANK.seen,...RUN.seen])];
  const xpWas=(BANK.xp||0)-Object.values(RUN.xpLog||{}).reduce((a,b)=>a+b,0);addXP('species',newSeen.filter(s=>SP[s]).length);
  const RG=regionOf(),joined=won&&RG.boss==='landlord'&&recruitLandlord(),joinedB=won&&RG.boss==='baron'&&recruitBaron(),first=won&&RG.land==='africa'&&(BANK.beaten||{})[RG.boss]===1,malcolm=first&&RG.boss==='brenda'&&recruitAlly('malcolm'),crowned=first&&RG.boss==='gerald'&&takeAfrica(),xpLog=RUN.xpLog||{},xpGot=(BANK.xp||0)-xpWas,lvUp=levelOf(BANK.xp).l-levelOf(xpWas).l;
@@ -3939,7 +3943,7 @@ function startBattle(nd){
  {const o=$('#onyx'),upd=()=>{const l=o.querySelector('#log');o.classList.toggle('on',o.classList.contains('show')||!!(l&&l.textContent.trim()))};new MutationObserver(upd).observe(o,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['class']});upd()}
  $('#udetail').onclick=()=>{$('#udetail').hidden=true};
  B.onyxRow=0;B.onyxT=0;
- setupCanvas();startLoop();
+ setupCanvas();startLoop();score.regionSound(i>>2);
  setTimeout(()=>{if($('#board'))tutor('battle')},700);
  bindBoard();
  if(nd.goal){$('#goalbar').onclick=()=>goalCard();goalBar()}
@@ -4002,7 +4006,7 @@ function paintIsoGround(now){const k=Math.floor(now/230);if(GISO&&gisoKey===k&&G
   for(const n of groundNames(B.map[y][x],x,y,now))kstamp(g,n,...q);
   g.globalAlpha=.3;kstamp(g,'grid',...q);g.globalAlpha=1}}
 function startLoop(){cancelAnimationFrame(raf);const f=t=>{draw(t);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}
-function stopLoop(){cancelAnimationFrame(raf);cv=null;window.onresize=null}
+function stopLoop(){score.regionSound(null);cancelAnimationFrame(raf);cv=null;window.onresize=null}
 const inb=(x,y)=>x>=0&&y>=0&&x<COLS&&y<ROWS;
 const tile=(x,y)=>inb(x,y)?B.map[y][x]:null;
 const SOLID=new Set(['f','c','B','b','o']);
@@ -4214,7 +4218,7 @@ function reach(u,mov){
 function pathTo(r,x,y){const p=[];let c=r.get(key(x,y));while(c){p.unshift({x:c.x,y:c.y});c=c.prev}return p}
 function distField(u,sources){const d=new Map();const q=[];sources.forEach(s=>{d.set(key(s.x,s.y),0);q.push(s)});
  while(q.length){const c=q.shift();const cd=d.get(key(c.x,c.y));for(const [dx,dy] of DIRS){const nx=c.x+dx,ny=c.y+dy;if(!inb(nx,ny)||d.has(key(nx,ny)))continue;if(!passTerrain(nx,ny,u))continue;d.set(key(nx,ny),cd+1);q.push({x:nx,y:ny})}}return d}
-async function moveAlong(u,path){if(u.dug)return;if(path.length>1)B.lastMover=u;u._path=path;setClip(u,1);u.run=true;u.movedN=(u.movedN||0)+path.length-1;for(let i=1;i<path.length;i++){const p=path[i];{const d=(p.x-u.x)-(p.y-u.y);if(d)u.face=d>0?1:-1}const ox=u.x,oy=u.y;u.x=p.x;u.y=p.y;if(u.flags.methane&&(u.gasN=(u.gasN||0)+1)%3===0){const q=tile(ox,oy);if(q){q.gas=3;ftext(ox,oy-.3,'pfffff','#9bd34e',TS*.26)}}await wait(STRIDE);
+async function moveAlong(u,path){if(u.dug)return;if(path.length>1)B.lastMover=u;u._path=path;setClip(u,1);u.run=true;u.movedN=(u.movedN||0)+path.length-1;for(let i=1;i<path.length;i++){const p=path[i];{const d=(p.x-u.x)-(p.y-u.y);if(d)u.face=d>0?1:-1}const ox=u.x,oy=u.y;u.x=p.x;u.y=p.y;if(!TR(u).fly)score.step(tile(u.x,u.y),B.i>>2,i,SPEEDF<1);if(u.flags.methane&&(u.gasN=(u.gasN||0)+1)%3===0){const q=tile(ox,oy);if(q){q.gas=3;ftext(ox,oy-.3,'pfffff','#9bd34e',TS*.26)}}await wait(STRIDE);
   {const q=tile(u.x,u.y);if(q&&q.bramble&&!TR(u).fly&&!u.flags.brpubes){u.brStep=key(u.x,u.y);ftext(u.x,u.y-.3,'brambles','#c45169',TS*.24);await hurt(u,BRAMBLE_DMG,null);if(u.dead)return}}if(await afStep(u,ox,oy))break;if(await cmStep(u)||await gmStep(u)||await kitStep(u)){if(u.dead||u.dug)return;break}}
  setClip(u,0);await wait(60);await arrive(u)}
 function gassed(u){if(u.flags.cone)return;if(!(u.st.poison>=2))u.st.poison=2;ftext(u.x,u.y-.3,'gas','#9bd34e',TS*.26)}
@@ -4580,6 +4584,7 @@ async function useForest(a,x,y,kind){const t=tile(x,y),dx=Math.sign(x-a.x),dy=Ma
   await wait(250);return}}
 async function useScenery(a,x,y){const was=B.scen;B.scen=a;try{await useScenery0(a,x,y)}finally{B.scen=was}if(a.flags.termites&&!a.dead&&man(a,{x,y})===1){ftext(a.x,a.y-.4,'nibble','#e0c080',TS*.24);await heal(a,2)}}
 async function useScenery0(a,x,y){const t=tile(x,y),kind=actOf(t),dx=Math.sign(x-a.x),dy=Math.sign(y-a.y);
+ score.scenery(kind);
  if(AF_KINDS.has(kind)){await useAfrica(a,x,y,kind);return}
  if(ACT[t.prop]&&t.prop.startsWith('sewer-')){await useSewer(a,x,y,kind);return}
  if(ACT[t.prop]&&t.prop.startsWith('forest-')){await useForest(a,x,y,kind);return}
@@ -4602,9 +4607,9 @@ async function hitObject(a,x,y){a.struck=true;const t=tile(x,y);await lunge(a,{x
  if(t.bridge&&!t.under){await cutBridge(a);return}
  if(a.flags.termites&&'cf'.includes(t.t))await heal(a,2);
  if(t.t==='B'){await tipBBQ(x,y);return}
- if(t.t==='c'){t.t='g';ftext(x,y,'SMASH','#e0c080');burst(x,y,['#b8864b','#8a5a2b','#d9a868'],16,3);if(Math.random()<.6){const g=R(4,10);RUN.pounds+=g;header();ftext(x,y+.3,'+£'+g,'#ffd23a')}crateBonus(a,x,y);return}
- if(t.t==='f'){t.hp--;burst(x,y,['#b07a3c','#8a5a2b'],8,2);if(t.hp<=0){t.t='g';ftext(x,y,'CRACK','#e0c080')}else ftext(x,y,'thunk','#e0c080',TS*.26);return}
- if(t.t==='b'){ftext(x,y,'clang','#ccc',TS*.26)}}
+ if(t.t==='c'){score.scenery('crate');t.t='g';ftext(x,y,'SMASH','#e0c080');burst(x,y,['#b8864b','#8a5a2b','#d9a868'],16,3);if(Math.random()<.6){const g=R(4,10);RUN.pounds+=g;header();ftext(x,y+.3,'+£'+g,'#ffd23a')}crateBonus(a,x,y);return}
+ if(t.t==='f'){if(t.hp===1)score.scenery('crate');t.hp--;burst(x,y,['#b07a3c','#8a5a2b'],8,2);if(t.hp<=0){t.t='g';ftext(x,y,'CRACK','#e0c080')}else ftext(x,y,'thunk','#e0c080',TS*.26);return}
+ if(t.t==='b'){score.scenery('barrier');ftext(x,y,'clang','#ccc',TS*.26)}}
 async function push(t,dx,dy,src,again){
  if(t.dead||!again&&await gmPush(t,dx,dy,src)||t.dead)return;
  if(t.st.squat){ftext(t.x,t.y-.3,'lives here','#fff',TS*.24);return}
@@ -4813,7 +4818,7 @@ async function useAfrica(a,x,y,kind){const t=tile(x,y),dx=Math.sign(x-a.x),dy=Ma
  if(kind==='coffin'){if(Math.random()<.55){burst(x,y,['#ffd23a','#fff3d8'],18,3);if(mine){RUN.pounds+=12;header();ftext(x,y,'+£12','#ffd23a',TS*.36)}else await heal(a,5);B.log='Treasure. He does not need it.'}else{ftext(x,y,'OCCUPIED','#fff3d8',TS*.36);B.log=`Somebody is still in there. He drags ${a.name} about by the face.`;addSt(a,'rooted',2);await hurt(a,3,null)}return}
  if(kind==='catnip'){ftext(x,y,'CATNIP','#9bd34e',TS*.42);burst(x,y,['#9bd34e','#5aa84a','#fff3d8'],34,4,-.05);B.log='The urn goes up in a green cloud. Enemies near it miss half their attacks. Cats take it worse.';for(const o of vs){o.st.catnip=CRY[o.sp]==='cat'?3:1;if(CRY[o.sp]==='cat')addSt(o,'rooted',1);ftext(o.x,o.y-.4,CRY[o.sp]==='cat'?'OFF ITS FACE':'dizzy','#9bd34e',TS*.26)}await wait(250)}}
 /* the rope bridge: hit it from either end and whoever is on it goes in. What is left can still be waded. */
-async function cutBridge(a){const on=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const t=B.map[y][x];if(!t.bridge||t.under)continue;t.under=true;t.deco='rope-bridge-used';const o=unitAt(x,y);if(o)on.push(o)}
+async function cutBridge(a){score.scenery('bridge');const on=[];for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const t=B.map[y][x];if(!t.bridge||t.under)continue;t.under=true;t.deco='rope-bridge-used';const o=unitAt(x,y);if(o)on.push(o)}
  ftext(a.x,a.y-.6,'SNAP','#e0c080',TS*.46);B.shake=12;score.effect('smash');B.log='The bridge goes, and so does everyone on it. What is left of it is just under the water.';await wait(250);
  for(const o of on)if(!o.dead&&!TR(o).fly){ftext(o.x,o.y,'SPLOSH','#8cc6ea',TS*.4);if(!perk(o,'swim'))await hurt(o,3,a)}}
 /* ---- the Vandal ---- */
@@ -5803,7 +5808,7 @@ function goalCard(){return new Promise(res=>{const old=$('#goalcard');if(old){ol
  $('#bhud').appendChild(d);d.querySelector('button').onclick=()=>{d.remove();res()}})}
 async function goalIntro(){const s=BANK.goalsMet=BANK.goalsMet||{};if(s[B.goal])return;await goalCard();s[B.goal]=1;saveBank(BANK)}
 /* lost on territory: the squad lives, but the stop pays nothing */
-function goalLost(){faceRec().tally.run=0;const c=pissCount();score.play('defeat');B.log=`They out-pissed you, ${c.e} to ${c.p}.`;renderPanel();animalXP(1);keepRun('patch');const b=B;
+function goalLost(){faceRec().tally.run=0;const c=pissCount();score.regionSound(null);score.play('defeat');B.log=`They out-pissed you, ${c.e} to ${c.p}.`;renderPanel();animalXP(1);keepRun('patch');const b=B;
  setTimeout(()=>{if(B!==b)return;scr(`<div class="card on" style="cursor:default;margin:24px 12px;width:auto"><div class="nm title">Out-pissed</div><p style="margin:8px 0">Them ${c.e}, you ${c.p}. It is their patch now. No £, no Genetic Material and no mutation, but everyone still standing carries on.</p></div><button type="button" class="btn" id="fight" style="margin:0 12px">ON WE GO</button>`);$('#fight').onclick=()=>levelUps(advance)},1600)}
 /* drawing: the flat marks, then the things that stand up, then what an animal is holding */
 const GOAL_ART={};
@@ -6077,7 +6082,7 @@ function finishBattle(){
  RUN.squad=RUN.squad.filter(a=>!a.dead);
  const won=B.result==='win'&&RUN.squad.length>0;
  if(B.result==='fail'&&RUN.squad.length){goalLost();return}
- score.play(won?'victory':'defeat');
+ score.regionSound(null);score.play(won?'victory':'defeat');
  {const t=faceRec().tally;t.run=won?(t.run||0)+1:0;t.streak=Math.max(t.streak||0,t.run);if(won){count('wins');if(B.F.boss){count('bosses');if(RUN.squad.length===1)t.loneBoss=1}}}
  if(!won){keepRun('lost');say('lose',{s:(RUN.lastFallen||'rat').toLowerCase()},true);setTimeout(()=>endScreen(false),2200);return}
  const loot=stopLoot(B.nd),lp=loot.pounds+3*RUN.squad.filter(a=>(a.gear||[]).includes('bumbag')).length,lg=loot.gm+(gOnce(44)?1:0),due=RUN.due||0;RUN.due=0;RUN.pounds+=lp+due;RUN.gm+=lg;const mob=RUN.squad.filter(a=>a.flags.crime),fee=Math.min(RUN.pounds,mob.length*5);RUN.pounds-=fee;addXP(B.F.boss?'alpha':isHard(B.nd)?'hard':'win');animalXP(B.F.boss||isHard(B.nd)?AXP.hard:1);saveBank(BANK);header();

@@ -6,10 +6,68 @@ window.createGameScore = function(settings, save) {
   const enabled = () => settings.music !== false
   // Fight sounds share the music's context, so one tap unlocks both on iPhone.
   const EFFECTS = ['bite','hit','crit','miss','splat','death','eat','burp','dog','cat','rat','bird','lizard','frog',
-    'fart','fire','splash','bonk','smash','trap','boom','heal']
+    'fart','fire','splash','bonk','smash','trap','boom','heal','boots','crunch','scuff','paddle','iron','shards','timber','swoop','challenge','warning']
   const sounds = new Map(), lastPlayed = {}
   let bus, wantEffects = false, loadingEffects = false
   const effectsOn = () => settings.effects !== false
+  // One bed of sound at a time. A superseded decode must never restart the old board.
+  let zone=null,air=null,airJob=null,airCache=null
+  const ambienceOn=()=>settings.ambience??settings.effects!==false
+  function fadeAir(){
+    if(airJob){airJob.abort();airJob=null}
+    if(!air)return
+    const {voice,level}=air,t=context.currentTime
+    air=null
+    level.gain.cancelScheduledValues(t)
+    level.gain.setValueAtTime(level.gain.value,t)
+    level.gain.linearRampToValueAtTime(0,t+.18)
+    voice.stop(t+.19)
+  }
+  async function startAir(){
+    if(zone===null||air||airJob||!ambienceOn()||!context||document.hidden)return
+    const job=airJob=new AbortController(),region=zone
+    try{
+      let buf=airCache?.region===region?airCache.buf:null
+      if(!buf){
+        const res=await fetch('sfx/air'+region+'.mp3',{signal:job.signal})
+        if(!res.ok)throw Error(res.status)
+        buf=await context.decodeAudioData(await res.arrayBuffer())
+      }
+      if(job!==airJob||zone!==region||!ambienceOn())return
+      airCache={region,buf}
+      const voice=context.createBufferSource(),level=context.createGain()
+      voice.buffer=buf
+      // The outer half-second on either side contains matching preroll and tail.
+      voice.loop=true;voice.loopStart=.5;voice.loopEnd=12.5
+      voice.connect(level).connect(context.destination)
+      level.gain.setValueAtTime(0,context.currentTime)
+      level.gain.linearRampToValueAtTime(.20,context.currentTime+.65)
+      voice.onended=()=>{voice.disconnect();level.disconnect()}
+      voice.start(0,.5)
+      air={voice,level}
+    }catch(e){if(job===airJob)console.warn('Ambience unavailable',region,e)}
+    finally{if(job===airJob)airJob=null}
+  }
+  function regionSound(region){
+    if(zone!==region){fadeAir();zone=region}
+    if(zone!==null)wake()
+  }
+  function toggleAmbience(value){
+    settings.ambience=value
+    save()
+    if(value)wake();else fadeAir()
+  }
+  function step(t,region,index,fast){
+    if(!t||index%(fast?3:2)!==1)return
+    const wet=t.water||t.t==='w'||t.wet||t.slick
+    const name=wet?'paddle':t.bridge||t.gold||region===5||region===1?'boots':t.dry||t.t==='T'||region===2?'crunch':'scuff'
+    effect(name,{gain:.24,rate:index%4===1?1:1.14})
+  }
+  function scenery(k){
+    if(/^(jar|statue|catnip|pillar|termite)$/.test(k))effect('shards',{gain:.62})
+    if(/^(hive|deadtree|acacia|crate|barrel|pew|bridge|donations)$/.test(k))effect('timber',{gain:.64})
+    if(/^(barrier|mower|car|jeep|gong|bell|trolley|valve|drum|junk)$/.test(k))effect('iron',{rate:k==='gong'?.58:1,gain:.6})
+  }
   function fadeOut() {
     if (!current) return
     const {voice, level} = current, now = context.currentTime
@@ -20,7 +78,7 @@ window.createGameScore = function(settings, save) {
     voice.stop(now + .15)
   }
   function wake() {
-    if (!(enabled() || (wantEffects && effectsOn())) || document.hidden) return
+    if (!(enabled() || (wantEffects && effectsOn()) || (zone!==null && ambienceOn())) || document.hidden) return
     try {
       if (!context) {
         context = new (window.AudioContext || window.webkitAudioContext)()
@@ -33,6 +91,7 @@ window.createGameScore = function(settings, save) {
     } catch (_) { return }
     if (enabled() && wanted && !pending && !current) load(wanted, request)
     if (wantEffects && effectsOn()) fetchEffects()
+    startAir()
   }
   async function fetchEffects() {
     if (loadingEffects || sounds.size === EFFECTS.length) return
@@ -48,7 +107,7 @@ window.createGameScore = function(settings, save) {
   }
   function loadEffects() { wantEffects = true; wake() }
   // Plays now or not at all: a sound that turns up late is worse than none.
-  function effect(name, {rate = 1, gain = 1, delay = 0} = {}) {
+  function effect(name, {rate = 1, gain = 1, delay = 0, fixed = false} = {}) {
     const buffer = sounds.get(name)
     if (!buffer || !effectsOn() || document.hidden || context.state !== 'running') return
     const now = context.currentTime
@@ -61,13 +120,13 @@ window.createGameScore = function(settings, save) {
     }
     const voice = context.createBufferSource(), level = context.createGain()
     voice.buffer = buffer
-    voice.playbackRate.value = rate * (.94 + Math.random() * .12)
+    voice.playbackRate.value = rate * (fixed || EFFECTS.indexOf(name)>=22 ? 1 : .94 + Math.random() * .12)
     level.gain.value = 1.3 * gain
     voice.connect(level).connect(bus)
     voice.onended = () => {voice.disconnect();level.disconnect()}
     voice.start(now + delay)
   }
-  function toggleEffects(value) { settings.effects = value; save(); wake() }
+  function toggleEffects(value) { settings.ambience ??= ambienceOn(); settings.effects = value; save(); wake() }
   async function load(name, token) {
     const job = pending = new AbortController()
     try {
@@ -118,5 +177,5 @@ window.createGameScore = function(settings, save) {
     else if (wanted || wantEffects) wake()
   })
   window.addEventListener('pageshow',()=>{if(wanted||wantEffects) wake()})
-  return {play,toggle,enabled,effect,loadEffects,effectsOn,toggleEffects}
+  return {play,toggle,enabled,effect,loadEffects,effectsOn,toggleEffects,regionSound,ambienceOn,toggleAmbience,step,scenery}
 }
