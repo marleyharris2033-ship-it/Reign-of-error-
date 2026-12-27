@@ -5292,7 +5292,7 @@ async function fetchThrow(u,t,dest){
 const GMK=window.GIMMICKS,gm=(u,k)=>!!u&&!u.dead&&u.gim===k,gmAll=(k,near)=>B.units.filter(o=>!o.dead&&o.gim===k&&(!near||o.side===near.side&&o!==near));
 const GM_HP=[.7,1,.8,.88,.75,.78];   // health of animals with a gimmick, by region: bots won far fewer runs in some regions until this paid for the gimmicks (Claude's, 2026-12-27)
 const GM_CROWD=9,GM_CD=3;   // no more breeding or arriving past this many enemies; owls, baboons and bullfrogs wait this many turns between throws
-function giveGim(u){if(u.side==='p'||u.a||u.rare||u.kneel||u.pet||u.minion||u.raised||u.lad||u.worm||TR(u).boss||TR(u).minor||!GMK.one[u.sp])return;u.gim=u.sp;const k=RUN&&GM_HP[RUN.region]||1;if(k<1){u.s.hp=Math.max(1,Math.round(u.s.hp*k));u.hp=Math.min(u.hp,u.s.hp)}}
+function giveGim(u){if(u.gim||u.side==='p'||u.a||u.rare||u.kneel||u.pet||u.minion||u.raised||u.lad||u.worm||TR(u).boss||TR(u).minor||!GMK.one[u.sp])return;u.gim=u.sp;const k=RUN&&GM_HP[RUN.region]||1;if(k<1){u.s.hp=Math.max(1,Math.round(u.s.hp*k));u.hp=Math.min(u.hp,u.s.hp)}}
 /* which pairings an animal is in right now */
 const gmPairs=u=>u.gim?GMK.two.filter(p=>p.includes(u.gim)&&gmAll(p[p[0]===u.gim?1:0],u).length):[];
 const gmSay=u=>u.gim?`${GMK.one[u.gim][0]}: ${GMK.one[u.gim][1]}`:'';
