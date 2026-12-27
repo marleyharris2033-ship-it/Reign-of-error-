@@ -480,7 +480,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="garden-console.js?v=night1"></script>
 <script src="shed.js?v=polish1"></script>
 <script src="garden-life.js?v=2"></script>
-<script src="garden-nights.js?v=1"></script>
+<script src="garden-nights.js?v=2"></script>
 <script>
 {
 const castSprite=window.sprite;
@@ -2000,7 +2000,7 @@ function gardenScene(cv,pick,onNight=()=>{}){
   middle:()=>cell(cam.x+VW/2,cam.y+VH/2),
   stalk(o,x,y){if(dead||moving||o.inK||o.bed||o===drag)return;const to=[Math.round(x),Math.round(y)].map(v=>Math.max(1,Math.min(N,v)));if(wall.has(to.join()))return;const path=SHED.walk([Math.round(o.x),Math.round(o.y)],to,(x,y)=>wall.has(x+','+y));if(path.length){o.path=path;[o.tx,o.ty]=to;o.wait=0;o.linger=1500}}});
  cv._life=LIFE;let moonUp=null;
- /* Sleep until tomorrow: everybody trots over and beds down together, one of the nights in garden-nights.js happens, and they get up again. A tap skips it. */
+ /* Sleep until tomorrow: everybody trots over and beds down together, a night from garden-nights.js goes by, and they get up again. A tap skips it. */
  const BED=2600,DAWN=2700;let night=null;
  cv._sleep=(done,which)=>{if(night)return;if(calm){done();return}drag=null;let h=LIFE.hour;if(h<6)h+=24;const now=performance.now(),list=actors.filter(o=>!o.inside&&!o.retired&&lookOf(o.a)?.rig);actors.forEach(o=>{if(!o.retired)o.pose=null});
   /* beds: the free tiles nearest the middle of the lawn by the house, not on top of each other and not on Onyx's doorstep */
@@ -2008,8 +2008,10 @@ function gardenScene(cv,pick,onNight=()=>{}){
   for(const gap of [2.3,1.5,.9])for(const f of free)if(beds.length<list.length&&beds.every(b=>Math.hypot(b[0]-f[0],b[1]-f[1])>=gap&&Math.abs((b[0]-b[1])-(f[0]-f[1]))+Math.abs(b[0]+b[1]-f[0]-f[1])*.7>=gap))beds.push(f);
   list.sort((a,b)=>a.x-a.y-b.x+b.y);beds.sort((a,b)=>a[0]-a[1]-b[0]+b[1]);
   list.forEach((o,i)=>{const b=beds[i]||[o.x,o.y],[u0]=iso(o.x,o.y);o.sp=TR(o.a).sp;o.from=[o.x,o.y];o.spot=[b[0]+Math.random()*.3-.15,b[1]+Math.random()*.3-.15];o.go=now+Math.random()*250;const d=Math.hypot(o.x-b[0],o.y-b[1]);o.took=Math.min(1350,250+d*170);o.bed={t:o.go+(d>.4?o.took:0),hold:true};if(d<=.4)o.spot=o.from;else o.flip=iso(...o.spot)[0]<u0});
-  const show=list.length?GardenNights({iso,HU,HV,sleepers:list,life:LIFE,sfx:(n,rate,gain)=>score.effect(n,{rate,gain}),onyx:SHEETS.Onyx,cat:GENES.cat[0]}):null,names=show?show.names.filter(n=>n!==BANK.lastNight):[],pickd=show?(which||names[Math.floor(Math.random()*names.length)]):'';
-  const film=show&&show.start(pickd);if(film)BANK.lastNight=pickd;night={t:now,last:now,h,done,z:Z,x:cam.x+VW/2,y:cam.y+VH/2,cz:Z,cx:cam.x+VW/2,cy:cam.y+VH/2,list,show,film,gag:film?film.ms:1500,up:false};cv._night=()=>night&&{m:performance.now()-night.t,name:pickd,end:BED+night.gag+DAWN}};
+  const show=GardenNights({iso,HU,HV,sleepers:list,life:LIFE,sfx:(n,rate,gain)=>score.effect(n,{rate,gain}),onyx:SHEETS.Onyx,cat:GENES.cat[0],told:BANK.bedLines=BANK.bedLines||[]}),names=show.names.filter(n=>n!==BANK.lastNight);
+  /* a funny night comes 2, 3 or 4 nights after the last one */
+  const wait=()=>2+Math.floor(Math.random()*3);let pickd=which||'quiet';if(list.length&&!which&&(BANK.funnyIn=(BANK.funnyIn||wait())-1)<1){pickd=names[Math.floor(Math.random()*names.length)];BANK.funnyIn=wait()}
+  const film=show.start(pickd);if(pickd!=='quiet')BANK.lastNight=pickd;night={t:now,last:now,h,done,z:Z,x:cam.x+VW/2,y:cam.y+VH/2,cz:Z,cx:cam.x+VW/2,cy:cam.y+VH/2,list,show,film,gag:film.ms,up:false};cv._night=()=>night&&{m:performance.now()-night.t,name:pickd,end:BED+night.gag+DAWN}};
  function morningCome(){const n=night;if(!n)return;night=null;LIFE.setHour(7);LIFE.lamps=[];LIFE.moonAt=null;LIFE.windowOut=LIFE.noSmoke=false;GVW.z=n.z;GVW.cx=n.x;GVW.cy=n.y;actors.forEach(o=>{o.bed=o.pose=null});n.list.forEach(o=>{o.jolt=null;[o.x,o.y]=o.spot});n.done(n.film&&n.film.quip)}
  function nightfall(now){const n=night,m=now-n.t,dt=Math.min(60,now-n.last),e=(a,b)=>{const k=Math.max(0,Math.min(1,(m-a)/(b-a)));return k*k*(3-2*k)},dusk=Math.max(22.6,n.h),dawn=BED+n.gag;n.last=now;
   LIFE.setHour(n.h+(dusk-n.h)*e(100,2300)+(28.4-dusk)*e(2300,dawn)+2.6*e(dawn,dawn+1700));
