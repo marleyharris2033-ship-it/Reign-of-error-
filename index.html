@@ -476,6 +476,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="title.js"></script>
 <script src="cinematic.js"></script>
 <script src="music/player.js?v=regions1"></script>
+<script src="entrances.js?v=1"></script>
 <script src="menus.js?v=anim1"></script>
 <script src="rest.js?v=anim1"></script>
 <script src="cabinet.js?v=africa1"></script>
@@ -2979,11 +2980,12 @@ function enterStop(nd){RUN.node=nd;nd.visited=true;dressed();keepRun('stop');
 }
  if(nd.type==='shop'){shopScreen(nd);return}
  if(nd.type==='event'){eventIntro(nd);return}
- if(nd.F.boss&&regionOf().boss==='baron'&&!nd.met){nd.met=true;baronIntro(()=>startBattle(nd));return}
- if(nd.F.boss&&RUN.region>2&&!nd.met){nd.met=true;score.play(['savannah-boss','nile-boss','kingdom-boss'][RUN.region-3]);africaTalk(['brendaIn','snapsIn','geraldIn'][RUN.region-3],()=>startBattle(nd),{last:'FIGHT'});return}
- if(nd.F.boss&&regionOf().boss==='landlord'&&!nd.met){nd.met=true;nd.llIntro=true;landlordIntro(()=>startBattle(nd));return}
- if(nd.F.boss&&RUN.region===1&&!nd.met){nd.met=true;keithIntro(()=>startBattle(nd));return}
- if(nd.F.elite&&!nd.met){nd.met=true;eliteIntro(nd.F.elite,()=>startBattle(nd));return}
+ if(nd.F.boss||nd.F.elite)score.loadEffects();
+ if(nd.F.boss&&regionOf().boss==='baron'&&!nd.met){nd.met=true;baronIntro(()=>announceFight(nd));return}
+ if(nd.F.boss&&RUN.region>2&&!nd.met){nd.met=true;score.play(['savannah-boss','nile-boss','kingdom-boss'][RUN.region-3]);africaTalk(['brendaIn','snapsIn','geraldIn'][RUN.region-3],()=>announceFight(nd),{last:'FIGHT'});return}
+ if(nd.F.boss&&regionOf().boss==='landlord'&&!nd.met){nd.met=true;nd.llIntro=true;landlordIntro(()=>announceFight(nd));return}
+ if(nd.F.boss&&RUN.region===1&&!nd.met){nd.met=true;keithIntro(()=>announceFight(nd));return}
+ if(nd.F.elite&&!nd.met){nd.met=true;eliteIntro(nd.F.elite,()=>announceFight(nd));return}
  firstLook(nd,()=>startBattle(nd))}
 const LL_INTRO=[['*','A perfectly respectable neighbourhood. Until now.'],
  ['L','You’re three months behind on rent.'],['O','I’m a fucking cat. Plus I owe you nothing.'],
@@ -3898,6 +3900,14 @@ function joinSecret(t){const a=t.rare;t.rare=null;if(!a||BANK.den.concat(BANK.re
  if(B.nd)B.nd.rare=null;const wait=denFull();if(wait)BANK.waiting=(BANK.waiting||[]).concat(a);else{giveAge(a);BANK.den.push(a)}
  (RUN.joined=RUN.joined||[]).push({a,wait});saveBank(BANK);ftext(t.x,t.y-.6,'JOINS YOU','#ffd23a',TS*.36);
  B.log=`${a.name} the ${TR(a).n.toLowerCase()} knows when it is beaten, and ${wait?'waits at your gate until there is room':'is off to your garden'}.`}
+function announceFight(nd){
+ const boss=!!nd.F.boss,elite=ELITES[nd.F.elite],id=boss?regionOf().boss:elite?.sp
+ const sheet=NAMED[id]&&SHEETS[NAMED[id][0]],name=boss?BOSSN[id]:elite?.n
+ if(!sheet?.width||!window.ReignEntry||!name||!ReignEntry.cast[id])return startBattle(nd)
+ scr(`<button type="button" id="fight" style="position:fixed;inset:0;width:100%;height:100%;z-index:8000;display:grid;place-items:center;background:#120e21;border:0;padding:0;touch-action:manipulation;cursor:pointer"><canvas width="288" height="320" style="width:min(96vw,84vh,560px);height:auto;image-rendering:pixelated"></canvas></button>`)
+ const button=$('#fight')
+ titleCleanup=ReignEntry.show({button,boss,id,sheet,name,score,fast:SPEEDF<1,quiet:CombatFX.low()},()=>{if(button.isConnected&&RUN?.node===nd)startBattle(nd)})
+}
 function startBattle(nd){
  score.loadEffects();
  if(nd.F.boss)metBoss(regionOf().boss);
