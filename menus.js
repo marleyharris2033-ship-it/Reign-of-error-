@@ -908,7 +908,7 @@ function menuScreen(r=0,o){
  grid();size();addEventListener('resize',turned);Wide.spread(cvs,{w:W,h:()=>HR(),cut:()=>[[0,SEAM[room]],[SEAM[room],HR()]]});trapEnter()
  if(r===1&&o&&o.born){   // a kennel birth reuses the stray reveal with other writing (Marley 2026-12-21)
   S.born=o;S.joined=o.born;S.gate=1;T.goal=[0,0,0];T.shut=[17,36,17];T.wait=[0,780,0];T.reveal=T.last=performance.now();if(still){T.shut=[17,17,17];T.wait=[0,0,0]}}
- still=matchMedia('(prefers-reduced-motion:reduce)').matches
+ still=CombatFX.low()
  cvs.addEventListener('click',e=>{const b0=cvs.getBoundingClientRect(),x=W*(e.clientX-b0.left)/b0.width,y=HR()*(e.clientY-b0.top)/b0.height
   const b=buttons.slice().reverse().find(b=>x>=b.x&&y>=b.y&&x<b.x+b.w&&y<b.y+b.h);if(!b)return;S.msg=null;const was=room;b.fn();if(cvs&&room!==was&&room<4)G.roomMusic(room);if(cvs&&room===1&&was!==1)trapEnter();if(cvs)draw();tip()})
  $('#petsheet').addEventListener('close',()=>{if(cvs)draw()})
@@ -928,9 +928,9 @@ function equipmentLocker(G,a,returnToSheet){
  const lookup=new Map(G.GEAR.map(it=>[it.id,it])),item=id=>lookup.get(id)||{n:String(id),d:'Unknown equipment.'}
  const path=k=>k==='bay'?'art/locker/bay.png':'art/victory/'+Grades.base(k)+'.png',escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
  const img=id=>'<img alt="" src="'+path(id)+'">'
- const capacity=Math.min(3,Math.max(1,G.gearSlots(a))),still=matchMedia('(prefers-reduced-motion:reduce)').matches
+ const capacity=Math.min(3,Math.max(1,G.gearSlots(a))),still=CombatFX.low()
  const worn=()=>a.gear||[],box=()=>G.BANK.gearBox||[],ids=()=>Array.from(new Set(box())).filter(k=>lookup.has(k)).sort((x,y)=>Grades.grade(y)-Grades.grade(x))   // best grade first
- const edge=id=>'style="--grade:'+Grades.frame(id)+'"',twin=id=>worn().findIndex(k=>Grades.base(k)===Grades.base(id))   // twin: the slot already holding this piece at another grade
+ const edge=id=>'data-tier="'+(Grades.UP[Grades.base(id)]?Grades.grade(id):0)+'" style="--grade:'+Grades.frame(id)+'"',twin=id=>worn().findIndex(k=>Grades.base(k)===Grades.base(id))   // twin: the slot already holding this piece at another grade
  const per=Wide.on?(innerHeight<500?10:15):innerHeight/(Wide.tab?innerHeight*.56:Math.min(innerWidth,480))<1.96?10:15
  let page=0,selected=ids()[0],slot=selected?-1:0,swap=false,closed=false,frame=0
  fitDlg()
@@ -974,6 +974,12 @@ function equipmentLocker(G,a,returnToSheet){
  .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1cqw;padding:1.6cqw 2cqw 2cqw;background:#21142e}
  .cell{display:grid;place-items:center;aspect-ratio:1;min-width:0;background:#382747;box-shadow:inset 0 0 0 2px #745678,inset 0 -5px #493354}
  .well[style]{box-shadow:inset 0 0 0 .8cqw var(--grade)!important}.cell[data-id]:before{content:'';position:absolute;inset:0;border:.8cqw solid var(--grade);pointer-events:none}
+ .well[data-tier]{position:relative}
+ [data-tier="2"]::after,[data-tier="3"]::after{content:'';position:absolute;pointer-events:none;top:7%;right:6%;width:22%;aspect-ratio:1;background:#fff7ca;clip-path:polygon(50% 0,63% 35%,100% 50%,63% 64%,50% 100%,36% 64%,0 50%,36% 35%)}
+ [data-tier="2"]::after{background:#68ddff;width:16%}
+ [data-tier="3"]{background-color:#663633}
+ ${still?'':'[data-tier="3"]::after,[data-tier="2"]::after{animation:glint 2.5s steps(5) infinite}.cell:nth-child(3n)::after{animation-delay:-.9s}.cell:nth-child(even)::after{animation-delay:-1.6s}'}
+ @keyframes glint{0%,60%,100%{transform:scale(.72)}80%{transform:scale(1.26)}}
  .cell:disabled{background:#1a1229;box-shadow:inset 0 0 0 2px #34233f}
  .cell img{width:14.5cqw;height:14.5cqw}
  img{image-rendering:pixelated}

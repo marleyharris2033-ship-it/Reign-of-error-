@@ -256,6 +256,10 @@ function pose(r,o){const P=rest(),seed=o.seed|0,m=o.ct||0
  if(o.clip===5){fall(P,r,m,fallKind(r,o));return P}
  if(o.held){dangle(P,r,o.t);return P}
  if(o.sleep)return bed(P,r,o,seed)
+ if(o.action&&!o.quiet){
+  if(o.action==='chase'){move(P,r,o.t,{...o,gait:'run'});P.turn=true;P.ty-=4;P.hx-=2;return P}
+  if(O[o.action]){O[o.action](P,o.phase,o.elapsed,r);return P}
+ }
  if(o.clip===2&&m<ATTACK)attack(P,r,m)
  else if(o.clip===3&&m<800)special(P,r,m)
  else if(o.clip===4&&m<REEL)reel(P,r,m,o.hit)
@@ -328,7 +332,7 @@ const kept=new WeakMap(),ids=new WeakMap();let nextId=1
 const seedOf=(o,k=0)=>{let s=ids.get(o);if(!s)ids.set(o,s=nextId++);return Math.imul(s*31+k+7,2654435761)>>>8}
 /* the picture of one animal as it is now, on its own small canvas. Only redrawn when the clock has moved on a frame: 24 a second in action, 14 standing about. The seed staggers them, so a full garden is not all redrawn on the same frame. */
 function frame(r,o,slot=0){let bag=kept.get(o.who);if(!bag)kept.set(o.who,bag=[]);let c=bag[slot];if(!c){const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');c=bag[slot]={cv,g,im:g.createImageData(W,H),k:''};c.px=new Uint32Array(c.im.data.buffer)}
- const act=o.clip>1||o.gait==='run',f=act?42:o.gait||o.held?56:70,s=(o.seed|0)%f,n=floor((o.t+s)/f),k=[r.form,r.g,o.clip||0,act&&o.clip>1?floor(min(o.ct,1100)/f):n,o.gait,o.fly,o.low,o.sleep,o.held,o.tint,o.quiet].join()
+ const act=o.clip>1||o.gait==='run',f=act?42:o.gait||o.held?56:70,s=(o.seed|0)%f,n=floor((o.t+s)/f),k=[r.form,r.g,o.clip||0,act&&o.clip>1?floor(min(o.ct,1100)/f):n,o.gait,o.fly,o.low,o.sleep,o.held,o.tint,o.quiet,o.action].join()
  if(c.k!==k){c.k=k;const P=c.P=pose(r,o.clip>1?{...o,ct:floor(o.ct/f)*f}:{...o,t:max(0,n*f-s)});c.px.set(compose(r,P));colour(c.px,P.flash,o.tint);c.g.putImageData(c.im,0,0)}
  return c}
 /* The flock is three pigeons: tall, round and little. They stand where they always stood and mind their own business until somebody hits them. */
@@ -338,7 +342,7 @@ function draw(ctx,look,x,y,k,o){const t=o.t??performance.now(),q=calm()&&!(o.cli
  if(look.flock){PIGEONS.forEach(([form,dx,dy],i)=>{const r=rig(look.rig.g,form),late=[70,120,0][i],ct=max(0,(o.ct||0)-late),c=frame(r,{...o,ct,clip:o.clip>1&&(o.ct||0)<late?0:o.clip,t:o.t+i*137,seed:seedOf(o.who,i),fall:'flip'},i);ctx.drawImage(c.cv,x+(dx-CX)*k,y+(dy-GY-1-round(c.P.z))*k,W*k,H*k)});return true}
  const c=frame(rig(look.rig.g),{...o,tint:o.tint||look.rig.tint,seed:seedOf(o.who)});ctx.drawImage(c.cv,x-CX*k,y-(GY+1+round(c.P.z))*k,W*k,H*k);return true}
 /* How far an attacker is into its lunge, as a share of the way to its target, and how far a victim is knocked. Used by every fighter, bosses included. */
-const dash=m=>-.1*bump(m,0,120,150,200)+.42*bump(m,160,HITS,320,520)
+const dash=m=>-.14*bump(m,0,120,150,200)+.48*bump(m,160,HITS,300,495)-.055*bump(m,385,485,510,610)
 const knock=m=>bump(m,0,60,110,380)
 /* A boss or a pet has its own drawn frames; this is the breathing, bracing and buckling added on top: [wide, tall]. */
 function squash(o){const m=o.ct||0;if(o.clip===2){const w=bump(m,0,120,150,200),g=bump(m,170,HITS,300,420);return[1+.05*w-.03*g,1-.07*w+.05*g]}
