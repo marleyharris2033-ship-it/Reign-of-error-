@@ -4,7 +4,8 @@
      the coach   a box with Onyx in it and a gold frame round the thing he is on about (#coach)
      TIPS        a few short steps for every screen, shown once per save the first time it opens: tutor(key) at the end of each screen
      LESSONS     the full training, six lessons (and one more for the tower once it is open) on the real screens with a pretend save, so nothing done in one touches the player's own
-   The words are Claude's. BANK.tut holds what has been seen: {v:2, <tip key>:1, off:1 when tips are switched off, asked:1, school:{<lesson>:1}}.
+   The words are Claude's. BANK.tut holds what has been seen: {v:2, <tip key>:1, off:1 when tips are switched off, asked:1, school:{<lesson>:1}, cov:1 once finished lessons have
+   ticked off the tips they cover}.
 
    A step is {at, say, till, on, if}: at is what the frame goes round (a selector, a function giving an element or a box, or nothing); say is the
    words; till makes it a "you do it" step, where only what is inside the frame can be tapped and the step ends when till() is true; on() runs as
@@ -245,7 +246,9 @@ TIPS.nursery[0].at=()=>art('#nursery canvas',2,2,236,428,240,432)
 const seen=()=>{const b=G.BANK;return b.tut=b.tut||{v:2}}
 let due=0,dueKey=''
 /* Called at the end of every screen. It waits a moment, so the screen is drawn before anything on it is pointed at. */
-function tutor(key){const b=G.BANK;if(!TIPS[key]||b.mock||b.tut&&(b.tut.off||b.tut[key])||cur&&cur.key===key)return
+function tutor(key){const b=G.BANK,old=b.tut
+ if(!b.mock&&old&&old.school&&!old.cov){old.cov=1;for(const i in old.school)taught(old,i);G.saveTut()}   // lessons finished before 2026-12-28 count too
+ if(!TIPS[key]||b.mock||b.tut&&(b.tut.off||b.tut[key])||cur&&cur.key===key)return
  if(dueKey===key&&due)return
  clearTimeout(due);dueKey=key;due=setTimeout(function look(tries){due=0
   if(G.BANK!==b||b.tut&&(b.tut.off||b.tut[key])||cur)return
@@ -279,7 +282,7 @@ const say=(text,at,o)=>({say:text,at,...o}),go=(text,at,done,o)=>({say:text,at,t
 const pushed=k=>()=>G.B&&G.B.turn&&G.B.turn.ab===k
 
 const LESSONS=[
- {n:'The garden',d:'Getting about, files and sleeping',async run(){
+ {n:'The garden',tips:'garden settings dossier',d:'Getting about, files and sleeping',async run(){
   G.homeScreen();await till(atHome);await nap(400)
   const v0=$('#garden')._view(),still=()=>{const v=$('#garden')?._view();return!v||Math.hypot(v.x-v0.x,v.y-v0.y)<25&&Math.abs(v.w-v0.w)<4}
   const day=G.BANK.day
@@ -310,9 +313,9 @@ const LESSONS=[
    say('The cog has the sound, the battle speed, moving buildings about, and all of this training again.',key('Settings')),
    say('The game saves itself as you go. That is the garden. You may now consider yourself a gardener.'))}},
 
- {n:'The mock battle',d:'A pretend fight, one step at a time',async run(){await mockBattle()}},
+ {n:'The mock battle',tips:'battle spoils levelup mutation',d:'A pretend fight, one step at a time',async run(){await mockBattle()}},
 
- {n:'Going on a run',d:'Picking a team, the map, shops and strange things',async run(){
+ {n:'Going on a run',tips:'war warclass world land route shop event rest',d:'Picking a team, the map, shops and strange things',async run(){
   G.menuScreen(0);await till(inRoom(0));await nap(300)
   await show(
    say('The War Room. A run starts with up to four animals. These are yours.',menu(4,197,216,()=>104+2*wr('cy')())),
@@ -365,7 +368,7 @@ const LESSONS=[
    say('The run ends when you beat the boss or lose everybody. Either way the £ and Genetic Material come home. The fallen retire. The rest have used one of their three runs.'),
    say('It saves at every stop, so you can close the game in the middle and carry on later. That is a run.'))}},
 
- {n:'Building an army',d:'Strays, files, classes and gear',async run(){
+ {n:'Building an army',tips:'trap records dossier locker',d:'Strays, files, classes and gear',async run(){
   G.BANK.gm=90;G.BANK.gearBox=G.GEAR.filter(x=>x.id&&!x.heir).slice(0,2).map(x=>x.id)
   G.menuScreen(1);await till(inRoom(1));await nap(2200)
   const n=G.BANK.den.length
@@ -397,7 +400,7 @@ const LESSONS=[
    say('Quirks is what is wrong with its personality. Some help, some very much do not.',menu(164,170,54,34)),
    say('So: strays from the trap, a job for each, gear on their backs. That is an army. A shit one, but we all start somewhere.'))}},
 
- {n:'Breeding',d:'The gene lab, the kennel and what comes out',async run(){
+ {n:'Breeding',tips:'kennel lab petsheet nursery',d:'The gene lab, the kennel and what comes out',async run(){
   G.homeScreen();await till(atHome);await nap(500)
   await show(
    say('The kennel. You can drag two animals onto it, one after the other, and it will tell you the odds.',spot('kennel')),
@@ -423,7 +426,7 @@ const LESSONS=[
    say('Animals get old. They retire after three runs, or when they fall in battle, and live at the rest home, where they can still breed. It holds six, then you have to choose who goes.',spot('den')),
    say('So the trick is this. Send them out, bring them home, breed the good ones, and send the children out instead. I believe it is called parenting.'))}},
 
- {n:'Sid\'s garden shop',d:'Decorations, perks and gear bins',async run(){
+ {n:'Sid\'s garden shop',tips:'shed sheditem perks bins arrange',d:'Decorations, perks and gear bins',async run(){
   Object.assign(G.BANK,{pounds:600,gearBox:[]})
   G.homeScreen();await till(atHome);await nap(500)
   await show(go('Now Sid. This is his garden shop, not the van.',key('Sid\'s'),()=>!!$('#shed')))
@@ -450,7 +453,7 @@ const LESSONS=[
    say('That is all you need to know. Go and take the world. I will be here, in a warm patch.'))}},
 
  /* Only on the list once the Landlord has been beaten and the tower is open (Marley 2026-12-27: nothing is explained before it is unlocked). */
- {n:'The Ivory Tower',d:'Research projects',need:'landlord',async run(){
+ {n:'The Ivory Tower',tips:'tower tree',d:'Research projects',need:'landlord',async run(){
   Object.assign(G.BANK,{allies:['landlord'],instSeen:true,xp:4000,pounds:600})
   G.researchScreen();await till(()=>!!$('#research'));await nap(400)
   const has=()=>Object.keys(G.BANK.tech||{}).length
@@ -569,6 +572,8 @@ async function mockBattle(){
 
 /* ---------------- choosing a lesson ---------------- */
 const doneOf=()=>seen().school||{}
+/* A finished lesson has already explained these screens, so their first-time tips are not shown as well (Marley 2026-12-28). */
+const taught=(t,i)=>LESSONS[i]&&LESSONS[i].tips.split(' ').forEach(k=>t[k]=1)
 /* a lesson about something locked stays off the list until the player has it */
 const has=i=>!LESSONS[i].need||(G.BANK.allies||[]).includes(LESSONS[i].need),after=i=>LESSONS.findIndex((_,k)=>k>i&&has(k))
 /* A pop-up in the garden's own style. rows: [label, small print, what it does, class] */
@@ -581,12 +586,12 @@ function sheet(title,words,rows){const dlg=document.createElement('dialog');dlg.
 function training(){hush();const d=doneOf(),off=!!seen().off,next=LESSONS.findIndex((_,i)=>!d[i]&&has(i))
  sheet('TRAINING','Practice only. Nothing you do in a lesson touches your real garden.',[
   ...LESSONS.map((l,i)=>[(i+1)+'. '+l.n+(d[i]?' (done)':''),l.d,()=>teach(i),i===Math.max(0,next)?'tog':'']).filter((_,i)=>has(i)),
-  ['Show every menu tip again','They come up the next time you open each screen',()=>{const t=seen();G.BANK.tut={v:2,asked:1,...(t.school?{school:t.school}:{})};G.saveTut();G.homeScreen()},'quiet'],
+  ['Show every menu tip again','They come up the next time you open each screen',()=>{const t=seen();G.BANK.tut={v:2,asked:1,cov:1,...(t.school?{school:t.school}:{})};G.saveTut();G.homeScreen()},'quiet'],
   ...(off?[]:[['Switch menu tips off','',()=>{seen().off=1;G.saveTut()},'quiet']]),
   ['Back to garden','',()=>tutor('garden'),'quiet']])}
 async function teach(i){let how='done';enter()
  try{await LESSONS[i].run()}catch(e){how=e===LEFT?'left':'broke';if(how==='broke')console.error('lesson '+(i+1),e)}
- leave();const t=seen();t.asked=1;if(how==='done')(t.school=t.school||{})[i]=1;G.saveTut();G.homeScreen();hush()
+ leave();const t=seen();t.asked=1;if(how==='done'){(t.school=t.school||{})[i]=1;t.cov=1;taught(t,i)}G.saveTut();G.homeScreen();hush()
  if(how!=='done'){training();return}
  const n=after(i),next=LESSONS[n]
  if(next)sheet('LESSON '+(i+1)+' DONE','Not bad. I have seen worse, and I have eaten most of them. Next is '+next.n.replace(/^The /,'the ').replace(/^[A-Z]/,c=>c.toLowerCase())+'.',[['Next lesson',next.d,()=>teach(n),'tog'],['That is enough for now','The rest is under Training in the garden settings',()=>tutor('garden')]])
