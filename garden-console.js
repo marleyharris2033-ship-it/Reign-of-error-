@@ -148,7 +148,7 @@ function archives(canvas,slots,cat,faceOf,t,loading,progress,elapsed){
   key(23,4,41,24,13,15,11);label('0'+(i+1),44,15,28,0,11)
   lamp(76,14,b?23:14,!!b||(frame+3*i)%16<11)
   cut(89,6,141,17,3,5);cut(89,6,141,16,3,0)
-  label(b?(b.cat||'Onyx')+"'s Lab":'EMPTY',159,15,133,b?10:9,b?10:9)
+  label(b?"Onyx's Lab":'EMPTY',159,15,133,b?10:9,b?10:9)
   plate(12,30,91,86,5,5)
   for(const x of [18,96])for(const y of [36,107])screw(x,y)
   cut(20,37,74,69,9,0);cut(22,39,70,65,8,b?22:26)

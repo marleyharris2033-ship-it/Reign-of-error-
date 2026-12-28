@@ -264,7 +264,7 @@ const LEFT={left:true}   // thrown to get out of a lesson from anywhere
 function pretend(){const pets=[['dog','M','brawler'],['rat','F','slinger'],['cat','F','quack'],['pigeon','M','stalker'],['dog','F','brawler']].map(([sp,sex,cls])=>{
   const a=G.recruit(sp);return Object.assign(a,{sex,cls,quirks:[],muts:[],flags:{},gear:[],age:undefined,runs:0})})
  pets.forEach(a=>{delete a.age;G.giveAge(a)})
- return Object.assign(G.freshBank(),{mock:true,cat:G.CAT,day:3,pounds:120,gm:60,seen:['raccoon','hedgehog'].filter(k=>G.SP[k]),den:pets,tut:{v:2,off:1},places:[0,1,2,3],avatars:JSON.parse(JSON.stringify(G.BANK.avatars||null))||undefined})}
+ return Object.assign(G.freshBank(),{mock:true,day:3,pounds:120,gm:60,seen:['raccoon','hedgehog'].filter(k=>G.SP[k]),den:pets,tut:{v:2,off:1},places:[0,1,2,3],avatars:JSON.parse(JSON.stringify(G.BANK.avatars||null))||undefined})}
 function enter(){hush();if(!veil){veil=document.createElement('div');veil.id='coachveil';document.body.append(veil)}cover(true);if(!real)real={bank:G.BANK,region:window.ROE_REGION};window.ROE_REGION=0;G.gardenOpen=true;G.BANK=pretend();G.RUN=null;G.syncNames()}
 function leave(){if(!real)return;const r=real;real=null;cover(false);if(cur)cur.stop('gone');document.querySelectorAll('dialog[open]').forEach(d=>d.close())
  G.BANK=r.bank;window.ROE_REGION=r.region;G.RUN=null;G.B=null;G.score.regionSound(null);G.syncNames()}

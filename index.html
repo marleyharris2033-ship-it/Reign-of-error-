@@ -179,7 +179,6 @@ p{margin:6px 0}
 .btn.small{min-height:44px;font-size:8px}
 .btn:disabled{background:#372943;color:#987289;box-shadow:inset 0 2px #493055;cursor:default}
 .btn:focus-visible,.ab:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-input[type=text]{font:16px 'Press Start 2P',monospace;padding:10px 8px;border-radius:0;border:2px solid var(--ink);background:var(--card);color:var(--ink);width:100%}
 .hero{background:var(--red);color:#fff8e6;padding:18px 16px 8px;display:flex;flex-direction:column;align-items:center;text-align:center}
 .hero h1{color:#fff8e6;margin-top:4px}
 .hero canvas{image-rendering:pixelated}
@@ -383,7 +382,6 @@ dialog.sheet h3{font:9px/1.6 'Press Start 2P',monospace;color:#ffb632;margin:14p
 .gardenDialog .ab.tog,.gardenDialog form>.ab:last-child:not(.no){background:#ffb632;color:#301832;box-shadow:inset 0 2px 0 #ffe593,inset 0 -3px 0 #d8842c}
 .gardenDialog .ab:focus-visible{outline:2px solid #ffe593;outline-offset:2px}
 .gardenDialog label{color:#c2bbe2}
-.gardenDialog input[type=text]{background:#120e21;color:#fff3d8;border:2px solid #eeba62;border-radius:0;box-shadow:inset 0 3px 0 #20142d;text-align:center}
 /* Sid's Garden Clearance (shed.js) and the strip shown while arranging the garden */
 #gardenHome.arranging #gardenViewport{bottom:40.625cqw}
 #gardenHome.arranging .roeHUD,#gardenHome.arranging #gQuip{visibility:hidden}
@@ -453,7 +451,6 @@ html.homeapp #shed .sh-head{padding-top:8px}
 #slots button:active{background:#fff3d82e}
 #slots button:focus-visible{outline:2px solid #ffe593;outline-offset:-2px}
 #archive .del2{background:#a62a4f;color:#fff3d8}
-#archive input{font-size:16px}
 #archive strong,#archive p{overflow-wrap:anywhere}
 </style>
 <link rel="stylesheet" href="title.css?v=wide1">
@@ -493,7 +490,7 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="living-fields.js?v=1"></script>
 <script src="africa-art.js?v=ground"></script>
 <script src="title.js"></script>
-<script src="cinematic.js?v=score2"></script>
+<script src="cinematic.js?v=score3"></script>
 <script src="music/player.js?v=score2"></script>
 <script src="entrances.js?v=1"></script>
 <script src="spoils-fx.js?v=1"></script>
@@ -502,12 +499,12 @@ html.homeapp #shed .sh-head{padding-top:8px}
 <script src="cabinet.js?v=africa1"></script>
 <script src="museum.js?v=polish1"></script>
 <script src="faces.js?v=polish2"></script>
-<script src="garden-console.js?v=night1"></script>
+<script src="garden-console.js?v=onyx1"></script>
 <script src="shed.js?v=tut1"></script>
 <script src="garden-life.js?v=gate1"></script>
 <script src="garden-nights.js?v=2"></script>
 <script src="yard-and-battle.js?v=2"></script>
-<script src="tutorial.js?v=3"></script>
+<script src="tutorial.js?v=4"></script>
 <script>
 {
 const castSprite=window.sprite;
@@ -1458,7 +1455,7 @@ function mkTile(t,v){const p=PX(16,16),rnd=seeded(7+v*131+t.charCodeAt(0)*17);
 function tileImg(t,v){const k=t+(v%3);if(!TILE[k])TILE[k]=mkTile(t,v%3);return TILE[k]}
 
 /* ---------------- run state ---------------- */
-let CAT=BANK.cat||'Onyx';
+const CAT='Onyx';   // always (Marley 2026-12-28). Older saves may still hold a name in .cat; nothing reads it
 let RUN=null,B=null;
 const usedNames=new Set();
 /* Name parts. newName() glues them together in eight patterns, which gives tens of thousands of names (dark, daft and British, as Marley asked) on top of the hand-written ones above. */
@@ -1666,49 +1663,47 @@ function saveScreen(){
   $('#slots').append(el);return el;
  }
  function enter(i){
-  BANK_KEY=SLOT_KEYS[i];BANK=loadBank();CAT=BANK.cat||'Onyx';usedNames.clear();Faces.hush();homeScreen();
+  BANK_KEY=SLOT_KEYS[i];BANK=loadBank();usedNames.clear();Faces.hush();homeScreen();
  }
- function promptSlot(i,deleting){
-  const key=SLOT_KEYS[i];
-  let before;
-  try{before=localStorage.getItem(key)}catch{sorry('This device is not letting the game save. Turn off private browsing and try again.');return}
-  const name=esc(slots[i]?.cat||'Onyx');
-  form.innerHTML=deleting?
-   `<strong id="archivePrompt">Delete save 0${i+1}?</strong><p>${name}'s Lab and all its progress will be lost.</p>
-    <button type="button" class="ab no" autofocus>Keep it</button><button class="ab del2">Delete permanently</button>`:
-   `<strong id="archivePrompt">New game · 0${i+1}</strong><label for="catName">Name your genius cat</label>
-    <input type="text" id="catName" maxlength="16" value="Onyx" autocomplete="off" autofocus>
-    <button class="ab tog ok">Begin world domination</button><button type="button" class="ab no">Cancel</button>`;
+ /* what is in a slot on disk right now; undefined, after saying so, if this device will not let the game save */
+ function onDisk(i){try{return localStorage.getItem(SLOT_KEYS[i])}catch{sorry('This device is not letting the game save. Turn off private browsing and try again.')}}
+ function newGame(i){
+  const key=SLOT_KEYS[i],before=onDisk(i);
+  if(before===undefined)return;
+  if(readSlot(i)){paint();return}
+  if(before!==null){sorry('This slot has a save in it that cannot be read. Pick another one.');return}
+  const bank=freshBank();
+  try{localStorage.setItem(key,JSON.stringify(bank))}catch{sorry('This device is not letting the game save. Turn off private browsing and try again.');return}
+  BANK_KEY=key;BANK=bank;usedNames.clear();Faces.hush();storyScreen(homeScreen);
+ }
+ function promptDelete(i){
+  const key=SLOT_KEYS[i],before=onDisk(i);
+  if(before===undefined)return;
+  form.innerHTML=`<strong id="archivePrompt">Delete save 0${i+1}?</strong><p>${CAT}'s Lab and all its progress will be lost.</p>
+    <button type="button" class="ab no" autofocus>Keep it</button><button class="ab del2">Delete permanently</button>`;
   form.querySelector('.no').onclick=()=>dlg.close();
   form.onsubmit=e=>{
    e.preventDefault();
-   if(localStorage.getItem(key)!==before||!!readSlot(i)!==deleting){dlg.close();paint();return}
-   if(!deleting&&before!==null){sorry('This slot has a save in it that cannot be read. Pick another one.');return}
-   if(deleting){
-    try{localStorage.removeItem(key)}catch{sorry('That save would not delete. Try again.');return}
-    dlg.close();paint();return;
-   }
-   const nm=$('#catName').value.trim().slice(0,16)||'Onyx';
-   const bank=freshBank();bank.cat=nm;
-   try{localStorage.setItem(key,JSON.stringify(bank))}catch{sorry('This device is not letting the game save. Turn off private browsing and try again.');return}
-   BANK_KEY=key;BANK=bank;CAT=nm;usedNames.clear();Faces.hush();dlg.close();storyScreen(homeScreen);
+   if(localStorage.getItem(key)!==before||!readSlot(i)){dlg.close();paint();return}
+   try{localStorage.removeItem(key)}catch{sorry('That save would not delete. Try again.');return}
+   dlg.close();paint();
   };
   dlg.showModal();
-  if(!deleting)loadOpeningStills();
  }
  function paint(){
   slots=SLOT_KEYS.map((_,i)=>readSlot(i));
+  if(slots.includes(null))loadOpeningStills();   // a new game goes straight into the opening, so its pictures must be here already
   $('#slots').replaceChildren();
   button('back','Back to title',5,8,41,43,titleScreen).id='back';
   slots.forEach((b,i)=>{
    const y=70+126*i;
-   if(!b){button('new','New game in slot '+(i+1),106,y+61,137,47,()=>promptSlot(i,false));return}
-   const info=[b.cat||'Onyx','Day '+b.day,'£'+b.pounds,b.gm+' GM',(b.den||[]).length+' in den',(b.retired||[]).length+' retired',b.wins+' of '+b.runs+' runs won'].join(', ');
+   if(!b){button('new','New game in slot '+(i+1),106,y+61,137,47,()=>newGame(i));return}
+   const info=[CAT,'Day '+b.day,'£'+b.pounds,b.gm+' GM',(b.den||[]).length+' in den',(b.retired||[]).length+' retired',b.wins+' of '+b.runs+' runs won'].join(', ');
    button('load','Continue slot '+(i+1)+', '+info,105,y+87,100,32,()=>{
     if(still)return enter(i);
     loading=i;start=performance.now();draw();transition=setTimeout(()=>enter(i),360);
    });
-   button('del','Delete save '+(i+1),206,y+87,38,32,()=>promptSlot(i,true));
+   button('del','Delete save '+(i+1),206,y+87,38,32,()=>promptDelete(i));
   });
   draw();
  }

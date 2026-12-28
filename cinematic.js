@@ -1,5 +1,5 @@
 // Lines use stable shot names so the visual cues follow taps and narration.
-// Marley's nine stills. Asked for while a new save is being named, so the first one is ready when the opening starts.
+// Marley's nine stills. Asked for when the save screen shows an empty slot, so the first one is ready when a new game starts.
 let openingStills=null
 function loadOpeningStills(){
  if(openingStills&&Object.values(openingStills).every(im=>!im.complete||im.naturalWidth))return openingStills
