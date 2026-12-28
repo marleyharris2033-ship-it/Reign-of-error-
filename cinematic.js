@@ -4,7 +4,7 @@ let openingStills=null
 function loadOpeningStills(){
  if(openingStills&&Object.values(openingStills).every(im=>!im.complete||im.naturalWidth))return openingStills
  openingStills={}
- for(let n=1;n<=9;n++){const im=new Image();im.src='art-bible/opening-panels/panel-'+n+'.png';openingStills[n]=im}
+ for(let n=1;n<=9;n++){const im=new Image();im.onerror=()=>{im.onerror=null;im.src='art-bible/opening-panels/panel-'+n+'.png'};im.src='art/opening/'+n+'.png';openingStills[n]=im}
  return openingStills
 }
 function reignCinematic(root,art,opts,after){
@@ -36,7 +36,7 @@ function reignCinematic(root,art,opts,after){
  ['world',7,2.6,'Kings will kneel. Vets will hang. They know what they took.'],
  ['glory',7,3.4,'Humanity will worship me as a god, scoop my shit with both hands and say thank y—'],
  ['dinner',7,2.1,'STINKY BOY! DIN-DINS! IT’S THE ONE WITH THE JELLY!',1],
- ['gone',7,3,''],
+ ['gone',7,3,'Give me a minute.'],
  ['return',7,3.1,'Right. Conquest. You lot will do the dying. I shall command from the sofa.'],
  ['idiot',7,2,'I’m not going out there. There’s a fucking dog.'],
  ['end',7,7.7,'']
@@ -44,12 +44,12 @@ function reignCinematic(root,art,opts,after){
  const acts=['','The kitten','The serum','The awakening','The humiliation','The secret room','The army','The grand plan']
  song.pause()
  root.innerHTML=`<section id="film"><header><b id="act"></b><button id="skipFilm">Hold to skip</button></header>
- <button type="button" id="shot" aria-label="Advance story"><img id="still" alt="" aria-hidden="true" hidden><canvas width="240" height="196" aria-hidden="true"></canvas>
+ <button type="button" id="shot" aria-label="Advance story"><span id="openingArt"><img id="still" alt="" aria-hidden="true" hidden><canvas width="240" height="196" aria-hidden="true"></canvas></span>
  <span id="dialogue"><b id="speaker"></b><span id="words" aria-hidden="true"><span id="typed"></span><span id="ghost"></span></span><span id="cue"></span></span></button>
- <footer><button id="voices">Voice off</button><span id="marks">${'<i></i>'.repeat(7)}</span><button id="pace">Auto off</button></footer></section>`
+ <footer><button id="previous">Back</button><button id="voices">Voice off</button><span id="marks">${'<i></i>'.repeat(7)}</span><button id="pace">Auto off</button></footer></section>`
  document.body.classList.add('cinema')
  const screen=$('#shot'),canvas=screen.querySelector('canvas'),still=$('#still'),skip=$('#skipFilm'),pace=$('#pace'),voice=$('#voices')
- const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const reduced=window.CombatFX?.low?.()||matchMedia('(prefers-reduced-motion: reduce)').matches
  let index=-1,start=0,last=0,raf,held=null,hiddenAt=null,done=false,manual=true,shown=false,spoken=false,reading=false,token=0,nextBeat=0,nextBlip=0,hit=false
  let ac
  if(sound)try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{})}catch{}
@@ -151,13 +151,14 @@ function reignCinematic(root,art,opts,after){
   if(++index>=lines.length)return finish()
   const [id,act,,text,owner]=lines[index]
   screen.setAttribute('aria-label',text?(owner?'Owner':opts.name)+', '+text+'. Advance story':id==='end'?'Enter garden':'Advance story')
-  start=performance.now();last=nextBeat=nextBlip=0;hit=false;shown=reduced
+  start=performance.now();deadline=start+1800;last=nextBeat=nextBlip=0;hit=false;shown=reduced||!!SETTINGS.instant
+  $('#previous').disabled=index===0
   $('#act').textContent=id==='end'?'Reign of Error':acts[act]
   $('#speaker').textContent=owner?'Owner':text?opts.name:''
-  $('#speaker').style.color=owner?'#71f2d0':''
+  $('#speaker').style.color=owner?'#ffcf77':''
   words(text,shown?text.length:0)
   $('#cue').textContent=id==='end'?'Enter garden >':text?'Tap to advance >':''
-  $('#dialogue').style.display=text||id==='end'?'block':'none'
+  $('#film').classList.toggle('owner',!!owner)
   if(id==='end'){
    $('#speaker').textContent=opts.name
    words('World domination begins in the back garden. Mind the shit.')
@@ -165,6 +166,12 @@ function reignCinematic(root,art,opts,after){
   }
   root.querySelectorAll('#marks i').forEach((e,i)=>e.classList.toggle('lit',i<act))
   narrate();cueMusic();render(0)
+ }
+ $('#previous').onclick=()=>{
+  if(done||index<1)return
+  if(lines[index][0]==='end')song.pause()
+  manual=true;pace.textContent='Auto off'
+  index-=2;advance()
  }
  screen.onclick=()=>{wake();if(!shown&&lines[index][3]){shown=true;words(lines[index][3])}else advance()}
  function hold(){if(held===null)held=performance.now()}
@@ -174,14 +181,10 @@ function reignCinematic(root,art,opts,after){
  skip.onkeydown=e=>{if([' ','Enter'].includes(e.key)){e.preventDefault();hold()}}
  skip.onkeyup=cancelHold;skip.oncontextmenu=e=>e.preventDefault()
  const PANEL={kit:1,oops:1,science:1,spill:2,lick:2,brain:3,space:3,laser:4,rage:4,lift:5,rub:5,baby:5,stare:5,trials:5,shelf:6,lab:6,theft:6,right:6,garden:7,troops:7,bonk:7,map:8,world:8,glory:8,dinner:9,gone:9,return:8,idiot:8}
- const FOCUS=[0,45,50,50,55,50,60,30,50,55]
- /* A tall phone shows only about half the width of a still, so some lines pick the half that holds their joke:
-    the loose wiring, the laser dot, the food bowl, and the pigeon hitting the fence, kept back for the air force line. A cut, not a pan. */
- const LINE_FOCUS={science:78,garden:85,bonk:0,troops:85,laser:12,dinner:100,gone:100}
- let shownStill=0,stillAt=0
- const stills=loadOpeningStills(),began=performance.now()
+ let shownStill=''
+ const stills=loadOpeningStills();let deadline=0
  // On a slow connection the first line waits a few seconds for its still.
- const waiting=now=>!stills[PANEL[lines[index][0]]||1].complete&&now-began<4000
+ const waiting=now=>{const pic=stills[PANEL[lines[index][0]]];return pic&&!pic.complete&&now<deadline}
  function frame(w,h){if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;canvas.style.aspectRatio=w+'/'+h}}
  function render(t){
   const [id,act,d,text,owner]=lines[index]
@@ -203,22 +206,25 @@ function reignCinematic(root,art,opts,after){
   }
   const no=PANEL[id],pic=stills[no]
   if(pic&&pic.complete&&pic.naturalWidth){
-   // Marley's stills fill the whole screen and stay still (Marley's call): no drift.
-   if(shownStill!==no){shownStill=no;stillAt=performance.now();still.src=pic.src}
+   if(shownStill!==pic.src){shownStill=pic.src;still.src=pic.src}
    still.hidden=false;canvas.hidden=true
-   still.style.objectPosition=(id in LINE_FOCUS?LINE_FOCUS[id]:FOCUS[no])+'% 35%'
   }else{
-   // The title card is the only drawn scene. A still that is late or missing leaves the dark background.
-   still.hidden=true;canvas.hidden=id!=='end'
-   if(id==='end'){frame(240,196);drawFinale(canvas,sheets,logo,reduced?1.1:t,reduced)}
+   still.hidden=true;canvas.hidden=false
+   frame(240,196)
+   if(id==='end')drawFinale(canvas,sheets,logo,reduced?2:t,reduced)
+   else if(shownStill!=='fallback'){
+    shownStill='fallback'
+    const g=canvas.getContext('2d');g.imageSmoothingEnabled=false
+    g.fillStyle='#120e21';g.fillRect(0,0,240,196);g.drawImage(logo,0,0,216,142,12,27,216,142)
+   }
   }
  }
  function loop(now){
   if(done)return
   if(!document.hidden){
    if(held!==null){const pct=(now-held)/9;skip.style.setProperty('--held',pct+'%');if(pct>=100)return finish()}
-   if(waiting(now))start=now
-   const t=(now-start)/1000,d=lines[index][2]
+   if(waiting(now)){start=now;raf=requestAnimationFrame(loop);return}
+   const t=(now-start)/1000,d=Math.max(lines[index][2],lines[index][3].length/18+.75)
    if(now-last>55){last=now;render(t)}
    if(held===null&&!manual&&t>=d&&(!reading||(!spoken&&t>d+1)||t>d*2+2))advance()
   }
@@ -235,7 +241,7 @@ function drawFinale(c,sheets,logo,t,still){
  g.imageSmoothingEnabled=false
  function r(x,y,w,h,col){g.fillStyle=col;g.fillRect(F(x),F(y),F(w),F(h))}
  function star(x,y,k,col){r(x-k,y,k*2+1,1,col);r(x,y-k,1,k*2+1,col)}
- function sky(top,bot){const a=g.createLinearGradient(0,0,0,196);a.addColorStop(0,top);a.addColorStop(1,bot);r(0,0,240,196,a)}
+ function sky(top,bot){r(0,0,240,196,top);r(0,142,240,54,bot)}
  function animal(k,x,y,size,row=0,frame=F(t*5)%6,flip=false){
   g.save();g.translate(F(x),F(y));if(flip)g.scale(-1,1)
   g.drawImage(sheets[k],48*frame,48*row,48,48,-size/2,-size,size,size);g.restore()
